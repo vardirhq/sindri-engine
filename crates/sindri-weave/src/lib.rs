@@ -272,15 +272,24 @@ fn apply_sizing(
     transform.scale[1] = resolved[1];
     // A text element's box is the element, as in CSS: the words wrap and
     // align inside the width it is given, not inside what the scene wrote.
-    if let Some(bounds) = data
+    // A scene that never wrote `bounds` leaves it to its default, unbounded,
+    // which is not the same as having no box: the field is made here, or
+    // `text-wrap` on a sized element would never wrap.
+    if let Some(text) = data
         .components
         .get_mut("sindri.ui.text")
-        .and_then(|text| text.get_mut("bounds"))
-        .and_then(serde_json::Value::as_array_mut)
+        .and_then(serde_json::Value::as_object_mut)
+        .filter(|_| sized.iter().any(|axis| *axis))
     {
-        for axis in (0..2).filter(|axis| sized[*axis]) {
-            if let Some(slot) = bounds.get_mut(axis) {
-                *slot = serde_json::json!(resolved[axis]);
+        let bounds = text
+            .entry("bounds")
+            .or_insert_with(|| serde_json::json!([0.0, 0.0]));
+        if !bounds.as_array().is_some_and(|bounds| bounds.len() == 2) {
+            *bounds = serde_json::json!([0.0, 0.0]);
+        }
+        if let Some(bounds) = bounds.as_array_mut() {
+            for axis in (0..2).filter(|axis| sized[*axis]) {
+                bounds[axis] = serde_json::json!(resolved[axis]);
             }
         }
     }

@@ -291,3 +291,16 @@ fn focus_comes_from_the_host_and_stays_on_the_focused_element() {
         [0.0, 0.0, 0.0, 1.0]
     );
 }
+
+#[test]
+fn a_sized_text_without_authored_bounds_gets_a_box_to_wrap_in() {
+    // The scene never wrote `bounds`: the stylesheet's width must still
+    // become the box the words wrap inside.
+    let sheet = parse(".primary text { width: 320px; text-wrap: word; }").expect("parses");
+    let styled = PresentationWorld::resolve(&menu(), &sheet, VIEW).expect("resolves");
+    let world = styled.world();
+    let bounds = field(world, "play-label", "sindri.ui.text", "bounds");
+    let width = bounds[0].as_f64().expect("a width");
+    assert!((width - 320.0 * 2.0 / 720.0).abs() < 1.0e-6, "{bounds}");
+    assert_eq!(field(world, "play-label", "sindri.ui.text", "wrap"), "word");
+}
