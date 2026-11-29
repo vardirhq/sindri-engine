@@ -1,0 +1,19 @@
+[package]
+name = "sindri-html"
+description = "Imports a page written in HTML and CSS as a Sindri scene and its Weave stylesheet."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+weave = { path = "../../weave/crates/weave" }
+
+[lints]
+workspace = true

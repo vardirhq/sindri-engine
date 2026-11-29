@@ -21,14 +21,40 @@ pub(crate) fn display(
     id: &str,
     value: &str,
 ) -> Result<(), ApplyError> {
+    let block = value.trim() == "block";
     let (wanted, other) = match value.trim() {
         "grid" => (GRID, LAYOUT),
-        "flex" => (LAYOUT, GRID),
+        "flex" | "block" => (LAYOUT, GRID),
         _ => return Err(invalid(id, "display", value)),
     };
     let Some(data) = world.get_mut(entity) else {
         return Ok(());
     };
+    // A block's children stack down it, each as wide as it is: CSS's block
+    // flow, as a column that stretches. Words with nothing inside them are
+    // already a block of their own and are left as they are.
+    if block {
+        // Only a UI element is a block: an entity of the world that a
+        // universal rule happens to reach is not laid out by it.
+        let is_ui = data
+            .components
+            .keys()
+            .any(|name| name.starts_with("sindri.ui."));
+        if data.children.is_empty() || !is_ui {
+            return Ok(());
+        }
+        data.components.remove(GRID);
+        let layout = data
+            .components
+            .entry(LAYOUT.to_owned())
+            .or_insert_with(|| serde_json::json!({ "spacing": 0.0 }));
+        if let Some(layout) = layout.as_object_mut() {
+            layout.insert("direction".to_owned(), "column".into());
+            layout.insert("align".to_owned(), "stretch".into());
+            layout.insert("justify".to_owned(), "start".into());
+        }
+        return Ok(());
+    }
     data.components.remove(other);
     // Made with CSS's initial values, which are not the components' own
     // defaults: a flex line runs along a row, stretches its items across it,

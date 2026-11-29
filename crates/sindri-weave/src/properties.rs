@@ -105,9 +105,12 @@ pub const PROPERTIES: &[Property] = &[
     Property {
         names: &["display"],
         group: FLEX,
-        values: "`flex` or `grid`",
-        writes: "adds `sindri.ui.layout` (flex) or `sindri.ui.grid` (grid), removing the other",
-        summary: "Makes the element a flex line or a grid that lays out its children.",
+        values: "`block`, `flex` or `grid`",
+        writes: "adds `sindri.ui.layout` (a column that stretches for `block`, a row for \
+                 `flex`) or `sindri.ui.grid` (grid), removing the other; `block` leaves an \
+                 element with no children as it is",
+        summary: "Makes the element a block whose children stack down it, a flex line, or a \
+                  grid, that lays out its children.",
         example: "grid",
     },
     Property {

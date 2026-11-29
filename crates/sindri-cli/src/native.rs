@@ -1,6 +1,6 @@
 //! The command itself, natively.
 
-use crate::{check, install, mcp, new, play, query};
+use crate::{check, import, install, mcp, new, play, query};
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -26,6 +26,7 @@ USAGE
                   [--shots DIR] [--size WxH] [--format human|json]
   sindri render capture [PATH] --out FILE.png [--scene NAME] [--steps "..."]
                   [--size WxH] [--format human|json]
+  sindri import html PAGE.html [--out DIR] [--format human|json]
   sindri capabilities [NAME]
   sindri mcp
   sindri mcp install [PATH] [--client NAME] [--scope user|project] [--dry-run]
@@ -86,6 +87,13 @@ COMMANDS
                   a step could not be done.
 
   render capture  The same run, then one picture written to --out.
+
+  import html     A page written in HTML and CSS, as a scene and its Weave
+                  stylesheet in --out (the current folder by default):
+                  NAME.scene, NAME.weave (the page's CSS as written) and
+                  html.weave (the browser's defaults), with the page's fonts
+                  copied beside them. Reports what it could not bring across,
+                  line by line.
 
   capabilities    What this build can be told, as JSON: with no NAME, the
                   list; scene and prefab are JSON Schemas for those files
@@ -261,6 +269,13 @@ impl Options {
         } else {
             ExitCode::from(1)
         })
+    }
+
+    /// `import html`: the page into `--out`, the current folder by default.
+    fn import_html(&self, page: &str) -> Result<ExitCode, String> {
+        let out = self.out.clone().unwrap_or_else(|| PathBuf::from("."));
+        let report = import::import_html(Path::new(page), &out)?;
+        self.report(&report, &report.human(), true)
     }
 
     /// A run of the project, as `play run` and `render capture` ask for it.
@@ -496,6 +511,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             let report = install::install(client, scope, &exe, &project, options.dry_run)?;
             options.report(&report, &report.human(), true)
         }
+        ["import", "html", page] => options.import_html(page),
         ["mcp"] => {
             mcp::serve();
             Ok(ExitCode::SUCCESS)
