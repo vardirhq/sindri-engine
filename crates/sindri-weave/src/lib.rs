@@ -284,7 +284,7 @@ fn apply_sizing(
         let bounds = text
             .entry("bounds")
             .or_insert_with(|| serde_json::json!([0.0, 0.0]));
-        if !bounds.as_array().is_some_and(|bounds| bounds.len() == 2) {
+        if bounds.as_array().is_none_or(|bounds| bounds.len() != 2) {
             *bounds = serde_json::json!([0.0, 0.0]);
         }
         if let Some(bounds) = bounds.as_array_mut() {
