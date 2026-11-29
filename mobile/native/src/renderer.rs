@@ -278,6 +278,7 @@ impl SceneRenderer {
         let target = FrameTarget {
             color: view,
             depth: &self.depth,
+            overlay: None,
         };
         if post_process.is_active() {
             encode_lit_frame(

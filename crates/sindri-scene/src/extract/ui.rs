@@ -42,6 +42,41 @@ pub(super) fn ui_matrix(placed: UiPlaced, transform: Transform3D, extent: Overla
         * Mat4::from_scale(Vec2::from_array(placed.size_or(transform.scale_2d())).extend(1.0))
 }
 
+/// `placed` at `size`, with its edges moved onto the screen's pixel grid, as
+/// a browser snaps a box before it paints it: a border lands on whole
+/// pixels rather than smeared across two. A turned element is left as it is.
+pub(super) fn pixel_snapped(
+    placed: UiPlaced,
+    size: [f32; 2],
+    extent: OverlayExtent,
+    pixels_high: f32,
+) -> UiPlaced {
+    if placed.rotation != glam::Quat::IDENTITY || pixels_high <= 0.0 {
+        return placed;
+    }
+    let per_unit = pixels_high / (2.0 * extent.half_extent.y);
+    let unit = Vec2::from_array(placed.anchor.unit_offset());
+    let centre = extent.center + unit * extent.half_extent + placed.offset;
+    let half = Vec2::new(size[0].abs(), size[1].abs()) * 0.5;
+    let left = extent.center.x - extent.half_extent.x;
+    let top = extent.center.y + extent.half_extent.y;
+    let snap = |units: f32| (units * per_unit).round() / per_unit;
+    let (x0, x1) = (
+        snap(centre.x - half.x - left),
+        snap(centre.x + half.x - left),
+    );
+    let (y0, y1) = (
+        snap(top - (centre.y + half.y)),
+        snap(top - (centre.y - half.y)),
+    );
+    let snapped_centre = Vec2::new(left + (x0 + x1) * 0.5, top - (y0 + y1) * 0.5);
+    UiPlaced {
+        offset: placed.offset + (snapped_centre - centre),
+        size: Some(Vec2::new(x1 - x0, y1 - y0)),
+        ..placed
+    }
+}
+
 impl SceneExtractor {
     pub(super) fn push_ui_images(
         &self,

@@ -89,6 +89,7 @@ async fn run(out: &Path) -> Result<(), Box<dyn Error>> {
             FrameTarget {
                 color: target.view(),
                 depth: &depth,
+                overlay: None,
             },
             &frame,
         )?;

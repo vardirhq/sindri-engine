@@ -68,20 +68,51 @@ Each step is its own pull request. A step is checked here when it has landed.
    - [x] The box model's spacing: margin and padding per side, as a
      `sindri.ui.box` component the layout engine itself honours.
    - [x] `box-shadow`: offset, blur, spread and colour.
-   - [ ] Borders per side, negative margins, and more than one shadow.
+   - [x] Borders as CSS has them: `border`, `border-top` and the rest,
+     per-side widths, colours and styles, drawn inside the edge and taking
+     room in the box model, in pixels that a layout does not scale.
+   - [ ] Negative margins, and more than one shadow.
+   - [x] CSS's initial values where they differ from the components' own:
+     `display: flex` makes a row that stretches with no gap, a text's
+     `line-height` is `normal` (the font's own metrics), and a scene's
+     `auto` size gives way to a size the stylesheet sets.
+   - [x] Percentage sizes resolved by the layout against the parent's final
+     content box, and left alone by `stretch`, as CSS's definite sizes are.
+   - [x] Every CSS colour spelling (`rgb()`, `hsl()`, named colours), and
+     `linear-gradient()` and `radial-gradient()` backgrounds of up to three
+     stops, interpolated in sRGB as browsers do.
+   - [x] `@font-face` and `font-family`, any numeric `font-weight`, and type
+     selectors for the markup element an entity was written as
+     (`weave.style` `element`).
+   - [x] A shorthand written with `var()` takes part in the cascade
+     longhand by longhand, so a stronger rule's `border-color` still wins
+     over a weaker rule's `border`.
    - [x] Flexbox: wrap, grow, shrink, basis, order, `align-self`, stretch,
      `space-around` and `space-evenly`, min/max limits, and layouts that
      size to their content with `width: auto`. Layout decides sizes as well
      as places, and what is drawn and clicked uses them.
    - [x] Intrinsic sizing from text: a label measured by its font, so text
      can size a button and be the minimum a flex item shrinks to.
+   - [x] Text wrapping to the width a layout gave it, and as tall as the
+     lines it wraps into.
    - [ ] Wrapped text's smallest width (its longest word) as a flex item's
-     minimum, and text wrapping to the width a layout gave it.
+     minimum.
    - [x] Grid layout: fixed, `auto` and `fr` tracks with `repeat()`,
      explicit and automatic placement with spans, implicit tracks, gaps, and
      item alignment in the cell.
+   - [x] `grid-auto-rows` and `grid-auto-columns`.
    - [ ] Grid's `minmax()`, named lines and areas, `auto-fill`, dense
      packing, and spanning items sizing the tracks they cross.
+   - [x] The interface composited in sRGB, as a browser composites a page:
+     each host hands the frame its target without the encode
+     (`FrameTarget::overlay`), and translucent panels, shadows and glyph
+     edges blend as they do in the design they were copied from. Box edges
+     on whole pixels, text baselines placed and snapped as Blink places
+     them, line heights from whole-pixel font metrics, and shapes and
+     glyphs antialiased over one pixel rather than two. The mobile host
+     still composites in linear.
+   - [ ] `overflow: hidden` clipping to a rounded box, `opacity` and
+     `filter`.
    - [x] `calc()`, `:not()`, `:is()`, `:where()`, `:root`, `:first-child`,
      `:nth-child()` and the other structural pseudo-classes, and the `+` and
      `~` sibling combinators.

@@ -18,6 +18,7 @@ use super::instance::TextInstance;
 use super::layout::{LaidOut, laid_out, layout_origin, line_alignment, outer_corner};
 use super::options::TextWrap;
 use super::rich::rich_spans;
+use lines::{face_metrics, normal_line};
 
 /// One glyph batch, ready to draw through the pass's own camera.
 pub struct GlyphQuads<'a> {
@@ -36,6 +37,13 @@ pub struct TextRenderer {
     atlas: GlyphAtlas,
     /// Logical asset reference to the face its bytes hold.
     fonts: BTreeMap<String, BoundFace>,
+    /// Each bound face's `line-height: normal`, as a share of its size: its
+    /// ascent, descent and line gap over its em, read from the font, as a
+    /// browser reads them.
+    normal_lines: BTreeMap<String, f32>,
+    /// Each bound face's ascent, descent and line gap, as shares of its
+    /// size: where a browser puts a line's baseline in its line box.
+    face_metrics: BTreeMap<String, [f32; 3]>,
 }
 
 /// The face a font file holds: its family, and the weight and slant it was
@@ -66,6 +74,8 @@ impl TextRenderer {
             swash_cache: SwashCache::new(),
             atlas: GlyphAtlas::new(),
             fonts: BTreeMap::new(),
+            normal_lines: BTreeMap::new(),
+            face_metrics: BTreeMap::new(),
         }
     }
 
@@ -86,9 +96,21 @@ impl TextRenderer {
             .map_or((Weight::NORMAL, Style::Normal), |face| {
                 (face.weight, face.style)
             });
+        let reference = reference.into();
+        if let Some(font) = ids
+            .first()
+            .and_then(|id| self.font_system.get_font(*id, weight))
+        {
+            if let Some(normal) = normal_line(&font) {
+                self.normal_lines.insert(reference.clone(), normal);
+            }
+            if let Some(metrics) = face_metrics(&font) {
+                self.face_metrics.insert(reference.clone(), metrics);
+            }
+        }
         self.fonts
             .insert(
-                reference.into(),
+                reference,
                 BoundFace {
                     family: family.into(),
                     weight,
@@ -99,6 +121,8 @@ impl TextRenderer {
     }
 
     pub fn unbind_font(&mut self, reference: &str) -> Option<String> {
+        self.normal_lines.remove(reference);
+        self.face_metrics.remove(reference);
         self.fonts.remove(reference).map(|face| face.family)
     }
 
@@ -161,7 +185,7 @@ impl TextRenderer {
         let size = self.fitted_size(instance, face);
         let buffer = self.shape(instance, face, size);
         let scale = TextInstance::units_per_raster_pixel(size);
-        let [width, height] = laid_out(&buffer, instance.line_height / scale);
+        let [width, height] = laid_out(&buffer, self.leading(instance, size) / scale);
         LaidOut {
             buffer,
             wrapped: instance.wraps(),
@@ -198,7 +222,7 @@ impl TextRenderer {
             let scale = TextInstance::units_per_raster_pixel(size);
             // The line height is a share of the authored size, so it has to
             // travel with the trial size or a shrunk block keeps its old leading.
-            let leading = instance.line_height / instance.font_size * size;
+            let leading = renderer.leading(instance, size);
             let [width, height] = laid_out(&buffer, leading / scale);
             (instance.bounds[0] <= 0.0 || width * scale <= instance.bounds[0])
                 && (instance.bounds[1] <= 0.0 || height * scale <= instance.bounds[1])
@@ -229,7 +253,7 @@ impl TextRenderer {
         let scale = TextInstance::units_per_raster_pixel(size);
         // The authored leading is a share of the authored size; at a fitted size
         // it keeps the same share.
-        let leading = instance.line_height / instance.font_size * size;
+        let leading = self.leading(instance, size);
         let mut buffer = Buffer::new(
             &mut self.font_system,
             Metrics::new(RASTER_EM, leading / scale),
@@ -477,9 +501,20 @@ impl TextRenderer {
                 let left = pen_x + slot.offset[0];
                 let top = run.line_y.round() + pen_y - slot.offset[1];
                 let size = [slot.size[0] * scale, slot.size[1] * scale];
+                // The line's baseline onto a pixel row boundary, where the
+                // string asks for it: the same whole-pixel baseline a browser
+                // gives text, so a glyph's horizontals land as crisply.
+                let snap = instance.pixel_rows.map_or(0.0, |(pixel, rows_top)| {
+                    let placed = origin[1] - run.line_y.round() * scale;
+                    let baseline = self
+                        .css_baseline(instance, laid, run.line_top, origin[1], pixel)
+                        .unwrap_or(placed);
+                    let rows = ((rows_top - baseline) / pixel).round();
+                    (rows_top - rows * pixel) - placed
+                });
                 let centre = [
                     origin[0] + (left + slot.size[0] * 0.5) * scale,
-                    origin[1] - (top + slot.size[1] * 0.5) * scale,
+                    origin[1] - (top + slot.size[1] * 0.5) * scale + snap,
                 ];
                 let model = turn
                     * Mat4::from_translation(Vec3::new(centre[0], centre[1], 0.0))
@@ -522,6 +557,8 @@ fn face_color(laid: &LaidOut, string: [f32; 4], span: usize) -> [f32; 4] {
 fn shadow_color(shadow: [f32; 4], face: [f32; 4]) -> [f32; 4] {
     [shadow[0], shadow[1], shadow[2], shadow[3] * face[3]]
 }
+
+mod lines;
 
 #[cfg(test)]
 mod tests;

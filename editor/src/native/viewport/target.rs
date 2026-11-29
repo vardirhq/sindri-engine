@@ -125,10 +125,13 @@ impl RuntimeViewport {
         self.resize(size.0, size.1);
         // Text that fits its words is measured by the same renderer that
         // draws it, so the view shows the size the game will.
-        let text_sizes = sindri_scene::measure_ui_text(
+        #[allow(clippy::cast_precision_loss)]
+        let pixels_high = self.target.height() as f32;
+        let text_sizes = sindri_scene::measure_ui_text_on(
             source.world,
             source.scene.components(),
             &mut renderers.text,
+            Some(pixels_high),
         )
         .map_err(|error| error.to_string())?;
         let prepared = source
@@ -208,6 +211,7 @@ impl RuntimeViewport {
         let target = FrameTarget {
             color: self.target.attachment(),
             depth: self.target.depth(),
+            overlay: Some(self.target.overlay()),
         };
         let post_process = environment
             .map(EnvironmentComponent::post_process_settings)

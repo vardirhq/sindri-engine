@@ -199,6 +199,7 @@ impl DesktopApp for VoxelLabApp {
         let target = FrameTarget {
             color: view,
             depth: &self.depth,
+            overlay: None,
         };
         let post_process = self.environment.post_process_settings();
         if post_process.is_active() {

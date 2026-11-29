@@ -269,9 +269,28 @@ refused rather than half drawn. A button can carry both
 `sindri.ui.button` and `sindri.ui.shape`, allowing its hit target and visual
 box to remain the same entity.
 
-Colors accept `transparent`, `black`, `white`, and 3-, 4-, 6-, or 8-digit
-hex. Hex colors are authored in sRGB and converted to the renderer's linear
-space; alpha is unchanged.
+Colors accept every CSS spelling: 3-, 4-, 6- or 8-digit hex, `rgb()` and
+`rgba()`, `hsl()` and `hsla()` (with commas, or with spaces and a `/` before
+the alpha), `transparent` and the named colors. They are authored in sRGB and
+converted to the renderer's linear space; alpha is unchanged. `background`
+also takes a `linear-gradient()` or `radial-gradient()` of up to three stops,
+interpolated in sRGB as a browser does.
+
+Borders are CSS's: `border`, `border-top` and the other sides, and
+`border-width`, `border-color` and `border-style` with one to four values. A
+border is drawn inside the element's edge and takes room in its box, so
+children start inside it. A side whose style is `none` has no width; a width
+with no style anywhere is drawn solid, the one place Weave is kinder than CSS.
+
+A shorthand written with `var()` is split once the variable is substituted,
+but takes part in the cascade longhand by longhand, as in CSS: a stronger
+rule's `border-color` wins over a weaker rule's `border: 1px solid var(--edge)`.
+
+`@font-face { font-family: …; src: url(…); font-weight: …; }` declares a font
+file, resolved beside the stylesheet, and `font-family` (inherited) picks the
+declared face nearest the element's weight and style for its text. An entity
+whose `weave.style` names the markup `element` it was written as (`"body"`,
+`"h1"`) answers to that type selector too.
 
 ## Image properties
 

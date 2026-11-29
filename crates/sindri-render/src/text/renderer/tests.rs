@@ -74,3 +74,67 @@ fn a_bold_only_font_is_drawn_in_its_own_face() {
         "every glyph is the bound face's, not a system fallback: {families:?}"
     );
 }
+
+/// Two faces of one family, a medium and a bold: each file draws its own
+/// weight. A bold label in a family that also ships a lighter face was drawn
+/// in the lighter one.
+#[test]
+fn each_face_of_a_family_is_drawn_at_its_own_weight() {
+    let read = |name: &str| {
+        std::fs::read(format!(
+            "{}/../../game/assets/fonts/{name}",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .expect("the fixture font is in the repository")
+    };
+    let mut renderer = TextRenderer::new();
+    renderer.bind_font(
+        "fonts/m.ttf",
+        "Alegreya Sans",
+        read("AlegreyaSans-Medium.ttf"),
+    );
+    renderer.bind_font(
+        "fonts/b.ttf",
+        "Alegreya Sans",
+        read("AlegreyaSans-Bold.ttf"),
+    );
+    let weights = |renderer: &mut TextRenderer, font: &str| {
+        let instance = TextInstance::new(
+            "Ab",
+            font,
+            [0.0, 0.0],
+            0.06,
+            0.07,
+            [1.0; 4],
+            [TextAlign::Start; 2],
+        )
+        .expect("a valid instance");
+        let face = renderer.fonts[font].clone();
+        let buffer = renderer.shape(&instance, &face, 0.06);
+        let mut weights = Vec::new();
+        for run in buffer.layout_runs() {
+            for glyph in run.glyphs {
+                let face = renderer
+                    .font_system
+                    .db()
+                    .face(glyph.font_id)
+                    .expect("a face");
+                weights.push(face.weight.0);
+            }
+        }
+        weights
+    };
+    let bound: Vec<_> = renderer.fonts.values().map(|face| face.weight.0).collect();
+    assert!(
+        weights(&mut renderer, "fonts/b.ttf")
+            .iter()
+            .all(|weight| *weight == 700),
+        "{bound:?} {:?}",
+        weights(&mut renderer, "fonts/b.ttf")
+    );
+    assert!(
+        weights(&mut renderer, "fonts/m.ttf")
+            .iter()
+            .all(|weight| *weight == 500)
+    );
+}

@@ -197,6 +197,7 @@ impl Scene {
             FrameTarget {
                 color: target.view(),
                 depth: &depth,
+                overlay: None,
             },
             &self.frame,
         )?;

@@ -91,10 +91,11 @@ impl EditorApp {
                 // measured by the renderer that draws it, the layout
                 // recorded for the next step's clicks, the styling undone.
                 let undo = session.style(&mut self.world, view).ok().flatten();
-                let sizes = sindri_scene::measure_ui_text(
+                let sizes = sindri_scene::measure_ui_text_on(
                     &self.world,
                     &components,
                     &mut self.renderers.text,
+                    Some(view.height),
                 )
                 .unwrap_or_default();
                 let _ = session.record_drawn(&self.world, view, sizes);

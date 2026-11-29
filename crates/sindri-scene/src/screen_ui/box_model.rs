@@ -63,6 +63,10 @@ pub struct UiBoxComponent {
     /// Room kept free inside the element, between its edge and its children.
     #[serde(default)]
     pub padding: UiSides,
+    /// The element's border widths, which a CSS border takes inside the
+    /// edge: its children start inside the border and then the padding.
+    #[serde(default)]
+    pub border: UiSides,
     /// How much of a line's spare room this element takes, against its
     /// neighbours' shares. Zero keeps its size.
     #[serde(default)]
@@ -86,6 +90,12 @@ pub struct UiBoxComponent {
     /// The largest it may be made, across and down. Zero is no limit.
     #[serde(default)]
     pub max_size: [f32; 2],
+    /// Its size as a share of its parent's content box, across and down:
+    /// CSS's `width: 50%`, resolved when the parent's size is known, which a
+    /// parent grown or stretched by its own layout is only once laid out.
+    /// Zero is none, keeping its own size.
+    #[serde(default)]
+    pub percent_size: [f32; 2],
     /// Whether the element sizes itself to what it holds, across and down:
     /// CSS's `width: auto` on something with content of its own. For a text
     /// element that is its measured words, and its padding; a layout says the
@@ -120,6 +130,7 @@ impl Default for UiBoxComponent {
         Self {
             margin: [0.0; 4],
             padding: [0.0; 4],
+            border: [0.0; 4],
             grow: 0.0,
             shrink: one(),
             basis: auto(),
@@ -127,6 +138,7 @@ impl Default for UiBoxComponent {
             align_self: UiAlignSelf::Auto,
             min_size: [0.0; 2],
             max_size: [0.0; 2],
+            percent_size: [0.0; 2],
             fit_content: [false; 2],
             grid_column: [0, 0],
             grid_row: [0, 0],
@@ -136,6 +148,23 @@ impl Default for UiBoxComponent {
 }
 
 impl UiBoxComponent {
+    /// Whether a layout's `stretch` may size this element on `axis`: not
+    /// when it is a share of its parent there, a size CSS calls definite,
+    /// which stretch leaves alone.
+    #[must_use]
+    pub fn stretches(&self, axis: usize) -> bool {
+        let share = self.percent_size[axis];
+        !share.is_finite() || share <= 0.0
+    }
+
+    /// How far inside the edge the element's content starts, per side: its
+    /// border and then its padding, as CSS's content box is.
+    #[must_use]
+    pub fn inset(&self) -> UiSides {
+        let (padding, border) = (clean(self.padding), clean(self.border));
+        [0, 1, 2, 3].map(|side| padding[side] + border[side])
+    }
+
     /// `size` held within this element's limits on `axis`.
     #[must_use]
     pub fn clamp(&self, axis: usize, size: f32) -> f32 {

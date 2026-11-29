@@ -91,6 +91,7 @@ async fn capture(path: &Path, width: u32, height: u32, scene: &str) -> Result<()
         FrameTarget {
             color: target.view(),
             depth: &depth,
+            overlay: None,
         },
         &prepared,
     )?;

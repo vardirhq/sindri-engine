@@ -13,6 +13,7 @@ use thiserror::Error;
 mod cascade;
 mod composition;
 mod edit;
+mod font_face;
 mod keyframes;
 mod media;
 mod parse_selector;
@@ -23,6 +24,7 @@ mod structural;
 pub use cascade::{Computed, INHERITED, Matched, cascade, matched};
 pub use composition::{ComposeError, compose, compose_all, imports, resolve_import};
 pub use edit::{EditError, set_declaration};
+pub use font_face::{FontFace, choose as choose_font, weight_of as font_weight};
 pub use keyframes::Keyframes;
 pub use media::{MediaCondition, MediaQuery};
 pub use selector::{
@@ -35,6 +37,8 @@ pub struct Stylesheet {
     pub rules: Vec<Rule>,
     /// Each `@keyframes` animation, by name: what an `animation` plays.
     pub keyframes: BTreeMap<String, Keyframes>,
+    /// Each `@font-face`, in the order written: what `font-family` names.
+    pub font_faces: Vec<FontFace>,
 }
 
 /// One selector and what it declares.
@@ -204,6 +208,16 @@ fn parse_rules<'a>(
             rest = &after[end + 1..];
             continue;
         }
+        if let Some(after) = rest.strip_prefix("@font-face") {
+            let open = after
+                .find('{')
+                .ok_or_else(|| ParseError::MissingBlock("@font-face".into()))?;
+            let (file, _) = source.locate(rest);
+            let (body, tail) = take_block(&after[open + 1..])?;
+            stylesheet.font_faces.push(font_face::parse(&file, body)?);
+            rest = tail;
+            continue;
+        }
         if let Some(after) = rest.strip_prefix("@keyframes") {
             let open = after
                 .find('{')
@@ -225,6 +239,7 @@ fn parse_rules<'a>(
             let nested = parse_rules(source, body, &conditions)?;
             stylesheet.rules.extend(nested.rules);
             stylesheet.keyframes.extend(nested.keyframes);
+            stylesheet.font_faces.extend(nested.font_faces);
             rest = tail;
             continue;
         }
@@ -264,7 +279,9 @@ pub(crate) fn parse_declarations(body: &str) -> Result<BTreeMap<String, String>,
             return Err(ParseError::MissingColon(raw.to_owned()));
         };
         let (name, value) = (name.trim(), value.trim());
-        if let Some(longhands) = shorthand::expand(name, value) {
+        if let Some(longhands) =
+            shorthand::expand(name, value).or_else(|| shorthand::pending(name, value))
+        {
             for (longhand, side) in longhands {
                 declarations.insert(longhand.to_owned(), side);
             }

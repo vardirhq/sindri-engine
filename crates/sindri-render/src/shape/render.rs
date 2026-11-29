@@ -50,7 +50,10 @@ struct Batch {
 
 pub struct ShapeRenderer {
     /// Alpha and additive, in that order.
-    pipelines: [wgpu::RenderPipeline; 2],
+    /// By blend, for the linear target and then for its encoded view.
+    pipelines: [[wgpu::RenderPipeline; 2]; 2],
+    /// Whether draws go onto the target's encoded view; see `ENCODE_WGSL`.
+    encoded: bool,
     bind_group_layout: wgpu::BindGroupLayout,
     mesh: MeshBuffers,
     batches: Vec<Batch>,
@@ -72,19 +75,34 @@ impl ShapeRenderer {
         self.clip = clip;
     }
 
+    /// Whether the next draws go onto the target's encoded view, composited
+    /// in sRGB as a browser composites a page.
+    pub fn set_encoded(&mut self, encoded: bool) {
+        self.encoded = encoded;
+    }
+
     #[must_use]
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Sindri shape shader"),
-            source: wgpu::ShaderSource::Wgsl(Cow::Owned(format!("{SHADER}\n{LIGHT_2D_WGSL}"))),
+            source: wgpu::ShaderSource::Wgsl(Cow::Owned(format!(
+                "{SHADER}\n{LIGHT_2D_WGSL}\n{}",
+                crate::color::ENCODE_WGSL
+            ))),
         });
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("Sindri shape pipeline layout"),
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
-        let pipeline = |blend: SpriteBlendMode| {
+        let pipeline = |blend: SpriteBlendMode, encoded: bool| {
+            let format = if encoded {
+                crate::overlay_view_format(target_format)
+            } else {
+                target_format
+            };
+            let constants = crate::color::encode_constants(encoded);
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some("Sindri shape pipeline"),
                 layout: Some(&layout),
@@ -100,9 +118,12 @@ impl ShapeRenderer {
                 fragment: Some(wgpu::FragmentState {
                     module: &shader,
                     entry_point: Some("fs_main"),
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    compilation_options: wgpu::PipelineCompilationOptions {
+                        constants,
+                        ..wgpu::PipelineCompilationOptions::default()
+                    },
                     targets: &[Some(wgpu::ColorTargetState {
-                        format: target_format,
+                        format,
                         blend: Some(blend.blend_state()),
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
@@ -129,10 +150,13 @@ impl ShapeRenderer {
             // The shader writes premultiplied color, which is what lets one
             // shader serve both: premultiplied over is a normal composite, and
             // premultiplied added is light.
-            pipelines: [
-                pipeline(SpriteBlendMode::PremultipliedAlpha),
-                pipeline(SpriteBlendMode::Additive),
-            ],
+            pipelines: [false, true].map(|encoded| {
+                [
+                    pipeline(SpriteBlendMode::PremultipliedAlpha, encoded),
+                    pipeline(SpriteBlendMode::Additive, encoded),
+                ]
+            }),
+            encoded: false,
             bind_group_layout,
             mesh: MeshBuffers::new(device, "Sindri shape quad", &VERTICES, &INDICES),
             batches: Vec::new(),
@@ -213,7 +237,7 @@ impl ShapeRenderer {
         if let Some([x, y, w, h]) = self.clip {
             pass.set_scissor_rect(x, y, w, h);
         }
-        pass.set_pipeline(&self.pipelines[blend as usize]);
+        pass.set_pipeline(&self.pipelines[usize::from(self.encoded)][blend as usize]);
         pass.set_bind_group(0, &batch.bind_group, &[]);
         pass.set_vertex_buffer(1, batch.instances.slice(..));
         self.mesh.draw_instances(&mut pass, 0..instance_count);

@@ -56,6 +56,10 @@ pub(super) fn register_shapes(
             "blend": UiShapeBlend::default().as_str(),
             "anchor": "center",
             "layer": 0,
+            "border": [0.0, 0.0, 0.0, 0.0],
+            "border_colors": [],
+            "border_radius": -1.0,
+            "gradient": { "kind": "none", "angle": 0.0, "stops": [] },
             "shadow": {
                 "color": [0.0, 0.0, 0.0, 0.0],
                 "offset": [0.0, 0.0],

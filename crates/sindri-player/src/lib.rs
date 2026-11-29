@@ -17,6 +17,7 @@ mod budget;
 mod builtins;
 mod error;
 mod models;
+mod platform;
 mod player;
 
 pub use builtins::bind_builtin_textures;

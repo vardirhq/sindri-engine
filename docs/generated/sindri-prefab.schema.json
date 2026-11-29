@@ -5682,6 +5682,19 @@
           "default": -1.0,
           "type": "number"
         },
+        "border": {
+          "default": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "items": {
+            "default": 0.0,
+            "type": "number"
+          },
+          "type": "array"
+        },
         "fit_content": {
           "default": [
             false,
@@ -5771,6 +5784,17 @@
           },
           "type": "array"
         },
+        "percent_size": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "items": {
+            "default": 0.0,
+            "type": "number"
+          },
+          "type": "array"
+        },
         "shrink": {
           "default": 1.0,
           "type": "number"
@@ -5838,6 +5862,14 @@
             "stretch"
           ],
           "type": "string"
+        },
+        "auto_columns": {
+          "default": [],
+          "type": "array"
+        },
+        "auto_rows": {
+          "default": [],
+          "type": "array"
         },
         "columns": {
           "default": [
@@ -6099,6 +6131,27 @@
           ],
           "type": "string"
         },
+        "border": {
+          "default": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "items": {
+            "default": 0.0,
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "border_colors": {
+          "default": [],
+          "type": "array"
+        },
+        "border_radius": {
+          "default": -1.0,
+          "type": "number"
+        },
         "corner_radius": {
           "default": 0.0,
           "type": "number"
@@ -6128,6 +6181,28 @@
             "type": "number"
           },
           "type": "array"
+        },
+        "gradient": {
+          "default": {
+            "angle": 0.0,
+            "kind": "none",
+            "stops": []
+          },
+          "properties": {
+            "angle": {
+              "default": 0.0,
+              "type": "number"
+            },
+            "kind": {
+              "default": "none",
+              "type": "string"
+            },
+            "stops": {
+              "default": [],
+              "type": "array"
+            }
+          },
+          "type": "object"
         },
         "kind": {
           "default": "rect",

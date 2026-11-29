@@ -30,9 +30,21 @@ pub(crate) fn display(
         return Ok(());
     };
     data.components.remove(other);
-    data.components
-        .entry(wanted.to_owned())
-        .or_insert_with(|| serde_json::json!({}));
+    // Made with CSS's initial values, which are not the components' own
+    // defaults: a flex line runs along a row, stretches its items across it,
+    // packs them at its start and has no gap, and a grid has no gap. A
+    // layout the scene already has keeps what the scene said.
+    let initial = if wanted == LAYOUT {
+        serde_json::json!({
+            "direction": "row",
+            "align": "stretch",
+            "justify": "start",
+            "spacing": 0.0
+        })
+    } else {
+        serde_json::json!({ "gap": [0.0, 0.0] })
+    };
+    data.components.entry(wanted.to_owned()).or_insert(initial);
     Ok(())
 }
 
@@ -57,6 +69,18 @@ pub(crate) fn apply(
                 tracks(value, viewport, room).ok_or_else(refuse)?
             };
             let field = if axis == 0 { "columns" } else { "rows" };
+            set_component_field(world, entity, GRID, field, tracks.into());
+        }
+        // The tracks implicit columns and rows are made with.
+        "grid-auto-columns" | "grid-auto-rows" => {
+            let axis = usize::from(property == "grid-auto-rows");
+            let room = content_extent(world, entity, axis);
+            let tracks = tracks(value, viewport, room).ok_or_else(refuse)?;
+            let field = if axis == 0 {
+                "auto_columns"
+            } else {
+                "auto_rows"
+            };
             set_component_field(world, entity, GRID, field, tracks.into());
         }
         // CSS's `gap` is the row gap then the column gap; a flex line takes

@@ -146,8 +146,10 @@ for `World.nearest` or `World.within_radius`.
 | `direction`, `gap` | `sindri.ui.layout` |
 | `justify-content` | main-axis distribution on `sindri.ui.layout` |
 | `align-items` | cross-axis alignment on `sindri.ui.layout` |
-| `background` | `sindri.ui.shape.fill` |
-| `border-color`, `border-width`, `border-radius` | shape stroke and corner fields |
+| `background` | `sindri.ui.shape.fill`, and `gradient` for a CSS gradient |
+| `border`, `border-width`, `border-color`, `border-style` and per-side forms | shape `border` and `border_colors`, box `border` |
+| `border-radius` | shape `border_radius` (a length) or `corner_radius` (a fraction) |
+| `font-family` (with `@font-face`) | text `font` |
 | `color` | `sindri.ui.text.color` |
 | `font-size`, `line-height`, `letter-spacing` | text metrics |
 | `font-weight` | text bold state |
@@ -161,10 +163,14 @@ layout owns the actual placement, so rendering, hit testing, and editor handles
 all consume the same resolved positions rather than learning Weave-specific
 rules.
 
-Colors accept `transparent`, `black`, `white`, and three-, four-, six-, or
-eight-digit sRGB hex notation; the bridge converts color channels to the renderer's
-linear space while leaving alpha unchanged. Font weight accepts `normal`, `400`, `bold`, or
-`700`. Text transform accepts `none`, `uppercase`, or `lowercase`.
+Colors accept every CSS spelling (hex, `rgb()`, `hsl()`, named colors), and
+`background` takes CSS gradients too; the bridge converts color channels to the
+renderer's linear space while leaving alpha unchanged. Font weight accepts
+`normal`, `bold`, or a number, 600 and over drawing the bold face. Text
+transform accepts `none`, `uppercase`, or `lowercase`. Where CSS's initial
+value differs from a component's default, Weave gives the CSS one: a text's
+line height is the font's `normal`, and `display: flex` makes a row that
+stretches its items with no gap.
 
 Unknown properties are currently ignored. Invalid values for known properties
 return an `ApplyError` naming the entity, property, and value.

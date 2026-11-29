@@ -40,6 +40,11 @@ pub struct PlayReport {
     pub board: BTreeMap<String, f64>,
     /// Where each tracked entity was at the end, by stable ID.
     pub tracked: BTreeMap<String, Option<[f32; 2]>>,
+    /// Each tracked screen-UI element's laid-out box at the end, in pixels
+    /// from the top-left as a browser's `getBoundingClientRect` gives it, so
+    /// a layout can be compared with the page it was designed as.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub boxes: BTreeMap<String, PixelBox>,
     /// The pictures taken, in order.
     pub shots: Vec<Shot>,
     /// What scripts printed, what failed in them and what else went wrong,
@@ -61,6 +66,15 @@ pub struct PlayReport {
 pub struct Event {
     pub frame: u32,
     pub message: String,
+}
+
+/// A laid-out element's box in pixels, top-left origin, y down.
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct PixelBox {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
 }
 
 #[derive(Debug, Serialize)]
@@ -171,6 +185,7 @@ pub fn play(request: &Play<'_>) -> Result<PlayReport, String> {
             (id.clone(), at)
         })
         .collect();
+    let boxes = laid_boxes(player, request.track, screen);
     Ok(PlayReport {
         schema_version: SCHEMA_VERSION,
         project: request.project.display().to_string(),
@@ -183,6 +198,7 @@ pub fn play(request: &Play<'_>) -> Result<PlayReport, String> {
         seconds: player.seconds,
         board,
         tracked,
+        boxes,
         shots: run.shots,
         printed: run.printed,
         failures: run.failures,
@@ -191,6 +207,36 @@ pub fn play(request: &Play<'_>) -> Result<PlayReport, String> {
         probes: run.probes,
         stopped,
     })
+}
+
+/// Each tracked screen-UI element's laid-out box, in pixels from the
+/// top-left of a `screen` of that many pixels. The overlay is two units
+/// tall, centred, y up.
+fn laid_boxes(
+    player: &sindri_capture::ProjectPlayer,
+    track: &[String],
+    screen: [f32; 2],
+) -> BTreeMap<String, PixelBox> {
+    let half = screen[1] / 2.0;
+    track
+        .iter()
+        .filter_map(|id| {
+            let entity = SceneEntityId::new(id.clone())
+                .ok()
+                .and_then(|id| player.world.entity_for_source_id(&id))?;
+            let rect = player.session.screen_ui().rect(entity)?;
+            let (width, height) = (rect.size[0].abs() * half, rect.size[1].abs() * half);
+            Some((
+                id.clone(),
+                PixelBox {
+                    x: screen[0] / 2.0 + rect.center[0] * half - width / 2.0,
+                    y: half - rect.center[1] * half - height / 2.0,
+                    width,
+                    height,
+                },
+            ))
+        })
+        .collect()
 }
 
 struct Run {
@@ -430,6 +476,13 @@ impl PlayReport {
             match at {
                 Some([x, y]) => {
                     let _ = writeln!(out, "  {id} at ({x:.2}, {y:.2})");
+                    if let Some(laid) = self.boxes.get(id) {
+                        let _ = writeln!(
+                            out,
+                            "    laid out at {:.1},{:.1} size {:.1}x{:.1} px",
+                            laid.x, laid.y, laid.width, laid.height
+                        );
+                    }
                 }
                 None => {
                     let _ = writeln!(out, "  {id} is not in the world");

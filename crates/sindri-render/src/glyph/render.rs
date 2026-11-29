@@ -53,6 +53,9 @@ pub struct GlyphRenderer {
     pipeline: wgpu::RenderPipeline,
     /// Text hidden by nearer geometry, as words standing in a 3D world are.
     occluded: wgpu::RenderPipeline,
+    /// A HUD's text onto the target's encoded view; see `ENCODE_WGSL`.
+    encoded_pipeline: wgpu::RenderPipeline,
+    encoded: bool,
     bind_group_layout: wgpu::BindGroupLayout,
     mesh: MeshBuffers,
     batches: Vec<Batch>,
@@ -71,18 +74,33 @@ impl GlyphRenderer {
         self.clip = clip;
     }
 
+    /// Whether the next draws go onto the target's encoded view, composited
+    /// in sRGB as a browser composites a page.
+    pub fn set_encoded(&mut self, encoded: bool) {
+        self.encoded = encoded;
+    }
+
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Sindri glyph shader"),
-            source: wgpu::ShaderSource::Wgsl(Cow::Borrowed(SHADER)),
+            source: wgpu::ShaderSource::Wgsl(Cow::Owned(format!(
+                "{SHADER}\n{}",
+                crate::color::ENCODE_WGSL
+            ))),
         });
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("Sindri glyph pipeline layout"),
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
-        let make = |compare: wgpu::CompareFunction| {
+        let make = |compare: wgpu::CompareFunction, encoded: bool| {
+            let format = if encoded {
+                crate::overlay_view_format(target_format)
+            } else {
+                target_format
+            };
+            let constants = crate::color::encode_constants(encoded);
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some("Sindri glyph pipeline"),
                 layout: Some(&layout),
@@ -98,9 +116,12 @@ impl GlyphRenderer {
                 fragment: Some(wgpu::FragmentState {
                     module: &shader,
                     entry_point: Some("fs_main"),
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    compilation_options: wgpu::PipelineCompilationOptions {
+                        constants,
+                        ..wgpu::PipelineCompilationOptions::default()
+                    },
                     targets: &[Some(wgpu::ColorTargetState {
-                        format: target_format,
+                        format,
                         blend: Some(SpriteBlendMode::Alpha.blend_state()),
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
@@ -122,12 +143,15 @@ impl GlyphRenderer {
                 cache: None,
             })
         };
-        let pipeline = make(wgpu::CompareFunction::Always);
-        let occluded = make(crate::SpriteDepth::Test.compare());
+        let pipeline = make(wgpu::CompareFunction::Always, false);
+        let occluded = make(crate::SpriteDepth::Test.compare(), false);
+        let encoded_pipeline = make(wgpu::CompareFunction::Always, true);
 
         Self {
             pipeline,
             occluded,
+            encoded_pipeline,
+            encoded: false,
             bind_group_layout,
             mesh: MeshBuffers::new(device, "Sindri glyph quad", &VERTICES, &INDICES),
             batches: Vec::new(),
@@ -206,7 +230,9 @@ impl GlyphRenderer {
         if let Some([x, y, w, h]) = self.clip {
             pass.set_scissor_rect(x, y, w, h);
         }
-        pass.set_pipeline(if depth == crate::SpriteDepth::Ignore {
+        pass.set_pipeline(if depth == crate::SpriteDepth::Ignore && self.encoded {
+            &self.encoded_pipeline
+        } else if depth == crate::SpriteDepth::Ignore {
             &self.pipeline
         } else {
             &self.occluded

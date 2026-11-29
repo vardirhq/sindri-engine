@@ -36,7 +36,7 @@ pub use editing::UiCaret;
 pub use grid::{UiGridComponent, UiTrack};
 pub use hierarchy::{UiHierarchy, UiPlaced};
 pub use layout::{UiAlign, UiDirection, UiJustify, UiLayoutBox, UiLayoutChild, UiLayoutComponent};
-pub use measure::{UiTextSizes, measure_ui_text};
+pub use measure::{UiTextSizes, measure_ui_text, measure_ui_text_on};
 pub use rect::{SafeArea, ScreenExtent, ScreenRect};
 pub use slider::{UiSliderComponent, UiSliderOrientation};
 pub use widgets::{UiInput, UiScrollComponent, UiTextInputComponent, UiToggleComponent};

@@ -101,6 +101,7 @@ pub(crate) fn compose(source: &str) -> String {
     }
     composed.push_str(EPILOGUE);
     composed.push_str(light);
+    composed.push_str(crate::color::ENCODE_WGSL);
     composed
 }
 

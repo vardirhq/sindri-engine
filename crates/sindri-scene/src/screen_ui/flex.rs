@@ -214,7 +214,7 @@ impl Frame<'_> {
                 UiAlignSelf::Stretch => UiAlign::Stretch,
             };
             let room = (extent - axes.across(margin)).max(0.0);
-            let across = if align == UiAlign::Stretch {
+            let across = if align == UiAlign::Stretch && item.stretches(axes.cross) {
                 item.clamp(axes.cross, room)
             } else {
                 self.cross_size[index]

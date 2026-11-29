@@ -24,6 +24,11 @@ use thiserror::Error;
 pub struct FrameTarget<'a> {
     pub color: &'a wgpu::TextureView,
     pub depth: &'a DepthTarget,
+    /// The same target viewed without its sRGB encode
+    /// ([`crate::overlay_view_format`]), which the interface is composited
+    /// onto in sRGB, as a browser composites a page. `None` composites it in
+    /// linear like the world.
+    pub overlay: Option<&'a wgpu::TextureView>,
 }
 
 /// The renderers a frame is drawn with.
@@ -160,6 +165,7 @@ pub fn encode_lit_frame(
     let scene_target = FrameTarget {
         color: &scene,
         depth: target.depth,
+        overlay: None,
     };
     encode_clear(encoder, &scene, target.depth, frame.clear());
     encode_directional_shadows(
@@ -346,6 +352,15 @@ fn encode_passes<'p>(
         sprite_renderer.set_clip(pass.clip);
         glyph_renderer.set_clip(pass.clip);
         shape_renderer.set_clip(pass.clip);
+        // The interface onto the encoded view where the host gave one, so it
+        // composites in sRGB as a browser does; the world stays linear.
+        let (color, srgb_composite) = match (pass.stage == RenderStage::Overlay, target.overlay) {
+            (true, Some(view)) => (view, true),
+            _ => (target.color, false),
+        };
+        sprite_renderer.set_encoded(srgb_composite);
+        glyph_renderer.set_encoded(srgb_composite);
+        shape_renderer.set_encoded(srgb_composite);
         cube_renderer.set_camera_position(pass.camera.position);
         cube_renderer.set_material(pass.material)?;
         cube_renderer.set_sidedness(pass.sidedness);
@@ -436,7 +451,7 @@ fn encode_passes<'p>(
                     queue,
                     encoder,
                     SpriteBatchTarget {
-                        color: target.color,
+                        color,
                         depth: target.depth,
                     },
                     textures,
@@ -463,7 +478,7 @@ fn encode_passes<'p>(
                         device,
                         queue,
                         encoder,
-                        target.color,
+                        color,
                         target.depth,
                         quads.atlas,
                         quads.generation,
@@ -480,7 +495,7 @@ fn encode_passes<'p>(
                 device,
                 queue,
                 encoder,
-                target.color,
+                color,
                 target.depth,
                 *blend,
                 pass.camera.view_projection,

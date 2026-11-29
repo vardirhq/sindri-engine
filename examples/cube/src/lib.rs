@@ -139,6 +139,7 @@ impl DesktopApp for CubeApp {
             FrameTarget {
                 color: view,
                 depth: &self.depth,
+                overlay: None,
             },
             &prepared,
         )?;

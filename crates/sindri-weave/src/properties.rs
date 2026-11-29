@@ -203,6 +203,15 @@ pub const PROPERTIES: &[Property] = &[
         example: "1fr 2fr",
     },
     Property {
+        names: &["grid-auto-columns", "grid-auto-rows"],
+        group: GRID,
+        values: "tracks, as `grid-template-columns` takes them, repeated in turn",
+        writes: "`sindri.ui.grid` `auto_columns` or `auto_rows`",
+        summary: "The size of the columns or rows a grid adds for children past its explicit \
+                  tracks.",
+        example: "64px",
+    },
+    Property {
         names: &["gap", "row-gap", "column-gap"],
         group: GRID,
         values: "a length of zero or more; `gap` takes a row gap and a column gap",
@@ -235,9 +244,21 @@ pub const PROPERTIES: &[Property] = &[
         example: "#ff8800",
     },
     Property {
+        names: &["font-family"],
+        group: TEXT,
+        values: "a list of family names, quoted or not, the first one an `@font-face` in the \
+                 stylesheet declares being used",
+        writes: "`sindri.ui.text` `font`: the `src` of that family's face nearest the element's \
+                 `font-weight` and `font-style`, resolved beside the stylesheet that declared it",
+        summary: "Which font the text is drawn in.",
+        example: "\"Body\", serif",
+    },
+    Property {
         names: &["font-size", "line-height", "letter-spacing"],
         group: TEXT,
-        values: "a length",
+        values: "a length; `line-height` also takes `normal`, the font's own, which is what \
+                 text nothing sets one for is given, as in CSS, or a plain number, a multiple \
+                 of the font size",
         writes: "`sindri.ui.text` `font_size`, `line_height` or `letter_spacing`",
         summary: "The glyphs' size, the distance between baselines, and extra space after \
                   every glyph.",
@@ -246,7 +267,7 @@ pub const PROPERTIES: &[Property] = &[
     Property {
         names: &["font-weight"],
         group: TEXT,
-        values: "`normal`, `400`, `bold` or `700`",
+        values: "`normal`, `bold`, or a number from 1 to 1000, 600 and over being bold",
         writes: "`sindri.ui.text` `bold`",
         summary: "The font's own bold face, or its regular one.",
         example: "bold",
@@ -286,26 +307,83 @@ pub const PROPERTIES: &[Property] = &[
     Property {
         names: &["background"],
         group: SHAPE,
-        values: "a color",
-        writes: "`sindri.ui.shape` `fill`",
+        values: "a color, or a `linear-gradient()` (an angle or `to` a side, then two or three \
+                 stops) or `radial-gradient()` (`circle` or `ellipse` from the middle to the \
+                 farthest corner, then two or three stops); a stop is a color and an optional \
+                 percentage",
+        writes: "`sindri.ui.shape` `fill`, and `gradient` for a gradient",
         summary: "The element's fill.",
         example: "#1f2937",
     },
     Property {
-        names: &["border-color"],
+        names: &[
+            "border",
+            "border-top",
+            "border-right",
+            "border-bottom",
+            "border-left",
+        ],
         group: SHAPE,
-        values: "a color",
-        writes: "`sindri.ui.shape` `stroke`",
-        summary: "The color of the element's outline.",
+        values: "a width, a style and a color, each at most once, in any order; one left out \
+                 is reset to `medium`, `none` or `currentcolor`, as in CSS",
+        writes: "the per-side width, style and color longhands below",
+        summary: "A border on every side, or on one. It is drawn inside the element's edge and \
+                  takes room there, so children start inside it, as in CSS.",
+        example: "2px solid #4a3a28",
+    },
+    Property {
+        names: &[
+            "border-width",
+            "border-top-width",
+            "border-right-width",
+            "border-bottom-width",
+            "border-left-width",
+        ],
+        group: SHAPE,
+        values: "a length, or `thin`, `medium` or `thick`; `border-width` takes one to four, as \
+                 in CSS",
+        writes: "`sindri.ui.shape` `border` and `sindri.ui.box` `border`, per side, in overlay \
+                 units that stay that wide however a layout sizes the element",
+        summary: "How wide the border is on each side.",
+        example: "2px",
+    },
+    Property {
+        names: &[
+            "border-color",
+            "border-top-color",
+            "border-right-color",
+            "border-bottom-color",
+            "border-left-color",
+        ],
+        group: SHAPE,
+        values: "a color, or `currentcolor`; `border-color` takes one to four, as in CSS",
+        writes: "`sindri.ui.shape` `border_colors`, per side",
+        summary: "The border's color on each side.",
         example: "#ffffff",
     },
     Property {
-        names: &["border-width", "border-radius"],
+        names: &[
+            "border-style",
+            "border-top-style",
+            "border-right-style",
+            "border-bottom-style",
+            "border-left-style",
+        ],
+        group: SHAPE,
+        values: "`none` or `hidden`, which take the side's width away, or any other CSS border \
+                 style, drawn solid; `border-style` takes one to four, as in CSS",
+        writes: "the side's width: none for `none` and `hidden`, `medium` if no width is set",
+        summary: "Whether a side has a border. A width with no style anywhere is drawn solid.",
+        example: "solid",
+    },
+    Property {
+        names: &["border-radius"],
         group: SHAPE,
         values: "a length in `px`, `vw` or `vh`, a percentage, or a plain number as a fraction \
                  of the element's shorter side",
-        writes: "`sindri.ui.shape` `stroke_width` or `corner_radius`",
-        summary: "The outline's thickness, and how round the corners are.",
+        writes: "`sindri.ui.shape` `border_radius` for a length, which stays that round however \
+                 a layout sizes the element; `corner_radius` for a fraction",
+        summary: "How round the corners are.",
         example: "4px",
     },
     Property {
@@ -405,8 +483,11 @@ mod tests {
             .clone()
     }
 
+    /// Whether `world` differs from the element styled by nothing: the
+    /// initial values every styled element is given (a text's
+    /// `line-height: normal`) are not what an entry is tested for.
     fn differs(world: &World) -> bool {
-        let before = element();
+        let before = styled("");
         world
             .entities()
             .zip(before.entities())
@@ -421,7 +502,9 @@ mod tests {
                 // A transition or an animation changes nothing until a value
                 // it names does, or a keyframe names one;
                 // its own tests in `transition.rs` cover that.
-                if *name == "transition" || *name == "animation" {
+                // A family is drawn only once an `@font-face` declares it;
+                // `font_family` in the crate's tests covers that.
+                if *name == "transition" || *name == "animation" || *name == "font-family" {
                     continue;
                 }
                 assert!(
@@ -435,8 +518,8 @@ mod tests {
 
     #[test]
     fn a_property_outside_the_table_is_ignored() {
-        assert!(property("font-family").is_none());
-        assert!(!differs(&styled("#el { font-family: serif; }")));
+        assert!(property("cursor").is_none());
+        assert!(!differs(&styled("#el { cursor: pointer; }")));
     }
 
     #[test]

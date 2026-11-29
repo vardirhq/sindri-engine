@@ -21,6 +21,10 @@ use crate::screen_ui::UiHierarchy;
 use super::camera::{OverlayPlacement, ResolvedCameras};
 use super::{SceneExtractError, SceneExtractor};
 
+/// How much wider than its box a laid-out text may run before it wraps:
+/// far under a pixel, but over the rounding of shaping its own measure.
+const WRAP_SLACK: f32 = 1e-3;
+
 impl SceneExtractor {
     pub(super) fn push_text(
         &self,
@@ -44,6 +48,13 @@ impl SceneExtractor {
             .expect("every resolved view includes screen-space extent");
         let placement = OverlayPlacement::new(extent);
         let mut layers: ClipRuns<i32, TextInstance> = ClipRuns::new();
+        let insets: std::collections::BTreeMap<_, _> = self
+            .components
+            .query::<crate::UiBoxComponent>(world)?
+            .into_iter()
+            .filter(|(_, own)| own.fit_content.iter().any(|fits| *fits))
+            .map(|(entity, own)| (entity, own.inset()))
+            .collect();
 
         let viewport = frame.viewport();
         for (entity, text) in texts {
@@ -63,7 +74,20 @@ impl SceneExtractor {
             // camera; now it is quads like everything else, so the frame carries
             // the same units the scene authored and the pass's camera does the
             // rest.
-            let position = placement.origin(hierarchy.placement_or(entity, text.anchor));
+            let placed = hierarchy.placement_or(entity, text.anchor);
+            let position = placement.origin(placed);
+            // A text a layout sized wraps and aligns its lines inside the
+            // width it was given, as CSS's lines do inside their box.
+            let mut text = text;
+            // Only text sized as CSS sizes it, to its content, so a scene's
+            // own bounds stay what it wrote.
+            if let (Some(size), Some(inset)) = (placed.size, insets.get(&entity)) {
+                // A hair wider than the box: a line measured to fill it
+                // exactly must not wrap on the shaper's rounding.
+                text.bounds[0] = (size.x.abs() - inset[1] - inset[3]).max(0.0) + WRAP_SLACK;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let pixels_high = (viewport.height as f32).max(1.0);
             layers.push(
                 text.layer,
                 hierarchy.clip_pixels_through(
@@ -73,7 +97,10 @@ impl SceneExtractor {
                     overlay.view_projection,
                     [viewport.width, viewport.height],
                 ),
-                text.instance(position.to_array())?,
+                text.instance(position.to_array())?.with_pixel_rows(
+                    2.0 * extent.half_extent.y / pixels_high,
+                    extent.center.y + extent.half_extent.y,
+                ),
             );
         }
 

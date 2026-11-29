@@ -14,6 +14,9 @@ pub(super) struct PipelineSet {
     within: wgpu::RenderPipeline,
     /// Opaque, depth-writing surfaces: the blocks a camera can go round.
     solid: wgpu::RenderPipeline,
+    /// Over everything onto the target's encoded view: an interface image,
+    /// composited in sRGB as a browser composites a page.
+    encoded: wgpu::RenderPipeline,
 }
 
 impl PipelineSet {
@@ -33,7 +36,13 @@ impl PipelineSet {
             label: Some("Sindri sprite batch shader"),
             source: wgpu::ShaderSource::Wgsl(Cow::Borrowed(composed)),
         });
-        let pipeline = |depth: SpriteDepth| {
+        let pipeline = |depth: SpriteDepth, encoded: bool| {
+            let format = if encoded {
+                crate::overlay_view_format(target_format)
+            } else {
+                target_format
+            };
+            let constants = crate::color::encode_constants(encoded);
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some("Sindri sprite batch pipeline"),
                 layout: Some(layout),
@@ -56,9 +65,12 @@ impl PipelineSet {
                     } else {
                         "sindri_fragment"
                     }),
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    compilation_options: wgpu::PipelineCompilationOptions {
+                        constants,
+                        ..wgpu::PipelineCompilationOptions::default()
+                    },
                     targets: &[Some(wgpu::ColorTargetState {
-                        format: target_format,
+                        format,
                         blend: Some(if depth.writes() {
                             wgpu::BlendState::REPLACE
                         } else {
@@ -90,14 +102,22 @@ impl PipelineSet {
             })
         };
         Self {
-            over: pipeline(SpriteDepth::Ignore),
-            within: pipeline(SpriteDepth::Test),
-            solid: pipeline(SpriteDepth::Write),
+            over: pipeline(SpriteDepth::Ignore, false),
+            within: pipeline(SpriteDepth::Test, false),
+            solid: pipeline(SpriteDepth::Write, false),
+            encoded: pipeline(SpriteDepth::Ignore, true),
         }
     }
 
-    pub(super) const fn for_depth(&self, depth: SpriteDepth) -> &wgpu::RenderPipeline {
+    /// The pipeline for `depth`, onto the encoded view when `encoded` and
+    /// the draw is over everything, as an interface's is.
+    pub(super) const fn for_draw(
+        &self,
+        depth: SpriteDepth,
+        encoded: bool,
+    ) -> &wgpu::RenderPipeline {
         match depth {
+            SpriteDepth::Ignore if encoded => &self.encoded,
             SpriteDepth::Ignore => &self.over,
             SpriteDepth::Test => &self.within,
             SpriteDepth::Write => &self.solid,

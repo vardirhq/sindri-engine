@@ -279,6 +279,7 @@ async fn capture(
         FrameTarget {
             color: target.view(),
             depth: &depth,
+            overlay: None,
         },
         &prepared,
         Lighting {

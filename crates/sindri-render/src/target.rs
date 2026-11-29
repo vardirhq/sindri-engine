@@ -132,6 +132,13 @@ impl ViewportTarget {
         &self.sampled
     }
 
+    /// The view the interface is composited onto, in sRGB as a browser
+    /// composites a page: the same bytes without the encode, which is the
+    /// sampled view's format. See [`crate::FrameTarget::overlay`].
+    pub const fn overlay(&self) -> &wgpu::TextureView {
+        &self.sampled
+    }
+
     /// The color texture itself, for copying a finished frame out of.
     pub const fn color(&self) -> &wgpu::Texture {
         &self.color

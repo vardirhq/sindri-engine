@@ -153,6 +153,209 @@ pub struct UiShapeComponent {
     /// A soft copy of the shape drawn behind it: CSS's `box-shadow`.
     #[serde(default)]
     pub shadow: UiShapeShadow,
+    /// CSS's border widths, top, right, bottom, left, in overlay units:
+    /// drawn inside the edge, as a CSS border is, and as wide however large
+    /// a layout makes the shape. All zero leaves `stroke_width`, a fraction
+    /// centred on the edge, in charge.
+    #[serde(default)]
+    pub border: [f32; 4],
+    /// Each side's border colour, in the same order; empty draws every side
+    /// in `stroke`.
+    #[serde(default)]
+    pub border_colors: Vec<[f32; 4]>,
+    /// CSS's `border-radius`, in overlay units, so a layout that grows the
+    /// shape does not round it more. Negative leaves `corner_radius` in
+    /// charge.
+    #[serde(default = "unset")]
+    pub border_radius: f32,
+    /// A CSS gradient drawn instead of `fill`.
+    #[serde(default)]
+    pub gradient: UiShapeGradient,
+}
+
+/// A CSS gradient a shape is filled with: `linear-gradient()` or
+/// `radial-gradient()`, from the middle out to the farthest corner.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+pub struct UiShapeGradient {
+    #[serde(default)]
+    pub kind: UiGradientKind,
+    /// A linear gradient's direction, in radians clockwise from pointing up,
+    /// as CSS measures it: `180deg`, the default, runs top to bottom.
+    #[serde(default)]
+    pub angle: f32,
+    /// Each stop's sRGB-encoded colour with straight alpha, then its position
+    /// along the gradient from zero to one: `[r, g, b, a, position]`.
+    #[serde(default)]
+    pub stops: Vec<[f32; 5]>,
+}
+
+/// Which gradient a shape is filled with.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum UiGradientKind {
+    /// None: the shape's flat `fill`.
+    #[default]
+    None,
+    Linear,
+    Ellipse,
+    Circle,
+}
+
+impl UiShapeGradient {
+    /// This gradient on `instance`, or the instance as it was when there is
+    /// none.
+    #[must_use]
+    pub fn applied(&self, instance: ShapeInstance) -> ShapeInstance {
+        let kind = match self.kind {
+            UiGradientKind::None => return instance,
+            UiGradientKind::Linear => sindri_render::ShapeGradient::Linear { angle: self.angle },
+            UiGradientKind::Ellipse => sindri_render::ShapeGradient::Ellipse,
+            UiGradientKind::Circle => sindri_render::ShapeGradient::Circle,
+        };
+        let stops: Vec<([f32; 4], f32)> = self
+            .stops
+            .iter()
+            .map(|stop| ([stop[0], stop[1], stop[2], stop[3]], stop[4]))
+            .collect();
+        instance.with_gradient(kind, &stops)
+    }
+}
+
+const fn unset() -> f32 {
+    -1.0
+}
+
+/// One side of a border drawn on its own: where its middle is from the
+/// shape's, how large it is, and its colour.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BorderSide {
+    pub offset: [f32; 2],
+    pub size: [f32; 2],
+    pub color: [f32; 4],
+}
+
+impl UiShapeComponent {
+    /// Whether a CSS border or radius, in overlay units, sizes this drawing.
+    #[must_use]
+    pub fn is_css_box(&self) -> bool {
+        self.border_radius >= 0.0 || self.border.iter().any(|side| *side > 0.0)
+    }
+
+    fn side_width(&self, side: usize) -> f32 {
+        let width = self.border[side];
+        if width.is_finite() {
+            width.max(0.0)
+        } else {
+            0.0
+        }
+    }
+
+    fn side_color(&self, side: usize) -> [f32; 4] {
+        self.border_colors
+            .get(side)
+            .copied()
+            .unwrap_or(self.geometry.stroke)
+    }
+
+    /// Whether every side has the same width and colour, which one stroke
+    /// round the shape draws.
+    #[must_use]
+    pub fn is_uniform_border(&self) -> bool {
+        (1..4).all(|side| {
+            (self.side_width(side) - self.side_width(0)).abs() <= f32::EPSILON
+                && self
+                    .side_color(side)
+                    .iter()
+                    .zip(self.side_color(0))
+                    .all(|(a, b)| (a - b).abs() <= f32::EPSILON)
+        })
+    }
+
+    /// The geometry drawn for a shape laid out at `size`, and the size it is
+    /// drawn at.
+    ///
+    /// Without a CSS border this is the stored geometry at `size`. With a
+    /// uniform one, the drawing is inset by half the border on every side,
+    /// so its centred stroke covers exactly the band inside the edge that a
+    /// CSS border does, and the overlay-unit lengths become the fractions the
+    /// renderer measures in. Sides that differ are drawn by
+    /// [`Self::border_sides`] instead, and this draws no stroke.
+    #[must_use]
+    pub fn drawn(&self, size: [f32; 2]) -> (ShapeGeometry, [f32; 2]) {
+        let mut geometry = self.geometry.clone();
+        let size = [size[0].abs(), size[1].abs()];
+        let uniform = self.is_uniform_border();
+        let border = if uniform {
+            self.side_width(0).min(size[0].min(size[1]) * 0.5)
+        } else {
+            0.0
+        };
+        let drawn = [(size[0] - border).max(0.0), (size[1] - border).max(0.0)];
+        let shorter = drawn[0].min(drawn[1]);
+        if shorter <= f32::EPSILON {
+            return (geometry, drawn);
+        }
+        if !uniform {
+            geometry.stroke_width = 0.0;
+        } else if border > 0.0 {
+            geometry.stroke_width = border / shorter;
+            geometry.stroke = self.side_color(0);
+        }
+        if self.border_radius >= 0.0 {
+            // A CSS radius is of the outer edge; the drawing's edge runs
+            // through the middle of the border, half a border further in.
+            // Clamped to a pill, as CSS clamps a radius larger than the box.
+            let radius = (self.border_radius - border * 0.5)
+                .max(0.0)
+                .min(shorter * 0.5);
+            geometry.corner_radius = radius / shorter;
+        }
+        (geometry, drawn)
+    }
+
+    /// A border whose sides differ, as one strip per drawn side inside the
+    /// edge, top and bottom running the full width as CSS's do. Empty when
+    /// one stroke draws it.
+    #[must_use]
+    pub fn border_sides(&self, size: [f32; 2]) -> Vec<BorderSide> {
+        if self.is_uniform_border() {
+            return Vec::new();
+        }
+        let [width, height] = [size[0].abs(), size[1].abs()];
+        let [top, right, bottom, left] = [0, 1, 2, 3].map(|side| self.side_width(side));
+        let middle = (height - top - bottom).max(0.0);
+        let strips = [
+            ([0.0, (height - top) * 0.5], [width, top]),
+            (
+                [(width - right) * 0.5, (bottom - top) * 0.5],
+                [right, middle],
+            ),
+            ([0.0, (bottom - height) * 0.5], [width, bottom]),
+            ([(left - width) * 0.5, (bottom - top) * 0.5], [left, middle]),
+        ];
+        strips
+            .into_iter()
+            .enumerate()
+            .filter(|(_, (_, size))| size[0] > 0.0 && size[1] > 0.0)
+            .map(|(side, (offset, size))| BorderSide {
+                offset,
+                size,
+                color: self.side_color(side),
+            })
+            .filter(|side| side.color[3] > 0.0)
+            .collect()
+    }
+
+    /// The corner radius of the outer edge at `size`, in overlay units.
+    #[must_use]
+    pub fn outer_radius(&self, size: [f32; 2]) -> f32 {
+        let shorter = size[0].abs().min(size[1].abs());
+        if self.border_radius >= 0.0 {
+            self.border_radius.min(shorter * 0.5)
+        } else {
+            self.geometry.corner_radius.max(0.0) * shorter
+        }
+    }
 }
 
 /// A shadow cast by an overlay shape, in overlay units.
@@ -279,4 +482,64 @@ impl sindri_core::SceneComponent for UiShapeComponent {
 
 impl sindri_core::SceneComponent for ShapeComponent {
     const TYPE_NAME: &'static str = "sindri.shape";
+}
+
+#[cfg(test)]
+// The sizes compared exactly here are written as given, not computed.
+#[allow(clippy::float_cmp)]
+mod tests {
+    use super::UiShapeComponent;
+
+    fn shape(payload: serde_json::Value) -> UiShapeComponent {
+        serde_json::from_value(payload).expect("a shape")
+    }
+
+    #[test]
+    fn a_css_border_keeps_its_width_however_large_the_shape_is_laid_out() {
+        let shape = shape(
+            serde_json::json!({ "border": [0.005, 0.005, 0.005, 0.005], "border_radius": 0.02 }),
+        );
+        for size in [[0.2_f32, 0.1], [1.6, 0.9]] {
+            let (geometry, drawn) = shape.drawn(size);
+            let shorter = drawn[0].min(drawn[1]);
+            // Inset by half the border, so the centred stroke covers the band
+            // inside the edge, the same width in overlay units at any size.
+            assert!((drawn[0] - (size[0] - 0.005)).abs() < 1e-6);
+            assert!((geometry.stroke_width * shorter - 0.005).abs() < 1e-6);
+            assert!((geometry.corner_radius * shorter - 0.0175).abs() < 1e-6);
+        }
+    }
+
+    #[test]
+    fn a_radius_larger_than_the_box_makes_a_pill() {
+        let shape = shape(serde_json::json!({ "border_radius": 9.0 }));
+        let (geometry, _) = shape.drawn([0.4, 0.1]);
+        assert!((geometry.corner_radius - 0.5).abs() < 1e-6);
+        assert!((shape.outer_radius([0.4, 0.1]) - 0.05).abs() < 1e-6);
+    }
+
+    #[test]
+    fn without_a_css_border_the_fractions_are_drawn_as_stored() {
+        let shape = shape(serde_json::json!({ "stroke_width": 0.1, "corner_radius": 0.2 }));
+        assert!(!shape.is_css_box());
+        let (geometry, drawn) = shape.drawn([0.4, 0.2]);
+        assert_eq!(drawn, [0.4, 0.2]);
+        assert!((geometry.stroke_width - 0.1).abs() < f32::EPSILON);
+        assert!((geometry.corner_radius - 0.2).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn a_border_on_one_side_is_drawn_as_that_side_alone() {
+        let shape = shape(serde_json::json!({
+            "border": [0.0, 0.0, 0.01, 0.0],
+            "border_colors": [[1.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0]]
+        }));
+        let (geometry, drawn) = shape.drawn([1.0, 0.5]);
+        assert_eq!(drawn, [1.0, 0.5]);
+        assert!(geometry.stroke_width.abs() < f32::EPSILON);
+        let sides = shape.border_sides([1.0, 0.5]);
+        assert_eq!(sides.len(), 1);
+        assert_eq!(sides[0].size, [1.0, 0.01]);
+        assert!((sides[0].offset[1] + 0.245).abs() < 1e-6);
+    }
 }

@@ -9,6 +9,8 @@ const COPY_ROW_ALIGNMENT: u32 = 256;
 pub struct OffscreenTarget {
     texture: wgpu::Texture,
     view: wgpu::TextureView,
+    /// The same texture without the sRGB encode, the interface's view.
+    overlay: wgpu::TextureView,
     width: u32,
     height: u32,
     padded_bytes_per_row: u32,
@@ -37,12 +39,17 @@ impl OffscreenTarget {
             dimension: wgpu::TextureDimension::D2,
             format: Self::FORMAT,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[Self::FORMAT],
+            view_formats: &[Self::FORMAT, crate::overlay_view_format(Self::FORMAT)],
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let overlay = texture.create_view(&wgpu::TextureViewDescriptor {
+            format: Some(crate::overlay_view_format(Self::FORMAT)),
+            ..wgpu::TextureViewDescriptor::default()
+        });
         Ok(Self {
             texture,
             view,
+            overlay,
             width,
             height,
             padded_bytes_per_row,
@@ -94,6 +101,12 @@ impl OffscreenTarget {
 
     pub const fn view(&self) -> &wgpu::TextureView {
         &self.view
+    }
+
+    /// The view the interface is composited onto, in sRGB as a browser
+    /// composites a page: [`crate::FrameTarget::overlay`].
+    pub const fn overlay_view(&self) -> &wgpu::TextureView {
+        &self.overlay
     }
 
     pub const fn width(&self) -> u32 {

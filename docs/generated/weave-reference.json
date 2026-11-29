@@ -236,6 +236,19 @@
       "writes": "`sindri.ui.grid` `columns` or `rows`"
     },
     {
+      "example": "64px",
+      "group": "Grid layout",
+      "inherited": false,
+      "names": [
+        "grid-auto-columns",
+        "grid-auto-rows"
+      ],
+      "shorthand": false,
+      "summary": "The size of the columns or rows a grid adds for children past its explicit tracks.",
+      "values": "tracks, as `grid-template-columns` takes them, repeated in turn",
+      "writes": "`sindri.ui.grid` `auto_columns` or `auto_rows`"
+    },
+    {
       "example": "8px",
       "group": "Grid layout",
       "inherited": false,
@@ -287,6 +300,18 @@
       "writes": "`sindri.ui.text` `color`"
     },
     {
+      "example": "\"Body\", serif",
+      "group": "Text",
+      "inherited": true,
+      "names": [
+        "font-family"
+      ],
+      "shorthand": false,
+      "summary": "Which font the text is drawn in.",
+      "values": "a list of family names, quoted or not, the first one an `@font-face` in the stylesheet declares being used",
+      "writes": "`sindri.ui.text` `font`: the `src` of that family's face nearest the element's `font-weight` and `font-style`, resolved beside the stylesheet that declared it"
+    },
+    {
       "example": "24px",
       "group": "Text",
       "inherited": true,
@@ -297,7 +322,7 @@
       ],
       "shorthand": false,
       "summary": "The glyphs' size, the distance between baselines, and extra space after every glyph.",
-      "values": "a length",
+      "values": "a length; `line-height` also takes `normal`, the font's own, which is what text nothing sets one for is given, as in CSS, or a plain number, a multiple of the font size",
       "writes": "`sindri.ui.text` `font_size`, `line_height` or `letter_spacing`"
     },
     {
@@ -309,7 +334,7 @@
       ],
       "shorthand": false,
       "summary": "The font's own bold face, or its regular one.",
-      "values": "`normal`, `400`, `bold` or `700`",
+      "values": "`normal`, `bold`, or a number from 1 to 1000, 600 and over being bold",
       "writes": "`sindri.ui.text` `bold`"
     },
     {
@@ -369,33 +394,84 @@
       ],
       "shorthand": false,
       "summary": "The element's fill.",
-      "values": "a color",
-      "writes": "`sindri.ui.shape` `fill`"
+      "values": "a color, or a `linear-gradient()` (an angle or `to` a side, then two or three stops) or `radial-gradient()` (`circle` or `ellipse` from the middle to the farthest corner, then two or three stops); a stop is a color and an optional percentage",
+      "writes": "`sindri.ui.shape` `fill`, and `gradient` for a gradient"
+    },
+    {
+      "example": "2px solid #4a3a28",
+      "group": "Shape",
+      "inherited": false,
+      "names": [
+        "border",
+        "border-top",
+        "border-right",
+        "border-bottom",
+        "border-left"
+      ],
+      "shorthand": true,
+      "summary": "A border on every side, or on one. It is drawn inside the element's edge and takes room there, so children start inside it, as in CSS.",
+      "values": "a width, a style and a color, each at most once, in any order; one left out is reset to `medium`, `none` or `currentcolor`, as in CSS",
+      "writes": "the per-side width, style and color longhands below"
+    },
+    {
+      "example": "2px",
+      "group": "Shape",
+      "inherited": false,
+      "names": [
+        "border-width",
+        "border-top-width",
+        "border-right-width",
+        "border-bottom-width",
+        "border-left-width"
+      ],
+      "shorthand": true,
+      "summary": "How wide the border is on each side.",
+      "values": "a length, or `thin`, `medium` or `thick`; `border-width` takes one to four, as in CSS",
+      "writes": "`sindri.ui.shape` `border` and `sindri.ui.box` `border`, per side, in overlay units that stay that wide however a layout sizes the element"
     },
     {
       "example": "#ffffff",
       "group": "Shape",
       "inherited": false,
       "names": [
-        "border-color"
+        "border-color",
+        "border-top-color",
+        "border-right-color",
+        "border-bottom-color",
+        "border-left-color"
       ],
-      "shorthand": false,
-      "summary": "The color of the element's outline.",
-      "values": "a color",
-      "writes": "`sindri.ui.shape` `stroke`"
+      "shorthand": true,
+      "summary": "The border's color on each side.",
+      "values": "a color, or `currentcolor`; `border-color` takes one to four, as in CSS",
+      "writes": "`sindri.ui.shape` `border_colors`, per side"
+    },
+    {
+      "example": "solid",
+      "group": "Shape",
+      "inherited": false,
+      "names": [
+        "border-style",
+        "border-top-style",
+        "border-right-style",
+        "border-bottom-style",
+        "border-left-style"
+      ],
+      "shorthand": true,
+      "summary": "Whether a side has a border. A width with no style anywhere is drawn solid.",
+      "values": "`none` or `hidden`, which take the side's width away, or any other CSS border style, drawn solid; `border-style` takes one to four, as in CSS",
+      "writes": "the side's width: none for `none` and `hidden`, `medium` if no width is set"
     },
     {
       "example": "4px",
       "group": "Shape",
       "inherited": false,
       "names": [
-        "border-width",
         "border-radius"
       ],
       "shorthand": false,
-      "summary": "The outline's thickness, and how round the corners are.",
+      "summary": "How round the corners are.",
       "values": "a length in `px`, `vw` or `vh`, a percentage, or a plain number as a fraction of the element's shorter side",
-      "writes": "`sindri.ui.shape` `stroke_width` or `corner_radius`"
+      "writes": "`sindri.ui.shape` `border_radius` for a length, which stays that round however a layout sizes the element; `corner_radius` for a fraction"
     },
     {
       "example": "0 4px 8px #00000080",

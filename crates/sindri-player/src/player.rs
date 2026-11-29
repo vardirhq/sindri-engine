@@ -11,8 +11,6 @@ use std::time::Duration;
 
 use sindri_core::{AssetId, EngineState, LoadedScenes, World, sheet_id_for};
 use sindri_desktop::{AppContext, DesktopApp, Flow};
-#[cfg(target_arch = "wasm32")]
-use sindri_platform::BrowserAudioBackend;
 use sindri_platform::{AudioBackend, AudioClip, EngineHost, InputEvent};
 use sindri_render::{
     Bloom, DepthTarget, FrameRenderers, FrameTarget, GlyphRenderer, Lighting, ShapeRenderer,
@@ -20,7 +18,7 @@ use sindri_render::{
     encode_lit_frame, encode_prepared_frame,
 };
 use sindri_scene::{
-    CameraView, SceneExtractor, SceneRuntime, TextureBindings, TileSetBindings, measure_ui_text,
+    CameraView, SceneExtractor, SceneRuntime, TextureBindings, TileSetBindings, measure_ui_text_on,
 };
 use weave::Viewport as WeaveViewport;
 
@@ -28,14 +26,9 @@ use weave::Viewport as WeaveViewport;
 use crate::browser::BrowserProjectLoader;
 use crate::budget::FrameBudget;
 use crate::error::PlayerError;
+use crate::platform::{Audio, audio_backend, save_backend};
 use sindri_runtime::ProjectAssets;
 use sindri_runtime::{Session, scene_extractor};
-
-/// The sound device a platform plays through.
-#[cfg(target_arch = "wasm32")]
-type Audio = BrowserAudioBackend;
-#[cfg(not(target_arch = "wasm32"))]
-type Audio = sindri_platform::MaybeAudio<sindri_platform::NativeAudioBackend>;
 
 /// Where the project being played is coming from.
 enum Source {
@@ -426,24 +419,31 @@ impl DesktopApp for Player {
                 .cubes
                 .configure(context.device(), self.scene.world_settings(&world)?);
             // Measured as styled, since a stylesheet sets the font size.
-            let prepared = measure_ui_text(&world, self.scene.components(), &mut self.text)
-                .map_err(PlayerError::from)
-                .and_then(|sizes| {
-                    let prepared = self.scene.extract_animated(
-                        &world,
-                        Viewport::new(context.width(), context.height()),
-                        CameraView::default(),
-                        &self.bindings,
-                        SceneRuntime::default()
-                            .with_animations(engine.game().animations())
-                            .with_effects(engine.game().effects())
-                            .with_tile_sets(&self.tile_sets)
-                            .with_text_sizes(&sizes)
-                            .with_seconds(self.seconds),
-                    )?;
-                    engine.game_mut().record_drawn(&world, viewport, sizes)?;
-                    Ok(prepared)
-                });
+            #[allow(clippy::cast_precision_loss)]
+            let pixels_high = context.height() as f32;
+            let prepared = measure_ui_text_on(
+                &world,
+                self.scene.components(),
+                &mut self.text,
+                Some(pixels_high),
+            )
+            .map_err(PlayerError::from)
+            .and_then(|sizes| {
+                let prepared = self.scene.extract_animated(
+                    &world,
+                    Viewport::new(context.width(), context.height()),
+                    CameraView::default(),
+                    &self.bindings,
+                    SceneRuntime::default()
+                        .with_animations(engine.game().animations())
+                        .with_effects(engine.game().effects())
+                        .with_tile_sets(&self.tile_sets)
+                        .with_text_sizes(&sizes)
+                        .with_seconds(self.seconds),
+                )?;
+                engine.game_mut().record_drawn(&world, viewport, sizes)?;
+                Ok(prepared)
+            });
             if let Some(undo) = undo {
                 undo.undo(&mut world);
             }
@@ -468,6 +468,7 @@ impl DesktopApp for Player {
         let target = FrameTarget {
             color: view,
             depth: &self.depth,
+            overlay: context.overlay_view(),
         };
         if post_process.is_active() {
             encode_lit_frame(
@@ -556,43 +557,5 @@ impl Source {
                 None
             }
         }
-    }
-}
-
-#[cfg(target_arch = "wasm32")]
-#[allow(clippy::unnecessary_wraps)]
-fn audio_backend() -> Result<Audio, PlayerError> {
-    Ok(BrowserAudioBackend::new())
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-#[allow(clippy::unnecessary_wraps)]
-fn audio_backend() -> Result<Audio, PlayerError> {
-    Ok(sindri_platform::MaybeAudio::open_or_silent(
-        sindri_platform::NativeAudioBackend::new,
-    ))
-}
-
-/// Where a project's save is kept: the page's storage in a browser, a file
-/// beside where the player was run natively. Named by the project's entry
-/// scene, because every game on one site shares one origin's storage, and a
-/// save keyed by anything less is a save another game overwrites.
-fn save_backend(entry_scene: &str) -> Box<dyn sindri_platform::SaveBackend> {
-    let stem = entry_scene
-        .rsplit('/')
-        .next()
-        .unwrap_or(entry_scene)
-        .trim_end_matches(".scene");
-    #[cfg(target_arch = "wasm32")]
-    {
-        Box::new(sindri_platform::BrowserSaves::under(&format!(
-            "sindri.{stem}.save"
-        )))
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        Box::new(sindri_platform::FileSaves::at(std::path::Path::new(
-            &format!("{stem}-save.json"),
-        )))
     }
 }

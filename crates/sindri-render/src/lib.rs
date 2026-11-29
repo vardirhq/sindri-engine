@@ -40,7 +40,7 @@ pub use bloom::{
 pub use camera::{
     OrthographicCamera, PerspectiveCamera, look_at, orthographic_projection, perspective_projection,
 };
-pub use color::{COLOR_TARGET_FORMAT, ColorSpaceError, require_srgb_target};
+pub use color::{COLOR_TARGET_FORMAT, ColorSpaceError, overlay_view_format, require_srgb_target};
 pub use cube::CubeRenderer;
 pub use depth::DepthTarget;
 pub use encode::{
@@ -75,7 +75,8 @@ pub use offscreen::{OffscreenError, OffscreenReadback, OffscreenTarget};
 pub use retained_mesh::{MeshGeometryError, RenderMesh};
 pub use shadow::{ShadowSettings, light_view_projection, spotlight_view_projection};
 pub use shape::{
-    MAX_POLYGON_POINTS, Shape, ShapeBlend, ShapeDrawError, ShapeInstance, ShapeRenderer,
+    MAX_GRADIENT_STOPS, MAX_POLYGON_POINTS, Shape, ShapeBlend, ShapeDrawError, ShapeGradient,
+    ShapeInstance, ShapeRenderer,
 };
 pub use sprite::{SpriteBlendMode, SpriteRenderer};
 pub use sprite_batch::{

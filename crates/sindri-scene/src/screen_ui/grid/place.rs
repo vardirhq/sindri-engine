@@ -32,6 +32,15 @@ struct Plan {
     cells: Vec<Cell>,
 }
 
+/// The `index`th implicit track: the auto tracks in turn, or `auto`.
+fn implicit(auto: &[UiTrack], index: usize) -> UiTrack {
+    if auto.is_empty() {
+        UiTrack::Auto
+    } else {
+        auto[index % auto.len()]
+    }
+}
+
 fn plan(grid: &UiGridComponent, children: &[UiLayoutChild]) -> Plan {
     let mut columns = if grid.columns.is_empty() {
         vec![UiTrack::Fraction(1.0)]
@@ -48,8 +57,9 @@ fn plan(grid: &UiGridComponent, children: &[UiLayoutChild]) -> Plan {
         })
         .max()
         .unwrap_or(0);
+    let explicit = columns.len();
     while columns.len() < widest {
-        columns.push(UiTrack::Auto);
+        columns.push(implicit(&grid.auto_columns, columns.len() - explicit));
     }
     let across = columns.len();
 
@@ -119,8 +129,9 @@ fn plan(grid: &UiGridComponent, children: &[UiLayoutChild]) -> Plan {
         .map(|cell| cell.row + cell.rows)
         .max()
         .unwrap_or(0);
+    let explicit = rows.len();
     while rows.len() < deepest {
-        rows.push(UiTrack::Auto);
+        rows.push(implicit(&grid.auto_rows, rows.len() - explicit));
     }
     Plan {
         columns,
@@ -340,7 +351,7 @@ fn align_in(
     axis: usize,
 ) -> (f32, f32) {
     let room = (cell - before - after).max(0.0);
-    let size = if align == UiAlign::Stretch {
+    let size = if align == UiAlign::Stretch && child.item.stretches(axis) {
         child.item.clamp(axis, room)
     } else {
         child.item.clamp(axis, child.size[axis].abs())

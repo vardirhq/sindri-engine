@@ -19,6 +19,49 @@ use thiserror::Error;
 /// so [`crate::require_srgb_target`] checks the negotiated one instead.
 pub const COLOR_TARGET_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
+/// WGSL that lets one shader draw onto either view of a color target.
+///
+/// A screen's interface is composited as a browser composites a page: in
+/// sRGB, so a translucent panel, a soft shadow and a glyph's antialiased edge
+/// mix with what is behind them the way they do in the design they were
+/// copied from. A host that wants that hands the frame a second view of its
+/// target in the format without the sRGB suffix ([`overlay_view_format`]),
+/// and the overlay's pipelines draw onto it with `SINDRI_ENCODED` set: the
+/// shader encodes its linear result itself, and the hardware blends the
+/// encoded values. The world is still lit and blended in linear.
+pub(crate) const ENCODE_WGSL: &str = "
+override SINDRI_ENCODED: bool = false;
+
+/// The shader's linear result, encoded to sRGB when this pipeline draws onto
+/// an encoded view; as it is otherwise.
+fn sindri_encode(rgb: vec3<f32>) -> vec3<f32> {
+    if !SINDRI_ENCODED {
+        return rgb;
+    }
+    let c = max(rgb, vec3<f32>(0.0));
+    let low = c * 12.92;
+    let high = 1.055 * pow(c, vec3<f32>(1.0 / 2.4)) - vec3<f32>(0.055);
+    return select(high, low, c <= vec3<f32>(0.0031308));
+}
+";
+
+/// The pipeline constants that make a pipeline draw onto the encoded view.
+pub(crate) fn encode_constants(encoded: bool) -> &'static [(&'static str, f64)] {
+    if encoded {
+        &[("SINDRI_ENCODED", 1.0)]
+    } else {
+        &[]
+    }
+}
+
+/// The format of the view the interface is composited onto: the target's
+/// own, without the sRGB encode, so blending happens on encoded values as a
+/// browser's does. A host creates its target with this in its view formats.
+#[must_use]
+pub fn overlay_view_format(target: wgpu::TextureFormat) -> wgpu::TextureFormat {
+    target.remove_srgb_suffix()
+}
+
 /// Rejects a color target that would skip the sRGB encode.
 ///
 /// Hosts that negotiate their format with a surface call this rather than

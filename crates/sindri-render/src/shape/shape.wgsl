@@ -229,6 +229,65 @@ fn outline_pattern(t: f32, turn_width: f32, pattern: vec4<f32>) -> f32 {
     return alive;
 }
 
+/// sRGB-encoded to linear, per channel.
+fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
+    let low = c / 12.92;
+    let high = pow((c + vec3<f32>(0.055)) / 1.055, vec3<f32>(2.4));
+    return select(high, low, c <= vec3<f32>(0.04045));
+}
+
+/// A CSS gradient's colour at shape-space `p`, in linear space with straight
+/// alpha. `aspect` is the shape's size over its shorter side, so the
+/// gradient is measured on the shape as drawn rather than on its unit quad.
+///
+/// The stops are interpolated premultiplied and in sRGB, which is what a
+/// browser does, so a fade to transparent does not darken and a mid-tone
+/// lands where CSS puts it.
+fn gradient_fill(in: VertexOutput, p: vec2<f32>, aspect: vec2<f32>) -> vec4<f32> {
+    let kind = i32(in.flags.y + 0.5);
+    let count = i32(in.flags.w + 0.5);
+    // CSS space: y down, measured in the shape's own proportions.
+    let q = vec2<f32>(p.x, -p.y) * aspect;
+    let half_size = aspect * 0.5;
+    var t: f32;
+    if kind == 1 {
+        let angle = in.flags.z;
+        let direction = vec2<f32>(sin(angle), -cos(angle));
+        let line = abs(aspect.x * sin(angle)) + abs(aspect.y * cos(angle));
+        t = dot(q, direction) / max(line, 1.0e-6) + 0.5;
+    } else if kind == 2 {
+        t = length(q / max(half_size * sqrt(2.0), vec2<f32>(1.0e-6)));
+    } else {
+        t = length(q) / max(length(half_size), 1.0e-6);
+    }
+    var colors = array<vec4<f32>, 3>(in.points_1, in.points_2, in.points_3);
+    let positions = vec3<f32>(in.points_0.y, in.points_0.z, in.points_0.w);
+    var lower = 0;
+    for (var i = 1; i < count; i = i + 1) {
+        if t >= positions[i] {
+            lower = i;
+        }
+    }
+    let upper = min(lower + 1, count - 1);
+    var share = 0.0;
+    if upper != lower {
+        let span = max(positions[upper] - positions[lower], 1.0e-6);
+        share = clamp((t - positions[lower]) / span, 0.0, 1.0);
+    }
+    if t <= positions[0] {
+        share = 0.0;
+        lower = 0;
+    }
+    let a = colors[lower];
+    let b = colors[upper];
+    let mixed = mix(vec4<f32>(a.rgb * a.a, a.a), vec4<f32>(b.rgb * b.a, b.a), share);
+    var rgb = vec3<f32>(0.0);
+    if mixed.a > 1.0e-6 {
+        rgb = mixed.rgb / mixed.a;
+    }
+    return vec4<f32>(srgb_to_linear(rgb), mixed.a);
+}
+
 @fragment
 fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     let kind = i32(in.geometry.x + 0.5);
@@ -291,7 +350,11 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     // it is a validation error that a browser enforces and native does not, so
     // the pipeline compiled here and was rejected there, leaving every shape
     // undrawn.
-    let soft = max(fwidth(distance), 1e-6);
+    // Half a pixel either side of the edge: one pixel of ramp, which is the
+    // coverage a rasterizer gives a straight edge, so a 2px border is two
+    // pixels of ink rather than four of blur. The gradient's length rather
+    // than `fwidth`, which overstates it by up to a root two on a diagonal.
+    let soft = max(length(vec2<f32>(dpdx(distance), dpdy(distance))) * 0.5, 1e-6);
     let turn = outline_turn(p);
     let turn_width = fwidth(turn);
 
@@ -302,10 +365,14 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
         edge_soft = max(soft, in.points_0.x);
     }
 
+    var fill = in.fill;
+    if kind != KIND_POLYGON && in.flags.y > 0.5 {
+        fill = gradient_fill(in, p, rect_aspect);
+    }
     var color = vec4<f32>(0.0, 0.0, 0.0, 0.0);
     if closed {
         let inside = 1.0 - smoothstep(-edge_soft, edge_soft, distance);
-        color = vec4<f32>(in.fill.rgb, in.fill.a * inside);
+        color = vec4<f32>(fill.rgb, fill.a * inside);
     }
 
     let width = in.geometry.z;
@@ -333,5 +400,5 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     if in.flags.x > 0.5 && sindri_lighting_2d_on() {
         rgb = rgb * sindri_light_2d(in.world.xy, vec3<f32>(0.0, 0.0, 1.0), false);
     }
-    return vec4<f32>(rgb * color.a, color.a);
+    return vec4<f32>(sindri_encode(rgb) * color.a, color.a);
 }

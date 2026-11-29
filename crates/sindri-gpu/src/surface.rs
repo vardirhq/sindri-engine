@@ -39,14 +39,15 @@ pub struct ChosenFormat {
 }
 
 impl ChosenFormat {
-    /// The view formats a surface configuration must declare, which is none at
-    /// all when the storage format is already what is drawn through.
+    /// The view formats a surface configuration must declare: the sRGB view
+    /// the world is drawn through, and the same without the encode, which the
+    /// interface is composited onto in sRGB as a browser composites a page.
+    /// Either is left out where it is the storage format itself.
     fn view_formats(self) -> Vec<wgpu::TextureFormat> {
-        if self.view == self.storage {
-            Vec::new()
-        } else {
-            vec![self.view]
-        }
+        [self.view, self.view.remove_srgb_suffix()]
+            .into_iter()
+            .filter(|format| *format != self.storage)
+            .collect()
     }
 }
 
@@ -122,10 +123,14 @@ impl SurfaceProfile {
     /// format. Hosts ask for this rather than reaching for the config, so there
     /// is one answer to "what am I drawing into" rather than one per host.
     pub fn view_format(&self) -> wgpu::TextureFormat {
+        if self.config.format.is_srgb() {
+            return self.config.format;
+        }
         self.config
             .view_formats
-            .first()
+            .iter()
             .copied()
+            .find(wgpu::TextureFormat::is_srgb)
             .unwrap_or(self.config.format)
     }
 
