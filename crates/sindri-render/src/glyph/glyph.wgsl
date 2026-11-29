@@ -42,6 +42,9 @@ struct VertexOutput {
 // side of it; `sindri_render::glyph::EDGE` is the same constant.
 const EDGE: f32 = 0.5;
 
+/// How far each glyph's edge is moved out, in screen pixels.
+const INK_SPREAD: f32 = 0.45;
+
 @vertex
 fn vs_main(input: VertexInput) -> VertexOutput {
     let model = mat4x4<f32>(input.model_0, input.model_1, input.model_2, input.model_3);
@@ -71,24 +74,37 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
     // anything. Inside the branch it is a validation error, which a browser
     // enforces and native does not -- so the pipeline compiled here and was
     // rejected there, leaving every glyph undrawn.
-    let pixel = max(fwidth(distance), 0.00001);
+    //
+    // The length of the gradient rather than `fwidth`'s sum of its parts,
+    // which overstates it by up to a root two along a diagonal stroke.
+    let pixel = max(length(vec2<f32>(dpdx(distance), dpdy(distance))), 0.00001);
 
     // A color glyph is a picture with no edge to find, so it is drawn as it is
     // and the face color only scales it.
     if (input.shape.z > 0.5) {
-        return sampled * input.face;
+        let picture = sampled * input.face;
+        return vec4<f32>(sindri_encode(picture.rgb), picture.a);
     }
-    let soften = pixel + input.shape.y;
+    // Half a pixel either side of the edge: one pixel of ramp, which is what
+    // a rasterizer's coverage gives a straight edge. A wider ramp lets a thin
+    // stroke at a small size fade into its background instead of reaching
+    // full ink, which is what made small bold text read as regular.
+    let soften = pixel * 0.5 + input.shape.y;
 
     // Two thresholds. The face begins at the glyph's own edge; the outline
     // begins a stroke's width outside it, so an outline of nothing puts the two
     // in the same place and the arithmetic below collapses to the face alone.
-    let face_edge = EDGE;
-    let outline_edge = EDGE - input.shape.x;
+    // Moved out by a fraction of a screen pixel, which is what a browser's
+    // text rasterizer does to coverage at text sizes (Skia's contrast boost):
+    // without it the same font reads a weight lighter than in the page it
+    // was designed in.
+    let darken = pixel * INK_SPREAD;
+    let face_edge = EDGE - darken;
+    let outline_edge = EDGE - darken - input.shape.x;
     let in_face = smoothstep(face_edge - soften, face_edge + soften, distance);
     let in_ink = smoothstep(outline_edge - soften, outline_edge + soften, distance);
 
     let rgb = mix(input.outline.rgb, input.face.rgb, in_face);
     let alpha = in_ink * mix(input.outline.a, input.face.a, in_face);
-    return vec4<f32>(rgb, alpha);
+    return vec4<f32>(sindri_encode(rgb), alpha);
 }

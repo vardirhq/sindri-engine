@@ -46,6 +46,11 @@ pub struct TextInstance {
     /// A turn about `position`, in radians counter-clockwise. Zero for every
     /// string on the HUD, which turns with its canvas instead.
     pub(super) rotation: f32,
+    /// How tall one screen pixel is in the units this string is placed in,
+    /// and where the pixel rows start: each line's baseline is moved onto a
+    /// row boundary, as a browser places text. `None` leaves it where it
+    /// falls, as world text, which moves with a camera, wants.
+    pub(super) pixel_rows: Option<(f32, f32)>,
 }
 
 impl TextInstance {
@@ -92,6 +97,7 @@ impl TextInstance {
             fit: None,
             rich: false,
             rotation: 0.0,
+            pixel_rows: None,
         })
     }
 
@@ -176,6 +182,14 @@ impl TextInstance {
     #[must_use]
     pub const fn fitted(mut self, fit: TextFit) -> Self {
         self.fit = Some(fit);
+        self
+    }
+
+    /// Snaps each line's baseline to a boundary between screen pixel rows
+    /// `pixel` tall, counted down from `top`.
+    #[must_use]
+    pub const fn with_pixel_rows(mut self, pixel: f32, top: f32) -> Self {
+        self.pixel_rows = Some((pixel, top));
         self
     }
 

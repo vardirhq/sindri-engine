@@ -40,6 +40,9 @@ pub struct TextRenderer {
     /// ascent, descent and line gap over its em, read from the font, as a
     /// browser reads them.
     normal_lines: BTreeMap<String, f32>,
+    /// Each bound face's ascent, descent and line gap, as shares of its
+    /// size: where a browser puts a line's baseline in its line box.
+    face_metrics: BTreeMap<String, [f32; 3]>,
 }
 
 /// `line-height: normal` for a font whose metrics could not be read: the
@@ -50,10 +53,22 @@ const NORMAL_FALLBACK: f32 = 1.2;
 /// reads it: the horizontal header's ascent, descent and line gap, or the
 /// OS/2 table's typographic ones where the font asks for those.
 fn normal_line(font: &glyphon::cosmic_text::Font) -> Option<f32> {
+    let [ascent, descent, gap] = face_metrics(font)?;
+    let line = ascent + descent + gap;
+    (line.is_finite() && line > 0.0).then_some(line)
+}
+
+/// A face's ascent, descent and line gap as shares of its size.
+fn face_metrics(font: &glyphon::cosmic_text::Font) -> Option<[f32; 3]> {
     let metrics = font.as_swash().metrics(&[]);
     let em = f32::from(metrics.units_per_em);
-    let line = metrics.ascent + metrics.descent + metrics.leading;
-    (em > 0.0 && line.is_finite() && line > 0.0).then(|| line / em)
+    (em > 0.0).then(|| {
+        [
+            metrics.ascent / em,
+            metrics.descent / em,
+            metrics.leading / em,
+        ]
+    })
 }
 
 /// The face a font file holds: its family, and the weight and slant it was
@@ -85,6 +100,7 @@ impl TextRenderer {
             atlas: GlyphAtlas::new(),
             fonts: BTreeMap::new(),
             normal_lines: BTreeMap::new(),
+            face_metrics: BTreeMap::new(),
         }
     }
 
@@ -106,12 +122,16 @@ impl TextRenderer {
                 (face.weight, face.style)
             });
         let reference = reference.into();
-        if let Some(normal) = ids
+        if let Some(font) = ids
             .first()
             .and_then(|id| self.font_system.get_font(*id, weight))
-            .and_then(|font| normal_line(&font))
         {
-            self.normal_lines.insert(reference.clone(), normal);
+            if let Some(normal) = normal_line(&font) {
+                self.normal_lines.insert(reference.clone(), normal);
+            }
+            if let Some(metrics) = face_metrics(&font) {
+                self.face_metrics.insert(reference.clone(), metrics);
+            }
         }
         self.fonts
             .insert(
@@ -127,6 +147,7 @@ impl TextRenderer {
 
     pub fn unbind_font(&mut self, reference: &str) -> Option<String> {
         self.normal_lines.remove(reference);
+        self.face_metrics.remove(reference);
         self.fonts.remove(reference).map(|face| face.family)
     }
 
@@ -137,6 +158,18 @@ impl TextRenderer {
     fn leading(&self, instance: &TextInstance, size: f32) -> f32 {
         if instance.line_height > 0.0 {
             return instance.line_height / instance.font_size * size;
+        }
+        // On a screen whose pixels are known, the face's metrics are each
+        // rounded to whole pixels first, as Blink rounds them, so a line is
+        // as tall as a browser makes it.
+        if let (Some((pixel, _)), Some([ascent, descent, gap])) =
+            (instance.pixel_rows, self.face_metrics.get(instance.font()))
+            && pixel > 0.0
+        {
+            let pixels = size / pixel;
+            let line =
+                (ascent * pixels).round() + (descent * pixels).round() + (gap * pixels).round();
+            return line * pixel;
         }
         self.normal_lines
             .get(instance.font())
@@ -520,9 +553,20 @@ impl TextRenderer {
                 let left = pen_x + slot.offset[0];
                 let top = run.line_y.round() + pen_y - slot.offset[1];
                 let size = [slot.size[0] * scale, slot.size[1] * scale];
+                // The line's baseline onto a pixel row boundary, where the
+                // string asks for it: the same whole-pixel baseline a browser
+                // gives text, so a glyph's horizontals land as crisply.
+                let snap = instance.pixel_rows.map_or(0.0, |(pixel, rows_top)| {
+                    let placed = origin[1] - run.line_y.round() * scale;
+                    let baseline = self
+                        .css_baseline(instance, laid, run.line_top, origin[1], pixel)
+                        .unwrap_or(placed);
+                    let rows = ((rows_top - baseline) / pixel).round();
+                    (rows_top - rows * pixel) - placed
+                });
                 let centre = [
                     origin[0] + (left + slot.size[0] * 0.5) * scale,
-                    origin[1] - (top + slot.size[1] * 0.5) * scale,
+                    origin[1] - (top + slot.size[1] * 0.5) * scale + snap,
                 ];
                 let model = turn
                     * Mat4::from_translation(Vec3::new(centre[0], centre[1], 0.0))
@@ -536,6 +580,34 @@ impl TextRenderer {
                 quads.push(quad);
             }
         }
+    }
+
+    /// Where a browser puts a line's baseline, in the units the string is
+    /// placed in: the face's ascent, descent and line gap each rounded to
+    /// whole pixels at the drawn size, as Blink rounds them, and the glyphs
+    /// centred in the line box on that rounded height, the odd pixel below.
+    fn css_baseline(
+        &self,
+        instance: &TextInstance,
+        laid: &LaidOut,
+        line_top: f32,
+        origin_y: f32,
+        pixel: f32,
+    ) -> Option<f32> {
+        let [ascent, descent, gap] = *self.face_metrics.get(instance.font())?;
+        if pixel <= 0.0 {
+            return None;
+        }
+        // The drawn size: one raster em is `laid.scale` units per raster pixel.
+        let size = laid.scale * crate::RASTER_EM / pixel;
+        let (ascent, descent) = ((ascent * size).round(), (descent * size).round());
+        let line = if instance.line_height > 0.0 {
+            instance.line_height / instance.font_size * size
+        } else {
+            ascent + descent + (gap * size).round()
+        };
+        let above = ((line - (ascent + descent)) / 2.0).floor() + ascent;
+        Some(origin_y - line_top * laid.scale - above * pixel)
     }
 
     /// How many distinct glyphs are baked into the atlas.

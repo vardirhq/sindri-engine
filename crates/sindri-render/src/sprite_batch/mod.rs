@@ -88,6 +88,8 @@ pub struct SpriteBatchRenderer {
     flat_normal: Option<Texture2D>,
     blend_mode: SpriteBlendMode,
     stats: SpriteBatchStats,
+    /// Whether the next draws go onto the target's encoded view.
+    encoded: bool,
 }
 
 impl SpriteBatchRenderer {
@@ -98,6 +100,12 @@ impl SpriteBatchRenderer {
 
     pub fn set_clip(&mut self, clip: Option<[u32; 4]>) {
         self.clip = clip;
+    }
+
+    /// Whether the next draws go onto the target's encoded view, composited
+    /// in sRGB as a browser composites a page.
+    pub fn set_encoded(&mut self, encoded: bool) {
+        self.encoded = encoded;
     }
 
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
@@ -124,6 +132,7 @@ impl SpriteBatchRenderer {
         );
 
         Self {
+            encoded: false,
             built_in,
             shaded: HashMap::new(),
             layout,
@@ -329,7 +338,7 @@ impl SpriteBatchRenderer {
         let pipelines = shader
             .and_then(|shader| self.shaded.get(shader.name()))
             .map_or(&self.built_in, |(_, pipelines)| pipelines);
-        pass.set_pipeline(pipelines.for_depth(depth));
+        pass.set_pipeline(pipelines.for_draw(depth, self.encoded));
         pass.set_bind_group(
             0,
             batch

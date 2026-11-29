@@ -350,7 +350,11 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     // it is a validation error that a browser enforces and native does not, so
     // the pipeline compiled here and was rejected there, leaving every shape
     // undrawn.
-    let soft = max(fwidth(distance), 1e-6);
+    // Half a pixel either side of the edge: one pixel of ramp, which is the
+    // coverage a rasterizer gives a straight edge, so a 2px border is two
+    // pixels of ink rather than four of blur. The gradient's length rather
+    // than `fwidth`, which overstates it by up to a root two on a diagonal.
+    let soft = max(length(vec2<f32>(dpdx(distance), dpdy(distance))) * 0.5, 1e-6);
     let turn = outline_turn(p);
     let turn_width = fwidth(turn);
 
@@ -396,5 +400,5 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     if in.flags.x > 0.5 && sindri_lighting_2d_on() {
         rgb = rgb * sindri_light_2d(in.world.xy, vec3<f32>(0.0, 0.0, 1.0), false);
     }
-    return vec4<f32>(rgb * color.a, color.a);
+    return vec4<f32>(sindri_encode(rgb) * color.a, color.a);
 }

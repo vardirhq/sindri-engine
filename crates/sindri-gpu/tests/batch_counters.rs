@@ -139,6 +139,7 @@ fn physical_counts_survive_submission_reuse_and_ignore_empty_batches() {
             FrameTarget {
                 color: target.view(),
                 depth: &depth,
+                overlay: None,
             },
             &atlas,
         );

@@ -149,7 +149,7 @@ pub use screen_ui::{
     UiCaret, UiDirection, UiDropdownComponent, UiGridComponent, UiHierarchy, UiInput, UiLayoutBox,
     UiLayoutChild, UiLayoutComponent, UiOptionComponent, UiPlaced, UiScrollComponent, UiSides,
     UiSliderComponent, UiSliderOrientation, UiTextInputComponent, UiTextSizes, UiToggleComponent,
-    UiTrack, dropdown_options, measure_ui_text,
+    UiTrack, dropdown_options, measure_ui_text, measure_ui_text_on,
 };
 pub use sequence::{
     Axis, Cue, CueFired, CueSound, EASINGS, Key, Property, Sequence, SequenceComponent,

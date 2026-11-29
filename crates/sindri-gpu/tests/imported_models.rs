@@ -139,6 +139,7 @@ fn imported_models_render_hierarchy_colors_depth_and_reuse_uploads() {
                 FrameTarget {
                     color: target.view(),
                     depth: &depth,
+                    overlay: None,
                 },
                 &asset,
                 (world, camera),
@@ -234,6 +235,7 @@ fn imported_vertex_normals_face_the_directional_light() {
                 FrameTarget {
                     color: target.view(),
                     depth: &depth,
+                    overlay: None,
                 },
                 &asset,
                 (

@@ -86,6 +86,8 @@ impl SceneExtractor {
                 // exactly must not wrap on the shaper's rounding.
                 text.bounds[0] = (size.x.abs() - inset[1] - inset[3]).max(0.0) + WRAP_SLACK;
             }
+            #[allow(clippy::cast_precision_loss)]
+            let pixels_high = (viewport.height as f32).max(1.0);
             layers.push(
                 text.layer,
                 hierarchy.clip_pixels_through(
@@ -95,7 +97,10 @@ impl SceneExtractor {
                     overlay.view_projection,
                     [viewport.width, viewport.height],
                 ),
-                text.instance(position.to_array())?,
+                text.instance(position.to_array())?.with_pixel_rows(
+                    2.0 * extent.half_extent.y / pixels_high,
+                    extent.center.y + extent.half_extent.y,
+                ),
             );
         }
 

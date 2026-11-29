@@ -271,6 +271,7 @@ async fn run(path: &Path) -> Result<(), Box<dyn Error>> {
         FrameTarget {
             color: &scene,
             depth: &depth,
+            overlay: None,
         },
         &prepared,
     )?;

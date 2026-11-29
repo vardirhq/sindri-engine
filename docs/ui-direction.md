@@ -103,8 +103,16 @@ Each step is its own pull request. A step is checked here when it has landed.
    - [x] `grid-auto-rows` and `grid-auto-columns`.
    - [ ] Grid's `minmax()`, named lines and areas, `auto-fill`, dense
      packing, and spanning items sizing the tracks they cross.
+   - [x] The interface composited in sRGB, as a browser composites a page:
+     each host hands the frame its target without the encode
+     (`FrameTarget::overlay`), and translucent panels, shadows and glyph
+     edges blend as they do in the design they were copied from. Box edges
+     on whole pixels, text baselines placed and snapped as Blink places
+     them, line heights from whole-pixel font metrics, and shapes and
+     glyphs antialiased over one pixel rather than two. The mobile host
+     still composites in linear.
    - [ ] `overflow: hidden` clipping to a rounded box, `opacity` and
-     `filter`, and compositing translucent UI in sRGB as browsers do.
+     `filter`.
    - [x] `calc()`, `:not()`, `:is()`, `:where()`, `:root`, `:first-child`,
      `:nth-child()` and the other structural pseudo-classes, and the `+` and
      `~` sibling combinators.

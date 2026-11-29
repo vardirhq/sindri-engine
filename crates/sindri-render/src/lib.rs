@@ -40,7 +40,7 @@ pub use bloom::{
 pub use camera::{
     OrthographicCamera, PerspectiveCamera, look_at, orthographic_projection, perspective_projection,
 };
-pub use color::{COLOR_TARGET_FORMAT, ColorSpaceError, require_srgb_target};
+pub use color::{COLOR_TARGET_FORMAT, ColorSpaceError, overlay_view_format, require_srgb_target};
 pub use cube::CubeRenderer;
 pub use depth::DepthTarget;
 pub use encode::{

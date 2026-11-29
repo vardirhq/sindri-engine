@@ -80,7 +80,7 @@ fn sindri_masked(world: vec3<f32>) -> f32 {
 fn sindri_fragment(input: SindriVertexOutput) -> @location(0) vec4<f32> {
     let color = sprite_shader(sindri_shader_input(input));
     let alpha = color.a * sindri_masked(input.world_position);
-    return vec4<f32>(sindri_lit(input, color.rgb) * input.shade, alpha);
+    return vec4<f32>(sindri_encode(sindri_lit(input, color.rgb) * input.shade), alpha);
 }
 
 // Opaque geometry, which writes depth.

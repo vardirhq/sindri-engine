@@ -19,7 +19,7 @@ use sindri_platform::{InputEvent, InputState, Key, MouseButton};
 use sindri_render::TextRenderer;
 use sindri_runtime::ProjectRun;
 use sindri_runtime::project::{assets_root, files_under};
-use sindri_scene::{SceneExtractor, TileSetBindings, measure_ui_text};
+use sindri_scene::{SceneExtractor, TileSetBindings, measure_ui_text_on};
 
 use sindri_runtime::Session;
 
@@ -113,12 +113,25 @@ impl ProjectPlayer {
         self.seconds += STEP;
         let view = self.viewport();
         let undo = self.session.style(&mut self.world, view)?;
-        let sizes = measure_ui_text(&self.world, self.scene.components(), &mut self.text)?;
+        let sizes = self.measure_text()?;
         self.session.record_drawn(&self.world, view, sizes)?;
         if let Some(undo) = undo {
             undo.undo(&mut self.world);
         }
         Ok(report)
+    }
+
+    /// Every content-sized text measured as it is drawn on this screen:
+    /// browser line heights, in whole pixels of it.
+    pub(crate) fn measure_text(
+        &mut self,
+    ) -> Result<sindri_scene::UiTextSizes, sindri_core::ComponentRegistryError> {
+        measure_ui_text_on(
+            &self.world,
+            self.scene.components(),
+            &mut self.text,
+            Some(self.size[1]),
+        )
     }
 
     /// One fixed step of gameplay and nothing drawn: what a host's update

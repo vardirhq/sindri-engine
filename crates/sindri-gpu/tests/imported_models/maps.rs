@@ -45,6 +45,7 @@ fn sample(gpu: &GpuContext, data: ModelData, direction: [f32; 3]) -> u8 {
             FrameTarget {
                 color: target.view(),
                 depth: &depth,
+                overlay: None,
             },
             &asset,
             (

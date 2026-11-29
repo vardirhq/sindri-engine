@@ -69,6 +69,7 @@ pub struct AppContext<'a> {
     pub(super) surface: &'a WindowSurface,
     pub(super) scale_factor: f64,
     pub(super) logical_size: [f64; 2],
+    pub(super) overlay: Option<&'a wgpu::TextureView>,
 }
 
 impl<'a> AppContext<'a> {
@@ -78,6 +79,13 @@ impl<'a> AppContext<'a> {
 
     pub const fn surface(&self) -> &'a WindowSurface {
         self.surface
+    }
+
+    /// The frame's texture without its sRGB encode, which the interface is
+    /// composited onto in sRGB, as a browser composites a page:
+    /// [`sindri_render::FrameTarget::overlay`].
+    pub const fn overlay_view(&self) -> Option<&'a wgpu::TextureView> {
+        self.overlay
     }
 
     pub const fn device(&self) -> &'a wgpu::Device {

@@ -497,6 +497,7 @@ fn shoot(
         FrameTarget {
             color: target.view(),
             depth,
+            overlay: None,
         },
         &frame.prepare()?,
     )?;

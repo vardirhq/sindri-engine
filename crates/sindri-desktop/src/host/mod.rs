@@ -242,6 +242,7 @@ impl<A: DesktopApp> Host<A> {
             surface: &running.surface,
             scale_factor,
             logical_size,
+            overlay: None,
         };
         running.app.resize(&context)?;
         if let Some(window) = &self.window {
@@ -315,11 +316,18 @@ impl<A: DesktopApp> Host<A> {
             format: Some(running.surface.format()),
             ..wgpu::TextureViewDescriptor::default()
         });
+        // The same texture without the encode, which the interface is
+        // composited onto in sRGB, as a browser composites a page.
+        let overlay = frame.texture.create_view(&wgpu::TextureViewDescriptor {
+            format: Some(running.surface.format().remove_srgb_suffix()),
+            ..wgpu::TextureViewDescriptor::default()
+        });
         let context = AppContext {
             gpu: &running.gpu,
             surface: &running.surface,
             scale_factor,
             logical_size,
+            overlay: Some(&overlay),
         };
         running
             .app
@@ -464,6 +472,7 @@ impl<A: DesktopApp> ApplicationHandler<Startup> for Host<A> {
                 surface: &surface,
                 scale_factor,
                 logical_size,
+                overlay: None,
             };
             match A::create(&context) {
                 Ok(app) => app,

@@ -121,6 +121,32 @@ fn shadow_instance(
     )
 }
 
+/// What a shape draws and where: as stored, or for a CSS box, its edges on
+/// whole pixels as a browser paints it and its border's geometry inside them.
+fn css_placement(
+    shape: &UiShapeComponent,
+    placed: UiPlaced,
+    transform: Transform3D,
+    extent: OverlayExtent,
+    pixels_high: f32,
+) -> (crate::ShapeGeometry, UiPlaced) {
+    if !shape.is_css_box() {
+        return (shape.geometry.clone(), placed);
+    }
+    let placed = super::ui::pixel_snapped(
+        placed,
+        placed.size_or(transform.scale_2d()),
+        extent,
+        pixels_high,
+    );
+    let (geometry, drawn) = shape.drawn(placed.size_or(transform.scale_2d()));
+    let inset = UiPlaced {
+        size: Some(Vec2::from_array(drawn)),
+        ..placed
+    };
+    (geometry, inset)
+}
+
 impl SceneExtractor {
     pub(super) fn push_shapes(
         &self,
@@ -170,16 +196,9 @@ impl SceneExtractor {
                 // the shape covers its own shadow.
                 batches.push((shape.layer, false), clip, shadow);
             }
-            let (geometry, placed) = if shape.is_css_box() {
-                let (geometry, drawn) = shape.drawn(placed.size_or(transform.scale_2d()));
-                let inset = UiPlaced {
-                    size: Some(Vec2::from_array(drawn)),
-                    ..placed
-                };
-                (geometry, inset)
-            } else {
-                (shape.geometry.clone(), placed)
-            };
+            #[allow(clippy::cast_precision_loss)]
+            let (geometry, placed) =
+                css_placement(&shape, placed, transform, extent, viewport.height as f32);
             let model = ui_matrix(placed, transform, extent);
             batches.push(
                 (shape.layer, shape.geometry.blend() == ShapeBlend::Add),

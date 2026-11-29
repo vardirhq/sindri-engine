@@ -17,9 +17,19 @@ use sindri_render::{
     ShapeRenderer, SpriteBatchRenderer, Texture2D, TextureRegistry, TexturedCubeRenderer, Viewport,
     encode_lit_frame, encode_prepared_frame,
 };
-use sindri_scene::{CameraView, SceneRuntime, TextureBindings, measure_ui_text};
+use sindri_scene::{CameraView, SceneRuntime, TextureBindings};
 
 use super::ProjectPlayer;
+
+/// The offscreen target a frame is drawn to, with the encoded view the
+/// interface is composited onto in sRGB, as a browser composites a page.
+fn frame_target<'a>(target: &'a OffscreenTarget, depth: &'a DepthTarget) -> FrameTarget<'a> {
+    FrameTarget {
+        color: target.view(),
+        depth,
+        overlay: Some(target.overlay_view()),
+    }
+}
 
 /// One draw's CPU timings and scoped renderer counters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -175,7 +185,8 @@ impl ProjectRenderer {
         let undo = player.session.style(&mut player.world, view)?;
         let styled = Instant::now();
         let mut post_process = sindri_render::PostProcessSettings::default();
-        let prepared = measure_ui_text(&player.world, player.scene.components(), &mut player.text)
+        let prepared = player
+            .measure_text()
             .map_err(Box::<dyn Error>::from)
             .and_then(|sizes| {
                 post_process = self
@@ -224,10 +235,7 @@ impl ProjectRenderer {
             shapes: &mut self.shapes,
             textures: &self.textures,
         };
-        let target = FrameTarget {
-            color: self.target.view(),
-            depth: &self.depth,
-        };
+        let target = frame_target(&self.target, &self.depth);
         if post_process.is_active() {
             encode_lit_frame(
                 renderers,

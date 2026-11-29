@@ -30,6 +30,23 @@ pub fn measure_ui_text(
     components: &ComponentSchemaRegistry,
     text: &mut TextRenderer,
 ) -> Result<UiTextSizes, ComponentRegistryError> {
+    measure_ui_text_on(world, components, text, None)
+}
+
+/// [`measure_ui_text`] for a screen `pixels_high` pixels tall, which lines
+/// text as a browser does: whole-pixel line heights from whole-pixel font
+/// metrics, the same as the frame then draws it with.
+pub fn measure_ui_text_on(
+    world: &World,
+    components: &ComponentSchemaRegistry,
+    text: &mut TextRenderer,
+    pixels_high: Option<f32>,
+) -> Result<UiTextSizes, ComponentRegistryError> {
+    // The overlay is two units tall, its top at one.
+    let rows = |instance: sindri_render::TextInstance| match pixels_high {
+        Some(high) if high > 0.0 => instance.with_pixel_rows(2.0 / high, 1.0),
+        _ => instance,
+    };
     let boxes: BTreeMap<EntityId, UiBoxComponent> = components
         .query::<UiBoxComponent>(world)?
         .into_iter()
@@ -55,11 +72,11 @@ pub fn measure_ui_text(
         let Ok(instance) = component.instance([0.0, 0.0]) else {
             continue;
         };
-        if let Some(size) = text.measure(&instance) {
+        if let Some(size) = text.measure(&rows(instance)) {
             sizes.insert(entity, size);
         }
     }
-    rewrap(world, components, text, &boxes, &mut sizes)?;
+    rewrap(world, components, text, &boxes, &mut sizes, &rows)?;
     Ok(sizes)
 }
 
@@ -77,6 +94,7 @@ fn rewrap(
     text: &mut TextRenderer,
     boxes: &BTreeMap<EntityId, UiBoxComponent>,
     sizes: &mut UiTextSizes,
+    rows: &dyn Fn(sindri_render::TextInstance) -> sindri_render::TextInstance,
 ) -> Result<(), ComponentRegistryError> {
     let wrapping: Vec<(EntityId, UiTextComponent)> = components
         .query::<UiTextComponent>(world)?
@@ -110,7 +128,7 @@ fn rewrap(
         let Ok(instance) = component.instance([0.0, 0.0]) else {
             continue;
         };
-        if let Some(size) = text.measure(&instance) {
+        if let Some(size) = text.measure(&rows(instance)) {
             sizes.insert(entity, [width, size[1]]);
         }
     }

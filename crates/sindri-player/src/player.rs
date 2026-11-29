@@ -20,7 +20,7 @@ use sindri_render::{
     encode_lit_frame, encode_prepared_frame,
 };
 use sindri_scene::{
-    CameraView, SceneExtractor, SceneRuntime, TextureBindings, TileSetBindings, measure_ui_text,
+    CameraView, SceneExtractor, SceneRuntime, TextureBindings, TileSetBindings, measure_ui_text_on,
 };
 use weave::Viewport as WeaveViewport;
 
@@ -426,24 +426,31 @@ impl DesktopApp for Player {
                 .cubes
                 .configure(context.device(), self.scene.world_settings(&world)?);
             // Measured as styled, since a stylesheet sets the font size.
-            let prepared = measure_ui_text(&world, self.scene.components(), &mut self.text)
-                .map_err(PlayerError::from)
-                .and_then(|sizes| {
-                    let prepared = self.scene.extract_animated(
-                        &world,
-                        Viewport::new(context.width(), context.height()),
-                        CameraView::default(),
-                        &self.bindings,
-                        SceneRuntime::default()
-                            .with_animations(engine.game().animations())
-                            .with_effects(engine.game().effects())
-                            .with_tile_sets(&self.tile_sets)
-                            .with_text_sizes(&sizes)
-                            .with_seconds(self.seconds),
-                    )?;
-                    engine.game_mut().record_drawn(&world, viewport, sizes)?;
-                    Ok(prepared)
-                });
+            #[allow(clippy::cast_precision_loss)]
+            let pixels_high = context.height() as f32;
+            let prepared = measure_ui_text_on(
+                &world,
+                self.scene.components(),
+                &mut self.text,
+                Some(pixels_high),
+            )
+            .map_err(PlayerError::from)
+            .and_then(|sizes| {
+                let prepared = self.scene.extract_animated(
+                    &world,
+                    Viewport::new(context.width(), context.height()),
+                    CameraView::default(),
+                    &self.bindings,
+                    SceneRuntime::default()
+                        .with_animations(engine.game().animations())
+                        .with_effects(engine.game().effects())
+                        .with_tile_sets(&self.tile_sets)
+                        .with_text_sizes(&sizes)
+                        .with_seconds(self.seconds),
+                )?;
+                engine.game_mut().record_drawn(&world, viewport, sizes)?;
+                Ok(prepared)
+            });
             if let Some(undo) = undo {
                 undo.undo(&mut world);
             }
@@ -468,6 +475,7 @@ impl DesktopApp for Player {
         let target = FrameTarget {
             color: view,
             depth: &self.depth,
+            overlay: context.overlay_view(),
         };
         if post_process.is_active() {
             encode_lit_frame(
