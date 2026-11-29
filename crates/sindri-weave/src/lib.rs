@@ -12,10 +12,13 @@ use thiserror::Error;
 use weave::{Computed, States, Stylesheet, Viewport};
 
 mod animation;
+mod border;
 mod box_model;
 mod calc;
+mod colors;
 mod computed;
 mod flex;
+mod gradient;
 mod grid;
 mod inspect;
 mod presenter;
@@ -26,6 +29,13 @@ mod transition;
 mod tree;
 mod undo;
 
+pub(crate) use colors::color;
+
+/// One sRGB-encoded byte in the renderer's linear space.
+#[cfg(test)]
+pub(crate) fn srgb_channel(byte: u8) -> f32 {
+    colors::to_linear(f32::from(byte) / 255.0)
+}
 use computed::{ComputedStyle, Length};
 use tree::elements;
 
@@ -125,6 +135,15 @@ pub(crate) fn apply(
             .collect();
         computed.push(style);
         let (entity, id) = (node.entity, node.id.as_str());
+        // CSS's initial line height is the font's own, which is what an
+        // element nothing sets one for, and nothing it inherits from, gets.
+        let is_text = world
+            .get(entity)
+            .is_some_and(|data| data.components.contains_key("sindri.ui.text"));
+        if is_text && !declarations.contains_key("line-height") {
+            declarations.insert("line-height".to_owned(), "normal".to_owned());
+        }
+        border::prepare(&mut declarations);
         if let Some((transitions, sheet)) = pass.transitions.as_mut() {
             transitions.ease(*sheet, entity, &mut declarations, &stylesheet.keyframes);
         }
@@ -148,6 +167,25 @@ pub(crate) fn apply(
         // so settle both axes and their constraints before decoration.
         // What the element is comes first: sizing and every layout property
         // after it write to the grid or the flex line `display` chose.
+        // The face `font-family` names, from the stylesheet's `@font-face`
+        // rules, at the element's weight and slant: its text's font file.
+        if let Some(families) = applied.get("font-family") {
+            let weight = applied
+                .get("font-weight")
+                .and_then(weave::font_weight)
+                .unwrap_or(400);
+            let italic = applied.get("font-style") == Some("italic");
+            if let Some(face) = weave::choose_font(&stylesheet.font_faces, families, weight, italic)
+            {
+                set_component_field(
+                    world,
+                    entity,
+                    "sindri.ui.text",
+                    "font",
+                    face.src.clone().into(),
+                );
+            }
+        }
         if let Some(display) = applied.get("display") {
             grid::display(world, entity, id, display)?;
         }
@@ -243,6 +281,7 @@ fn apply_sizing(
         };
         if fits || preferred.is_some() {
             set_fit_content(world, entity, axis, fits);
+            set_percent(world, entity, axis, style.get(size_name));
         }
         let minimum = dimension(style, id, min_name, viewport, basis)?;
         let maximum = dimension(style, id, max_name, viewport, basis)?;
@@ -296,10 +335,39 @@ fn apply_sizing(
     Ok(())
 }
 
+/// Records a size written as a share of the parent, `width: 64%`, for the
+/// layout to resolve once the parent's size is known; anything else clears
+/// it. A box is added only to hold a share.
+fn set_percent(world: &mut World, entity: EntityId, axis: usize, value: Option<&str>) {
+    let share = value
+        .and_then(|value| value.trim().strip_suffix('%'))
+        .and_then(|number| number.trim().parse::<f32>().ok())
+        .filter(|share| share.is_finite() && *share > 0.0)
+        .map(|share| share / 100.0);
+    // Cleared only where a share was written before, so styling something
+    // sized in pixels leaves its box as it was.
+    let had_share = world
+        .get(entity)
+        .and_then(|data| data.components.get("sindri.ui.box"))
+        .is_some_and(|own| own.get("percent_size").is_some());
+    if share.is_some() || had_share {
+        box_model::set_axis(world, entity, "percent_size", axis, share.unwrap_or(0.0));
+    }
+}
+
 /// Marks whether an element fits its content on `axis`: a layout its
 /// children, a text element its measured words. Anything else has no content
 /// to fit, and is left alone.
 fn set_fit_content(world: &mut World, entity: EntityId, axis: usize, fits: bool) {
+    // A box that says the element is sized by its content (a scene's
+    // `auto`) is overruled by a size the stylesheet gives, as in CSS.
+    let boxed_fit = world
+        .get(entity)
+        .and_then(|data| data.components.get("sindri.ui.box"))
+        .is_some_and(|own| own.get("fit_content").is_some());
+    if boxed_fit {
+        box_model::set_fit(world, entity, axis, fits);
+    }
     if grid::set_fit_content(world, entity, axis, fits) {
         return;
     }
@@ -355,6 +423,7 @@ fn apply_property(
     viewport: Viewport,
 ) -> Result<(), ApplyError> {
     if box_model::apply(world, entity, id, property, value, viewport)?
+        || border::apply(world, entity, id, property, value, viewport)?
         || grid::apply(world, entity, id, property, value, viewport)?
         || flex::apply(world, entity, id, property, value, viewport)?
         || text::apply(world, entity, id, property, value, viewport)?
@@ -391,14 +460,20 @@ fn apply_property(
             }
         }
         "background" => {
-            let resolved = color(value).ok_or_else(|| invalid(id, property, value))?;
+            let (fill, gradient) = match gradient::background(value)
+                .ok_or_else(|| invalid(id, property, value))?
+            {
+                gradient::Background::Color(fill) => (fill, serde_json::json!({ "kind": "none" })),
+                gradient::Background::Gradient { payload, fallback } => (fallback, payload),
+            };
             set_component_field(
                 world,
                 entity,
                 "sindri.ui.shape",
                 "fill",
-                serde_json::json!(resolved),
+                serde_json::json!(fill),
             );
+            set_component_field(world, entity, "sindri.ui.shape", "gradient", gradient);
         }
         "tint" => {
             let resolved = color(value).ok_or_else(|| invalid(id, property, value))?;
@@ -411,25 +486,22 @@ fn apply_property(
             );
         }
         "box-shadow" => shadow::apply(world, entity, id, value, viewport)?,
-        "border-color" => {
-            let resolved = color(value).ok_or_else(|| invalid(id, property, value))?;
-            set_component_field(
-                world,
-                entity,
-                "sindri.ui.shape",
-                "stroke",
-                serde_json::json!(resolved),
-            );
-        }
-        "border-width" | "border-radius" => {
-            let resolved = size_fraction(world, entity, value, viewport)
-                .ok_or_else(|| invalid(id, property, value))?;
-            let field = if property == "border-width" {
-                "stroke_width"
+        "border-radius" => {
+            let (fraction, absolute) = ("corner_radius", "border_radius");
+            // An absolute length stays absolute, as in CSS: the shape keeps
+            // it in overlay units, so the layout that sizes the box later
+            // does not scale the border or the corners with it.
+            if let Some(units) = absolute_length(value, viewport) {
+                if units < 0.0 {
+                    return Err(invalid(id, property, value));
+                }
+                set_component_field(world, entity, "sindri.ui.shape", absolute, units.into());
             } else {
-                "corner_radius"
-            };
-            set_component_field(world, entity, "sindri.ui.shape", field, resolved.into());
+                let resolved = size_fraction(world, entity, value, viewport)
+                    .ok_or_else(|| invalid(id, property, value))?;
+                set_component_field(world, entity, "sindri.ui.shape", fraction, resolved.into());
+                set_component_field(world, entity, "sindri.ui.shape", absolute, (-1.0).into());
+            }
         }
         // Anything else is not in the property table, which `apply` already
         // filtered by, or is applied before this: sizing and `display`.
@@ -457,6 +529,16 @@ pub(crate) fn set_component_field(
     object.insert(field.to_owned(), value);
 }
 
+/// A length in `px`, `vw` or `vh`, in overlay units; `None` for a
+/// percentage or a plain number, which are fractions of the element's size.
+fn absolute_length(value: &str, viewport: Viewport) -> Option<f32> {
+    let value = value.trim();
+    if value.ends_with('%') || value.parse::<f32>().is_ok() {
+        return None;
+    }
+    length(value, viewport)
+}
+
 fn size_fraction(world: &World, entity: EntityId, value: &str, viewport: Viewport) -> Option<f32> {
     let value = value.trim();
     if let Some(percent) = value.strip_suffix('%') {
@@ -473,57 +555,6 @@ fn size_fraction(world: &World, entity: EntityId, value: &str, viewport: Viewpor
         .scale_2d();
     let shorter = scale[0].abs().min(scale[1].abs());
     (shorter > f32::EPSILON).then_some((absolute / shorter).max(0.0))
-}
-
-pub(crate) fn color(value: &str) -> Option<[f32; 4]> {
-    match value.trim() {
-        "transparent" => return Some([0.0; 4]),
-        "black" => return Some([0.0, 0.0, 0.0, 1.0]),
-        "white" => return Some([1.0; 4]),
-        _ => {}
-    }
-    let hex = value.trim().strip_prefix('#')?;
-    let bytes = match hex.len() {
-        3 | 4 => {
-            let mut channels = [255; 4];
-            for (index, digit) in hex.as_bytes().iter().enumerate() {
-                channels[index] = hex_digit(*digit)? * 17;
-            }
-            channels
-        }
-        6 | 8 => {
-            let mut channels = [255; 4];
-            for (index, pair) in hex.as_bytes().chunks_exact(2).enumerate() {
-                channels[index] = hex_digit(pair[0])? * 16 + hex_digit(pair[1])?;
-            }
-            channels
-        }
-        _ => return None,
-    };
-    Some([
-        srgb_channel(bytes[0]),
-        srgb_channel(bytes[1]),
-        srgb_channel(bytes[2]),
-        f32::from(bytes[3]) / 255.0,
-    ])
-}
-
-fn srgb_channel(byte: u8) -> f32 {
-    let encoded = f32::from(byte) / 255.0;
-    if encoded <= 0.040_45 {
-        encoded / 12.92
-    } else {
-        ((encoded + 0.055) / 1.055).powf(2.4)
-    }
-}
-
-const fn hex_digit(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
 }
 
 pub(crate) fn length(value: &str, viewport: Viewport) -> Option<f32> {

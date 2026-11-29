@@ -96,9 +96,8 @@ fn shadow_instance(
     }
     let size = placed.size_or(transform.scale_2d());
     let grown = shadow.instance_size(size)?;
-    let shorter = size[0].abs().min(size[1].abs());
     let grown_shorter = grown[0].min(grown[1]);
-    let radius = shape.geometry.corner_radius.max(0.0) * shorter + shadow.spread.max(0.0);
+    let radius = shape.outer_radius(size) + shadow.spread.max(0.0);
     let moved = UiPlaced {
         offset: placed.offset + Vec2::from_array(shadow.offset),
         size: None,
@@ -171,12 +170,47 @@ impl SceneExtractor {
                 // the shape covers its own shadow.
                 batches.push((shape.layer, false), clip, shadow);
             }
+            let (geometry, placed) = if shape.is_css_box() {
+                let (geometry, drawn) = shape.drawn(placed.size_or(transform.scale_2d()));
+                let inset = UiPlaced {
+                    size: Some(Vec2::from_array(drawn)),
+                    ..placed
+                };
+                (geometry, inset)
+            } else {
+                (shape.geometry.clone(), placed)
+            };
             let model = ui_matrix(placed, transform, extent);
             batches.push(
                 (shape.layer, shape.geometry.blend() == ShapeBlend::Add),
                 clip,
-                shape_instance(world, entity, "sindri.ui.shape", &shape.geometry, model),
+                shape.gradient.applied(shape_instance(
+                    world,
+                    entity,
+                    "sindri.ui.shape",
+                    &geometry,
+                    model,
+                )),
             );
+            // Sides that differ are each a strip inside the edge, drawn over
+            // the shape in its layer, as a CSS border is over its background.
+            for side in shape.border_sides(placed.size_or(transform.scale_2d())) {
+                let along = placed.rotation * Vec2::from_array(side.offset).extend(0.0);
+                let strip = UiPlaced {
+                    offset: placed.offset + along.truncate(),
+                    size: Some(Vec2::from_array(side.size)),
+                    ..placed
+                };
+                batches.push(
+                    (shape.layer, false),
+                    clip,
+                    ShapeInstance::filled(
+                        ui_matrix(strip, transform, extent),
+                        Shape::Rect,
+                        side.color,
+                    ),
+                );
+            }
         }
 
         for ((layer, additive), clip, instances) in batches.into_runs() {

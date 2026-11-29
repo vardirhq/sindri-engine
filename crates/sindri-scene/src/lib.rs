@@ -70,8 +70,8 @@ pub use characters3d::{Character3dComponent, CharacterMotions3d, CharacterReques
 pub use collider_scale3d::ColliderScaleError3d;
 pub use collision_outline::{CollisionShapes, collision_shapes};
 pub use components::{
-    BiomeDocument, CameraBehaviorComponent, CameraBounds, CameraComponent, CameraFit, CameraFollow,
-    CameraLookAhead, CameraOrbitComponent, CameraShake, EnvironmentAmbientOcclusion,
+    BiomeDocument, BorderSide, CameraBehaviorComponent, CameraBounds, CameraComponent, CameraFit,
+    CameraFollow, CameraLookAhead, CameraOrbitComponent, CameraShake, EnvironmentAmbientOcclusion,
     EnvironmentBloom, EnvironmentComponent, EnvironmentError, EnvironmentFog,
     EnvironmentPostProcess, EnvironmentShadows, EnvironmentToneMapping, GridNavigationComponent,
     GridOccupantComponent, GridPlacementComponent, GridWallDocument, ImageDraw, LightComponent,
@@ -80,12 +80,13 @@ pub use components::{
     SpriteComponent, SpriteMaskComponent, Sun, TextComponent, TileCellDocument, TileDraw,
     TileGridComponent, TileGridError, TileProjection, TileSpace, TileVolumeComponent,
     TileVolumeError, TileVolumeIndex, TilemapComponent, TilemapError, UiAnchor, UiFill, UiFillEdge,
-    UiImageComponent, UiShapeBlend, UiShapeComponent, UiShapeKind, UiShapeShadow, UiTextAutoSize,
-    UiTextCase, UiTextComponent, UiTextLineAlign, UiTextOutline, UiTextShadow, UiTextWrap,
-    VoxelBlock, VoxelEdit, VoxelGeneratorDocument, VoxelMapFlood, VoxelMapWater,
-    VoxelMaterialDocument, VoxelView, VoxelWorldComponent, add_camera_trauma, cell_to_local_in,
-    default_sun_transform, environment_of, environments_in, light_direction, lights_in, sun_in,
-    ui_text_template, update_camera_behaviors, update_camera_behaviors_with_viewport,
+    UiGradientKind, UiImageComponent, UiShapeBlend, UiShapeComponent, UiShapeGradient, UiShapeKind,
+    UiShapeShadow, UiTextAutoSize, UiTextCase, UiTextComponent, UiTextLineAlign, UiTextOutline,
+    UiTextShadow, UiTextWrap, VoxelBlock, VoxelEdit, VoxelGeneratorDocument, VoxelMapFlood,
+    VoxelMapWater, VoxelMaterialDocument, VoxelView, VoxelWorldComponent, add_camera_trauma,
+    cell_to_local_in, default_sun_transform, environment_of, environments_in, light_direction,
+    lights_in, sun_in, ui_text_template, update_camera_behaviors,
+    update_camera_behaviors_with_viewport,
 };
 pub use components::{
     EnvironmentClouds2d, EnvironmentLighting2d, FloatingOriginComponent, Light2dComponent,

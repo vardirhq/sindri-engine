@@ -250,8 +250,15 @@ impl Transitions {
             }
             let key = (sheet, entity, property.clone());
             let previous = self.last.insert(key.clone(), value.clone());
+            // A shorthand named in `transition` eases its longhands, as in
+            // CSS: `border-color` eases `border-top-color`.
             let timing = timings
                 .get(property.as_str())
+                .or_else(|| {
+                    shorthands_of(property)
+                        .into_iter()
+                        .find_map(|shorthand| timings.get(shorthand.as_str()))
+                })
                 .or_else(|| timings.get("all"))
                 .copied();
             let changed = previous.as_ref().is_some_and(|previous| previous != value);
@@ -290,6 +297,21 @@ impl Transitions {
         }
         self.animations
             .play(now, (sheet, entity), declarations, keyframes);
+    }
+}
+
+/// The shorthands a longhand is part of, nearest first: `border-top-color`
+/// is in `border-color`, `border-top` and `border`.
+fn shorthands_of(property: &str) -> Vec<String> {
+    let parts: Vec<&str> = property.split('-').collect();
+    match parts.as_slice() {
+        ["border", side, part] => vec![
+            format!("border-{part}"),
+            format!("border-{side}"),
+            "border".to_owned(),
+        ],
+        [field @ ("padding" | "margin"), _] => vec![(*field).to_owned()],
+        _ => Vec::new(),
     }
 }
 

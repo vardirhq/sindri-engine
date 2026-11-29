@@ -2883,6 +2883,12 @@
         "absolute": false,
         "align_self": "auto",
         "basis": -1.0,
+        "border": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
         "fit_content": [
           false,
           false
@@ -2914,6 +2920,10 @@
         "padding": [
           0.0,
           0.0,
+          0.0,
+          0.0
+        ],
+        "percent_size": [
           0.0,
           0.0
         ],
@@ -2924,6 +2934,12 @@
         "absolute": false,
         "align_self": "auto",
         "basis": -1.0,
+        "border": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
         "fit_content": [
           false,
           false
@@ -2955,6 +2971,10 @@
         "padding": [
           0.0,
           0.0,
+          0.0,
+          0.0
+        ],
+        "percent_size": [
           0.0,
           0.0
         ],
@@ -3020,6 +3040,8 @@
       "apply": {},
       "default_payload": {
         "align_items": "stretch",
+        "auto_columns": [],
+        "auto_rows": [],
         "columns": [
           "1fr",
           "1fr"
@@ -3038,6 +3060,8 @@
       "display_name": "UI Grid",
       "fields": {
         "align_items": "stretch",
+        "auto_columns": [],
+        "auto_rows": [],
         "columns": [
           "1fr",
           "1fr"
@@ -3249,6 +3273,14 @@
       "default_payload": {
         "anchor": "center",
         "blend": "over",
+        "border": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "border_colors": [],
+        "border_radius": -1.0,
         "corner_radius": 0.0,
         "count": 6.0,
         "dash_duty": 0.5,
@@ -3259,6 +3291,11 @@
           0.0,
           0.0
         ],
+        "gradient": {
+          "angle": 0.0,
+          "kind": "none",
+          "stops": []
+        },
         "kind": "rect",
         "layer": 0,
         "shadow": {
@@ -3289,6 +3326,14 @@
       "fields": {
         "anchor": "center",
         "blend": "over",
+        "border": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "border_colors": [],
+        "border_radius": -1.0,
         "corner_radius": 0.0,
         "count": 6.0,
         "dash_duty": 0.5,
@@ -3299,6 +3344,11 @@
           0.0,
           0.0
         ],
+        "gradient": {
+          "angle": 0.0,
+          "kind": "none",
+          "stops": []
+        },
         "kind": "rect",
         "layer": 0,
         "shadow": {

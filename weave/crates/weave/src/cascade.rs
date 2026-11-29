@@ -16,8 +16,9 @@ use crate::{Specificity, Stylesheet, Tree, Viewport};
 ///
 /// The text properties, as in CSS: color a panel and every label in it is
 /// that color, unless a label says otherwise.
-pub const INHERITED: [&str; 9] = [
+pub const INHERITED: [&str; 10] = [
     "color",
+    "font-family",
     "font-size",
     "font-weight",
     "line-height",
@@ -119,7 +120,13 @@ pub fn matched(
                     let won = winners
                         .get(property.as_str())
                         .is_some_and(|(_, winner)| winner == order);
-                    (property.clone(), value.clone(), won)
+                    // A longhand waiting for its shorthand's `var()` is
+                    // shown as the shorthand it was written in.
+                    let shown = crate::shorthand::written(value).map_or_else(
+                        || value.clone(),
+                        |(shorthand, whole)| format!("{whole} (from `{shorthand}`)"),
+                    );
+                    (property.clone(), shown, won)
                 })
                 .collect(),
         })
@@ -197,6 +204,17 @@ pub fn cascade(
     }
 
     substitute_all(&mut values);
+    // A longhand that was waiting for its shorthand's `var()` takes its part
+    // of the substituted shorthand, or is dropped if that does not split.
+    let waiting: Vec<String> = values.keys().cloned().collect();
+    for property in waiting {
+        if let Some(settled) = crate::shorthand::settle(&property, &values[&property]) {
+            match settled {
+                Some(value) => values.insert(property, value),
+                None => values.remove(&property),
+            };
+        }
+    }
     Computed { values }
 }
 
@@ -373,7 +391,8 @@ mod tests {
         let style = label(sheet, States::NONE);
         assert_eq!(style.get("color"), Some("#ff8800"));
         assert_eq!(style.get("font-size"), Some("18px"));
-        assert_eq!(style.get("border-color"), Some("#123456"));
+        // A shorthand's fallback reaches every longhand it stands for.
+        assert_eq!(style.get("border-left-color"), Some("#123456"));
         assert!(
             style
                 .declarations()

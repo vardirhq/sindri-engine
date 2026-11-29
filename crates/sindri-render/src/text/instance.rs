@@ -65,7 +65,8 @@ impl TextInstance {
         if !font_size.is_finite() || font_size <= 0.0 {
             return Err(TextError::InvalidFontSize(font_size));
         }
-        if !line_height.is_finite() || line_height <= 0.0 {
+        // Zero is `line-height: normal`, the font's own.
+        if !line_height.is_finite() || line_height < 0.0 {
             return Err(TextError::InvalidLineHeight(line_height));
         }
         if !color.into_iter().all(f32::is_finite) {

@@ -53,21 +53,24 @@ pub(crate) fn apply(
     Ok(true)
 }
 
-/// The element's padding, top, right, bottom, left, in overlay units.
+/// How far inside the element's edge its content starts, top, right,
+/// bottom, left, in overlay units: its border and then its padding.
 pub(crate) fn padding(world: &World, entity: EntityId) -> [f32; 4] {
     let mut sides = [0.0; 4];
-    let Some(stored) = world
-        .get(entity)
-        .and_then(|data| data.components.get(BOX))
-        .and_then(|payload| payload.get("padding"))
-        .and_then(serde_json::Value::as_array)
-    else {
-        return sides;
-    };
-    for (side, value) in sides.iter_mut().zip(stored) {
-        #[allow(clippy::cast_possible_truncation)]
-        let read = value.as_f64().unwrap_or(0.0) as f32;
-        *side = read.max(0.0);
+    for field in ["padding", "border"] {
+        let Some(stored) = world
+            .get(entity)
+            .and_then(|data| data.components.get(BOX))
+            .and_then(|payload| payload.get(field))
+            .and_then(serde_json::Value::as_array)
+        else {
+            continue;
+        };
+        for (side, value) in sides.iter_mut().zip(stored) {
+            #[allow(clippy::cast_possible_truncation)]
+            let read = value.as_f64().unwrap_or(0.0) as f32;
+            *side += read.max(0.0);
+        }
     }
     sides
 }
@@ -175,7 +178,7 @@ pub(crate) fn containing_main(world: &World, entity: EntityId, viewport: Viewpor
     }
 }
 
-fn set_side(world: &mut World, entity: EntityId, field: &str, index: usize, value: f32) {
+pub(crate) fn set_side(world: &mut World, entity: EntityId, field: &str, index: usize, value: f32) {
     set_entry(world, entity, field, 4, index, value);
 }
 

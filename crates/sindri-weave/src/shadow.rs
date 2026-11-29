@@ -27,7 +27,17 @@ fn parse(value: &str, viewport: Viewport) -> Option<serde_json::Value> {
         return Some(serde_json::json!({ "color": [0.0, 0.0, 0.0, 0.0] }));
     }
     let parts = weave::shorthand::words(value);
-    if value.contains(',') || parts.contains(&"inset") {
+    // One shadow: a comma outside a colour's parentheses starts another.
+    let mut depth = 0_i32;
+    let listed = value.chars().any(|c| {
+        depth += match c {
+            '(' => 1,
+            ')' => -1,
+            _ => 0,
+        };
+        c == ',' && depth == 0
+    });
+    if listed || parts.contains(&"inset") {
         return None;
     }
     let mut lengths = Vec::new();

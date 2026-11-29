@@ -23,7 +23,7 @@
 mod instance;
 mod render;
 
-pub use instance::{MAX_POLYGON_POINTS, ShapeInstance};
+pub use instance::{MAX_GRADIENT_STOPS, MAX_POLYGON_POINTS, ShapeGradient, ShapeInstance};
 pub use render::{ShapeBlend, ShapeDrawError, ShapeRenderer};
 
 /// What a shape is, before anything is done to it.

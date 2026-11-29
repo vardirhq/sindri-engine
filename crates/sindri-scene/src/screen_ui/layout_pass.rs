@@ -109,10 +109,8 @@ pub(super) fn lay_out(
             continue;
         }
         let mut size = size_of(world, &laid.sizes, *entity);
-        let inset = [
-            own.padding[1].max(0.0) + own.padding[3].max(0.0),
-            own.padding[0].max(0.0) + own.padding[2].max(0.0),
-        ];
+        let sides = own.inset();
+        let inset = [sides[1] + sides[3], sides[0] + sides[2]];
         for axis in 0..2 {
             if own.fit_content[axis] {
                 size[axis] = own.clamp(axis, words[axis] + inset[axis]);
@@ -121,13 +119,17 @@ pub(super) fn lay_out(
         laid.sizes.insert(*entity, size);
     }
     for (parent, layout) in &layouts {
-        let fits = layout.fit_content();
+        // The element's own box saying it is sized by its content is the
+        // same as its layout saying so: CSS's `width: auto`.
+        let own_fit = boxes.get(parent).map_or([false; 2], |own| own.fit_content);
+        let layout_fit = layout.fit_content();
+        let fits = [layout_fit[0] || own_fit[0], layout_fit[1] || own_fit[1]];
         if !fits.iter().any(|fits| *fits) {
             continue;
         }
         let own = boxes.get(parent).copied().unwrap_or_default();
         let children = scene.children_of(&laid.sizes, *parent);
-        let content = layout.content_size(own.padding, &children);
+        let content = layout.content_size(own.inset(), &children);
         let mut size = size_of(world, &laid.sizes, *parent);
         for axis in 0..2 {
             if fits[axis] {
@@ -143,10 +145,11 @@ pub(super) fn lay_out(
         .map(|(entity, _)| entity)
         .collect();
     for (parent, layout) in layouts.iter().rev() {
-        let padding = boxes.get(parent).map_or([0.0; 4], |own| own.padding);
+        let padding = boxes.get(parent).map_or([0.0; 4], UiBoxComponent::inset);
         let shown = scene.flowing(*parent);
-        let children = scene.children_of(&laid.sizes, *parent);
         let parent_size = size_of(world, &laid.sizes, *parent);
+        size_shares(&scene, &mut laid, &shown, parent_size, padding);
+        let children = scene.children_of(&laid.sizes, *parent);
         // A scroll region's content is as tall as it is, not squeezed into
         // the view: laid out in a box its own height and hung from the
         // region's top edge, which is where scrolling starts.
@@ -173,6 +176,36 @@ pub(super) fn lay_out(
         laid.content.insert(region, content);
     }
     Ok(laid)
+}
+
+/// Sizes the children that are a share of their parent, now the parent's
+/// own size is known: of its content box, inside its border and padding, as
+/// CSS measures a percentage.
+fn size_shares(
+    scene: &Context<'_>,
+    laid: &mut Laid,
+    shown: &[EntityId],
+    parent_size: [f32; 2],
+    inset: super::UiSides,
+) {
+    let content = [
+        (parent_size[0].abs() - inset[1] - inset[3]).max(0.0),
+        (parent_size[1].abs() - inset[0] - inset[2]).max(0.0),
+    ];
+    for child in shown {
+        let own = scene.item(*child);
+        if own.percent_size.iter().all(|share| *share <= 0.0) {
+            continue;
+        }
+        let mut size = size_of(scene.world, &laid.sizes, *child);
+        for axis in 0..2 {
+            let share = own.percent_size[axis];
+            if share > 0.0 && share.is_finite() {
+                size[axis] = own.clamp(axis, share * content[axis]);
+            }
+        }
+        laid.sizes.insert(*child, size);
+    }
 }
 
 /// How far below a region's top edge its lowest child reaches, for a region
@@ -252,10 +285,10 @@ impl Context<'_> {
             // A measured text's words are its minimum: a label does not
             // shrink into itself. (No wrapping to a narrower block yet.)
             return self.text.get(&entity).map_or([0.0; 2], |words| {
-                let padding = self.item(entity).padding;
+                let inset = self.item(entity).inset();
                 [
-                    words[0] + padding[1].max(0.0) + padding[3].max(0.0),
-                    words[1] + padding[0].max(0.0) + padding[2].max(0.0),
+                    words[0] + inset[1] + inset[3],
+                    words[1] + inset[0] + inset[2],
                 ]
             });
         };
@@ -268,7 +301,7 @@ impl Context<'_> {
                 min_content: [0.0; 2],
             })
             .collect();
-        layout.content_size(self.item(entity).padding, &children)
+        layout.content_size(self.item(entity).inset(), &children)
     }
 }
 

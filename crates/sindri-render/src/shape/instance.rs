@@ -12,6 +12,23 @@ use super::Shape;
 /// implementation by accident.
 pub const MAX_POLYGON_POINTS: usize = 8;
 
+/// The most stops a shape's gradient carries.
+pub const MAX_GRADIENT_STOPS: usize = 3;
+
+/// The kind of gradient a shape is filled with, as CSS names them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ShapeGradient {
+    /// Along a line at `angle` radians clockwise from pointing up: CSS's
+    /// `linear-gradient(<angle>, ...)`.
+    Linear { angle: f32 },
+    /// From the middle out to the farthest corner, stretched with the
+    /// shape: `radial-gradient(ellipse, ...)`, CSS's default.
+    Ellipse,
+    /// From the middle out to the farthest corner, round:
+    /// `radial-gradient(circle, ...)`.
+    Circle,
+}
+
 /// A single shape quad: what it is, what fills it, and what strokes it.
 ///
 /// Every distance on it — stroke width, corner radius — is a fraction of the
@@ -119,6 +136,38 @@ impl ShapeInstance {
         if self.geometry[0] < 1.5 || self.geometry[0] > 2.5 {
             self.geometry[3] = radius;
         }
+        self
+    }
+
+    /// Fills the shape with a CSS gradient instead of its flat fill: up to
+    /// three stops, each an sRGB-encoded colour with straight alpha and a
+    /// position along the gradient from zero to one, interpolated as CSS
+    /// interpolates them (premultiplied, in sRGB).
+    ///
+    /// Carried in the slots only a polygon reads, beside the feather, so a
+    /// polygon keeps its flat fill and the instance stays within WebGPU's
+    /// vertex attribute budget. Fewer than two stops draws the flat fill.
+    #[must_use]
+    pub fn with_gradient(mut self, gradient: ShapeGradient, stops: &[([f32; 4], f32)]) -> Self {
+        let count = stops.len().min(MAX_GRADIENT_STOPS);
+        if count < 2 || self.geometry[0] > 1.5 && self.geometry[0] < 2.5 {
+            return self;
+        }
+        let (kind, angle) = match gradient {
+            ShapeGradient::Linear { angle } => (1.0, angle),
+            ShapeGradient::Ellipse => (2.0, 0.0),
+            ShapeGradient::Circle => (3.0, 0.0),
+        };
+        for (index, (color, position)) in stops.iter().take(count).enumerate() {
+            self.points[index + 1] = *color;
+            self.points[0][index + 1] = *position;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        {
+            self.flags[3] = count as f32;
+        }
+        self.flags[1] = kind;
+        self.flags[2] = angle;
         self
     }
 

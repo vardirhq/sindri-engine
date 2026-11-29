@@ -44,6 +44,12 @@ pub struct UiGridComponent {
     /// Whether the grid sizes itself to its tracks, across and down.
     #[serde(default)]
     pub fit_content: [bool; 2],
+    /// The tracks implicit columns and rows are made with, repeated in turn:
+    /// CSS's `grid-auto-columns` and `grid-auto-rows`. None makes them `auto`.
+    #[serde(default)]
+    pub auto_columns: Vec<UiTrack>,
+    #[serde(default)]
+    pub auto_rows: Vec<UiTrack>,
 }
 
 const fn stretch() -> UiAlign {
@@ -59,6 +65,8 @@ impl Default for UiGridComponent {
             justify_items: UiAlign::Stretch,
             align_items: UiAlign::Stretch,
             fit_content: [false; 2],
+            auto_columns: Vec::new(),
+            auto_rows: Vec::new(),
         }
     }
 }

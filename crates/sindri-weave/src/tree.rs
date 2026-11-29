@@ -147,7 +147,20 @@ pub(crate) fn elements(world: &World, states: &UiStates) -> Elements {
                     .map(|id| id.as_str().to_owned())
                     .unwrap_or_default(),
                 classes,
-                names: element_names(data.components.keys().cloned()),
+                names: {
+                    let mut names = element_names(data.components.keys().cloned());
+                    // The element it was written as in markup, `body` or
+                    // `h1`, answers to its type selector too.
+                    if let Some(tag) = data
+                        .components
+                        .get("weave.style")
+                        .and_then(|payload| payload.get("element"))
+                        .and_then(serde_json::Value::as_str)
+                    {
+                        names.push(tag.to_ascii_lowercase());
+                    }
+                    names
+                },
                 states: component_states(data)
                     .with(states.get(entity).copied().unwrap_or_default()),
                 position,

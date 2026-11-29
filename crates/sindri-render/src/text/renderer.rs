@@ -36,6 +36,24 @@ pub struct TextRenderer {
     atlas: GlyphAtlas,
     /// Logical asset reference to the face its bytes hold.
     fonts: BTreeMap<String, BoundFace>,
+    /// Each bound face's `line-height: normal`, as a share of its size: its
+    /// ascent, descent and line gap over its em, read from the font, as a
+    /// browser reads them.
+    normal_lines: BTreeMap<String, f32>,
+}
+
+/// `line-height: normal` for a font whose metrics could not be read: the
+/// share browsers fall back to.
+const NORMAL_FALLBACK: f32 = 1.2;
+
+/// A face's `line-height: normal` as a share of its size, read as a browser
+/// reads it: the horizontal header's ascent, descent and line gap, or the
+/// OS/2 table's typographic ones where the font asks for those.
+fn normal_line(font: &glyphon::cosmic_text::Font) -> Option<f32> {
+    let metrics = font.as_swash().metrics(&[]);
+    let em = f32::from(metrics.units_per_em);
+    let line = metrics.ascent + metrics.descent + metrics.leading;
+    (em > 0.0 && line.is_finite() && line > 0.0).then(|| line / em)
 }
 
 /// The face a font file holds: its family, and the weight and slant it was
@@ -66,6 +84,7 @@ impl TextRenderer {
             swash_cache: SwashCache::new(),
             atlas: GlyphAtlas::new(),
             fonts: BTreeMap::new(),
+            normal_lines: BTreeMap::new(),
         }
     }
 
@@ -86,9 +105,17 @@ impl TextRenderer {
             .map_or((Weight::NORMAL, Style::Normal), |face| {
                 (face.weight, face.style)
             });
+        let reference = reference.into();
+        if let Some(normal) = ids
+            .first()
+            .and_then(|id| self.font_system.get_font(*id, weight))
+            .and_then(|font| normal_line(&font))
+        {
+            self.normal_lines.insert(reference.clone(), normal);
+        }
         self.fonts
             .insert(
-                reference.into(),
+                reference,
                 BoundFace {
                     family: family.into(),
                     weight,
@@ -99,7 +126,23 @@ impl TextRenderer {
     }
 
     pub fn unbind_font(&mut self, reference: &str) -> Option<String> {
+        self.normal_lines.remove(reference);
         self.fonts.remove(reference).map(|face| face.family)
+    }
+
+    /// The distance between baselines for `instance` at `size`: its own
+    /// line height, kept as the same share of its size when the size is
+    /// fitted, or for `line-height: normal` (a line height of zero) the
+    /// font's own, as CSS's initial value is.
+    fn leading(&self, instance: &TextInstance, size: f32) -> f32 {
+        if instance.line_height > 0.0 {
+            return instance.line_height / instance.font_size * size;
+        }
+        self.normal_lines
+            .get(instance.font())
+            .copied()
+            .unwrap_or(NORMAL_FALLBACK)
+            * size
     }
 
     pub fn clear_bindings(&mut self) {
@@ -161,7 +204,7 @@ impl TextRenderer {
         let size = self.fitted_size(instance, face);
         let buffer = self.shape(instance, face, size);
         let scale = TextInstance::units_per_raster_pixel(size);
-        let [width, height] = laid_out(&buffer, instance.line_height / scale);
+        let [width, height] = laid_out(&buffer, self.leading(instance, size) / scale);
         LaidOut {
             buffer,
             wrapped: instance.wraps(),
@@ -198,7 +241,7 @@ impl TextRenderer {
             let scale = TextInstance::units_per_raster_pixel(size);
             // The line height is a share of the authored size, so it has to
             // travel with the trial size or a shrunk block keeps its old leading.
-            let leading = instance.line_height / instance.font_size * size;
+            let leading = renderer.leading(instance, size);
             let [width, height] = laid_out(&buffer, leading / scale);
             (instance.bounds[0] <= 0.0 || width * scale <= instance.bounds[0])
                 && (instance.bounds[1] <= 0.0 || height * scale <= instance.bounds[1])
@@ -229,7 +272,7 @@ impl TextRenderer {
         let scale = TextInstance::units_per_raster_pixel(size);
         // The authored leading is a share of the authored size; at a fitted size
         // it keeps the same share.
-        let leading = instance.line_height / instance.font_size * size;
+        let leading = self.leading(instance, size);
         let mut buffer = Buffer::new(
             &mut self.font_system,
             Metrics::new(RASTER_EM, leading / scale),

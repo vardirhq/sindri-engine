@@ -80,7 +80,8 @@ COMMANDS
   play run        Play the project headless at 60 steps a second, from its
                   main scene or --scene, styled and laid out as it is drawn,
                   doing --steps in order. Report the shared board, where each
-                  --track entity ended up, the pictures taken, and what
+                  --track entity ended up (and a UI element's laid-out box
+                  in pixels), the pictures taken, and what
                   scripts printed and failed. Exits 1 when a script failed or
                   a step could not be done.
 

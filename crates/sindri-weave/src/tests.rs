@@ -112,7 +112,7 @@ fn class_rules_style_shape_and_text_components() {
                 background: #112233;
                 color: #f8fafc;
                 border-color: #445566;
-                border-width: 5%;
+                border-width: 4px;
                 border-radius: 20%;
                 font-weight: 700;
                 text-transform: uppercase;
@@ -159,7 +159,11 @@ fn class_rules_style_shape_and_text_components() {
             1.0,
         ],
     );
-    assert_number(&shape["stroke_width"], 0.05);
+    // 800 pixels high is two units: a 4px border is a hundredth, kept in
+    // overlay units per side.
+    for side in 0..4 {
+        assert_number(&shape["border"][side], 0.01);
+    }
     assert_number(&shape["corner_radius"], 0.2);
 
     let text = entity

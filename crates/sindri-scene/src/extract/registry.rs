@@ -143,6 +143,7 @@ fn register_ui_layout(components: &mut ComponentSchemaRegistry) -> Result<(), Sc
         serde_json::json!({
             "margin": [0.0, 0.0, 0.0, 0.0],
             "padding": [0.0, 0.0, 0.0, 0.0],
+            "border": [0.0, 0.0, 0.0, 0.0],
             "grow": 0.0,
             "shrink": 1.0,
             "basis": -1.0,
@@ -150,6 +151,7 @@ fn register_ui_layout(components: &mut ComponentSchemaRegistry) -> Result<(), Sc
             "align_self": "auto",
             "min_size": [0.0, 0.0],
             "max_size": [0.0, 0.0],
+            "percent_size": [0.0, 0.0],
             "fit_content": [false, false],
             "grid_column": [0, 0],
             "grid_row": [0, 0],
@@ -166,7 +168,9 @@ fn register_ui_layout(components: &mut ComponentSchemaRegistry) -> Result<(), Sc
             "gap": [0.05, 0.05],
             "justify_items": "stretch",
             "align_items": "stretch",
-            "fit_content": [false, false]
+            "fit_content": [false, false],
+            "auto_columns": [],
+            "auto_rows": []
         }),
     )?;
     Ok(())
