@@ -1,12 +1,10 @@
 struct Uniforms {
     view_projection: mat4x4<f32>,
-    world: mat4x4<f32>,
-    normal: mat4x4<f32>,
     base_color: vec4<f32>,
     // metallic, roughness, alpha cutoff (-1 for opaque), double sided
     surface: vec4<f32>,
     ambient: vec4<f32>,
-    // direction toward light; w is orientation sign for mirrored instances
+    // Direction toward light.
     direction: vec4<f32>,
     light: vec4<f32>,
     eye: vec4<f32>,
@@ -33,14 +31,25 @@ struct Vertex {
     @location(0) position: vec3<f32>,
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
+    @location(3) @interpolate(flat) facing_sign: f32,
 }
-@vertex fn vs_main(@location(0) position: vec3<f32>, @location(1) normal: vec3<f32>, @location(2) uv: vec2<f32>) -> Vertex {
+struct ModelInstance {
+    @location(3) w0: vec4<f32>, @location(4) w1: vec4<f32>,
+    @location(5) w2: vec4<f32>, @location(6) w3: vec4<f32>,
+    @location(7) n0: vec4<f32>, @location(8) n1: vec4<f32>,
+    @location(9) n2: vec4<f32>, @location(10) n3: vec4<f32>,
+}
+@vertex fn vs_main(@location(0) position: vec3<f32>, @location(1) normal: vec3<f32>,
+    @location(2) uv: vec2<f32>, instance: ModelInstance) -> Vertex {
     var v: Vertex;
-    let p = u.world * vec4(position, 1.0);
+    let world = mat4x4(instance.w0, instance.w1, instance.w2, instance.w3);
+    let normal_matrix = mat4x4(instance.n0, instance.n1, instance.n2, instance.n3);
+    let p = world * vec4(position, 1.0);
     v.clip = u.view_projection * p;
     v.position = p.xyz;
-    v.normal = (u.normal * vec4(normal, 0.0)).xyz;
+    v.normal = (normal_matrix * vec4(normal, 0.0)).xyz;
     v.uv = uv;
+    v.facing_sign = instance.n3.w;
     return v;
 }
 // Derive the tangent frame from UV0 and world-space position. This follows
@@ -68,7 +77,7 @@ fn mapped_normal(v: Vertex, n: vec3<f32>) -> vec3<f32> {
 }
 
 @fragment fn fs_main(v: Vertex, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-    let facing = front == (u.direction.w > 0.0);
+    let facing = front == (v.facing_sign > 0.0);
     let facing_sign = select(-1.0, 1.0, facing);
     let authored = safe_normalize(v.normal);
     let n = mapped_normal(v, authored) * facing_sign;
@@ -93,7 +102,7 @@ fn mapped_normal(v: Vertex, n: vec3<f32>) -> vec3<f32> {
 }
 
 @fragment fn fs_occluded(v: Vertex, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-    let facing = front == (u.direction.w > 0.0);
+    let facing = front == (v.facing_sign > 0.0);
     if !facing && u.surface.w < 0.5 { discard; }
     let base = u.base_color * textureSample(color_texture, color_sampler, v.uv);
     if base.a < u.surface.z { discard; }

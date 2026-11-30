@@ -1,6 +1,6 @@
 //! Imported casters reuse color geometry, hierarchy, images and sampler policy.
 
-use super::{CachedModel, ModelRenderer};
+use super::{CachedModel, InstanceBuffers, ModelInstance, ModelRenderer, drawable_worlds};
 use crate::{ModelRenderError, ModelSurface, ModelVertex, RenderModel, shadow::ShadowMap};
 use glam::Mat4;
 use std::{collections::HashMap, sync::Arc};
@@ -10,6 +10,7 @@ pub(super) struct ShadowRenderer {
     pipeline: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
     slots: Vec<Slot>,
+    instances: InstanceBuffers,
     next: usize,
 }
 
@@ -22,14 +23,14 @@ struct Slot {
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 #[repr(C)]
 struct Uniform {
-    light_world: [[f32; 4]; 4],
+    light_projection: [[f32; 4]; 4],
     base_color: [f32; 4],
     surface: [f32; 4],
 }
 
 #[derive(Clone, Copy)]
 pub(crate) struct ModelShadowDraw<'a> {
-    pub world: Mat4,
+    pub worlds: &'a [Mat4],
     pub projection: Mat4,
     pub target: &'a wgpu::TextureView,
     pub material: Option<crate::MaterialFactors>,
@@ -61,7 +62,7 @@ impl ShadowRenderer {
                     array_stride: std::mem::size_of::<ModelVertex>() as u64,
                     step_mode: wgpu::VertexStepMode::Vertex,
                     attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2],
-                })], compilation_options: wgpu::PipelineCompilationOptions::default(),
+                }), Some(ModelInstance::layout())], compilation_options: wgpu::PipelineCompilationOptions::default(),
             },
             fragment: Some(wgpu::FragmentState {
                 module: &shader, entry_point: Some("fs_main"), targets: &[],
@@ -80,12 +81,14 @@ impl ShadowRenderer {
             pipeline,
             layout,
             slots: Vec::new(),
+            instances: InstanceBuffers::default(),
             next: 0,
         }
     }
 
     pub(super) fn begin_submission(&mut self, cache: &HashMap<usize, CachedModel>) {
         self.next = 0;
+        self.instances.begin_submission();
         for slot in &mut self.slots {
             if slot
                 .binding
@@ -124,17 +127,20 @@ impl ModelRenderer {
         asset: &Arc<RenderModel>,
         draw: ModelShadowDraw<'_>,
     ) -> Result<(), ModelRenderError> {
-        if !super::validate::drawable(draw.world)? {
+        let worlds = drawable_worlds(draw.worlds)?;
+        if worlds.is_empty() {
             return Ok(());
         }
         let key = self.ensure_cached(device, queue, asset)?;
         let cached = &self.cache[&key];
         let fallback = ModelSurface::default();
         for instance in asset.instances() {
-            let world = draw.world * instance.transform;
-            if !super::validate::drawable(world)? {
+            let instances = ModelInstance::collect(&worlds, instance.transform)?;
+            if instances.is_empty() {
                 continue;
             }
+            let (instance_buffer, count) =
+                self.shadow.instances.write(device, queue, &instances)?;
             for (index, primitive) in asset.data().meshes[instance.mesh].iter().enumerate() {
                 let surface = primitive
                     .material
@@ -149,14 +155,14 @@ impl ModelRenderer {
                     &slot.uniform,
                     0,
                     bytemuck::bytes_of(&Uniform {
-                        light_world: (draw.projection * world).to_cols_array_2d(),
+                        light_projection: draw.projection.to_cols_array_2d(),
                         base_color: draw
                             .material
                             .map_or(surface.base_color, |factors| factors.base_color),
                         surface: [
                             surface.alpha_cutoff.unwrap_or(-1.0),
                             f32::from(draw.sidedness.resolve(surface.double_sided)),
-                            world.determinant().signum(),
+                            0.0,
                             0.0,
                         ],
                     }),
@@ -190,8 +196,9 @@ impl ModelRenderer {
                     pass.set_bind_group(0, group, &[]);
                 }
                 pass.set_vertex_buffer(0, geometry.vertex.slice(..));
+                pass.set_vertex_buffer(1, instance_buffer.slice(..));
                 pass.set_index_buffer(geometry.index.slice(..), geometry.format);
-                pass.draw_indexed(0..geometry.count, 0, 0..1);
+                pass.draw_indexed(0..geometry.count, 0, 0..count);
                 self.draw_stats.record_draw(std::mem::size_of::<Uniform>());
             }
         }

@@ -1,6 +1,7 @@
 //! Immutable imported geometry and retained node hierarchy, independent of assets.
 
 mod gpu;
+mod instance;
 mod pipeline;
 #[cfg(test)]
 mod tests;

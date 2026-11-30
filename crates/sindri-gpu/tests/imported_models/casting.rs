@@ -49,6 +49,34 @@ pub(super) fn darkened(before: &[u8], after: &[u8]) -> usize {
 }
 
 #[test]
+fn instances_share_color_and_shadow_draws_without_changing_pixels() {
+    let Some(gpu) = gpu() else {
+        return;
+    };
+    let mut scene = Scene::new(&gpu);
+    scene.share_caster_model();
+    let before = scene.cubes.draw_stats();
+    let batched = scene.draw(&gpu, true, 256, FogSettings::default());
+    let grouped = scene.cubes.draw_stats().since(before);
+    assert_eq!(
+        grouped.draw_calls, 4,
+        "one color and shadow draw per primitive"
+    );
+    assert_eq!(grouped.render_passes, 5, "including the shadow map clear");
+
+    // The layer forces an independent draw with the same transform and state.
+    scene.edit_caster(|pass| pass.layer = sindri_render::RenderLayer(1));
+    let before = scene.cubes.draw_stats();
+    let separate = scene.draw(&gpu, true, 256, FogSettings::default());
+    assert_eq!(scene.cubes.draw_stats().since(before).draw_calls, 8);
+    assert_eq!(
+        batched, separate,
+        "both transforms, normals and shadows are preserved"
+    );
+    assert_eq!(scene.cubes.model_cache_stats().uploads, 1);
+}
+
+#[test]
 fn model_casters_share_geometry_and_hierarchy_and_preserve_alpha_holes() {
     let Some(gpu) = gpu() else {
         return;
@@ -79,7 +107,7 @@ fn model_casters_share_geometry_and_hierarchy_and_preserve_alpha_holes() {
             "two models each have two color and two shadow primitives"
         );
         assert_eq!(delta.render_passes, 9, "including the map clear");
-        assert_eq!(delta.uniform_bytes, 4 * 1024 + 4 * 96);
+        assert_eq!(delta.uniform_bytes, 4 * 896 + 4 * 96);
         assert_eq!(delta.transient_geometry_uploads, 0);
         assert_eq!(
             scene.cubes.model_cache_stats().uploads,

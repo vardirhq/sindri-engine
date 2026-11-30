@@ -1,4 +1,4 @@
-use super::ModelVertex;
+use super::{ModelVertex, instance::ModelInstance};
 use crate::DepthTarget;
 
 pub(super) fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
@@ -107,7 +107,7 @@ pub(super) fn create(
                 array_stride: std::mem::size_of::<ModelVertex>() as u64,
                 step_mode: wgpu::VertexStepMode::Vertex,
                 attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2],
-            })], compilation_options: wgpu::PipelineCompilationOptions::default(),
+            }), Some(ModelInstance::layout())], compilation_options: wgpu::PipelineCompilationOptions::default(),
         },
         fragment: Some(wgpu::FragmentState { module: &shader, entry_point: Some(if occluded { "fs_occluded" } else { "fs_main" }), targets: &[Some(wgpu::ColorTargetState {
             format, blend: if occluded { Some(wgpu::BlendState::ALPHA_BLENDING) } else { None }, write_mask: wgpu::ColorWrites::ALL,
