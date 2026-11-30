@@ -11,12 +11,15 @@ def check(path: str, shadows: bool, require_timing: bool = False) -> None:
     assert not report.get("errors"), report.get("errors")
     frames = report["sections"]["playing"]
     assert len(frames) >= 2, "need consecutive frames to prove snapshot deltas"
+    # 201 cube and inline draws plus one instanced GLB draw per pass.
+    draws = 202
+    color_uniform_bytes = 201 * 960 + 896
+    shadow_uniform_bytes = 201 * 64 + 96
     expected = {
-        "draw_calls": 602 if shadows else 301,
-        "render_passes": 603 if shadows else 301,
-        "uniform_writes": 602 if shadows else 301,
-        # Color uniforms: 201 * 960 + 100 * 1024; shadow matrices: 201 * 64; model shadow uniforms: 100 * 96.
-        "uniform_bytes": 317824 if shadows else 295360,
+        "draw_calls": 2 * draws if shadows else draws,
+        "render_passes": 2 * draws + 1 if shadows else draws,
+        "uniform_writes": 2 * draws if shadows else draws,
+        "uniform_bytes": color_uniform_bytes + (shadow_uniform_bytes if shadows else 0),
         "transient_geometry_uploads": 0,
         "model_uploads": 0,
         "cached_geometry_uploads": 0,
