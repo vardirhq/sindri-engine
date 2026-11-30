@@ -13,6 +13,7 @@ members = [
     "crates/sindri-export",
     "crates/sindri-gpu",
     "crates/sindri-grid",
+    "crates/sindri-html",
     "crates/sindri-physics",
     "crates/sindri-player",
     "crates/sindri-platform",

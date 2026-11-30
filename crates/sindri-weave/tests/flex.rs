@@ -165,3 +165,57 @@ fn auto_on_a_text_element_fits_its_words() {
     let item = component(&world, "label", "sindri.ui.box");
     assert_eq!(item["fit_content"], serde_json::json!([true, false]));
 }
+
+/// `display: block` is CSS's block flow: children stack down the element,
+/// each as wide as it is, from the top, with no gap. Only a UI element with
+/// children becomes one.
+#[test]
+fn a_block_stacks_its_children_down_it() {
+    let document = sindri_core::SceneDocument::from_json(
+        r#"{
+            "format_version": 10,
+            "metadata": { "name": "weave-block" },
+            "entities": [
+                { "id": "panel", "name": "panel", "components": { "sindri.ui.box": {} } },
+                { "id": "row", "name": "row", "parent": "panel", "components": {} },
+                { "id": "rig", "name": "rig", "components": {} },
+                { "id": "arm", "name": "arm", "parent": "rig", "components": {} },
+                { "id": "words", "name": "words", "components": { "sindri.ui.text": { "text": "a" } } }
+            ]
+        }"#,
+    )
+    .expect("scene parses");
+    let source = sindri_core::World::from_scene(&document)
+        .expect("scene loads")
+        .world;
+    let sheet = weave::parse("* { display: block; }").expect("Weave parses");
+    let styled = sindri_weave::PresentationWorld::resolve(
+        &source,
+        &sheet,
+        weave::Viewport {
+            width: 800.0,
+            height: 600.0,
+        },
+    )
+    .expect("styles resolve");
+    let components = |id: &str| {
+        styled
+            .world()
+            .entities()
+            .find(|(_, data)| {
+                data.source_id
+                    .as_ref()
+                    .is_some_and(|source| source.as_str() == id)
+            })
+            .map(|(_, data)| data.components.clone())
+            .expect("the entity")
+    };
+    let layout = &components("panel")["sindri.ui.layout"];
+    assert_eq!(layout["direction"], "column");
+    assert_eq!(layout["align"], "stretch");
+    assert_eq!(layout["justify"], "start");
+    assert_eq!(layout["spacing"], 0.0);
+    assert!(!components("words").contains_key("sindri.ui.layout"));
+    // An entity of the world a universal rule reaches is not a UI element.
+    assert!(!components("rig").contains_key("sindri.ui.layout"));
+}

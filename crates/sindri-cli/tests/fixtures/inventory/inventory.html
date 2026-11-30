@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inventory</title>
+<style>
+@font-face { font-family: "Alegreya SC"; src: url(fonts/AlegreyaSC-Bold.ttf); font-weight: 700; }
+@font-face { font-family: "Alegreya Sans"; src: url(fonts/AlegreyaSans-Medium.ttf); font-weight: 400; }
+@font-face { font-family: "Alegreya Sans"; src: url(fonts/AlegreyaSans-Bold.ttf); font-weight: 700; }
+
+:root {
+  --bg: #0d0a08;
+  --panel: #1c1611;
+  --panel-edge: #4a3a28;
+  --well: #120e0b;
+  --slot: #241c15;
+  --slot-edge: #3a2e22;
+  --parchment: #efe3c8;
+  --muted: #a8977a;
+  --gold: #d9a441;
+  --common: #8a8172;
+  --uncommon: #5fae5a;
+  --rare: #4f8fd9;
+  --epic: #a66ad9;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button { font: inherit; color: inherit; }
+
+html, body { width: 100vw; height: 100vh; overflow: hidden; }
+
+body {
+  background: radial-gradient(ellipse at center, #241a12 0%, var(--bg) 70%);
+  color: var(--parchment);
+  font-family: "Alegreya Sans", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inventory {
+  width: 1040px;
+  height: 600px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: linear-gradient(180deg, #221a13 0%, var(--panel) 100%);
+  border: 2px solid var(--panel-edge);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--panel-edge);
+}
+.title {
+  font-family: "Alegreya SC", serif;
+  font-weight: 700;
+  font-size: 34px;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+.header-stats { display: flex; gap: 12px; }
+.chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--slot-edge);
+  font-size: 16px;
+  color: var(--muted);
+}
+.chip.gold-chip { color: var(--gold); }
+
+/* Body */
+.body { flex: 1; display: flex; gap: 24px; min-height: 0; }
+
+.grid-area { display: flex; flex-direction: column; gap: 12px; }
+.tabs { display: flex; gap: 8px; }
+.tab {
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.tab.active { color: var(--parchment); background: var(--slot); border-color: var(--slot-edge); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, 64px);
+  grid-auto-rows: 64px;
+  gap: 8px;
+  padding: 12px;
+  background: var(--well);
+  border: 1px solid var(--slot-edge);
+  border-radius: 10px;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--slot);
+  border: 2px solid var(--slot-edge);
+  border-radius: 8px;
+  font-family: "Alegreya SC", serif;
+  font-weight: 700;
+  font-size: 20px;
+}
+.slot.empty { background: transparent; border-color: #2a2119; }
+.slot.common { border-color: var(--common); color: var(--common); }
+.slot.uncommon { border-color: var(--uncommon); color: var(--uncommon); }
+.slot.rare { border-color: var(--rare); color: var(--rare); }
+.slot.epic { border-color: var(--epic); color: var(--epic); }
+.slot.selected { background: #3a2d1c; border-color: var(--gold); box-shadow: 0 0 12px rgba(217, 164, 65, 0.55); }
+.slot:hover { background: #30251b; }
+
+/* Detail card */
+.detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--well);
+  border: 1px solid var(--slot-edge);
+  border-radius: 10px;
+}
+.item-name {
+  font-family: "Alegreya SC", serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--parchment);
+}
+.rarity {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--uncommon);
+  background: rgba(95, 174, 90, 0.15);
+  border: 1px solid var(--uncommon);
+}
+.description {
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--muted);
+}
+.stats { display: flex; flex-direction: column; gap: 8px; }
+.stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--slot);
+  border-radius: 6px;
+  font-size: 16px;
+}
+.stat-label { color: var(--muted); }
+.stat-value { font-weight: 700; color: var(--parchment); }
+.spacer { flex: 1; }
+.actions { display: flex; gap: 10px; }
+.button {
+  flex: 1;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-family: "Alegreya SC", serif;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 1px;
+  border: 2px solid var(--panel-edge);
+  background: var(--slot);
+  color: var(--parchment);
+}
+.button.primary { background: var(--gold); border-color: #f0c46a; color: #1c1309; }
+.button:hover { filter: brightness(1.1); }
+
+/* Footer */
+.footer { display: flex; align-items: center; gap: 14px; }
+.weight-label { font-size: 15px; color: var(--muted); width: 70px; }
+.weight-bar {
+  flex: 1;
+  height: 12px;
+  background: var(--well);
+  border: 1px solid var(--slot-edge);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.weight-fill { width: 64%; height: 100%; background: linear-gradient(90deg, #8f6a2a, var(--gold)); }
+.weight-value { font-size: 15px; color: var(--parchment); width: 90px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="inventory" id="inventory">
+  <div class="header">
+    <h1 class="title">Inventory</h1>
+    <div class="header-stats">
+      <div class="chip" id="slot-count">24 / 40 slots</div>
+      <div class="chip gold-chip" id="gold">1,284 gold</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="grid-area">
+      <div class="tabs">
+        <button class="tab active" id="tab-all">All</button>
+        <button class="tab" id="tab-weapons">Weapons</button>
+        <button class="tab" id="tab-armor">Armor</button>
+        <button class="tab" id="tab-supplies">Supplies</button>
+      </div>
+      <div class="grid" id="grid">
+        <button class="slot uncommon selected" id="slot-0">Ls</button>
+        <button class="slot common" id="slot-1">Dg</button>
+        <button class="slot rare" id="slot-2">Bw</button>
+        <button class="slot common" id="slot-3">Sh</button>
+        <button class="slot epic" id="slot-4">Am</button>
+        <button class="slot common" id="slot-5">Hm</button>
+        <button class="slot uncommon" id="slot-6">Gl</button>
+        <button class="slot common" id="slot-7">Bt</button>
+        <button class="slot rare" id="slot-8">Rg</button>
+        <button class="slot common" id="slot-9">Hp</button>
+        <button class="slot common" id="slot-10">Hp</button>
+        <button class="slot uncommon" id="slot-11">Mp</button>
+        <button class="slot common" id="slot-12">Br</button>
+        <button class="slot common" id="slot-13">Ch</button>
+        <button class="slot common" id="slot-14">Ap</button>
+        <button class="slot rare" id="slot-15">Sc</button>
+        <button class="slot common" id="slot-16">Tc</button>
+        <button class="slot common" id="slot-17">Rp</button>
+        <button class="slot uncommon" id="slot-18">Lk</button>
+        <button class="slot common" id="slot-19">Ar</button>
+        <button class="slot epic" id="slot-20">Gm</button>
+        <button class="slot common" id="slot-21">Hb</button>
+        <button class="slot common" id="slot-22">Hb</button>
+        <button class="slot uncommon" id="slot-23">Ky</button>
+        <button class="slot empty" id="slot-24"></button>
+        <button class="slot empty" id="slot-25"></button>
+        <button class="slot empty" id="slot-26"></button>
+        <button class="slot empty" id="slot-27"></button>
+        <button class="slot empty" id="slot-28"></button>
+        <button class="slot empty" id="slot-29"></button>
+        <button class="slot empty" id="slot-30"></button>
+        <button class="slot empty" id="slot-31"></button>
+        <button class="slot empty" id="slot-32"></button>
+        <button class="slot empty" id="slot-33"></button>
+        <button class="slot empty" id="slot-34"></button>
+        <button class="slot empty" id="slot-35"></button>
+        <button class="slot empty" id="slot-36"></button>
+        <button class="slot empty" id="slot-37"></button>
+        <button class="slot empty" id="slot-38"></button>
+        <button class="slot empty" id="slot-39"></button>
+      </div>
+    </div>
+
+    <div class="detail" id="detail">
+      <h2 class="item-name" id="item-name">Iron Longsword</h2>
+      <div class="rarity" id="item-rarity">Uncommon</div>
+      <p class="description" id="item-description">A soldier's blade, plain but true. The edge has been honed many times; the grip still smells of oil.</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Damage</span><span class="stat-value" id="stat-damage">24</span></div>
+        <div class="stat"><span class="stat-label">Weight</span><span class="stat-value" id="stat-weight">3.5</span></div>
+        <div class="stat"><span class="stat-label">Value</span><span class="stat-value" id="stat-value">120 gold</span></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="button primary" id="equip">Equip</button>
+        <button class="button" id="drop">Drop</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="weight-label">Weight</span>
+    <div class="weight-bar"><div class="weight-fill" id="weight-fill"></div></div>
+    <span class="weight-value" id="weight-value">38.5 / 60</span>
+  </div>
+</div>
+</body>
+</html>

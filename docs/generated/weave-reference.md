@@ -73,10 +73,10 @@ Room a layout keeps free around the element. A percentage on any side is of the 
 
 ### `display`
 
-Makes the element a flex line or a grid that lays out its children.
+Makes the element a block whose children stack down it, a flex line, or a grid, that lays out its children.
 
-- **Values:** `flex` or `grid`
-- **Writes:** adds `sindri.ui.layout` (flex) or `sindri.ui.grid` (grid), removing the other
+- **Values:** `block`, `flex` or `grid`
+- **Writes:** adds `sindri.ui.layout` (a column that stretches for `block`, a row for `flex`) or `sindri.ui.grid` (grid), removing the other; `block` leaves an element with no children as it is
 - **Example:** `display: grid;`
 
 ### `flex-direction`, `direction`

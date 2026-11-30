@@ -162,8 +162,13 @@ Each step is its own pull request. A step is checked here when it has landed.
    world-space text for damage numbers and name plates.
 6. **Components.** A styled piece of UI defined once and reused, with slots,
    like a web component or a prefab.
-7. **Markup.** An HTML-like file for UI structure, loading into the same
-   entities, for people and tools that would rather write the tree as text.
+7. **Markup.** Real HTML for UI structure, loading into the same entities,
+   for people and tools that would rather write the tree as text.
+   - [x] `sindri import html`: a page's markup as a scene, its CSS as written
+     as the stylesheet, with the browser's defaults beside it, and every
+     element within a pixel of Chromium's layout for the fixture page.
+   - [ ] Re-importing that keeps what the scene added, form controls and
+     images, and text that flows around inline elements.
 
 ## Where this lives
 

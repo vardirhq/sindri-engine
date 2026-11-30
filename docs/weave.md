@@ -69,6 +69,25 @@ Weave owns presentation only. Decay should continue updating the same stable
 entity IDs with `Ui.set_text`, `Ui.set_number`, `Ui.set_numbers`, and
 `Ui.set_fill`.
 
+## Importing a page written in HTML and CSS
+
+`sindri import html PAGE.html --out assets` turns a page into `PAGE.scene` and
+`PAGE.weave`. The markup becomes entities: each keeps its `id`, classes and tag
+(`weave.style.element`, so `body` or `h1` selectors match), each run of text
+becomes its own text entity, and a `<button>` becomes a button. The page's CSS
+is written unchanged after a `@use` of `html.weave`, the browser's own defaults
+inside `:where()` so any page rule wins. Fonts named by `@font-face` are copied
+beside it, and the command lists what to add to `[assets].include`.
+
+The parser reads markup written on purpose and stops with a line and column at
+anything misnested or unclosed rather than guessing. What the import cannot
+represent yet is reported line by line: `<input>`, `<img>` and the other form
+controls, `<script>` (behaviour belongs in Decay), and inline elements inside
+a line of text, which are laid out as blocks. A re-import overwrites the scene,
+so keep game data in Decay and bindings, not in the imported entities.
+`crates/sindri-cli/tests/html_import.rs` imports a fixture page and checks every
+element against Chromium's layout within a pixel.
+
 ## Stylesheet composition
 
 `@use` is a deliberately small file-composition primitive, not a second module
