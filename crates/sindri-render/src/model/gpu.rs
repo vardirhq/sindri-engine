@@ -186,15 +186,7 @@ impl ModelRenderer {
         if worlds.is_empty() {
             return Ok(());
         }
-        if draw.occluded_color.is_some_and(|color| {
-            color
-                .into_iter()
-                .any(|c| !c.is_finite() || !(0.0..=1.0).contains(&c))
-        }) {
-            return Err(ModelRenderError::InvalidData(
-                "silhouette RGBA must be finite and in 0..=1".into(),
-            ));
-        }
+        validate::silhouette(draw.occluded_color)?;
         let key = self.ensure_cached(device, queue, asset)?;
         let cached = &self.cache[&key];
         let fallback = ModelSurface::default();
