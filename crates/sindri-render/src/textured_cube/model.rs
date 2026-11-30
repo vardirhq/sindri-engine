@@ -14,13 +14,13 @@ impl TexturedCubeRenderer {
         self.models.stats()
     }
 
-    pub(crate) fn encode_shadow_model(
+    pub(crate) fn encode_shadow_models(
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         asset: &Arc<RenderModel>,
-        world: Mat4,
+        worlds: &[Mat4],
     ) -> Result<(), ModelRenderError> {
         self.models.encode_shadow(
             device,
@@ -28,7 +28,7 @@ impl TexturedCubeRenderer {
             encoder,
             asset,
             crate::model::ModelShadowDraw {
-                world,
+                worlds,
                 projection: self.shadow_view_projection,
                 target: if self.local_shadow_pass {
                     self.local_shadow_map.view()
@@ -71,6 +71,25 @@ impl TexturedCubeRenderer {
         asset: &Arc<RenderModel>,
         matrices: (Mat4, FrameCamera, Option<[f32; 4]>),
     ) -> Result<(), ModelRenderError> {
+        self.encode_model_instances(
+            device,
+            queue,
+            encoder,
+            target,
+            asset,
+            (std::slice::from_ref(&matrices.0), matrices.1, matrices.2),
+        )
+    }
+
+    pub(crate) fn encode_model_instances(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+        target: FrameTarget<'_>,
+        asset: &Arc<RenderModel>,
+        matrices: (&[Mat4], FrameCamera, Option<[f32; 4]>),
+    ) -> Result<(), ModelRenderError> {
         self.models.encode(
             device,
             queue,
@@ -78,7 +97,7 @@ impl TexturedCubeRenderer {
             target,
             asset,
             &ModelDraw {
-                world: matrices.0,
+                worlds: matrices.0,
                 camera: matrices.1,
                 lighting: self.lighting,
                 shadow_map: &self.shadow_map,

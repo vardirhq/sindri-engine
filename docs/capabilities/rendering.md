@@ -49,6 +49,7 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | **3D** | | | | |
 | [3D view culling](#view-culling-3d) | 🟡 | — | — | ✅ |
 | **3D models** | | | | |
+| [Imported 3D model instancing](#imported-model-instancing) | 🟡 | — | — | 🟡 |
 | [glTF / model import](#glb-models) | 🟡 | ❌ | ❌ | ✅ |
 | **Not yet** | | | | |
 | [Font fallback and richer spans](#font-fallback) | ❌ | ❌ | — | — |
@@ -962,7 +963,7 @@ Engine 🟡 · Editor — · Decay — · Proof ✅ — parity row *3D view cull
 
 **Limits:**
 
-- Frustum culling only: geometry hidden behind walls is still drawn. Surface meshes are not culled, and draws are neither batched nor instanced.
+- Frustum culling only: geometry hidden behind walls is still drawn. Surface meshes are not culled.
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -986,6 +987,33 @@ the bulkheads, which occlusion culling would answer.
 </details>
 
 ## 3D models
+
+<a id="imported-model-instancing"></a>
+
+### Imported 3D model instancing
+
+Compatible imported model draws share GPU submissions in both color and shadow passes.
+
+Engine 🟡 · Editor — · Decay — · Proof 🟡 — parity row *Imported 3D model instancing*
+
+**Tested by:** [`crates/sindri-gpu/tests/imported_models/casting.rs`](../../crates/sindri-gpu/tests/imported_models/casting.rs)
+
+**See:** [`docs/rendering-frame-pipeline.md`](../../docs/rendering-frame-pipeline.md)
+
+**Limits:**
+
+- Initial scope is opaque and visible imported models. Blended silhouettes and other mesh commands do not instance.
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+The prepared-frame encoder groups the same imported resource and compatible
+material and face visibility state within one opaque run. Each instance keeps
+its own model and normal transforms and facing sign. Culling remains per
+object. Native GPU regression compares color and shadow pixels and physical
+draw counts with the same models split by render layer.
+
+</details>
 
 <a id="glb-models"></a>
 

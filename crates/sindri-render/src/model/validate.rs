@@ -6,6 +6,13 @@ fn invalid(message: &str) -> ModelRenderError {
     ModelRenderError::InvalidData(message.into())
 }
 
+pub(super) fn silhouette(color: Option<[f32; 4]>) -> Result<(), ModelRenderError> {
+    if color.is_some_and(|rgba| rgba.into_iter().any(|c| !(0.0..=1.0).contains(&c))) {
+        return Err(invalid("silhouette RGBA must be finite and in 0..=1"));
+    }
+    Ok(())
+}
+
 pub(super) fn transform(matrix: Mat4) -> Result<(), ModelRenderError> {
     if !matrix.is_finite() || matrix.determinant().abs() < 1e-12 {
         return Err(ModelRenderError::InvalidTransform);

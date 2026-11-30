@@ -1,7 +1,6 @@
 # 3D Benchmark
 
-A feature example for measuring the current 3D renderer before batching,
-instancing and material unification. It is a fixed workload, not a game:
+A feature example with a fixed workload for measuring the 3D renderer:
 100 textured cubes on the left, 100 inline pyramid surfaces in the middle,
 and 100 references to one purple GLB on the right. A cube floor adds one
 more draw object. A perspective camera frames all three groups and the
@@ -26,9 +25,10 @@ fixture assets. The GLB is Model Collision Lab's generated prop; its source is
 Transform Lab. There is no new external asset or dependency.
 
 The shared native/browser player and offscreen capture/benchmark honor authored
-shadow settings. Cubes, surfaces and voxel meshes cast/receive shadows; imported
-models still use their separate renderer and do neither. This difference is part
-of the baseline, not evidence of a unified rendering path.
+shadow settings. Cubes, surfaces, voxel meshes and imported models cast and
+receive shadows. The 100 copies of the imported model share one instanced draw
+in each pass. The settled benchmark records 404 physical 3D draws with shadows
+and 202 with shadows disabled.
 
 Current reports contain CPU phase timings and the standalone GPU completion
 wait. That wait is not GPU timestamp timing. Whole-frame counters and

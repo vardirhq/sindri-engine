@@ -751,7 +751,7 @@ tests = [
 ]
 proof = ["games/drift"]
 docs = ["docs/drift-plan.md"]
-limits = ["Frustum culling only: geometry hidden behind walls is still drawn. Surface meshes are not culled, and draws are neither batched nor instanced."]
+limits = ["Frustum culling only: geometry hidden behind walls is still drawn. Surface meshes are not culled."]
 detail = """
 At extraction, each cube mesh (the unit box) and each imported model (its
 model-space box, computed once from every vertex in its node placement) is
@@ -768,6 +768,24 @@ DRIFT is the proof. Its ship and wreckage are 165 drawn pieces; looking out of
 the cargo hatch draws 32 of them, and facing aft in the cabin fewer than a
 quarter. Looking forward down the cabin still draws almost all of them, behind
 the bulkheads, which occlusion culling would answer.
+"""
+
+[[capability]]
+id = "imported-model-instancing"
+group = "3D models"
+title = "Imported 3D model instancing"
+summary = "Compatible imported model draws share GPU submissions in both color and shadow passes."
+status = { engine = "partial", editor = "n/a", decay = "n/a", proof = "partial" }
+parity = "Imported 3D model instancing"
+tests = ["crates/sindri-gpu/tests/imported_models/casting.rs"]
+docs = ["docs/rendering-frame-pipeline.md"]
+limits = ["Initial scope is opaque and visible imported models. Blended silhouettes and other mesh commands do not instance."]
+detail = """
+The prepared-frame encoder groups the same imported resource and compatible
+material and face visibility state within one opaque run. Each instance keeps
+its own model and normal transforms and facing sign. Culling remains per
+object. Native GPU regression compares color and shadow pixels and physical
+draw counts with the same models split by render layer.
 """
 
 [[capability]]

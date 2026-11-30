@@ -123,6 +123,26 @@ impl Scene {
         self.frame = frame.prepare().unwrap();
     }
 
+    pub(super) fn share_caster_model(&mut self) {
+        let shared = self
+            .frame
+            .passes()
+            .iter()
+            .find_map(|pass| match &pass.command {
+                FrameCommand::Model { asset, .. } => Some(Arc::clone(asset)),
+                _ => None,
+            })
+            .unwrap();
+        self.replace_caster(
+            &shared,
+            Mat4::from_scale_rotation_translation(
+                Vec3::new(-0.3, 0.45, 1.0),
+                glam::Quat::IDENTITY,
+                Vec3::new(0.1, 0.1, 1.0),
+            ),
+        );
+    }
+
     pub(super) fn set_caster_material(&mut self, material: sindri_render::MaterialFactors) {
         let mut frame = ExtractedFrame::new(self.frame.viewport(), self.frame.clear());
         let last = self.frame.passes().len() - 1;

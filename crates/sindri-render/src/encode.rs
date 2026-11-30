@@ -15,7 +15,7 @@ use crate::{
     PostProcessSettings, PreparedFrame, RenderStage, ShapeDrawError, ShapeRenderer,
     SpriteBatchDraw, SpriteBatchError, SpriteBatchRenderer, SpriteBatchStats, SpriteBatchTarget,
     TextError, TextRenderer, TextureRegistry, TexturedCubeRenderer, encode_clear,
-    textured_cube::CachedMeshRequest,
+    encode_model_batches::batches, textured_cube::CachedMeshRequest,
 };
 use thiserror::Error;
 
@@ -233,6 +233,11 @@ fn encode_directional_shadows(
         return Ok(());
     };
     cube.begin_submission();
+    let batches = batches(
+        passes
+            .iter()
+            .filter(|pass| matches!(pass.stage, RenderStage::Opaque3d | RenderStage::Visible3d)),
+    );
     for local in [false, true] {
         if local {
             if !cube.local_shadow_enabled() {
@@ -245,15 +250,13 @@ fn encode_directional_shadows(
             }
             cube.begin_shadow_pass(encoder, camera);
         }
-        for pass in passes
-            .iter()
-            .filter(|pass| matches!(pass.stage, RenderStage::Opaque3d | RenderStage::Visible3d))
-        {
+        for batch in &batches {
+            let pass = batch.pass;
             cube.set_material(pass.material)?;
             cube.set_sidedness(pass.sidedness);
             match &pass.command {
-                FrameCommand::Model { model, asset } => {
-                    cube.encode_shadow_model(device, queue, encoder, asset, *model)?;
+                FrameCommand::Model { asset, .. } => {
+                    cube.encode_shadow_models(device, queue, encoder, asset, &batch.worlds)?;
                 }
                 FrameCommand::TexturedCube { model, .. } => {
                     cube.encode_shadow_cube(device, queue, encoder, *model);
@@ -345,10 +348,10 @@ fn encode_passes<'p>(
         shapes: shape_renderer,
         textures,
     } = renderers;
-    for pass in passes {
-        if pass.shadow_only || pass.clip.is_some_and(|[_, _, w, h]| w == 0 || h == 0) {
-            continue;
-        }
+    for batch in batches(passes.filter(|pass| {
+        !pass.shadow_only && !pass.clip.is_some_and(|[_, _, w, h]| w == 0 || h == 0)
+    })) {
+        let pass = batch.pass;
         sprite_renderer.set_clip(pass.clip);
         glyph_renderer.set_clip(pass.clip);
         shape_renderer.set_clip(pass.clip);
@@ -365,14 +368,14 @@ fn encode_passes<'p>(
         cube_renderer.set_material(pass.material)?;
         cube_renderer.set_sidedness(pass.sidedness);
         match &pass.command {
-            FrameCommand::Model { model, asset } => {
-                cube_renderer.encode_model_occluded(
+            FrameCommand::Model { asset, .. } => {
+                cube_renderer.encode_model_instances(
                     device,
                     queue,
                     encoder,
                     target,
                     asset,
-                    (*model, pass.camera, pass.occluded_color),
+                    (&batch.worlds, pass.camera, pass.occluded_color),
                 )?;
             }
             FrameCommand::TexturedCube { model, texture } => cube_renderer.encode_world(

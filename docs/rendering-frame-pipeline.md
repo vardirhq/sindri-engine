@@ -49,9 +49,9 @@ only sprites is what a 2D game is, so that case is the ordinary one.
 ## Drawing a prepared frame
 
 `encode_prepared_frame` is the third stage: given the renderers, a target, and a prepared frame, it
-clears once and encodes each pass in the order preparation put them in. It knows nothing about
-worlds, components, or scenes — a prepared frame is a list of commands and the matrices to draw them
-with — which is why it belongs in `sindri-render` rather than in whichever host needed it first. It
+clears once and encodes the ordered passes, batching compatible imported models inside opaque runs.
+It knows nothing about worlds, components, or scenes — a prepared frame is a list of commands and
+the matrices to draw them with — which is why it belongs in `sindri-render` rather than in whichever host needed it first. It
 lived in the cube example for a release, which made the editor depend on an example in order to draw
 anything at all.
 
@@ -114,6 +114,25 @@ exercise delivery, rather than inferring it from authored component presence.
 The frame command enum intentionally contains only the render capabilities that exist today. It is
 not a general render graph. New commands should be added when a working renderer needs them, while
 asset resolution and GPU resource ownership remain outside serialized scene data.
+
+## Imported model instancing
+
+Within a contiguous run of depth-writing imported model commands, the encoder
+groups instances by shared model resource, material override, and face
+visibility state. A change in render stage, layer, camera, clip, or command type
+ends the run. One draw per mesh primitive uses the group's per-instance world
+transform, inverse-transpose normal transform, and facing sign. The color
+and shadow encoders build their own groups from the appropriate visible and
+shadow-casting subsets. The shadow-only passes still contribute only to
+shadows. Existing scenes and scripts get this automatically.
+
+The first appearance of a group determines its draw order. Coplanar models
+whose visible result depends on different material or asset draws should use a
+distinct layer or depth. Blended silhouettes keep their original submission
+order. Inline meshes, cubes and voxel draws keep their existing paths. The
+physical 3D counters report one draw and one uniform write per instanced
+primitive; transform uploads are vertex-buffer writes and are outside the
+uniform byte totals.
 
 ## Physical 3D counters
 

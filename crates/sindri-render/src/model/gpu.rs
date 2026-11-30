@@ -12,8 +12,9 @@ use images::{ModelTexture, ModelTextures};
 use wgpu::util::DeviceExt;
 
 use super::{
-    ModelCacheStats, ModelIndexData, ModelRenderError, ModelSurface, RenderModel, pipeline,
-    validate,
+    ModelCacheStats, ModelIndexData, ModelRenderError, ModelSurface, RenderModel,
+    instance::{InstanceBuffers, ModelInstance},
+    pipeline, validate,
 };
 use crate::{
     FogSettings, FrameCamera, FrameTarget, ShadowSettings, WorldLighting, shadow::ShadowMap,
@@ -21,7 +22,7 @@ use crate::{
 
 #[derive(Clone, Copy)]
 pub(crate) struct ModelDraw<'a> {
-    pub world: Mat4,
+    pub worlds: &'a [Mat4],
     pub camera: FrameCamera,
     pub lighting: WorldLighting,
     pub shadow_map: &'a ShadowMap,
@@ -43,6 +44,7 @@ pub(crate) struct ModelRenderer {
     cache: HashMap<usize, CachedModel>,
     image_cache: HashMap<usize, Arc<ModelTextures>>,
     slots: Vec<Slot>,
+    instances: InstanceBuffers,
     next: usize,
     stats: ModelCacheStats,
     draw_stats: crate::MeshDrawStats,
@@ -73,8 +75,6 @@ struct Slot {
 #[repr(C)]
 struct Uniform {
     view_projection: [[f32; 4]; 4],
-    world: [[f32; 4]; 4],
-    normal: [[f32; 4]; 4],
     base_color: [f32; 4],
     surface: [f32; 4],
     ambient: [f32; 4],
@@ -105,6 +105,7 @@ impl ModelRenderer {
             cache: HashMap::new(),
             image_cache: HashMap::new(),
             slots: Vec::new(),
+            instances: InstanceBuffers::default(),
             next: 0,
             stats: ModelCacheStats::default(),
             draw_stats: crate::MeshDrawStats::default(),
@@ -119,6 +120,7 @@ impl ModelRenderer {
 
     pub(crate) fn begin_submission(&mut self) {
         self.next = 0;
+        self.instances.begin_submission();
         self.cache.retain(|_, entry| entry.owner.strong_count() > 0);
         self.image_cache.retain(|_, images| images.source_is_live());
         for slot in &mut self.slots {
@@ -180,26 +182,20 @@ impl ModelRenderer {
         asset: &Arc<RenderModel>,
         draw: &ModelDraw<'_>,
     ) -> Result<(), ModelRenderError> {
-        if !validate::drawable(draw.world)? {
+        let worlds = drawable_worlds(draw.worlds)?;
+        if worlds.is_empty() {
             return Ok(());
         }
-        if draw.occluded_color.is_some_and(|color| {
-            color
-                .into_iter()
-                .any(|c| !c.is_finite() || !(0.0..=1.0).contains(&c))
-        }) {
-            return Err(ModelRenderError::InvalidData(
-                "silhouette RGBA must be finite and in 0..=1".into(),
-            ));
-        }
+        validate::silhouette(draw.occluded_color)?;
         let key = self.ensure_cached(device, queue, asset)?;
         let cached = &self.cache[&key];
         let fallback = ModelSurface::default();
         for instance in asset.instances() {
-            let world = draw.world * instance.transform;
-            if !validate::drawable(world)? {
+            let instances = ModelInstance::collect(&worlds, instance.transform)?;
+            if instances.is_empty() {
                 continue;
             }
+            let (instance_buffer, count) = self.instances.write(device, queue, &instances)?;
             for (index, primitive) in asset.data().meshes[instance.mesh].iter().enumerate() {
                 let surface = primitive
                     .material
@@ -221,7 +217,7 @@ impl ModelRenderer {
                 queue.write_buffer(
                     &slot.uniform,
                     0,
-                    bytemuck::bytes_of(&uniform(draw, world, surface)),
+                    bytemuck::bytes_of(&uniform(draw, surface)),
                 );
                 if slot
                     .binding
@@ -271,8 +267,9 @@ impl ModelRenderer {
                     pass.set_bind_group(0, group, &[]);
                 }
                 pass.set_vertex_buffer(0, geometry.vertex.slice(..));
+                pass.set_vertex_buffer(1, instance_buffer.slice(..));
                 pass.set_index_buffer(geometry.index.slice(..), geometry.format);
-                pass.draw_indexed(0..geometry.count, 0, 0..1);
+                pass.draw_indexed(0..geometry.count, 0, 0..count);
                 self.stats.draws += 1;
                 self.draw_stats.record_draw(std::mem::size_of::<Uniform>());
             }
@@ -281,7 +278,18 @@ impl ModelRenderer {
     }
 }
 
-fn uniform(draw: &ModelDraw<'_>, world: Mat4, surface: &ModelSurface) -> Uniform {
+// Skip zero-scale model entities even if one of their nodes scales back up.
+fn drawable_worlds(worlds: &[Mat4]) -> Result<Vec<Mat4>, ModelRenderError> {
+    let mut drawable = Vec::with_capacity(worlds.len());
+    for world in worlds {
+        if validate::drawable(*world)? {
+            drawable.push(*world);
+        }
+    }
+    Ok(drawable)
+}
+
+fn uniform(draw: &ModelDraw<'_>, surface: &ModelSurface) -> Uniform {
     let factors = draw.material.unwrap_or(crate::MaterialFactors {
         base_color: surface.base_color,
         metallic: surface.metallic,
@@ -312,8 +320,6 @@ fn uniform(draw: &ModelDraw<'_>, world: Mat4, surface: &ModelSurface) -> Uniform
         local_lights: lighting.local_uniforms(),
         occluded_color: draw.occluded_color.unwrap_or([0.0; 4]),
         view_projection: draw.camera.view_projection.to_cols_array_2d(),
-        world: world.to_cols_array_2d(),
-        normal: world.inverse().transpose().to_cols_array_2d(),
         base_color: factors.base_color,
         surface: [
             factors.metallic,
@@ -322,7 +328,7 @@ fn uniform(draw: &ModelDraw<'_>, world: Mat4, surface: &ModelSurface) -> Uniform
             f32::from(draw.sidedness.resolve(surface.double_sided)),
         ],
         ambient: ambient.extend(0.0).to_array(),
-        direction: direction.extend(world.determinant().signum()).to_array(),
+        direction: direction.extend(0.0).to_array(),
         light: light.extend(0.0).to_array(),
         eye: draw
             .camera

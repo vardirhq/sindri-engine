@@ -7,6 +7,7 @@ mod color;
 mod cube;
 mod depth;
 mod encode;
+mod encode_model_batches;
 mod fog;
 mod frame;
 mod glyph;
