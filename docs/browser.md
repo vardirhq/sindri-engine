@@ -146,6 +146,21 @@ device in turn. The last is the one that matters most: it is the only failure
 the page cannot check for itself, because it happens after `init()` has already
 resolved, and it is the shape the phone was hitting.
 
+The same silence came back after startup. A game that froze on a phone
+mid-play — the page still logging every touch, the canvas holding its last
+frame — had stopped in one of three ways nothing reported: a panic, which
+only `console_error_panic_hook` heard; a lost device, for which no callback was
+set; or an error the device refused, which wgpu's default handler turns into
+such a panic. The browser host now sets a device-lost callback and an
+uncaptured-error handler when it opens the device, and the player installs a
+panic hook after the console's, and all three announce `sindri:failed`. A panic
+reports its message first and where it happened after, because the page heads
+its report with the first line. A device lost because it was destroyed is the
+page closing and is not reported.
+
+This was checked by hand, with a deliberate panic in a release build, in the
+real page; the smoke check does not cause any of the three.
+
 ## What still has never run in a browser
 
 **Asset loading.** Not one HTTP request for an asset has been made by either

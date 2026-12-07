@@ -24,6 +24,8 @@ mod visibility;
 use self::startup::{Startup, open_surface};
 
 pub use app::{AppContext, DesktopApp, DesktopError, Flow, WindowConfig};
+#[cfg(target_arch = "wasm32")]
+pub use startup::report_panics;
 pub use startup::run;
 
 #[cfg(target_arch = "wasm32")]
