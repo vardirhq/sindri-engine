@@ -8,11 +8,18 @@ use sindri_core::{EntityId, SceneComponent, World};
 
 use crate::{CameraBehaviorComponent, CameraBounds, CameraComponent, CameraFollow};
 
+/// The behavior of the one camera taking part in the scene.
+///
+/// Switched-off cameras do not count, as `add_camera_trauma` and the per-frame
+/// update already have it. A scene left for another stays loaded but switched
+/// off, so counting its camera made every camera call fail -- `Camera.impact`,
+/// `Camera.follow` and the rest -- from the second scene a game played on.
 fn camera_behavior_payload(world: &mut World) -> Option<&mut Value> {
     let cameras: Vec<_> = world
         .entities()
         .filter_map(|(entity, data)| {
-            (data.components.contains_key(CameraComponent::TYPE_NAME)
+            (world.is_active(entity)
+                && data.components.contains_key(CameraComponent::TYPE_NAME)
                 && data
                     .components
                     .contains_key(CameraBehaviorComponent::TYPE_NAME))
@@ -236,4 +243,46 @@ pub fn set_camera_perspective_fov(world: &mut World, camera: EntityId, degrees: 
     }
     payload["vertical_fov_degrees"] = Value::from(degrees);
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+    use sindri_core::{EntityData, SceneComponent, World};
+
+    use crate::{CameraBehaviorComponent, CameraComponent};
+
+    fn camera(world: &mut World) -> sindri_core::EntityId {
+        let mut data = EntityData::default();
+        data.components.insert(
+            CameraComponent::TYPE_NAME.into(),
+            json!({ "projection": "orthographic", "vertical_size": 8.0, "near": 0.1, "far": 100.0 }),
+        );
+        data.components.insert(
+            CameraBehaviorComponent::TYPE_NAME.into(),
+            json!({ "shake": { "strength": 0.5, "decay": 2.0, "frequency": 57.0 } }),
+        );
+        world.spawn(data)
+    }
+
+    /// A scene that was left stays loaded, switched off, camera and all. The
+    /// camera calls must still reach the one camera of the scene being played.
+    #[test]
+    fn a_switched_off_scene_camera_does_not_count() {
+        let mut world = World::default();
+        let left = camera(&mut world);
+        let playing = camera(&mut world);
+        assert!(
+            !crate::raise_camera_trauma(&mut world, 0.5),
+            "two live cameras are ambiguous"
+        );
+        world.get_mut(left).unwrap().disabled = true;
+        assert!(crate::raise_camera_trauma(&mut world, 0.5));
+        let behavior: CameraBehaviorComponent = serde_json::from_value(
+            world.get(playing).unwrap().components[CameraBehaviorComponent::TYPE_NAME].clone(),
+        )
+        .unwrap();
+        assert!((behavior.shake.trauma - 0.5).abs() < f32::EPSILON);
+        assert!(crate::set_camera_shake(&mut world, 0.3, 2.0, 40.0));
+    }
 }
