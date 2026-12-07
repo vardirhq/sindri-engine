@@ -16,6 +16,8 @@ mod clock;
 mod host;
 
 pub use clock::WindowClock;
+#[cfg(target_arch = "wasm32")]
+pub use host::report_panics;
 pub use host::{AppContext, DesktopApp, DesktopError, Flow, WindowConfig, run};
 
 use sindri_platform::{InputEvent, Key, MouseButton};

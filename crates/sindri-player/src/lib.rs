@@ -51,6 +51,8 @@ pub fn run() {
     #[cfg(target_arch = "wasm32")]
     {
         console_error_panic_hook::set_once();
+        // After the console's hook, so the page hears of it too.
+        sindri_desktop::report_panics();
         let _ = console_log::init_with_level(log::Level::Info);
     }
     #[cfg(not(target_arch = "wasm32"))]

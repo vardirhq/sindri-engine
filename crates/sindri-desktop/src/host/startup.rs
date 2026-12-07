@@ -77,6 +77,52 @@ pub(super) fn announce_failure(message: &str) {
     }
 }
 
+/// Reports a device that stops working once the game is running.
+///
+/// The device-lost callback and uncaptured errors arrive from the browser
+/// outside any frame, with nothing to return them to. Without this a phone
+/// whose GPU process resets, or a draw the device refuses, leaves the last
+/// frame on the canvas with the page still answering touches: a frozen game
+/// and no message, which nobody can report.
+#[cfg(target_arch = "wasm32")]
+fn watch_device(device: &wgpu::Device) {
+    device.set_device_lost_callback(|reason, message| {
+        // Destroyed is the device being let go on purpose, as the page closes.
+        if reason == wgpu::DeviceLostReason::Destroyed {
+            return;
+        }
+        let diagnostic = format!("The graphics device was lost: {message}");
+        log::error!("{diagnostic}");
+        announce_failure(&diagnostic);
+    });
+    device.on_uncaptured_error(Arc::new(|error: wgpu::Error| {
+        let diagnostic = format!("The graphics device refused a request: {error}");
+        log::error!("{diagnostic}");
+        announce_failure(&diagnostic);
+    }));
+}
+
+/// Reports a panic to the page as well as the console.
+///
+/// A panic after startup unwinds out of a browser callback: the console gets
+/// the message, the event loop stops, and the canvas keeps its last frame.
+/// Announced as a failure, the page shows what stopped instead.
+#[cfg(target_arch = "wasm32")]
+pub fn report_panics() {
+    let console = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        console(info);
+        // What went wrong first, since the page heads its report with the
+        // first line; where it happened after, for whoever fixes it.
+        let what = info.payload_as_str().unwrap_or("The game panicked");
+        let report = match info.location() {
+            Some(place) => format!("{what}\npanicked at {place}"),
+            None => what.to_owned(),
+        };
+        announce_failure(&report);
+    }));
+}
+
 /// Runs an application until its window closes.
 ///
 /// Returns on native targets once the event loop exits. In a browser the event
@@ -125,6 +171,8 @@ pub(super) async fn open_surface(
     let source = move |instance: &wgpu::Instance| instance.create_surface(Arc::clone(&target));
     let surface = source(&instance)?;
     let gpu = GpuContext::request(&instance, Some(&surface), &GpuRequestOptions::default()).await?;
+    #[cfg(target_arch = "wasm32")]
+    watch_device(&gpu.device);
     let size = window.inner_size();
     let surface = WindowSurface::new(instance, surface, source, &gpu, size.width, size.height)?;
     Ok((gpu, surface))
