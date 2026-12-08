@@ -25,6 +25,9 @@
        around elements yet, and an inline element inside a flex or grid
        container is a block in CSS anyway. */
     display: block;
+    /* A width or height is the content's, as CSS's initial value has it;
+       the padding and border are added to it. */
+    box-sizing: content-box;
 }
 
 :where(body) { margin: 8px; }

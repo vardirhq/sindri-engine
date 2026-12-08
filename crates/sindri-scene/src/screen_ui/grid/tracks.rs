@@ -58,7 +58,8 @@ impl<'de> Deserialize<'de> for UiTrack {
 /// `content` is, per track, the largest single-track child in it, which is
 /// what an `auto` track is. Fixed tracks are their length; `fr` tracks share
 /// what fixed and `auto` tracks and the gaps leave, and are at least their
-/// content, as CSS's `1fr` means `minmax(auto, 1fr)`. With no room to share
+/// content, as CSS's `1fr` means `minmax(auto, 1fr)`; with none, the `auto`
+/// tracks stretch to fill the room instead. With no room to share
 /// (`room` of `None`, a grid sizing itself), an `fr` track is its content.
 pub(super) fn size_line(
     tracks: &[UiTrack],
@@ -84,11 +85,28 @@ pub(super) fn size_line(
             _ => 0.0,
         })
         .sum();
-    if shares <= 0.0 {
-        return sizes;
-    }
     #[allow(clippy::cast_precision_loss)]
     let gaps = gap * tracks.len().saturating_sub(1) as f32;
+    if shares <= 0.0 {
+        // With no `fr` track, the `auto` tracks share what is left equally,
+        // as CSS's `align-content` and `justify-content` of `normal` stretch
+        // them to fill the grid.
+        let autos = tracks
+            .iter()
+            .filter(|track| **track == UiTrack::Auto)
+            .count();
+        let free = room - gaps - sizes.iter().sum::<f32>();
+        if autos > 0 && free > 0.0 {
+            #[allow(clippy::cast_precision_loss)]
+            let each = free / autos as f32;
+            for (track, size) in tracks.iter().zip(&mut sizes) {
+                if *track == UiTrack::Auto {
+                    *size += each;
+                }
+            }
+        }
+        return sizes;
+    }
     let taken: f32 = tracks
         .iter()
         .zip(&sizes)
@@ -133,6 +151,17 @@ mod tests {
             sizes.iter().zip(want).all(|(a, b)| (a - b).abs() < 1.0e-5),
             "{sizes:?}"
         );
+    }
+
+    #[test]
+    fn auto_tracks_stretch_to_fill_when_no_fraction_does() {
+        let sizes = size_line(
+            &[UiTrack::Fixed(1.0), UiTrack::Auto],
+            &[0.0, 2.0],
+            Some(5.0),
+            0.0,
+        );
+        assert!((sizes[1] - 4.0).abs() < 1.0e-6, "{sizes:?}");
     }
 
     #[test]

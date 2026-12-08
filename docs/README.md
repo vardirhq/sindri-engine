@@ -94,6 +94,7 @@ edited by hand.
 ## Weave
 
 - [Weave guide](weave.md)
+- [HTML import benchmark](html-benchmark.md)
 - [Weave language reference](weave-reference.md)
 - [Real-game migration guide](weave-migration.md)
 - [Original proof-of-concept decision](weave-poc.md)

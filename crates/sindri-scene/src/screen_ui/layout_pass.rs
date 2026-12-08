@@ -16,6 +16,9 @@ use glam::Vec2;
 use sindri_core::{ComponentRegistryError, ComponentSchemaRegistry, EntityId, World};
 
 use super::layout::UiLayoutBox;
+use positioned::translation;
+
+mod positioned;
 use super::{
     UiBoxComponent, UiGridComponent, UiLayoutChild, UiLayoutComponent, UiScrollComponent,
     UiTextSizes,
@@ -163,10 +166,12 @@ pub(super) fn lay_out(
         };
         let resolved = layout.resolve(room, padding, &children);
         for (child, placed) in shown.into_iter().zip(resolved) {
-            let offset = Vec2::from_array(placed.offset) - Vec2::new(0.0, drop);
+            let offset = Vec2::from_array(placed.offset) - Vec2::new(0.0, drop)
+                + translation(&scene.item(child), placed.size);
             laid.offsets.insert(child, offset);
             laid.sizes.insert(child, placed.size);
         }
+        positioned::place(&scene, &mut laid, *parent, parent_size);
     }
     for region in scrolls {
         if laid.content.contains_key(&region) {
@@ -201,7 +206,7 @@ fn size_shares(
         for axis in 0..2 {
             let share = own.percent_size[axis];
             if share > 0.0 && share.is_finite() {
-                size[axis] = own.clamp(axis, share * content[axis]);
+                size[axis] = own.share_of(axis, share, content[axis]);
             }
         }
         laid.sizes.insert(*child, size);
@@ -230,7 +235,7 @@ fn placed_content(world: &World, laid: &Laid, region: EntityId) -> f32 {
         .fold(0.0, f32::max)
 }
 
-fn shown_children(world: &World, parent: EntityId) -> Vec<EntityId> {
+pub(super) fn shown_children(world: &World, parent: EntityId) -> Vec<EntityId> {
     world.get(parent).map_or_else(Vec::new, |data| {
         data.children
             .iter()
@@ -241,7 +246,7 @@ fn shown_children(world: &World, parent: EntityId) -> Vec<EntityId> {
 }
 
 /// What every step of laying out reads and none changes.
-struct Context<'a> {
+pub(super) struct Context<'a> {
     world: &'a World,
     boxes: &'a BTreeMap<EntityId, UiBoxComponent>,
     layouts: &'a BTreeMap<EntityId, Container>,
@@ -273,7 +278,7 @@ impl Context<'_> {
             .collect()
     }
 
-    fn item(&self, entity: EntityId) -> UiBoxComponent {
+    pub(super) fn item(&self, entity: EntityId) -> UiBoxComponent {
         self.boxes.get(&entity).copied().unwrap_or_default()
     }
 
@@ -306,7 +311,11 @@ impl Context<'_> {
 }
 
 /// An element's size as the layouts have left it so far, or its own.
-fn size_of(world: &World, sizes: &BTreeMap<EntityId, [f32; 2]>, entity: EntityId) -> [f32; 2] {
+pub(super) fn size_of(
+    world: &World,
+    sizes: &BTreeMap<EntityId, [f32; 2]>,
+    entity: EntityId,
+) -> [f32; 2] {
     sizes.get(&entity).copied().unwrap_or_else(|| {
         let own = world
             .get(entity)

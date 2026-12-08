@@ -146,11 +146,39 @@ Where the element comes in its layout, lowest first.
 
 ### `position`
 
-`absolute` takes the element out of its parent's line or grid, which closes up as if it were not there; `x` and `y` then place it from the parent's middle, over or under its siblings.
+`absolute` takes the element out of its parent's line or grid, which closes up as if it were not there; `top`, `right`, `bottom` and `left` then place it inside the parent's padding box (or, with none given, `x` and `y` from the parent's middle), over or under its siblings.
 
 - **Values:** `absolute`, or `static` (`relative` reads the same)
 - **Writes:** `sindri.ui.box` `absolute`
 - **Example:** `position: absolute;`
+
+## Size and position
+
+### `box-sizing`
+
+What a width or height measures: the whole element, or (with `content-box`) its content, so its padding and border are added. A percentage is grown the same way once layout resolves it.
+
+- **Values:** `border-box`, Weave's default, or `content-box`, CSS's
+- **Writes:** `sindri.ui.box` `content_box`
+- **Example:** `box-sizing: content-box;`
+
+## Flex layout
+
+### `top`, `right`, `bottom`, `left`, `inset`
+
+How far an `absolute` element's margin edge sits inside its parent's padding box. `left` wins over `right` and `top` over `bottom`; with neither side of an axis given it keeps its own position there. The parent is the containing block, positioned or not.
+
+- **Values:** a length, a percentage of the parent's padding box, or `auto`; `inset` takes one to four, as `margin` does
+- **Writes:** `sindri.ui.box` `inset`
+- **Example:** `top: 24px;`
+
+### `transform`
+
+Moves the element after layout, leaving its neighbours where they are. Other transforms are refused.
+
+- **Values:** `none`, or `translate()`, `translateX()` and `translateY()` with lengths or percentages of the element's own size
+- **Writes:** `sindri.ui.box` `translate`
+- **Example:** `transform: translateX(-50%);`
 
 ### `align-self`
 

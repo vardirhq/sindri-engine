@@ -1,0 +1,37 @@
+{
+  "hud": {
+    "title": "Action HUD",
+    "boxes": [
+      13,
+      23
+    ],
+    "problems": 1,
+    "gaps": [
+      "<span class=\"level\"> inside the name's text: no inline layout yet, so it is a block of its own"
+    ],
+    "pixels": 97.4,
+    "detail": 74.12
+  },
+  "inventory": {
+    "title": "Inventory",
+    "boxes": [
+      59,
+      59
+    ],
+    "problems": 0,
+    "gaps": [],
+    "pixels": 99.15,
+    "detail": 96.4
+  },
+  "settings": {
+    "title": "Settings menu",
+    "boxes": [
+      28,
+      28
+    ],
+    "problems": 0,
+    "gaps": [],
+    "pixels": 99.52,
+    "detail": 94.36
+  }
+}

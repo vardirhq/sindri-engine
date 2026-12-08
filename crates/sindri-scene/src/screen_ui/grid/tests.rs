@@ -61,15 +61,16 @@ fn children_flow_into_cells_row_by_row_and_fill_them() {
     let outer = [6.6, 4.0];
     let items = vec![child([0.5, 1.0]); 4];
     let boxes = resolve(&three, outer, [0.0; 4], &items);
-    // Three 2-wide columns with 0.3 between; two rows of 1, 0.2 apart.
-    // Stretched across, and down to their row, which is as tall as they are.
+    // Three 2-wide columns with 0.3 between; two auto rows 0.2 apart,
+    // stretched to share the grid's height as CSS's do: 1.9 each. Stretched
+    // across, and down to their row.
     near(
         &corners(&boxes, outer),
         &[
-            [0.0, 0.0, 2.0, 1.0],
-            [2.3, 0.0, 2.0, 1.0],
-            [4.6, 0.0, 2.0, 1.0],
-            [0.0, 1.2, 2.0, 1.0],
+            [0.0, 0.0, 2.0, 1.9],
+            [2.3, 0.0, 2.0, 1.9],
+            [4.6, 0.0, 2.0, 1.9],
+            [0.0, 2.1, 2.0, 1.9],
         ],
     );
 }
@@ -119,10 +120,15 @@ fn a_child_past_the_last_row_adds_rows() {
     let outer = [2.0, 3.0];
     let items = [child([0.5, 0.5]), at(2, 3, [1, 1], [0.5, 0.5])];
     let boxes = resolve(&two, outer, [0.0; 4], &items);
-    // Rows one and three hold something half a unit tall; row two is empty.
+    // Rows one and three hold something half a unit tall, row two is
+    // empty, and the three auto rows share the 2 left over equally.
+    let third = 2.0 / 3.0;
     near(
         &corners(&boxes, outer),
-        &[[0.0, 0.0, 1.0, 0.5], [1.0, 0.5, 1.0, 0.5]],
+        &[
+            [0.0, 0.0, 1.0, 0.5 + third],
+            [1.0, 0.5 + 2.0 * third, 1.0, 0.5 + third],
+        ],
     );
 }
 
@@ -166,9 +172,10 @@ fn a_child_past_the_last_column_adds_an_auto_column() {
     let outer = [3.0, 1.0];
     let items = [child([0.2, 1.0]), at(2, 1, [1, 1], [0.7, 1.0])];
     let boxes = resolve(&one, outer, [0.0; 4], &items);
-    // The explicit column is 1; the implicit one is as wide as its child.
+    // The explicit column is 1; the implicit one is auto, so it stretches
+    // over the 2 the grid has left.
     near(
         &corners(&boxes, outer),
-        &[[0.0, 0.0, 1.0, 1.0], [1.0, 0.0, 0.7, 1.0]],
+        &[[0.0, 0.0, 1.0, 1.0], [1.0, 0.0, 2.0, 1.0]],
     );
 }

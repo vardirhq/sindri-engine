@@ -155,7 +155,11 @@ fn register_ui_layout(components: &mut ComponentSchemaRegistry) -> Result<(), Sc
             "fit_content": [false, false],
             "grid_column": [0, 0],
             "grid_row": [0, 0],
-            "absolute": false
+            "absolute": false,
+            "inset": [null, null, null, null],
+            "content_box": false,
+            "auto_margin": [false, false, false, false],
+            "translate": [[0.0, 0.0], [0.0, 0.0]]
         }),
     )?;
     // Two equal columns: the smallest grid that shows it is one, and adding
