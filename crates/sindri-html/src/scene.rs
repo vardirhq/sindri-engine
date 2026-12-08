@@ -33,6 +33,9 @@ const NOT_YET: [&str; 6] = ["input", "select", "textarea", "img", "svg", "canvas
 pub(crate) struct Builder {
     pub entities: Vec<serde_json::Value>,
     pub problems: Vec<Problem>,
+    /// Each element's `style` attribute, by the ID it was given, in page
+    /// order.
+    pub inline: Vec<(String, String)>,
     ids: BTreeSet<String>,
     layer: i64,
 }
@@ -42,6 +45,7 @@ impl Builder {
         Self {
             entities: Vec::new(),
             problems: Vec::new(),
+            inline: Vec::new(),
             ids: BTreeSet::new(),
             layer: 0,
         }
@@ -102,6 +106,11 @@ impl Builder {
             .cloned()
             .unwrap_or_else(|| element.tag.clone());
         let id = self.unique(element.attribute("id"), &stem);
+        if let Some(style) = element.attribute("style").map(str::trim)
+            && !style.is_empty()
+        {
+            self.inline.push((id.clone(), style.to_owned()));
+        }
         let mut components = serde_json::json!({
             "weave.style": { "classes": classes, "element": element.tag },
             // `auto` on both axes: an element is as big as what it holds

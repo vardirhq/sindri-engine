@@ -59,7 +59,7 @@ pub(super) fn register_shapes(
             "border": [0.0, 0.0, 0.0, 0.0],
             "border_colors": [],
             "border_radius": -1.0,
-            "gradient": { "kind": "none", "angle": 0.0, "stops": [] },
+            "gradient": { "kind": "none", "angle": 0.0, "stops": [], "at": [0.5, 0.5] },
             "shadow": {
                 "color": [0.0, 0.0, 0.0, 0.0],
                 "offset": [0.0, 0.0],

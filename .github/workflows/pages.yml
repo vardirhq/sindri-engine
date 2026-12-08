@@ -262,6 +262,12 @@ jobs:
           cp site/index.html target/pages/index.html
           cp site/site.css target/pages/assets/site.css
           cp -R site/screenshots target/pages/assets/screenshots
+          # The Weave showcase: CSS screens measured against Chrome, from
+          # site/weave/ (scripts/browser/html-benchmark.mjs writes it).
+          mkdir -p target/pages/weave
+          cp site/weave.html target/pages/weave/index.html
+          cp site/weave.css site/weave.js target/pages/assets/
+          cp -R site/weave target/pages/assets/weave
           # Every example is exported through the real project pipeline. This
           # keeps Pages honest about exactly what desktop/browser exports ship.
           for project in \
@@ -360,6 +366,8 @@ jobs:
         run: |
           test -f target/pages/index.html
           test -f target/pages/directory/index.html
+          test -f target/pages/weave/index.html
+          test -f target/pages/assets/weave/benchmark.json
           test -f target/pages/play/causeway/index.html
           test -f target/pages/assets/play.js
           test -f target/pages/knowledge-pack/index.html

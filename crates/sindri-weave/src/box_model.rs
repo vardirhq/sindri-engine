@@ -26,31 +26,126 @@ pub(crate) fn apply(
     value: &str,
     viewport: Viewport,
 ) -> Result<bool, ApplyError> {
+    if property == "box-sizing" {
+        let content = match value.trim() {
+            "content-box" => true,
+            "border-box" => false,
+            _ => return Err(invalid(id, property, value)),
+        };
+        set_field(world, entity, "content_box", content.into());
+        return Ok(true);
+    }
     let Some((field, side)) = sided(property) else {
         return Ok(false);
     };
     let basis = containing_width(world, entity, viewport);
+    // `auto` is a margin's only: it takes free room in layout, and none here.
     let resolve = |text: &str| {
+        if field == "margin" && text.trim() == "auto" {
+            return Ok((0.0, true));
+        }
         Length::parse(text)
             .and_then(|length| length.resolve(viewport, Some(basis)))
             .filter(|resolved| field == "margin" || *resolved >= 0.0)
+            .map(|resolved| (resolved, false))
             .ok_or_else(|| invalid(id, property, value))
     };
-    match side {
-        Some(index) => {
-            let resolved = resolve(value)?;
-            set_side(world, entity, field, index, resolved);
-        }
-        None => {
-            let sides =
-                weave::shorthand::split_sides(value).ok_or_else(|| invalid(id, property, value))?;
-            for (index, text) in sides.into_iter().enumerate() {
-                let resolved = resolve(text)?;
-                set_side(world, entity, field, index, resolved);
-            }
+    let sides: Vec<(usize, &str)> = match side {
+        Some(index) => vec![(index, value)],
+        None => weave::shorthand::split_sides(value)
+            .ok_or_else(|| invalid(id, property, value))?
+            .into_iter()
+            .enumerate()
+            .collect(),
+    };
+    for (index, text) in sides {
+        let (resolved, auto) = resolve(text)?;
+        set_side(world, entity, field, index, resolved);
+        if field == "margin" {
+            set_flag(world, entity, "auto_margin", index, auto);
         }
     }
     Ok(true)
+}
+
+/// Sets one side of a four-sided flag field, `auto_margin`.
+fn set_flag(world: &mut World, entity: EntityId, field: &str, index: usize, value: bool) {
+    let Some(object) = box_of(world, entity) else {
+        return;
+    };
+    let flags = object
+        .entry(field.to_owned())
+        .or_insert_with(|| serde_json::json!([false, false, false, false]));
+    if let Some(array) = flags.as_array_mut() {
+        array.resize(4, false.into());
+        array[index] = value.into();
+    }
+}
+
+/// Which of an element's lengths its sizing wrote this pass, across and
+/// down: its size, minimum and maximum, each as a length rather than a
+/// share of its parent, which layout resolves.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Sized {
+    pub size: [bool; 2],
+    pub min: [bool; 2],
+    pub max: [bool; 2],
+}
+
+/// CSS's `box-sizing: content-box`: a width or height given as a length
+/// sizes the content, so the element is that and its padding and border.
+/// Run once the element's padding and border are written; a share of the
+/// parent is grown in layout instead.
+pub(crate) fn content_box(world: &mut World, entity: EntityId, sized: Sized) {
+    let is_content = world
+        .get(entity)
+        .and_then(|data| data.components.get(BOX))
+        .and_then(|payload| payload.get("content_box"))
+        .and_then(serde_json::Value::as_bool)
+        == Some(true);
+    if !is_content {
+        return;
+    }
+    let inset = padding(world, entity);
+    let grow = [inset[1] + inset[3], inset[0] + inset[2]];
+    for (axis, grow) in grow.into_iter().enumerate() {
+        if sized.min[axis] {
+            add_axis(world, entity, "min_size", axis, grow);
+        }
+        if sized.max[axis] {
+            add_axis(world, entity, "max_size", axis, grow);
+        }
+        if !sized.size[axis] {
+            continue;
+        }
+        let Some(data) = world.get_mut(entity) else {
+            return;
+        };
+        if let Some(transform) = data.transform_3d.as_mut() {
+            transform.scale[axis] += grow;
+        }
+        if let Some(bound) = data
+            .components
+            .get_mut("sindri.ui.text")
+            .and_then(|text| text.get_mut("bounds"))
+            .and_then(|bounds| bounds.get_mut(axis))
+            && let Some(value) = bound.as_f64()
+        {
+            *bound = serde_json::json!(value + f64::from(grow));
+        }
+    }
+}
+
+fn add_axis(world: &mut World, entity: EntityId, field: &str, axis: usize, grow: f32) {
+    let current = world
+        .get(entity)
+        .and_then(|data| data.components.get(BOX))
+        .and_then(|payload| payload.get(field))
+        .and_then(|pair| pair.get(axis))
+        .and_then(serde_json::Value::as_f64)
+        .unwrap_or(0.0);
+    #[allow(clippy::cast_possible_truncation)]
+    set_axis(world, entity, field, axis, current as f32 + grow);
 }
 
 /// How far inside the element's edge its content starts, top, right,

@@ -21,12 +21,14 @@ pub enum ShapeGradient {
     /// Along a line at `angle` radians clockwise from pointing up: CSS's
     /// `linear-gradient(<angle>, ...)`.
     Linear { angle: f32 },
-    /// From the middle out to the farthest corner, stretched with the
-    /// shape: `radial-gradient(ellipse, ...)`, CSS's default.
-    Ellipse,
-    /// From the middle out to the farthest corner, round:
-    /// `radial-gradient(circle, ...)`.
-    Circle,
+    /// From `at` out to the farthest corner, stretched with the shape:
+    /// `radial-gradient(ellipse at x y, ...)`, CSS's default. `at` is the
+    /// centre as a share of the shape's width and height from its top-left,
+    /// `[0.5, 0.5]` for the middle, kept within the shape.
+    Ellipse { at: [f32; 2] },
+    /// From `at` out to the farthest corner, round:
+    /// `radial-gradient(circle at x y, ...)`.
+    Circle { at: [f32; 2] },
 }
 
 /// A single shape quad: what it is, what fills it, and what strokes it.
@@ -155,8 +157,8 @@ impl ShapeInstance {
         }
         let (kind, angle) = match gradient {
             ShapeGradient::Linear { angle } => (1.0, angle),
-            ShapeGradient::Ellipse => (2.0, 0.0),
-            ShapeGradient::Circle => (3.0, 0.0),
+            ShapeGradient::Ellipse { at } => (2.0, packed_centre(at)),
+            ShapeGradient::Circle { at } => (3.0, packed_centre(at)),
         };
         for (index, (color, position)) in stops.iter().take(count).enumerate() {
             self.points[index + 1] = *color;
@@ -254,6 +256,13 @@ impl ShapeInstance {
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 pub(super) struct ShapeUniform {
     pub(super) view_projection: [[f32; 4]; 4],
+}
+
+/// A radial gradient's centre in the one float a linear gradient spends on
+/// its angle: each share in thousandths, exact within f32's whole numbers.
+fn packed_centre(at: [f32; 2]) -> f32 {
+    let thousandths = |share: f32| (share.clamp(0.0, 1.0) * 1000.0).round();
+    thousandths(at[0]) * 2048.0 + thousandths(at[1])
 }
 
 #[cfg(test)]

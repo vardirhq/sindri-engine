@@ -5678,6 +5678,19 @@
           ],
           "type": "string"
         },
+        "auto_margin": {
+          "default": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "items": {
+            "default": false,
+            "type": "boolean"
+          },
+          "type": "array"
+        },
         "basis": {
           "default": -1.0,
           "type": "number"
@@ -5694,6 +5707,10 @@
             "type": "number"
           },
           "type": "array"
+        },
+        "content_box": {
+          "default": false,
+          "type": "boolean"
         },
         "fit_content": {
           "default": [
@@ -5731,6 +5748,16 @@
         "grow": {
           "default": 0.0,
           "type": "number"
+        },
+        "inset": {
+          "default": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "items": {},
+          "type": "array"
         },
         "margin": {
           "default": [
@@ -5798,6 +5825,30 @@
         "shrink": {
           "default": 1.0,
           "type": "number"
+        },
+        "translate": {
+          "default": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "items": {
+            "default": [
+              0.0,
+              0.0
+            ],
+            "items": {
+              "default": 0.0,
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
         }
       },
       "title": "UI Box",
@@ -6185,6 +6236,10 @@
         "gradient": {
           "default": {
             "angle": 0.0,
+            "at": [
+              0.5,
+              0.5
+            ],
             "kind": "none",
             "stops": []
           },
@@ -6192,6 +6247,17 @@
             "angle": {
               "default": 0.0,
               "type": "number"
+            },
+            "at": {
+              "default": [
+                0.5,
+                0.5
+              ],
+              "items": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "type": "array"
             },
             "kind": {
               "default": "none",

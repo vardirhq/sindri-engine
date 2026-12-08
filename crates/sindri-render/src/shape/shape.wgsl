@@ -255,10 +255,20 @@ fn gradient_fill(in: VertexOutput, p: vec2<f32>, aspect: vec2<f32>) -> vec4<f32>
         let direction = vec2<f32>(sin(angle), -cos(angle));
         let line = abs(aspect.x * sin(angle)) + abs(aspect.y * cos(angle));
         t = dot(q, direction) / max(line, 1.0e-6) + 0.5;
-    } else if kind == 2 {
-        t = length(q / max(half_size * sqrt(2.0), vec2<f32>(1.0e-6)));
     } else {
-        t = length(q) / max(length(half_size), 1.0e-6);
+        // The centre, packed by `packed_centre`, and the distances from it to
+        // the farthest sides: an ellipse keeps their proportions, a circle
+        // reaches the farthest corner.
+        let packed = in.flags.z;
+        let thousandths = vec2<f32>(floor(packed / 2048.0), packed - floor(packed / 2048.0) * 2048.0);
+        let offset = (thousandths / 1000.0 - vec2<f32>(0.5)) * aspect;
+        let from_centre = q - offset;
+        let far = half_size + abs(offset);
+        if kind == 2 {
+            t = length(from_centre / max(far * sqrt(2.0), vec2<f32>(1.0e-6)));
+        } else {
+            t = length(from_centre) / max(length(far), 1.0e-6);
+        }
     }
     var colors = array<vec4<f32>, 3>(in.points_1, in.points_2, in.points_3);
     let positions = vec3<f32>(in.points_0.y, in.points_0.z, in.points_0.w);

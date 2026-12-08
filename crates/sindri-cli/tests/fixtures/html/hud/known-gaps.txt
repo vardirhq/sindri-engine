@@ -1,0 +1,13 @@
+# What this screen does not match yet. Each line: an element's id, or
+# `line:N` for an import problem at line N of page.html, then why.
+line:131    <span class="level"> inside the name's text: no inline layout yet, so it is a block of its own
+name        taller than Chromium's line: the span sits below the name, not beside it
+vitals      as tall as the name it holds, which is taller than one line
+portrait    centred against the taller bars
+bars        holds the taller name
+bar-hp      below the taller name
+hp          below the taller name
+bar-mp      below the taller name
+mp          below the taller name
+bar-st      below the taller name
+st          below the taller name

@@ -2882,6 +2882,12 @@
       "default_payload": {
         "absolute": false,
         "align_self": "auto",
+        "auto_margin": [
+          false,
+          false,
+          false,
+          false
+        ],
         "basis": -1.0,
         "border": [
           0.0,
@@ -2889,6 +2895,7 @@
           0.0,
           0.0
         ],
+        "content_box": false,
         "fit_content": [
           false,
           false
@@ -2902,6 +2909,12 @@
           0
         ],
         "grow": 0.0,
+        "inset": [
+          null,
+          null,
+          null,
+          null
+        ],
         "margin": [
           0.0,
           0.0,
@@ -2927,12 +2940,28 @@
           0.0,
           0.0
         ],
-        "shrink": 1.0
+        "shrink": 1.0,
+        "translate": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
       },
       "display_name": "UI Box",
       "fields": {
         "absolute": false,
         "align_self": "auto",
+        "auto_margin": [
+          false,
+          false,
+          false,
+          false
+        ],
         "basis": -1.0,
         "border": [
           0.0,
@@ -2940,6 +2969,7 @@
           0.0,
           0.0
         ],
+        "content_box": false,
         "fit_content": [
           false,
           false
@@ -2953,6 +2983,12 @@
           0
         ],
         "grow": 0.0,
+        "inset": [
+          null,
+          null,
+          null,
+          null
+        ],
         "margin": [
           0.0,
           0.0,
@@ -2978,7 +3014,17 @@
           0.0,
           0.0
         ],
-        "shrink": 1.0
+        "shrink": 1.0,
+        "translate": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
       },
       "meanings": {
         "align_self": {
@@ -3293,6 +3339,10 @@
         ],
         "gradient": {
           "angle": 0.0,
+          "at": [
+            0.5,
+            0.5
+          ],
           "kind": "none",
           "stops": []
         },
@@ -3346,6 +3396,10 @@
         ],
         "gradient": {
           "angle": 0.0,
+          "at": [
+            0.5,
+            0.5
+          ],
           "kind": "none",
           "stops": []
         },
