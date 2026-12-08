@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<title>Weave — CSS, built into Sindri</title>
+<meta name="description" content="Weave is Sindri's CSS engine: game UI written in HTML and CSS, imported with one command and drawn natively, measured against Chrome screen by screen.">
+<meta property="og:title" content="Weave — CSS, built into Sindri">
+<meta property="og:description" content="Game UI written in HTML and CSS, drawn natively by the engine, and measured against Chrome.">
+<meta property="og:image" content="../assets/weave/inventory-sindri.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Newsreader:opsz,wght@6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/weave.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="shell">
+    <a class="brand" href="../" aria-label="Sindri Engine home">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <polygon points="16,3 27.26,9.5 27.26,22.5 16,29 4.74,22.5 4.74,9.5" stroke="#ece7dc" stroke-width="1.6" fill="none"/>
+        <polygon points="16,9 22.06,12.5 22.06,19.5 16,23 9.94,19.5 9.94,12.5" stroke="#ece7dc" stroke-width="1.2" fill="none"/>
+        <polygon points="16,13.2 18.42,14.6 18.42,17.4 16,18.8 13.58,17.4 13.58,14.6" fill="#f2b84b"/>
+      </svg>
+      <span>
+        <span class="wordmark">S<i>I</i>NDR<i>I</i></span>
+        <span class="tagline"><span class="rule"></span><span class="chip">ENGINE</span></span>
+      </span>
+    </a>
+    <nav aria-label="Main">
+      <a href="../#games">Games</a>
+      <a href="./" aria-current="page">Weave</a>
+      <a href="../docs/weave/">Docs</a>
+      <a href="../directory/">Directory</a>
+      <a class="ghost" href="https://github.com/vardirhq/sindri-engine">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="shell weave-hero">
+    <div class="weave-mark">
+      <svg viewBox="0 0 480 364" aria-hidden="true"><g stroke-linejoin="round" stroke-width="6" transform="translate(-300 -168)">
+        <path fill="#19CDFD" stroke="#19CDFD" d="M308 175L375 175L426 318L371 366Z"/><path fill="#0A9CF5" stroke="#0A9CF5" d="M400 175L466 175L491 258L438 302Z"/>
+        <path fill="#0A9CF5" stroke="#0A9CF5" d="M374 385L500 266L530 285L521 317L391 440Z"/><path fill="#19CDFD" stroke="#19CDFD" d="M398 457L454 406L490 525L416 525Z"/>
+        <path fill="#0A9CF5" stroke="#0A9CF5" d="M479 481L493 427L523 446L497 523Z"/><path fill="#10B6F9" stroke="#10B6F9" d="M569 223L641 223L596 390L531 338Z"/>
+        <path fill="#10C3FC" stroke="#10C3FC" d="M477 383L512 348L599 434L580 490Z"/><path fill="#0A9CF5" stroke="#0A9CF5" d="M624 331L698 396L684 450L606 390Z"/>
+        <path fill="#19CDFD" stroke="#19CDFD" d="M696 175L770 175L707 378L650 326Z"/><path fill="#19CDFD" stroke="#19CDFD" d="M621 421L674 465L657 525L587 525Z"/>
+      </g></svg>
+      <span>Weave</span>
+    </div>
+    <h1>Game UI, written in <em>CSS.</em></h1>
+    <p class="lede">Weave is Sindri's CSS engine. Design a screen as an ordinary web page, import it with one command, and the engine lays it out and draws it natively: no browser and no web view inside the game. Every screen below is measured against Chrome, element by element and pixel by pixel.</p>
+    <pre class="weave-command"><span>$</span> sindri import html inventory.html</pre>
+    <dl class="weave-totals" id="totals" aria-live="polite">
+      <div><dt>Screens</dt><dd data-total="screens">–</dd></div>
+      <div><dt>Elements within 1px of Chrome</dt><dd data-total="boxes">–</dd></div>
+      <div><dt>Pixels matching Chrome</dt><dd data-total="pixels">–</dd></div>
+      <div><dt>Stylesheet edits</dt><dd>0</dd></div>
+    </dl>
+  </section>
+
+  <section class="shell weave-section" aria-labelledby="screens-title">
+    <div class="weave-head">
+      <h2 id="screens-title">The benchmark</h2>
+      <p>Drag across a screen to compare Chrome (left) with Sindri (right). Each page is imported exactly as written: the stylesheet is never edited to suit the engine. A difference is fixed in the engine, or it is listed here as a gap.</p>
+    </div>
+    <div id="screens" class="weave-screens">
+      <noscript><p>The comparisons need JavaScript. The pictures are in <a href="../assets/weave/">assets/weave</a>.</p></noscript>
+    </div>
+  </section>
+
+  <section class="shell weave-section weave-columns" aria-labelledby="how-title">
+    <div>
+      <h2 id="how-title">How it is measured</h2>
+      <p>Chromium renders each page at 1280×720 and records every element's box. Sindri imports the same page, lays it out and draws it at the same size. Three scores per screen:</p>
+      <ul class="weave-list">
+        <li><b>Layout.</b> Each element with an id must sit within one pixel of Chrome's box. A test in the engine's suite holds every screen to this, and a screen's known gaps are a list that may only shrink.</li>
+        <li><b>Pixels.</b> The share of pixels whose every channel is within 24 of Chrome's.</li>
+        <li><b>Detail.</b> The same, counting only edges and text, where flat panels cannot pad the score. For scale: Chrome against itself, with one font-hinting setting changed, scores 94.2%.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What Weave matches</h2>
+      <ul class="weave-chips">
+        <li>The cascade, specificity, <code>:where()</code></li>
+        <li><code>var()</code> through shorthands</li>
+        <li>Flexbox, with <code>margin: auto</code></li>
+        <li>Grid, <code>fr</code> and <code>auto</code> tracks</li>
+        <li><code>box-sizing</code></li>
+        <li><code>position: absolute</code> and insets</li>
+        <li><code>transform: translate()</code></li>
+        <li>Borders that take up room</li>
+        <li>Per-side borders and radii</li>
+        <li>Linear and radial gradients</li>
+        <li><code>@font-face</code></li>
+        <li><code>line-height: normal</code> from the font</li>
+        <li>Pixel-snapped baselines and edges</li>
+        <li>Browser-style alpha blending</li>
+        <li>Every CSS colour syntax</li>
+        <li>Inline <code>style=""</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="shell weave-section" aria-labelledby="gaps-title">
+    <h2 id="gaps-title">Not yet</h2>
+    <p class="weave-note">Weave does not cover all of CSS. These are the gaps the benchmark has found or that are known, each to be fixed in the engine:</p>
+    <ul class="weave-list weave-gaps">
+      <li><b>Inline layout.</b> Text does not flow around an element inside it, so a <code>&lt;span&gt;</code> in a line becomes a block of its own.</li>
+      <li><b>Clipping.</b> <code>overflow: hidden</code> does not clip children yet, rounded or square.</li>
+      <li><b>Font-relative units.</b> <code>em</code> and <code>rem</code> are not read yet; pixels are.</li>
+      <li><b>Images and form controls.</b> <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code> and their kin are reported and left out.</li>
+      <li><b>Containing blocks.</b> An absolute element is placed in its parent, positioned or not.</li>
+      <li><b>Glyph edges.</b> Text is drawn from signed distance fields, not FreeType outlines, which leaves a faint difference along letter edges.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <polygon points="16,3 27.26,9.5 27.26,22.5 16,29 4.74,22.5 4.74,9.5" stroke="#8b867d" stroke-width="1.6" fill="none"/>
+        <polygon points="16,13.2 18.42,14.6 18.42,17.4 16,18.8 13.58,17.4 13.58,14.6" fill="#f2b84b"/>
+      </svg>
+      <span>
+        <span class="wordmark">SINDRI</span>
+        <span class="tagline"><span class="rule"></span><span class="chip">ENGINE</span></span>
+      </span>
+    </div>
+    <nav aria-label="Footer">
+      <a href="../directory/">Directory</a>
+      <a href="../docs/weave/">Weave docs</a>
+      <a href="https://github.com/vardirhq/sindri-engine/tree/main/crates/sindri-cli/tests/fixtures/html">Benchmark pages ↗</a>
+      <a href="https://github.com/vardirhq/sindri-engine">GitHub ↗</a>
+    </nav>
+    <span>Built in Rust by Vardir · pre-alpha · MIT or Apache-2.0</span>
+  </div>
+</footer>
+<script src="../assets/weave.js" defer></script>
+</body>
+</html>

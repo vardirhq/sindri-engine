@@ -60,6 +60,20 @@ pub fn import(page: &str, name: &str) -> Result<Imported, ParseError> {
     let mut styles = Vec::new();
     collect_styles(&html, &mut styles);
     builder.element(&html, None);
+    // A `style` attribute is a rule of its own for that element, last, so it
+    // wins as an inline style does over the page's selectors (short of one
+    // with more than one ID).
+    if !builder.inline.is_empty() {
+        let rules: Vec<String> = builder
+            .inline
+            .iter()
+            .map(|(id, style)| format!("#{id} {{ {style} }}"))
+            .collect();
+        styles.push(Style::Inline(format!(
+            "/* The page's style attributes. */\n{}",
+            rules.join("\n")
+        )));
+    }
     let title = html
         .find("title")
         .and_then(|title| match title.children.first() {
@@ -131,6 +145,21 @@ pub fn stylesheet(parts: &[String]) -> (String, Vec<Problem>) {
 #[cfg(test)]
 mod tests {
     use super::{Style, import, stylesheet};
+
+    #[test]
+    fn a_style_attribute_is_a_rule_for_its_element_after_the_page_css() {
+        let imported = import(
+            r#"<style>.fill { height: 6px; }</style><div class="fill" style="width: 80%"></div>"#,
+            "bar",
+        )
+        .expect("imports");
+        assert_eq!(
+            imported.styles.last(),
+            Some(&Style::Inline(
+                "/* The page's style attributes. */\n#fill-1 { width: 80% }".to_owned()
+            ))
+        );
+    }
 
     #[test]
     fn a_page_becomes_entities_and_its_css_is_kept() {

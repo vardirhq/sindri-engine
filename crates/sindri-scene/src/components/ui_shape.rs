@@ -187,6 +187,14 @@ pub struct UiShapeGradient {
     /// along the gradient from zero to one: `[r, g, b, a, position]`.
     #[serde(default)]
     pub stops: Vec<[f32; 5]>,
+    /// A radial gradient's centre as a share of the shape's width and height
+    /// from its top-left: CSS's `at x y`, the middle by default.
+    #[serde(default = "middle")]
+    pub at: [f32; 2],
+}
+
+const fn middle() -> [f32; 2] {
+    [0.5, 0.5]
 }
 
 /// Which gradient a shape is filled with.
@@ -209,8 +217,8 @@ impl UiShapeGradient {
         let kind = match self.kind {
             UiGradientKind::None => return instance,
             UiGradientKind::Linear => sindri_render::ShapeGradient::Linear { angle: self.angle },
-            UiGradientKind::Ellipse => sindri_render::ShapeGradient::Ellipse,
-            UiGradientKind::Circle => sindri_render::ShapeGradient::Circle,
+            UiGradientKind::Ellipse => sindri_render::ShapeGradient::Ellipse { at: self.at },
+            UiGradientKind::Circle => sindri_render::ShapeGradient::Circle { at: self.at },
         };
         let stops: Vec<([f32; 4], f32)> = self
             .stops

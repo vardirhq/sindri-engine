@@ -21,6 +21,7 @@ mod flex;
 mod gradient;
 mod grid;
 mod inspect;
+mod position;
 mod presenter;
 mod properties;
 mod shadow;
@@ -189,7 +190,7 @@ pub(crate) fn apply(
         if let Some(display) = applied.get("display") {
             grid::display(world, entity, id, display)?;
         }
-        apply_sizing(world, entity, id, &applied, viewport)?;
+        let sized = apply_sizing(world, entity, id, &applied, viewport)?;
         for (property, value) in applied.into_declarations() {
             if !matches!(
                 property.as_str(),
@@ -204,6 +205,7 @@ pub(crate) fn apply(
                 apply_property(world, entity, id, &property, &value, viewport)?;
             }
         }
+        box_model::content_box(world, entity, sized);
     }
     Ok(())
 }
@@ -229,7 +231,7 @@ fn apply_sizing(
     id: &str,
     style: &ComputedStyle,
     viewport: Viewport,
-) -> Result<(), ApplyError> {
+) -> Result<box_model::Sized, ApplyError> {
     // Styling text or an unrelated entity must not make it spatial or
     // normalize its authored scale. Only sizing declarations own this pass.
     if ![
@@ -243,8 +245,9 @@ fn apply_sizing(
     .iter()
     .any(|property| style.get(property).is_some())
     {
-        return Ok(());
+        return Ok(box_model::Sized::default());
     }
+    let mut written = box_model::Sized::default();
     let viewport_size = [2.0 * viewport.width / viewport.height.max(1.0), 2.0];
     let parent = world.get(entity).and_then(|data| data.parent);
     let parent_size = parent
@@ -292,6 +295,10 @@ fn apply_sizing(
         if let Some(maximum) = maximum {
             box_model::set_axis(world, entity, "max_size", axis, maximum);
         }
+        let is_share = |name: &str| style.get(name).is_some_and(|value| value.contains('%'));
+        written.size[axis] = preferred.is_some() && !is_share(size_name);
+        written.min[axis] = minimum.is_some() && !is_share(min_name);
+        written.max[axis] = maximum.is_some() && !is_share(max_name);
 
         let mut size = preferred.unwrap_or(current[axis].abs());
         if let Some(minimum) = minimum {
@@ -332,7 +339,7 @@ fn apply_sizing(
             }
         }
     }
-    Ok(())
+    Ok(written)
 }
 
 /// Records a size written as a share of the parent, `width: 64%`, for the
@@ -426,6 +433,7 @@ fn apply_property(
         || border::apply(world, entity, id, property, value, viewport)?
         || grid::apply(world, entity, id, property, value, viewport)?
         || flex::apply(world, entity, id, property, value, viewport)?
+        || position::apply(world, entity, id, property, value, viewport)?
         || text::apply(world, entity, id, property, value, viewport)?
     {
         return Ok(());

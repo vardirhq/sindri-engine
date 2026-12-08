@@ -1,0 +1,71 @@
+/* The Weave showcase (/weave/), on top of site.css. */
+:root { --weave: #19cdfd; --weave-deep: #0a9cf5 }
+
+.weave-hero { padding-block: clamp(48px, 8vw, 96px) 40px; display: grid; gap: 22px; justify-items: start }
+.weave-mark { display: flex; align-items: center; gap: 14px }
+.weave-mark svg { width: 56px; height: auto }
+.weave-mark span { font-family: 'Newsreader', Georgia, serif; font-size: 34px; color: var(--text) }
+.weave-hero h1 { font-size: clamp(38px, 6vw, 68px); line-height: 1.05; max-width: 14ch }
+.weave-hero h1 em { font-style: normal; color: var(--weave) }
+.weave-hero .lede { max-width: 66ch }
+.weave-command {
+  margin: 0; padding: 12px 18px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--panel); font-family: var(--mono); font-size: 15px; color: var(--text); max-width: 100%; overflow-x: auto
+}
+.weave-command span { color: var(--weave); margin-right: 10px; user-select: none }
+.weave-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; width: 100% }
+.weave-totals div { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel) }
+.weave-totals dt { font-size: 13px; color: var(--dim) }
+.weave-totals dd { margin: 6px 0 0; font-family: var(--display); font-size: 30px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums }
+
+.weave-section { padding-block: 48px }
+.weave-section h2 { font-size: clamp(26px, 3.4vw, 34px); margin-bottom: 12px }
+.weave-section p { color: var(--muted); line-height: 1.7; max-width: 70ch }
+.weave-head { margin-bottom: 26px }
+.weave-screens { display: grid; gap: 44px }
+
+.weave-screen header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 12px }
+.weave-screen h3 { font-size: 22px }
+.weave-screen header a { font-size: 14px; color: var(--dim) }
+.weave-screen header a:hover { color: var(--text) }
+
+.compare {
+  position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--line); background: #000; touch-action: pan-y; user-select: none; cursor: ew-resize
+}
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none }
+.compare .over { clip-path: inset(0 0 0 var(--cut, 50%)) }
+.compare .handle { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; margin-left: -1px; background: var(--weave); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35) }
+.compare .handle::after {
+  content: ''; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  background: var(--weave); box-shadow: 0 2px 10px rgba(0, 0, 0, .45)
+}
+.compare .tag {
+  position: absolute; top: 12px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: rgba(11, 13, 17, .78); color: var(--text); pointer-events: none
+}
+.compare .tag.left { left: 12px }
+.compare .tag.right { right: 12px; color: var(--weave) }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: ew-resize }
+.compare input:focus-visible + .handle { outline: 2px solid var(--text); outline-offset: 2px }
+
+.scores { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 14px 0 0; font-size: 14px; color: var(--dim) }
+.scores b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums }
+.scores .full b { color: var(--green) }
+.screen-gaps { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.6 }
+
+.weave-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 48px }
+.weave-list { margin: 14px 0 0; padding-left: 18px; color: var(--muted); line-height: 1.7; display: grid; gap: 8px; max-width: 70ch }
+.weave-list b { color: var(--text) }
+.weave-chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px }
+.weave-chips li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); background: var(--panel) }
+.weave-section code, .weave-chips code { font-family: var(--mono); font-size: .92em; color: var(--text) }
+.weave-note { margin-bottom: 4px }
+
+@media (max-width: 860px) {
+  .weave-totals { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .weave-columns { grid-template-columns: 1fr; gap: 32px }
+}
+@media (max-width: 420px) {
+  .weave-totals dd { font-size: 24px }
+}

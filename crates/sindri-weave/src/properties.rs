@@ -185,9 +185,42 @@ pub const PROPERTIES: &[Property] = &[
         values: "`absolute`, or `static` (`relative` reads the same)",
         writes: "`sindri.ui.box` `absolute`",
         summary: "`absolute` takes the element out of its parent's line or grid, which \
-                  closes up as if it were not there; `x` and `y` then place it from the \
-                  parent's middle, over or under its siblings.",
+                  closes up as if it were not there; `top`, `right`, `bottom` and `left` \
+                  then place it inside the parent's padding box (or, with none given, `x` \
+                  and `y` from the parent's middle), over or under its siblings.",
         example: "absolute",
+    },
+    Property {
+        names: &["box-sizing"],
+        group: SIZE,
+        values: "`border-box`, Weave's default, or `content-box`, CSS's",
+        writes: "`sindri.ui.box` `content_box`",
+        summary: "What a width or height measures: the whole element, or (with \
+                  `content-box`) its content, so its padding and border are added. A \
+                  percentage is grown the same way once layout resolves it.",
+        example: "content-box",
+    },
+    Property {
+        names: &["top", "right", "bottom", "left", "inset"],
+        group: FLEX,
+        values: "a length, a percentage of the parent's padding box, or `auto`; `inset` \
+                 takes one to four, as `margin` does",
+        writes: "`sindri.ui.box` `inset`",
+        summary: "How far an `absolute` element's margin edge sits inside its parent's \
+                  padding box. `left` wins over `right` and `top` over `bottom`; with \
+                  neither side of an axis given it keeps its own position there. The \
+                  parent is the containing block, positioned or not.",
+        example: "24px",
+    },
+    Property {
+        names: &["transform"],
+        group: FLEX,
+        values: "`none`, or `translate()`, `translateX()` and `translateY()` with lengths \
+                 or percentages of the element's own size",
+        writes: "`sindri.ui.box` `translate`",
+        summary: "Moves the element after layout, leaving its neighbours where they \
+                  are. Other transforms are refused.",
+        example: "translateX(-50%)",
     },
     Property {
         names: &["align-self"],

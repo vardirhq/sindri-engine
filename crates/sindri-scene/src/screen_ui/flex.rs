@@ -193,18 +193,33 @@ impl Frame<'_> {
             .map(|index| self.main_size[*index] + axes.along(self.margins[*index]))
             .sum::<f32>()
             + self.gap * gaps_in(line.len());
-        let (mut cursor, between) = justify(
-            self.layout.justify,
-            self.content_main - used,
-            line.len(),
-            self.gap,
-        );
+        // Auto margins take the line's free room before justifying does, in
+        // equal parts, as CSS has them.
+        let autos: usize = line
+            .iter()
+            .map(|index| {
+                let auto = self.children[*index].item.auto_margin;
+                usize::from(auto[axes.main_start]) + usize::from(auto[axes.main_end])
+            })
+            .sum();
+        let free = self.content_main - used;
+        let (mut cursor, between, each) = if autos > 0 {
+            #[allow(clippy::cast_precision_loss)]
+            let each = free.max(0.0) / autos as f32;
+            (0.0, self.gap, each)
+        } else {
+            let (cursor, between) = justify(self.layout.justify, free, line.len(), self.gap);
+            (cursor, between, 0.0)
+        };
         for index in line.iter().copied() {
             let item = &self.children[index].item;
             let margin = self.margins[index];
             let along = self.main_size[index];
-            let start = self.main_origin + cursor + margin[axes.main_start];
-            cursor += axes.along(margin) + along + between;
+            let auto = item.auto_margin;
+            let lead = if auto[axes.main_start] { each } else { 0.0 };
+            let trail = if auto[axes.main_end] { each } else { 0.0 };
+            let start = self.main_origin + cursor + margin[axes.main_start] + lead;
+            cursor += axes.along(margin) + along + between + lead + trail;
 
             let align = match item.align_self {
                 UiAlignSelf::Auto => self.layout.align,
@@ -214,6 +229,13 @@ impl Frame<'_> {
                 UiAlignSelf::Stretch => UiAlign::Stretch,
             };
             let room = (extent - axes.across(margin)).max(0.0);
+            let cross_auto = (auto[axes.cross_start], auto[axes.cross_end]);
+            let align = match cross_auto {
+                (true, true) => UiAlign::Center,
+                (true, false) => UiAlign::End,
+                (false, true) => UiAlign::Start,
+                (false, false) => align,
+            };
             let across = if align == UiAlign::Stretch && item.stretches(axes.cross) {
                 item.clamp(axes.cross, room)
             } else {

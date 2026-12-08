@@ -115,6 +115,27 @@ pub struct UiBoxComponent {
     /// its own position from the parent's middle, over or under its siblings.
     #[serde(default)]
     pub absolute: bool,
+    /// CSS's `top`, `right`, `bottom` and `left` on an `absolute` element:
+    /// how far its margin edge sits inside its parent's padding box, each a
+    /// length in overlay units and a share of the parent's padding box,
+    /// `[length, share]`. A side left out is `auto`; with both sides of an
+    /// axis out, the element keeps its own position there.
+    #[serde(default)]
+    pub inset: [Option<[f32; 2]>; 4],
+    /// CSS's `box-sizing: content-box`: a share of the parent sizes the
+    /// content, and the padding and border are added to it.
+    #[serde(default)]
+    pub content_box: bool,
+    /// CSS's `margin: auto`, per side: in a flex line, the side takes an
+    /// equal part of the line's free room along it, and across it centres
+    /// the element (both sides) or pushes it to the far end (one side).
+    #[serde(default)]
+    pub auto_margin: [bool; 4],
+    /// CSS's `transform: translate(x, y)`: how far the element is moved
+    /// across and down after it is laid out, each a length in overlay units
+    /// and a share of its own size, `[length, share]`.
+    #[serde(default)]
+    pub translate: [[f32; 2]; 2],
 }
 
 const fn one() -> f32 {
@@ -143,6 +164,10 @@ impl Default for UiBoxComponent {
             grid_column: [0, 0],
             grid_row: [0, 0],
             absolute: false,
+            inset: [None; 4],
+            content_box: false,
+            auto_margin: [false; 4],
+            translate: [[0.0; 2]; 2],
         }
     }
 }
@@ -163,6 +188,20 @@ impl UiBoxComponent {
     pub fn inset(&self) -> UiSides {
         let (padding, border) = (clean(self.padding), clean(self.border));
         [0, 1, 2, 3].map(|side| padding[side] + border[side])
+    }
+
+    /// The element's size on `axis` as `share` of a parent's content box
+    /// `room`, held within its limits: with its padding and border added
+    /// when it sizes its content box.
+    #[must_use]
+    pub fn share_of(&self, axis: usize, share: f32, room: f32) -> f32 {
+        let inset = self.inset();
+        let extra = if self.content_box {
+            inset[1 - axis] + inset[3 - axis]
+        } else {
+            0.0
+        };
+        self.clamp(axis, share * room + extra)
     }
 
     /// `size` held within this element's limits on `axis`.
