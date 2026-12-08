@@ -13,6 +13,33 @@ impl Session {
     /// scene it came from is switched off rather than unloaded, so walking back
     /// in finds it as it was.
     pub(super) fn follow_scene_request(&mut self, world: &mut World) -> Result<(), RuntimeError> {
+        self.follow_move(world)?;
+        self.follow_unload(world)
+    }
+
+    /// Throws away the scenes a script asked to, after any move, so a scene
+    /// can be left and thrown away in one frame. The scene being played is
+    /// never thrown away: a game playing nothing has no meaning, and a script
+    /// that asked for it has the scene it is in to restart instead.
+    fn follow_unload(&mut self, world: &mut World) -> Result<(), RuntimeError> {
+        let Some(channel) = self.channel.as_mut() else {
+            return Ok(());
+        };
+        for name in channel.take_unload() {
+            if self.loaded.active() == Some(name.as_str()) {
+                continue;
+            }
+            self.loaded.unload(world, &name).map_err(|source| {
+                sindri_core::SceneSwitchError::Unload {
+                    scene: name.clone(),
+                    source,
+                }
+            })?;
+        }
+        Ok(())
+    }
+
+    fn follow_move(&mut self, world: &mut World) -> Result<(), RuntimeError> {
         let Some(channel) = self.channel.as_mut() else {
             return Ok(());
         };

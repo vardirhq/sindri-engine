@@ -293,6 +293,11 @@ pub(super) const TYPES: &[TypeEntry] = &[
                 &["name"],
                 "Moves to a scene by name and starts it over, at the end of this frame: whatever it was is thrown away, so a level begins again rather than where it was left.",
             ),
+            call(
+                "unload",
+                &["name"],
+                "Throws away a scene you have left, at the end of this frame and after any move, so it no longer takes room or time; going there again starts it over. `Scene.restart(next); Scene.unload(Scene.current());` leaves a scene for good. The scene being played is never thrown away, and a scene not held is no matter.",
+            ),
         ],
     },
     TypeEntry {

@@ -182,12 +182,15 @@ pub(crate) enum SceneCall {
     Restart,
     /// The scene being played, or `null` where the host names none.
     Current,
+    /// Ask to throw a scene away, performed between frames after any move.
+    Unload,
 }
 
 pub(crate) const SCENE_CALLS: &[(&str, SceneCall)] = &[
     ("go", SceneCall::Go),
     ("restart", SceneCall::Restart),
     ("current", SceneCall::Current),
+    ("unload", SceneCall::Unload),
 ];
 
 pub(crate) const GRID_CALLS: &[(&str, GridCall)] = &[

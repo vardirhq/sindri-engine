@@ -23,6 +23,10 @@ pub struct SceneChannel {
     /// Whether the scene asked for is to be started over rather than found as
     /// it was left.
     pub fresh: bool,
+    /// Scenes a script asked to have thrown away, in the order asked, once
+    /// each. Carried out after any move, so a script can leave a scene and
+    /// throw it away in the same frame.
+    pub unload: Vec<String>,
 }
 
 impl SceneChannel {
@@ -33,6 +37,7 @@ impl SceneChannel {
             playing: name.into(),
             wanted: None,
             fresh: false,
+            unload: Vec::new(),
         }
     }
 
@@ -45,6 +50,11 @@ impl SceneChannel {
     /// [`Self::take`], and cleared by it being read.
     pub fn take_fresh(&mut self) -> bool {
         std::mem::take(&mut self.fresh)
+    }
+
+    /// Takes the scenes asked to be thrown away, leaving none asked for.
+    pub fn take_unload(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.unload)
     }
 
     /// Records that the move happened, so the next frame reads the new scene.

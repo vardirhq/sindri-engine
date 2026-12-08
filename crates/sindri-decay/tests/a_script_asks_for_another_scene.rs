@@ -216,3 +216,30 @@ fn a_restart_that_comes_second_does_not_make_the_first_request_fresh() {
     assert_eq!(scenes.take(), Some("house".to_owned()));
     assert!(!scenes.take_fresh());
 }
+
+/// Throwing a scene away is a request beside a move, not instead of one: both
+/// stand, and asking twice is asking once.
+#[test]
+fn an_unload_is_recorded_beside_a_move() {
+    let mut scenes = SceneChannel::playing("farm");
+    let report = run(
+        r#"
+        script Door {
+            fn update(dt: f32) {
+                Scene.restart("house");
+                Scene.unload(Scene.current());
+                Scene.unload("farm");
+                Scene.unload("barn");
+            }
+        }
+        "#,
+        Some(&mut scenes),
+    );
+    assert!(report.failures.is_empty(), "{report:#?}");
+    assert_eq!(scenes.take(), Some("house".to_owned()));
+    assert_eq!(scenes.take_unload(), ["farm", "barn"]);
+    assert!(
+        scenes.take_unload().is_empty(),
+        "and taking them clears them"
+    );
+}

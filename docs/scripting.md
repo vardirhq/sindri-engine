@@ -1722,6 +1722,7 @@ looks like, the flat map answers.
 | `Scene.current()` | `String` |
 | `Scene.go(name)` | nothing |
 | `Scene.restart(name)` | nothing |
+| `Scene.unload(name)` | nothing |
 
 `Scene.go` records an intention; it does not move anything. The script asking is
 running *in* the scene being left, from a world the change would rearrange
@@ -1738,6 +1739,15 @@ That is a pause screen for free, as a scene of its own with the level behind it
 frozen. `Scene.restart(name)` is the other half: it moves the same way, but
 throws away whatever the scene was first and loads it from its file, so a level
 begins again whether it is the scene being played or one visited an hour ago.
+
+Keeping every scene left behind has a cost that grows: each one is still in the
+world, and every frame walks it. A game that never goes back, one level after
+another, says so with `Scene.unload(name)`, which throws a scene away between
+frames, after any move asked for in the same frame. So
+`Scene.restart(next); Scene.unload(Scene.current());` leaves a level for good.
+Going to a scene thrown away loads it from its file, as a restart does. The
+scene being played is never thrown away, whoever asks, and a scene the world
+does not hold is no matter.
 Going to a menu is `go`; starting a level from one is `restart`, and only the
 screen that pauses puts it back as it was.
 

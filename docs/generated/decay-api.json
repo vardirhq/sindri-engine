@@ -4320,6 +4320,18 @@
             "String"
           ],
           "returns": "unit"
+        },
+        {
+          "description": "Throws away a scene you have left, at the end of this frame and after any move, so it no longer takes room or time; going there again starts it over. `Scene.restart(next); Scene.unload(Scene.current());` leaves a scene for good. The scene being played is never thrown away, and a scene not held is no matter.",
+          "kind": "function",
+          "name": "unload",
+          "parameter_names": [
+            "name"
+          ],
+          "parameters": [
+            "String"
+          ],
+          "returns": "unit"
         }
       ],
       "name": "Scene"
