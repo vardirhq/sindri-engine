@@ -625,6 +625,7 @@ Scenes are a game's separate places or screens, such as a menu, a level or a sho
 - `current()` → `String` — The name of the scene being played.
 - `go(name: String)` → `unit` — Moves to another scene by name, at the end of this frame. A scene you have left is switched off, not thrown away, so going back finds it as it was.
 - `restart(name: String)` → `unit` — Moves to a scene by name and starts it over, at the end of this frame: whatever it was is thrown away, so a level begins again rather than where it was left.
+- `unload(name: String)` → `unit` — Throws away a scene you have left, at the end of this frame and after any move, so it no longer takes room or time; going there again starts it over. `Scene.restart(next); Scene.unload(Scene.current());` leaves a scene for good. The scene being played is never thrown away, and a scene not held is no matter.
 
 ### `SceneBloom`
 

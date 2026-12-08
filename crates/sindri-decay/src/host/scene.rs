@@ -48,6 +48,26 @@ impl WorldHost<'_> {
                 }
                 Ok(Value::Unit)
             }
+            SceneCall::Unload => {
+                let Some(Value::String(name)) = args.first() else {
+                    return Err(RuntimeError::Host(format!(
+                        "{} names the scene to throw away, as text",
+                        path.dotted()
+                    )));
+                };
+                let Some(requests) = self.scenes.as_deref_mut() else {
+                    return Err(RuntimeError::Host(format!(
+                        "{} was called on a host that plays one scene and holds no other",
+                        path.dotted()
+                    )));
+                };
+                // Unlike a move, every request stands: throwing away two
+                // scenes is not a conflict. Asking twice is asking once.
+                if !requests.unload.contains(name) {
+                    requests.unload.push(name.clone());
+                }
+                Ok(Value::Unit)
+            }
             SceneCall::Current => {
                 let Some(requests) = self.scenes.as_deref() else {
                     return Err(RuntimeError::Host(format!(
