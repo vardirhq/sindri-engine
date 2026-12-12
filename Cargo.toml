@@ -69,7 +69,7 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 log = "0.4"
 pollster = "1.0"
 web-time = "1"
-wgpu = "30"
+wgpu = "31"
 winit = "0.30.13"
 eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "persistence", "wayland", "wgpu", "x11"] }
 fontdb = { version = "0.23", default-features = false, features = ["std"] }
