@@ -20,18 +20,37 @@ export async function uiDemo(page, viewport, evidence, problems) {
       await page.waitForTimeout(100);
     }
   };
-  const press = async ([x, y]) => {
-    if (phone) await page.touchscreen.tap(x, y);
-    else await page.mouse.click(x, y);
-    await settle();
+  // On a slow software renderer, a zero-delay mouse click can deliver
+  // both edges before the next update. Let the game see the held pointer
+  // and the release before moving on to the next target.
+  const frames = () => page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+  const press = async ([x, y], observed) => {
+    if (phone) {
+      await page.touchscreen.tap(x, y);
+    } else {
+      await page.mouse.move(x, y);
+      await frames();
+      await page.mouse.down();
+      try {
+        await frames();
+      } finally {
+        await page.mouse.up();
+      }
+    }
+    await frames();
+    if (observed) await until(observed);
+    else await settle();
   };
 
-  await press(at.toggle);
-  await press(at.checkbox);
+  await until(() => evidence.ready);
+  await press(at.toggle, () => evidence.toggle);
+  await press(at.checkbox, () => evidence.checkbox);
   await press(at.autopilot); // locked: must report nothing
-  await press(at.ace);
+  await press(at.ace, () => evidence.difficulty.includes('ace'));
   await press(at.sector);
-  await press(at.sectorOption);
+  await press(at.sectorOption, () => evidence.sectors.includes('Null Lattice'));
   await press(at.callsign);
   // The field hands the page's focus to a hidden textarea, so text reaches
   // it the way a page's own fields take it: typed (Playwright sends the ø
@@ -72,7 +91,7 @@ export async function uiDemo(page, viewport, evidence, problems) {
     await page.mouse.move(...at.archive);
     await page.mouse.wheel(0, -2000);
     await settle();
-    await press(at.row);
+    await press(at.row, () => evidence.selected.includes('Arc Imprint'));
   }
 
   const expect = (seen, what) => { if (!seen) problems.push(`ui demo: ${what}`); };
