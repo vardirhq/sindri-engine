@@ -9,7 +9,9 @@ fn lamplighter_lists_and_opens_its_manifest_scenes() {
     let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
     let scenes = listed_scenes(&project).expect("the manifest reads");
     assert_eq!(scenes.iter().filter(|scene| scene.main).count(), 1);
-    assert_eq!(scenes[0].name, "title.scene");
+    assert!(scenes[0].main);
+    assert_eq!(scenes[0].name, "valley.scene");
+    assert!(scenes.iter().any(|scene| scene.name == "title.scene"));
     assert!(scenes.iter().any(|scene| scene.name == "world.scene"));
     assert!(scenes.iter().any(|scene| scene.name == "village.scene"));
     for scene in scenes {
