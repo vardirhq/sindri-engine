@@ -10,8 +10,9 @@ willow shrine. Follow the blue sparks west along the north bank to
 kindle the lamp by the falls. The sparks fade and the lamp stays on
 for the session.
 
-[Add a trail](../games/lamplighter/valley/README.md) by appending one
-entry to `games/lamplighter/valley/routes.json` and rebuilding the scene.
+[Add a trail or a decoration](../games/lamplighter/valley/README.md) by
+appending one entry to `routes.json` or `catalog.json` in
+`games/lamplighter/valley/` and running its generator.
 
 For the cottage, follow the dirt path west, cross the wooden bridge north and approach the bell by the cottage
 to light it. Keep walking north from the bridge through the cottage door.
@@ -39,8 +40,9 @@ keeper's lantern and the bell remain independent of the daylight cycle.
 The valley is one authored space. Its block world uses `valley/banks.tileset`
 and a quarter turn around X so the walking plane is XY and height is Z.
 The stream is one block below the meadow. The bridges span X from −10 to
-−8 and 19 to 21, both at Y from 0 to 3. Keep the bank limits in `valley/keeper.decay` in
-sync with the decks when editing them. The camera follows a ground-level
+−8 and 19 to 21, both at Y from 0 to 3. The bank limits are the constants at the top
+of `valley/keeper.decay`; keep them in step with the decks when editing them.
+The trail generator reads the same constants. The camera follows a ground-level
 target outdoors and frames the room indoors. The walking clip and footfalls
 share the same speed. Body and lantern lift ease down when movement stops.
 

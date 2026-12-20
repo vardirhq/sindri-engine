@@ -2,7 +2,8 @@
 
 The playable opening is Bellwater Hollow in `assets/valley.scene`.
 Start with the [valley expansion guide](valley/README.md) to add a light
-trail or branch. It includes coordinates, a copyable example and checks.
+trail or a decoration. It includes coordinates, copyable examples and the
+commands that verify a change.
 The [game plan](../../docs/lamplighter-plan.md) covers controls and the
 earlier survival scenes.
 
@@ -24,4 +25,4 @@ Decorate the meadow or walk inside the cabin for furniture. Both share
 on desktop or local storage in the browser. Allow two seconds for a write.
 Other hosts need to connect a persistent Sindri save backend.
 
-See [the catalogue](valley/README.md#add-a-decoration) to add new pieces.
+See [Add a decoration](valley/README.md#add-a-decoration) to add new pieces.

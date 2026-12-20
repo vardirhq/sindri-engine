@@ -1,4 +1,23 @@
 // The sprite stands on the XY ground. Only its lift changes along Z.
+// Where the Keeper can walk outdoors. valley/build.py reads these
+// constants to keep light trails on walkable ground, so rename them there too.
+const VALLEY_WEST: number = -12.7;
+const VALLEY_EAST: number = 23.45;
+const VALLEY_SOUTH: number = -6.7;
+const VALLEY_NORTH: number = 6.7;
+// The brook runs between these banks. Bridges cross it at these X positions.
+const BROOK_SOUTH: number = -0.15;
+const BROOK_NORTH: number = 3.15;
+const WEST_BRIDGE: number = -9.0;
+const EAST_BRIDGE: number = 20.0;
+const DECK_HALF_WIDTH: number = 0.86;
+// The far bank is a shelf, then a terrace below the cottage.
+const SHELF_SOUTH: number = 4.8;
+const SHELF_WEST: number = -11.8;
+const SHELF_EAST: number = 0.8;
+const TERRACE_SOUTH: number = 5.8;
+const TERRACE_EAST: number = -4.2;
+
 script Keeper {
     var indoors: bool = false;
     var target: Entity = null;
@@ -59,28 +78,28 @@ script Keeper {
                     y = 6.0;
                 }
             } else {
-                x = clamp(x, -12.7, 23.45);
-                y = clamp(y, -6.7, 6.7);
+                x = clamp(x, VALLEY_WEST, VALLEY_EAST);
+                y = clamp(y, VALLEY_SOUTH, VALLEY_NORTH);
                 // Stop at the bank. Once on the deck, slide along its rails.
-                if y > -0.15 && y < 3.15 {
-                    var bridge: number = -9.0;
-                    if p.x > 5.5 { bridge = 20.0; }
-                    if p.y > -0.15 && p.y < 3.15 {
-                        x = clamp(x, bridge - 0.86, bridge + 0.86);
-                    } else if abs(x - bridge) > 0.86 {
-                        if p.y <= -0.15 { y = -0.15; }
-                        else { y = 3.15; }
+                if y > BROOK_SOUTH && y < BROOK_NORTH {
+                    var bridge: number = WEST_BRIDGE;
+                    if p.x > (WEST_BRIDGE + EAST_BRIDGE) / 2.0 { bridge = EAST_BRIDGE; }
+                    if p.y > BROOK_SOUTH && p.y < BROOK_NORTH {
+                        x = clamp(x, bridge - DECK_HALF_WIDTH, bridge + DECK_HALF_WIDTH);
+                    } else if abs(x - bridge) > DECK_HALF_WIDTH {
+                        if p.y <= BROOK_SOUTH { y = BROOK_SOUTH; }
+                        else { y = BROOK_NORTH; }
                     }
                 }
                 // The far bank is a narrow shelf below the cottage. Slide
                 // along each terrace instead of climbing through its face.
-                if y > 4.8 && (x < -11.8 || x > 0.8) {
-                    if p.y > 4.8 { x = clamp(x, -11.8, 0.8); }
-                    else { y = 4.8; }
+                if y > SHELF_SOUTH && (x < SHELF_WEST || x > SHELF_EAST) {
+                    if p.y > SHELF_SOUTH { x = clamp(x, SHELF_WEST, SHELF_EAST); }
+                    else { y = SHELF_SOUTH; }
                 }
-                if y > 5.8 && x > -4.2 {
-                    if p.y > 5.8 { x = -4.2; }
-                    else { y = 5.8; }
+                if y > TERRACE_SOUTH && x > TERRACE_EAST {
+                    if p.y > TERRACE_SOUTH { x = TERRACE_EAST; }
+                    else { y = TERRACE_SOUTH; }
                 }
                 if y >= 6.65 && abs(x + 9.0) < 0.9 && dy > 0.0 {
                     this.indoors = true;

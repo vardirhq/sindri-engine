@@ -1,12 +1,70 @@
-"""Bake the decor catalogue into prefab references and the build toolbar."""
+"""Bake the decor catalogue into prefab references and the build toolbar. Python 3.10+."""
 import argparse
 import json
+import math
 import re
 from pathlib import Path
+
+import scene_text
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets"
 VALLEY = ASSETS / "valley"
+SCENE = ASSETS / "valley.scene"
+SCRIPT = VALLEY / "decor.decay"
+PREFIX = "build-"
+REQUIRED = {"id": str, "name": str, "where": str, "size": (int, float), "width": int}
+OPTIONAL = {"texture": str, "offset": (int, float), "turn": str, "solid": bool, "light": bool}
+CHOICES = {"where": ("garden", "cabin", "both"), "turn": ("mirror", "ground", "fence"), "width": (1, 2)}
+
+
+def validate(entries):
+    """Reject a bad entry with a message that names it and says what to fix."""
+    if not isinstance(entries, list):
+        raise ValueError("catalog.json must contain a list")
+    seen = set()
+    for number, item in enumerate(entries, 1):
+        label = f"catalog.json entry {number}"
+        if not isinstance(item, dict):
+            raise ValueError(f"{label}: expected an object, got {item!r}")
+        if isinstance(item.get("id"), str):
+            label += f" ({item['id']})"
+        missing = [key for key in REQUIRED if key not in item]
+        if missing:
+            raise ValueError(f"{label}: missing {', '.join(missing)}")
+        unknown = sorted(item.keys() - REQUIRED.keys() - OPTIONAL.keys())
+        if unknown:
+            raise ValueError(f"{label}: unknown field {', '.join(unknown)}; "
+                             f"allowed: {', '.join([*REQUIRED, *OPTIONAL])}")
+        for key, value in item.items():
+            kind = REQUIRED.get(key) or OPTIONAL[key]
+            numeric = kind in (int, (int, float))
+            if not isinstance(value, kind) or (numeric and isinstance(value, bool)):
+                raise ValueError(f"{label}: {key} has the wrong type, got {value!r}")
+            if key in CHOICES and value not in CHOICES[key]:
+                raise ValueError(f"{label}: {key} must be one of {', '.join(map(str, CHOICES[key]))}")
+        if not re.fullmatch("[a-z][a-z0-9_]*", item["id"]):
+            raise ValueError(f"{label}: id must be lowercase letters, digits and underscores, "
+                             "starting with a letter")
+        if item["id"] in seen:
+            raise ValueError(f"{label}: id is used twice")
+        seen.add(item["id"])
+        if not (math.isfinite(item["size"]) and item["size"] > 0):
+            raise ValueError(f"{label}: size must be a positive number")
+        texture = item.get("texture", "valley/home.png#" + item["id"])
+        image, _, frame = texture.partition("#")
+        if not (ASSETS / image).is_file():
+            raise ValueError(f"{label}: missing texture assets/{image}")
+        if frame:
+            sheet_path = (ASSETS / image).with_suffix(".sheet")
+            if not sheet_path.is_file():
+                raise ValueError(f"{label}: {texture} names a frame but assets/{image} has no .sheet")
+            sheet = json.loads(sheet_path.read_text())
+            if frame not in sheet.get("sprites", {}) and frame not in sheet.get("grid", {}).get("names", []):
+                raise ValueError(f"{label}: {sheet_path.name} has no sprite named {frame!r}")
+    for area in ("garden", "cabin"):
+        if not any(item["where"] in (area, "both") for item in entries):
+            raise ValueError(f"catalog.json needs at least one piece for the {area}")
 
 
 def entity(key, components, size=1):
@@ -40,30 +98,14 @@ def prefab(item):
     return dict(format_version=1, metadata={"name": key}, entities=entities)
 
 
-def build(check=False):
+def plan(entries, scene, script):
+    """Return {path: text} for every generated file, given the current scene and script."""
+    validate(entries)
     outputs = {}
-    entries = json.loads((HERE / "catalog.json").read_text())
-    for area in ("garden", "cabin"):
-        if not any(item["where"] in (area, "both") for item in entries):
-            raise ValueError("no items for " + area)
     exports, rows, props, ui = [], [], {}, []
     for item in entries:
         key = item["id"]
         field = "piece_" + key
-        if not re.fullmatch("[a-z][a-z0-9_]*", key) or field in props:
-            raise ValueError(key)
-        if item["where"] not in ("garden", "cabin", "both") or item.get("turn", "mirror") not in ("mirror", "ground", "fence"):
-            raise ValueError(key)
-        if item["width"] not in (1, 2) or item["size"] <= 0:
-            raise ValueError("invalid footprint or size for " + key)
-        texture = item.get("texture", "valley/home.png#" + key)
-        image, _, frame = texture.partition("#")
-        if not (ASSETS / image).is_file():
-            raise ValueError("missing texture " + image)
-        if frame:
-            sheet = json.loads((ASSETS / image).with_suffix(".sheet").read_text())
-            if frame not in sheet.get("sprites", {}) and frame not in sheet.get("grid", {}).get("names", []):
-                raise ValueError("unknown sprite " + texture)
         path = "valley/" + key + ".prefab"
         props[field] = path
         exports.append(f"    @export let {field}: Prefab;")
@@ -74,11 +116,11 @@ def build(check=False):
         ui.append(entity("build-icon-" + key, {"sindri.ui.image": dict(
             anchor="center", layer=112, texture=item.get("texture", "valley/home.png#" + key))}, .01))
     # Decay exports prefab assets individually so the exporter can bundle them.
-    script = VALLEY / "decor.decay"
-    code = script.read_text()
+    if script.count("// BEGIN catalogue") != 1 or script.count("// END catalogue") != 1:
+        raise ValueError("decor.decay needs one '// BEGIN catalogue' and one '// END catalogue' line")
     body = "\n".join(exports + ["", "    fn catalog() {"] + rows + ["    }"])
-    outputs[script] = (code.split("// BEGIN catalogue")[0] + "// BEGIN catalogue\n" +
-                      body + "\n    // END catalogue" + code.split("// END catalogue")[1])
+    outputs[SCRIPT] = (script.split("// BEGIN catalogue")[0] + "// BEGIN catalogue\n" +
+                       body + "\n    // END catalogue" + script.split("// END catalogue")[1])
     ui.insert(0, entity("build-controller", {"sindri.script": dict(
         source="valley/decor.decay", script="Decor", properties=props)}))
     ui.append(entity("build-plot", {"sindri.sprite": dict(texture="valley/falloff.png",
@@ -93,21 +135,37 @@ def build(check=False):
         color=[1, .91, .62, 1], font="fonts/Inter.ttf", font_size=.055, line_height=.068,
         layer=115, text="", bold=True, line_align="center",
         shadow=dict(offset=[0, -.004], color=[0, 0, 0, 1], softness=.004))}))
-    scene = ASSETS / "valley.scene"
-    text = re.sub(r'^  \{"id": "build-.*\},\n', '', scene.read_text(), flags=re.M)
-    anchor = '  {"id": "compass",'
-    if text.count(anchor) != 1:
-        raise ValueError("missing compass anchor")
-    outputs[scene] = text.replace(anchor, "".join("  " + json.dumps(e) + ",\n" for e in ui) + anchor)
-    for path, data in outputs.items():
-        if path.exists() and path.read_text() == data:
-            continue
-        if check:
-            raise SystemExit(f"stale {path.name}, run catalog.py")
-        path.write_text(data)
+    outputs[SCENE] = scene_text.replace(scene, PREFIX, ui, before="compass")
+    return outputs
+
+
+def stale(path, data):
+    """Whether path differs from data. JSON files compare by content, not layout."""
+    if not path.exists():
+        return True
+    current = path.read_text()
+    if path.suffix == ".scene":
+        return not scene_text.same(current, data)
+    if path.suffix == ".prefab":
+        return json.loads(current) != json.loads(data)
+    return current != data
+
+
+def build(check=False):
+    entries = json.loads((HERE / "catalog.json").read_text())
+    outputs = plan(entries, SCENE.read_text(), SCRIPT.read_text())
+    changed = [path for path, data in outputs.items() if stale(path, data)]
+    if changed and check:
+        names = ", ".join(path.relative_to(ASSETS).as_posix() for path in changed)
+        raise ValueError(f"stale {names}, run python3 games/lamplighter/valley/catalog.py")
+    for path in changed:
+        path.write_text(outputs[path])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify generated files without writing")
-    build(parser.parse_args().check)
+    try:
+        build(parser.parse_args().check)
+    except (ValueError, json.JSONDecodeError) as error:
+        parser.error(str(error))
