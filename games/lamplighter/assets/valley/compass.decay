@@ -1,0 +1,56 @@
+// UI units are half the screen height. Size by the shorter edge so that
+// turning a phone on its side keeps the same thumb targets.
+script Compass {
+    var ring: Entity = null;
+    var star: Entity = null;
+    var clock: Entity = null;
+    var moon: Entity = null;
+    var touched: bool = false;
+
+    fn start() {
+        this.ring = World.find("compass-ring");
+        this.star = World.find("compass-star");
+        this.clock = World.find("advance-time");
+        this.moon = World.find("moon-face");
+    }
+
+    fn update(dt: number) {
+        if Touch.count > 0.0 { this.touched = true; }
+        let visible = this.touched || Viewport.aspect < 1.0;
+        World.set_active(this.ring, visible);
+        World.set_active(this.star, visible);
+        World.set_active(this.clock, visible);
+        World.set_active(this.moon, visible);
+        if !visible { return; }
+
+        let unit = min(1.0, Viewport.aspect);
+        let steering = Stick.held && Stick.anchor.x < 0.0;
+        var at = Vec2(0.44 * unit - Viewport.aspect, -1.0 + 0.50 * unit);
+        var push = Vec2(0.0, 0.0);
+        var alpha: number = 0.69;
+        if steering {
+            let edge = 0.32 * unit;
+            at = Vec2(clamp(Stick.anchor.x, edge - Viewport.aspect, 0.0),
+                      clamp(Stick.anchor.y, edge - 1.0, 1.0 - edge));
+            push = Vec2(Stick.x, -Stick.y) * (0.17 * unit);
+            alpha = 0.96;
+        }
+        this.ring.transform.position = Vec3(at.x, at.y, 0.0);
+        this.star.transform.position = Vec3(at.x + push.x, at.y + push.y, 0.0);
+        this.ring.transform.scale = Vec3(0.61 * unit, 0.61 * unit, 1.0);
+        this.star.transform.scale = Vec3(0.25 * unit, 0.25 * unit, 1.0);
+        this.ring.ui_image.tint = Color(1.0, 1.0, 1.0, alpha);
+        this.star.ui_image.tint = Color(1.0, 1.0, 1.0, alpha + 0.04);
+
+        let inset = Vec3(-0.34 * unit, 0.44 * unit, 0.0);
+        var diameter = 0.40 * unit;
+        if Ui.is_held(this.clock) { diameter = 0.36 * unit; }
+        this.clock.transform.position = inset;
+        this.moon.transform.position = inset;
+        this.clock.transform.scale = Vec3(diameter, diameter, 1.0);
+        this.moon.transform.scale = Vec3(diameter, diameter, 1.0);
+        let day = HollowTime.daylight;
+        this.clock.ui_image.tint = Color(1.0, 1.0, 1.0, 0.90 * day);
+        this.moon.ui_image.tint = Color(1.0, 1.0, 1.0, 0.90 * (1.0 - day));
+    }
+}

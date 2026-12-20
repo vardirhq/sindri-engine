@@ -14,11 +14,15 @@ script Glint {
         if this.water {
             let flash = max(0.0, sin(t * 4.0));
             this.transform.position.x = this.home.x - 0.16 * sin(t);
-            this.sprite.tint = Color(1.0, 1.0, 1.0, flash * flash);
+            this.sprite.tint = Color(1.0, 1.0, 1.0, flash * flash * (0.2 + 0.8 * HollowTime.daylight));
         } else {
             this.transform.position.x = this.home.x + 0.53 * sin(t);
             this.transform.position.y = this.home.y + 0.84 * cos(t * 0.6);
-            this.sprite.tint = Color(1.0, 0.87, 0.45, 0.54 + 0.44 * sin(t * 2.2));
+            let blink = max(0.0, sin(t * 2.2));
+            let night = 1.0 - HollowTime.daylight;
+            let size = 0.13 + night * blink * 0.29;
+            this.transform.scale = Vec3(size, size * 1.5, 1.0);
+            this.sprite.tint = Color(1.0, 0.87, 0.45, 0.54 + 0.44 * sin(t * 2.2)).lerp(Color(1.6, 2.4, 0.32, blink * blink), night);
         }
     }
 }

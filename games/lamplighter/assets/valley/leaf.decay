@@ -1,0 +1,24 @@
+// Follow the breeze across the clearing, with a slower sideways flutter
+// as the leaf pitches over. Fade at both ends of the flight.
+script Windfall {
+    @export let phase: number = 0.0;
+    @export let duration: number = 6.0;
+    var age: number = 0.0;
+    var origin: Vec2 = Vec2(0.0, 0.0);
+
+    fn start() {
+        this.origin = Vec2(this.transform.position.x, this.transform.position.y);
+    }
+
+    fn update(dt: number) {
+        this.age += dt;
+        let u = (this.phase + this.age / this.duration) % 1.0;
+        let turn = u * 18.85 + this.phase * 6.28;
+        let x = this.origin.x + 6.0 * u + 0.62 * sin(turn);
+        let y = this.origin.y + 0.64 * cos(turn * 0.5);
+        let z = 0.15 + 4.8 * (1.0 - u) + 0.1 * cos(turn * 2.0);
+        this.transform.position = Vec3(x, y, z);
+        this.sprite.shader_params.x = turn;
+        this.sprite.shader_params.y = min(1.0, min(u, 1.0 - u) * 7.0);
+    }
+}

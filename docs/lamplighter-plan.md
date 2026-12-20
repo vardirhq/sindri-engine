@@ -8,6 +8,21 @@ Head east to draw the silkmoth toward the lantern. Follow the dirt path
 west, cross the wooden bridge north and approach the bell by the cottage
 to light it.
 
+On a touchscreen, drag anywhere on the left half to steer. The compass
+follows your thumb. Tap the sun or moon on the right to advance three
+hours, even while walking. In landscape, touch the screen once to
+reveal the controls.
+
+The valley starts at 15:00. A full day lasts four real minutes. Press **T**
+to advance three hours per tap. From the start, tap once for sunset,
+twice for night and five times for dawn. The Environment entity exposes
+`start_hour` and `day_seconds` on its ValleySky script.
+
+The clock coordinates the voxel sun, sprite lighting, shafts and pools of
+light. At dusk the cottage lights the way across the brook and fireflies
+blink along the path. Mist collects over the water before sunrise. The
+keeper's lantern and the bell remain independent of the daylight cycle.
+
 The valley is one authored space. Its block world uses `valley/banks.tileset`
 and a quarter turn around X so the walking plane is XY and height is Z.
 The stream is one block below the meadow. The crossing spans X from −10 to

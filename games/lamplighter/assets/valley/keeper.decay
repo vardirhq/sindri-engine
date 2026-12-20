@@ -18,10 +18,14 @@ script Keeper {
 
     fn update(dt: number) {
         this.age += dt;
-        let dx = Action.axis("move_x");
+        var dx: number = Action.axis("move_x");
         var dy: number = Action.axis("move_y");
         let stick = -Gamepad.axis(0, "left_y");
         if abs(stick) > abs(dy) { dy = stick; }
+        if Stick.held && Stick.anchor.x < 0.0 && Stick.direction.length > sqrt(dx * dx + dy * dy) {
+            dx = Stick.x;
+            dy = -Stick.y;
+        }
         let length = sqrt(dx * dx + dy * dy);
         let moving = length > 0.15;
         let p = this.transform.position;

@@ -1,7 +1,7 @@
 //! Exercise the actual entry scene, including flight, landing and the bridge.
 
 use lamplighter::project;
-use sindri_platform::Key;
+use sindri_platform::{InputEvent, Key};
 use sindri_runtime::ProjectRun;
 
 fn walk(run: &mut ProjectRun, key: Key, frames: usize) {
@@ -69,5 +69,81 @@ fn turning_changes_the_walk_and_keeps_the_facing_at_rest() {
                 mirrored
             );
         }
+    }
+}
+
+#[test]
+fn the_cottage_lights_up_after_sunset_and_goes_dark_after_sunrise() {
+    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let intensity = |run: &ProjectRun, name: &str| {
+        let id = run.entity(name).expect("valley light");
+        run.world.get(id).expect("light").components["sindri.light"]["intensity"]
+            .as_f64()
+            .expect("light intensity")
+    };
+    // Each tap advances three hours. Cross midnight and return to 15:00.
+    for hour in [15, 18, 21, 0, 3, 6, 9, 12, 15] {
+        let notes = run.step(1.0 / 60.0).expect("clock update").notes();
+        assert!(notes.is_empty(), "{notes:?}");
+        let sun = intensity(&run, "sun");
+        let hearth = intensity(&run, "hearth");
+        match hour {
+            9..=15 => assert!(sun > 0.4 && hearth < 0.01),
+            6 | 18 => assert!(sun > 0.0 && hearth > 0.0),
+            _ => assert!(sun < 0.01 && hearth > 4.0),
+        }
+        walk(&mut run, Key::T, 1);
+    }
+}
+
+#[test]
+fn steer_and_advance_time_with_two_thumbs() {
+    fn frame(run: &mut ProjectRun) {
+        let notes = run.step(1.0 / 60.0).expect("update").notes();
+        assert!(notes.is_empty(), "{notes:?}");
+        run.present().expect("present valley");
+    }
+
+    for [width, height] in [[390.0, 844.0], [844.0, 390.0]] {
+        let mut run = ProjectRun::open(&project(), [width, height]).expect("open valley");
+        let keeper = run.entity("keeper").expect("keeper");
+        let hearth = run.entity("hearth").expect("hearth");
+        frame(&mut run);
+        let y = height - 96.0;
+        run.input
+            .apply(InputEvent::TouchStarted { id: 1, x: 84.0, y });
+        frame(&mut run);
+        run.input
+            .apply(InputEvent::TouchMoved { id: 1, x: 180.0, y });
+        frame(&mut run);
+        for id in [2, 3] {
+            let before = run.position(keeper)[0];
+            run.input.apply(InputEvent::TouchStarted {
+                id,
+                x: width - 66.0,
+                y: height - 86.0,
+            });
+            frame(&mut run);
+            run.input.apply(InputEvent::TouchEnded { id });
+            frame(&mut run);
+            assert!(
+                run.position(keeper)[0] > before,
+                "steering at width {width}"
+            );
+        }
+        run.input.apply(InputEvent::TouchEnded { id: 1 });
+        frame(&mut run);
+        let light = &run.world.get(hearth).unwrap().components["sindri.light"];
+        assert!(
+            light["intensity"].as_f64().unwrap() > 4.0,
+            "night at width {width}"
+        );
+        let [stop_x, stop_y] = run.position(keeper);
+        frame(&mut run);
+        let [x, y] = run.position(keeper);
+        assert!(
+            (x - stop_x).abs() < 1e-5 && (y - stop_y).abs() < 1e-5,
+            "keeper drifted after release at width {width}"
+        );
     }
 }
