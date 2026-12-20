@@ -1,0 +1,31 @@
+// A pulse runs down the path until the destination catches fire.
+script Guide {
+    @export let source: String = "";
+    @export let target: String = "";
+    @export let delay: number = 0.0;
+    var upstream: Entity = null;
+    var beacon: Entity = null;
+    var age: number = 0.0;
+    var fade: number = 1.0;
+
+    fn start() {
+        this.upstream = World.find(this.source);
+        this.beacon = World.find(this.target);
+    }
+
+    fn update(dt: number) {
+        if this.fade <= 0.0 || this.upstream.light.intensity <= 0.0 { return; }
+        this.age += dt;
+        if this.beacon.light.intensity > 0.0 {
+            this.fade = max(0.0, this.fade - dt * 1.6);
+        }
+        let t = this.age - this.delay;
+        if t < 0.0 { return; }
+        let flash = max(0.0, cos((t - 0.3) * 2.8));
+        let strength = flash * flash;
+        let size = 0.56 + 0.68 * strength;
+        this.transform.scale = Vec3(size, size, 1.0);
+        this.transform.position.z = 0.92 + 0.15 * sin(t * 4.0);
+        this.sprite.tint = Color(0.36, 2.6, 2.2, this.fade * min(1.0, t * 4.0) * (0.48 + 0.52 * strength));
+    }
+}

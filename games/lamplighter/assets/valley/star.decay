@@ -12,7 +12,7 @@ script WillowStar {
     fn update(dt: number) {
         this.age += dt;
         let p = this.keeper.transform.position;
-        if !this.awake && abs(p.x - 20.0) < 1.6 && p.y > 3.4 {
+        if !this.awake && abs(p.x - this.transform.position.x) < 1.6 && abs(p.y - this.transform.position.y) < 1.5 {
             this.awake = true;
             Audio.play("audio/found.wav", 0.5);
         }

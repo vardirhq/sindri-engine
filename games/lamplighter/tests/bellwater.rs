@@ -242,3 +242,28 @@ fn stride_settles_without_sliding_on_release() {
     }
     assert!((previous - rest).abs() < 0.001);
 }
+
+#[test]
+fn shrine_guides_the_keeper_to_the_falls_then_retires_the_trail() {
+    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let lamp = run.entity("route-falls").expect("falls lamp");
+    let guide = run.entity("route-falls-spark-0").expect("first guide");
+    let intensity = |run: &ProjectRun| {
+        run.world.get(lamp).unwrap().components["sindri.light"]["intensity"]
+            .as_f64()
+            .unwrap()
+    };
+    let alpha = |run: &ProjectRun| {
+        run.world.get(guide).unwrap().components["sindri.sprite"]["tint"][3]
+            .as_f64()
+            .unwrap()
+    };
+    walk(&mut run, Key::D, 256);
+    assert!(alpha(&run) < 0.01 && intensity(&run) < 0.01);
+    walk(&mut run, Key::W, 80);
+    walk(&mut run, Key::A, 50);
+    assert!(alpha(&run) > 0.4 && intensity(&run) < 0.01);
+    walk(&mut run, Key::A, 133);
+    walk(&mut run, Key::D, 45);
+    assert!(alpha(&run) < 0.01 && intensity(&run) > 5.0);
+}

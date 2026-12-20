@@ -6,7 +6,12 @@ Open `games/lamplighter` in Sindri and press Play. The starting scene is
 `assets/valley.scene`. Walk with WASD, the arrow keys or the left stick.
 Head east past the silkmoth and follow the trail to the waterfall.
 Cross the eastern bridge and approach the hanging star to wake the
-willow shrine. Its light stays on for the rest of the session.
+willow shrine. Follow the blue sparks west along the north bank to
+kindle the lamp by the falls. The sparks fade and the lamp stays on
+for the session.
+
+[Add a trail](../games/lamplighter/valley/README.md) by appending one
+entry to `games/lamplighter/valley/routes.json` and rebuilding the scene.
 
 For the cottage, follow the dirt path west, cross the wooden bridge north and approach the bell by the cottage
 to light it. Keep walking north from the bridge through the cottage door.
