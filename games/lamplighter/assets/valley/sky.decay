@@ -3,16 +3,18 @@ script ValleySky {
     @export let start_hour: number = 15.0;
     var hour: number = 0.0;
     var sun: Entity = null;
+    var clock: Entity = null;
     var hearth: Entity = null;
 
     fn start() {
         this.hour = this.start_hour;
         this.sun = World.find("sun");
+        this.clock = World.find("advance-time");
         this.hearth = World.find("hearth");
     }
 
     fn update(dt: number) {
-        if Input.Keyboard.just_pressed("T") { this.hour += 3.0; }
+        if Input.Keyboard.just_pressed("T") || Ui.is_pressed(this.clock) { this.hour += 3.0; }
         this.hour = (this.hour + dt * 24.0 / max(1.0, this.day_seconds)) % 24.0;
         let elevation = sin((this.hour - 6.0) * 0.2617994);
         let ramp = clamp(0.45 + elevation * 1.65, 0.0, 1.0);
