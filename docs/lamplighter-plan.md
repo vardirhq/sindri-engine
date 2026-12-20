@@ -4,8 +4,11 @@
 
 Open `games/lamplighter` in Sindri and press Play. The starting scene is
 `assets/valley.scene`. Walk with WASD, the arrow keys or the left stick.
-Head east to draw the silkmoth toward the lantern. Follow the dirt path
-west, cross the wooden bridge north and approach the bell by the cottage
+Head east past the silkmoth and follow the trail to the waterfall.
+Cross the eastern bridge and approach the hanging star to wake the
+willow shrine. Its light stays on for the rest of the session.
+
+For the cottage, follow the dirt path west, cross the wooden bridge north and approach the bell by the cottage
 to light it. Keep walking north from the bridge through the cottage door.
 
 Inside, walk up to the workbench under the left window to kindle seven
@@ -30,10 +33,11 @@ keeper's lantern and the bell remain independent of the daylight cycle.
 
 The valley is one authored space. Its block world uses `valley/banks.tileset`
 and a quarter turn around X so the walking plane is XY and height is Z.
-The stream is one block below the meadow. The crossing spans X from −10 to
-−8 and Y from 0 to 3. Keep the bank limits in `valley/keeper.decay` in
-sync with the deck when editing it. The camera follows the ground shadow
-so footsteps don't move the camera vertically.
+The stream is one block below the meadow. The bridges span X from −10 to
+−8 and 19 to 21, both at Y from 0 to 3. Keep the bank limits in `valley/keeper.decay` in
+sync with the decks when editing them. The camera follows a ground-level
+target outdoors and frames the room indoors. The walking clip and footfalls
+share the same speed. Body and lantern lift ease down when movement stops.
 
 Art for this scene lives in `assets/valley/`. The keeper uses front, back and mirrored side clips in `keeper.sheet`. The silkmoth
 uses the lower row of `travellers.sheet`. The cottage, trees and plants use

@@ -184,3 +184,61 @@ fn cabin_bench_lights_the_way_home_at_night() {
     }
     assert!(brightness(&run) < 0.01);
 }
+
+#[test]
+fn eastern_bridge_reaches_the_star_and_the_moth_tracks_turns() {
+    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let keeper = run.entity("keeper").expect("keeper");
+    let moth = run.entity("silkmoth").expect("moth");
+    let star = run.entity("willow-star").expect("shrine");
+    walk(&mut run, Key::D, 85);
+    let before = run.position(moth)[0];
+    walk(&mut run, Key::A, 1);
+    assert!((run.position(moth)[0] - before).abs() < 0.2);
+    walk(&mut run, Key::D, 172);
+    walk(&mut run, Key::W, 86);
+    let [x, y] = run.position(keeper);
+    assert!((x - 20.0).abs() < 0.2 && y > 3.4, "at shrine {x}, {y}");
+    walk(&mut run, Key::S, 80);
+    assert!(run.position(keeper)[1] < -2.0);
+    let light = &run.world.get(star).unwrap().components["sindri.light"];
+    assert!(light["intensity"].as_f64().unwrap() > 7.0);
+}
+
+#[test]
+fn stride_settles_without_sliding_on_release() {
+    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let keeper = run.entity("keeper").expect("keeper");
+    let height = |run: &ProjectRun| {
+        run.world
+            .get(keeper)
+            .unwrap()
+            .transform_3d
+            .unwrap()
+            .position[2]
+    };
+    let rest = height(&run);
+    run.key(Key::D, true);
+    for _ in 0..7 {
+        assert!(run.step(1.0 / 60.0).unwrap().notes().is_empty());
+    }
+    let x = run.position(keeper)[0];
+    let peak = height(&run);
+    assert!(peak > rest + 0.02);
+    run.key(Key::D, false);
+    let mut previous = peak;
+    for frame in 0..15 {
+        assert!(run.step(1.0 / 60.0).unwrap().notes().is_empty());
+        let z = height(&run);
+        assert!(z <= previous && z >= rest - 1e-5, "frame {frame}");
+        if frame == 0 {
+            assert!(
+                z > rest + 0.01,
+                "the first idle frame should retain some lift"
+            );
+        }
+        assert!((run.position(keeper)[0] - x).abs() < 1e-5);
+        previous = z;
+    }
+    assert!((previous - rest).abs() < 0.001);
+}

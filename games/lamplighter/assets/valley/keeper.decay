@@ -4,6 +4,7 @@ script Keeper {
     var target: Entity = null;
     var camera: Entity = null;
     var age: number = 0.0;
+    var lift: number = 0.0;
     var gait: number = 0.0;
     var facing: number = 1.0;
     var view: String = "side";
@@ -58,13 +59,15 @@ script Keeper {
                     y = 6.0;
                 }
             } else {
-                x = clamp(x, -12.7, 12.7);
+                x = clamp(x, -12.7, 23.45);
                 y = clamp(y, -6.7, 6.7);
                 // Stop at the bank. Once on the deck, slide along its rails.
                 if y > -0.15 && y < 3.15 {
+                    var bridge: number = -9.0;
+                    if p.x > 5.5 { bridge = 20.0; }
                     if p.y > -0.15 && p.y < 3.15 {
-                        x = clamp(x, -9.86, -8.14);
-                    } else if x < -9.86 || x > -8.14 {
+                        x = clamp(x, bridge - 0.86, bridge + 0.86);
+                    } else if abs(x - bridge) > 0.86 {
                         if p.y <= -0.15 { y = -0.15; }
                         else { y = 3.15; }
                     }
@@ -102,23 +105,31 @@ script Keeper {
         if stepping { next_clip = "walk-" + this.view; }
         if next_clip != this.clip {
             this.clip = next_clip;
-            this.gait = 0.0;
+            if !stepping { this.gait = 0.0; }
             Animation.play(this.entity, next_clip);
         }
         let size = 2.48;
-        var lift: number = 0.0;
+        // Keep the footfall clock running across turns. A partial thumb
+        // deflection slows the clip and the sound together.
+        var stride: number = 1.0;
+        var rise: number = 0.0;
         if stepping {
-            this.gait += dt;
+            stride = clamp(length, 0.32, 1.0);
+            this.gait += dt * stride;
             if this.gait >= 0.21 {
-                this.gait -= 0.21;
+                this.gait = this.gait % 0.21;
                 Audio.play("audio/step.wav", 0.11);
             }
-            lift = 0.026 * abs(sin(this.gait * 14.96));
+            rise = 0.014 * (1.0 - cos(this.gait * 29.92)) * stride;
         }
+        Animation.set_speed(this.entity, stride);
+        // Settle the body and light without carrying movement past release.
+        this.lift += (rise - this.lift) * dt / (0.034 + dt);
+        let lift = this.lift;
         this.transform.position = Vec3(x, y, 0.035 + lift * size);
         this.transform.scale = Vec3(this.facing * size, size * (1.0 + 0.012 * sin(this.age * 3.2)), 1.0);
         this.shade.transform.position = Vec3(x, y, 0.05);
-        this.shade.transform.scale = Vec3(size * 0.68, size * 0.13, 1.0);
+        this.shade.transform.scale = Vec3(size * (0.68 - lift * 2.0), size * (0.13 - lift * 0.4), 1.0);
         let lamp_x = x + this.facing * size * 0.30;
         let lamp_y = y + size * 0.29;
         let pulse = 0.09 * sin(this.age * 9.0) + 0.05 * sin(this.age * 21.0);
@@ -126,7 +137,7 @@ script Keeper {
         this.flame.light2d.radius = size * 1.45;
         this.flame.light2d.intensity = 1.55 + pulse;
         this.flame.light.intensity = 3.0 + 2.0 * pulse;
-        this.glow.transform.position = Vec3(lamp_x, lamp_y - 0.07, 0.98 + lift * size);
+        this.glow.transform.position = Vec3(lamp_x, lamp_y - 0.07, 0.98 + lift * size + lift * size);
         this.glow.transform.scale = Vec3(size * 0.52, size * 0.52, 1.0);
         this.glow.sprite.tint = Color(1.0, 0.62, 0.1, 0.35 + pulse);
         if !this.lit && y > 4.25 && abs(x + 10.15) < 1.8 {

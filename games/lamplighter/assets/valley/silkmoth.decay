@@ -2,6 +2,7 @@
 // repeatedly taking flight as the light sways on the edge of its range.
 script Silkmoth {
     var age: number = 0.0;
+    var drift: number = 0.0;
     var flight: number = 0.0;
     var flying: bool = false;
     var lamp: Entity = null;
@@ -25,15 +26,20 @@ script Silkmoth {
             this.flying = false;
             Animation.play(this.entity, "watch");
         }
-        var target: number = 0.0;
-        if this.flying { target = 1.0; }
-        this.flight += (target - this.flight) * min(1.0, dt * 4.5);
-        let x = 5.0 + this.flight * (dx * 0.48 + 0.65 * sin(this.age * 2.0));
-        let y = -3.2 + this.flight * (0.85 + 0.34 * sin(this.age * 4.0));
-        this.transform.position = Vec3(x, y, 0.03 + this.flight * 1.7);
+        // Ease into the orbit, then glide back to the perch. Follow
+        // the light with a lag so a mirrored turn cannot jerk the moth.
+        var rate: number = -2.1;
+        if this.flying { rate = 2.6; }
+        this.flight = clamp(this.flight + dt * rate, 0.0, 1.0);
+        let air = this.flight * this.flight * (3.0 - 2.0 * this.flight);
+        this.drift += (clamp(dx, -6.3, 6.3) - this.drift) * dt / (0.18 + dt);
+        let x = 5.0 + air * (this.drift * 0.48 + 0.65 * sin(this.age * 2.0));
+        let y = -3.2 + air * (0.85 + 0.34 * sin(this.age * 4.0));
+        let height = 1.7 + 0.12 * sin(this.age * 5.0);
+        this.transform.position = Vec3(x, y, 0.03 + air * height);
         this.shade.transform.position = Vec3(x, y, 0.04);
-        this.shade.sprite.tint = Color(0.01, 0.01, 0.03, 0.8 - this.flight * 0.55);
-        if dx > 0.2 { this.transform.scale.x = -3.6; }
-        if dx < -0.2 { this.transform.scale.x = 3.6; }
+        this.shade.sprite.tint = Color(0.01, 0.01, 0.03, 0.8 - air * 0.55);
+        if this.drift > 0.2 { this.transform.scale.x = -3.6; }
+        if this.drift < -0.2 { this.transform.scale.x = 3.6; }
     }
 }
