@@ -1,5 +1,32 @@
 # Lamplighter
 
+## Current opening — Bellwater Hollow
+
+Open `games/lamplighter` in Sindri and press Play. The starting scene is
+`assets/valley.scene`. Walk with WASD, the arrow keys or the left stick.
+Head east to draw the silkmoth toward the lantern. Follow the dirt path
+west, cross the wooden bridge north and approach the bell by the cottage
+to light it.
+
+The valley is one authored space. Its block world uses `valley/banks.tileset`
+and a quarter turn around X so the walking plane is XY and height is Z.
+The stream is one block below the meadow. The crossing spans X from −10 to
+−8 and Y from 0 to 3. Keep the bank limits in `valley/keeper.decay` in
+sync with the deck when editing it. The camera follows the ground shadow
+so footsteps don't move the camera vertically.
+
+Art for this scene lives in `assets/valley/`. The keeper uses front, back and mirrored side clips in `keeper.sheet`. The silkmoth
+uses the lower row of `travellers.sheet`. The cottage, trees and plants use
+`grove.sheet`, `trees.sheet` and `slate.sheet`. The current and shafts of light have their own sprite
+shaders. Keep the valley small while refining the art, animation and
+lighting.
+
+The earlier scenes remain available to the regression harness. The survival
+design and milestones below describe that earlier version. Its characters
+and art are retired from the opening.
+
+## Earlier survival design
+
 A plan for **Lamplighter**, a survival game about a wandering lamplighter keeping
 a light alive in a world shut under the Lid: 2D pixel art standing in a 3D
 world, a generated land of biomes, a dark broken only by what people light and

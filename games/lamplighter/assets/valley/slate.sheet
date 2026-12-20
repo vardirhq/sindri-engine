@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "anchor": "bottom",
+  "grid": {
+    "columns": 3,
+    "rows": 3,
+    "names": [
+      "shelf",
+      "slab",
+      "ledge",
+      "spire",
+      "steps",
+      "falls",
+      "ivy",
+      "stones",
+      "log"
+    ]
+  }
+}

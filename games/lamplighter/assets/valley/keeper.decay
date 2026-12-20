@@ -1,0 +1,104 @@
+// The sprite stands on the XY ground. Only its lift changes along Z.
+script Keeper {
+    var age: number = 0.0;
+    var gait: number = 0.0;
+    var facing: number = 1.0;
+    var view: String = "side";
+    var clip: String = "idle-side";
+    var lit: bool = false;
+    var flame: Entity = null;
+    var glow: Entity = null;
+    var shade: Entity = null;
+
+    fn start() {
+        this.flame = World.find("flame");
+        this.glow = World.find("flame-glow");
+        this.shade = World.find("keeper-shadow");
+    }
+
+    fn update(dt: number) {
+        this.age += dt;
+        let dx = Action.axis("move_x");
+        var dy: number = Action.axis("move_y");
+        let stick = -Gamepad.axis(0, "left_y");
+        if abs(stick) > abs(dy) { dy = stick; }
+        let length = sqrt(dx * dx + dy * dy);
+        let moving = length > 0.15;
+        let p = this.transform.position;
+        var x: number = p.x;
+        var y: number = p.y;
+        if moving {
+            let pace = 5.4 * dt / max(1.0, length);
+            x = clamp(x + dx * pace, -12.7, 12.7);
+            y = clamp(y + dy * pace, -6.7, 6.7);
+            this.facing = 1.0;
+            this.view = "side";
+            if abs(dy) > abs(dx) {
+                this.view = "north";
+                if dy < 0.0 { this.view = "south"; }
+            } else if dx < 0.0 {
+                this.facing = -1.0;
+            }
+            // Stop at the bank. Once on the deck, slide along its rails.
+            if y > -0.15 && y < 3.15 {
+                if p.y > -0.15 && p.y < 3.15 {
+                    x = clamp(x, -9.86, -8.14);
+                } else if x < -9.86 || x > -8.14 {
+                    if p.y <= -0.15 { y = -0.15; }
+                    else { y = 3.15; }
+                }
+            }
+            // The far bank is a narrow shelf below the cottage. Slide
+            // along each terrace instead of climbing through its face.
+            if y > 4.8 && (x < -11.8 || x > 0.8) {
+                if p.y > 4.8 { x = clamp(x, -11.8, 0.8); }
+                else { y = 4.8; }
+            }
+            if y > 5.8 && x > -4.2 {
+                if p.y > 5.8 { x = -4.2; }
+                else { y = 5.8; }
+            }
+        }
+        let stepping = abs(x - p.x) + abs(y - p.y) > 0.0001;
+        var next_clip: String = "idle-" + this.view;
+        if stepping { next_clip = "walk-" + this.view; }
+        if next_clip != this.clip {
+            this.clip = next_clip;
+            this.gait = 0.0;
+            Animation.play(this.entity, next_clip);
+        }
+        let size = 2.48;
+        var lift: number = 0.0;
+        if stepping {
+            this.gait += dt;
+            if this.gait >= 0.21 {
+                this.gait -= 0.21;
+                Audio.play("audio/step.wav", 0.11);
+            }
+            lift = 0.026 * abs(sin(this.gait * 14.96));
+        }
+        this.transform.position = Vec3(x, y, 0.035 + lift * size);
+        this.transform.scale = Vec3(this.facing * size, size * (1.0 + 0.012 * sin(this.age * 3.2)), 1.0);
+        this.shade.transform.position = Vec3(x, y, 0.05);
+        this.shade.transform.scale = Vec3(size * 0.68, size * 0.13, 1.0);
+        let lamp_x = x + this.facing * size * 0.30;
+        let lamp_y = y + size * 0.29;
+        let pulse = 0.09 * sin(this.age * 9.0) + 0.05 * sin(this.age * 21.0);
+        this.flame.transform.position = Vec3(lamp_x, lamp_y, 1.0 + lift * size);
+        this.flame.light2d.radius = size * 1.45;
+        this.flame.light2d.intensity = 1.55 + pulse;
+        this.flame.light.intensity = 3.0 + 2.0 * pulse;
+        this.glow.transform.position = Vec3(lamp_x, lamp_y - 0.07, 0.98 + lift * size);
+        this.glow.transform.scale = Vec3(size * 0.52, size * 0.52, 1.0);
+        this.glow.sprite.tint = Color(1.0, 0.62, 0.1, 0.35 + pulse);
+        if !this.lit && y > 4.25 && abs(x + 10.15) < 1.8 {
+            this.lit = true;
+            let bell = World.find("bell");
+            let halo = World.find("bell-glow");
+            bell.light2d.intensity = 2.4;
+            bell.light.intensity = 5.5;
+            halo.sprite.tint = Color(1.0, 0.65, 0.16, 0.65);
+            Audio.play("audio/light.wav", 0.55);
+        }
+    }
+}

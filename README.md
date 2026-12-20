@@ -29,7 +29,7 @@ Nothing here counts as done because an API exists. A feature is finished when th
 
 <table>
   <tr>
-    <td width="50%"><img src="site/screenshots/lamplighter.png" alt="Lamplighter: a hooded figure lighting a lantern on a dark forest path"><br><sub><strong>Lamplighter</strong>: 2D lights and a darkness that pushes back, every lantern a Decay script.</sub></td>
+    <td width="50%"><img src="site/screenshots/lamplighter.png" alt="Lamplighter: a keeper carrying a lantern toward a silkmoth in Bellwater Hollow"><br><sub><strong>Lamplighter</strong>: animated sprites, a voxel valley and a lantern that draws a silkmoth.</sub></td>
     <td width="50%"><img src="site/screenshots/low-tide.jpg" alt="Low Tide: a crawler deck on a salt flat"><br><sub><strong>Low Tide</strong>: a crew walking a tilemap deck that drives and turns under them.</sub></td>
   </tr>
   <tr>

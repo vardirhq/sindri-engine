@@ -1,0 +1,24 @@
+script Glint {
+    @export let water: bool = false;
+    @export let phase: number = 0.0;
+    var age: number = 0.0;
+    var home: Vec2 = Vec2(0.0, 0.0);
+
+    fn start() {
+        this.home = Vec2(this.transform.position.x, this.transform.position.y);
+    }
+
+    fn update(dt: number) {
+        this.age += dt;
+        let t = this.age * (0.7 + this.phase * 0.11) + this.phase;
+        if this.water {
+            let flash = max(0.0, sin(t * 4.0));
+            this.transform.position.x = this.home.x - 0.16 * sin(t);
+            this.sprite.tint = Color(1.0, 1.0, 1.0, flash * flash);
+        } else {
+            this.transform.position.x = this.home.x + 0.53 * sin(t);
+            this.transform.position.y = this.home.y + 0.84 * cos(t * 0.6);
+            this.sprite.tint = Color(1.0, 0.87, 0.45, 0.54 + 0.44 * sin(t * 2.2));
+        }
+    }
+}
