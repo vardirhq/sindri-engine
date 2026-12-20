@@ -1,0 +1,4 @@
+// The same clock drives the voxel sun, sprite lighting and night insects.
+state HollowTime {
+    var daylight: number = 1.0;
+}

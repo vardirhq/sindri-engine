@@ -1,0 +1,48 @@
+script ValleySky {
+    @export let day_seconds: number = 240.0;
+    @export let start_hour: number = 15.0;
+    var hour: number = 0.0;
+    var sun: Entity = null;
+    var hearth: Entity = null;
+
+    fn start() {
+        this.hour = this.start_hour;
+        this.sun = World.find("sun");
+        this.hearth = World.find("hearth");
+    }
+
+    fn update(dt: number) {
+        if Input.Keyboard.just_pressed("T") { this.hour += 3.0; }
+        this.hour = (this.hour + dt * 24.0 / max(1.0, this.day_seconds)) % 24.0;
+        let elevation = sin((this.hour - 6.0) * 0.2617994);
+        let ramp = clamp(0.45 + elevation * 1.65, 0.0, 1.0);
+        let day = ramp * ramp * (3.0 - 2.0 * ramp);
+        HollowTime.daylight = day;
+        let amber = clamp(1.0 - abs(elevation) * 1.8, 0.0, 1.0);
+        let sky = Color(0.56, 0.62, 0.68).lerp(Color(1.0, 0.36, 0.16), amber);
+        let dawn = clamp(1.0 - abs(this.hour - 6.5) / 2.8, 0.0, 1.0);
+        for mist in World.with_tag("mist") {
+            mist.sprite.shader_params.x = 0.22 * dawn + 0.026 * (1.0 - day);
+        }
+        this.sun.light.color = Color(1.0, 0.87, 0.62).lerp(Color(1.0, 0.3, 0.08), amber);
+        this.sun.light.intensity = day * (0.4 + 0.25 * max(elevation, 0.0));
+        this.sun.light2d.color = sky.lerp(Color(0.68, 0.76, 0.98), dawn * 0.74);
+        this.sun.light2d.intensity = day * 0.91;
+        this.environment.ambient_intensity = 0.1 + 0.18 * day;
+        this.environment.ambient_color = Color(0.14, 0.26, 0.78).lerp(Color(0.68, 0.8, 1.0), day);
+        this.environment.post_process.vignette = 0.3 + 0.19 * (1.0 - day);
+        let fire = (1.0 - day) * (1.0 + 0.04 * sin(this.hour * 68.0));
+        this.hearth.light.intensity = 5.0 * fire;
+        this.hearth.light2d.intensity = 2.8 * fire;
+        for shaft in World.with_tag("sunbeam") {
+            shaft.sprite.shader_params.x = day * (0.26 + 0.12 * amber);
+            shaft.sprite.tint = Color(1.7, 1.12 - amber * 0.55, 0.41 - amber * 0.24, 1.0);
+        }
+        for pool in World.with_tag("sunpool") {
+            pool.light.intensity = 2.5 * day;
+        }
+        for stream in World.with_tag("brook") {
+            stream.sprite.shader_params.x = day;
+        }
+    }
+}

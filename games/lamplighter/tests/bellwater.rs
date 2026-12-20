@@ -71,3 +71,27 @@ fn turning_changes_the_walk_and_keeps_the_facing_at_rest() {
         }
     }
 }
+
+#[test]
+fn the_cottage_lights_up_after_sunset_and_goes_dark_after_sunrise() {
+    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let intensity = |run: &ProjectRun, name: &str| {
+        let id = run.entity(name).expect("valley light");
+        run.world.get(id).expect("light").components["sindri.light"]["intensity"]
+            .as_f64()
+            .expect("light intensity")
+    };
+    // Each tap advances three hours. Cross midnight and return to 15:00.
+    for hour in [15, 18, 21, 0, 3, 6, 9, 12, 15] {
+        let notes = run.step(1.0 / 60.0).expect("clock update").notes();
+        assert!(notes.is_empty(), "{notes:?}");
+        let sun = intensity(&run, "sun");
+        let hearth = intensity(&run, "hearth");
+        match hour {
+            9..=15 => assert!(sun > 0.4 && hearth < 0.01),
+            6 | 18 => assert!(sun > 0.0 && hearth > 0.0),
+            _ => assert!(sun < 0.01 && hearth > 4.0),
+        }
+        walk(&mut run, Key::T, 1);
+    }
+}
