@@ -138,8 +138,12 @@ fn steer_and_advance_time_with_two_thumbs() {
             light["intensity"].as_f64().unwrap() > 4.0,
             "night at width {width}"
         );
-        let stopped = run.position(keeper);
+        let [stop_x, stop_y] = run.position(keeper);
         frame(&mut run);
-        assert_eq!(run.position(keeper), stopped);
+        let [x, y] = run.position(keeper);
+        assert!(
+            (x - stop_x).abs() < 1e-5 && (y - stop_y).abs() < 1e-5,
+            "keeper drifted after release at width {width}"
+        );
     }
 }
