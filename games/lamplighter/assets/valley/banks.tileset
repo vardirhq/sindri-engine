@@ -1,0 +1,165 @@
+{
+  "format_version": 1,
+  "tiles": {
+    "grass": {
+      "faces": {
+        "top": {
+          "sprite": "valley/grass.png",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "south": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "east": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "bottom": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "rock": {
+      "faces": {
+        "top": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "south": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "east": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "bottom": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "wood": {
+      "faces": {
+        "top": {
+          "sprite": "valley/banks.png#wood",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "south": {
+          "sprite": "valley/banks.png#wood",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "east": {
+          "sprite": "valley/banks.png#wood",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "bottom": {
+          "sprite": "valley/banks.png#wood",
+          "size": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "path": {
+      "faces": {
+        "top": {
+          "sprite": "valley/banks.png#path",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "south": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "east": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "bottom": {
+          "sprite": "valley/banks.png#rock",
+          "size": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "brook": {
+      "faces": {
+        "top": {
+          "sprite": "valley/banks.png#brook",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "south": {
+          "sprite": "valley/banks.png#brook",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "east": {
+          "sprite": "valley/banks.png#brook",
+          "size": [
+            1,
+            1
+          ]
+        },
+        "bottom": {
+          "sprite": "valley/banks.png#brook",
+          "size": [
+            1,
+            1
+          ]
+        }
+      }
+    }
+  }
+}

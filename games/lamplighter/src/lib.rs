@@ -36,7 +36,7 @@ impl Run {
         Self::open_scene(WORLD)
     }
 
-    /// Opens the project as the shipped game starts, on its title screen.
+    /// Opens the previous title screen for the wilds regression suite.
     ///
     /// # Errors
     /// As [`Self::open`].
@@ -49,7 +49,7 @@ impl Run {
     /// # Errors
     /// As [`Self::open`].
     pub fn open_title_in_viewport(viewport: [f32; 2]) -> Result<Self, String> {
-        ProjectRun::open(&project(), viewport).map(|run| Self(Box::new(run)))
+        ProjectRun::open_scene(&project(), "title.scene", viewport).map(|run| Self(Box::new(run)))
     }
 
     /// Opens the project on one of its scenes, named as `Scene.go` names it.

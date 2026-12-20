@@ -1,0 +1,73 @@
+//! Exercise the actual entry scene, including flight, landing and the bridge.
+
+use lamplighter::project;
+use sindri_platform::Key;
+use sindri_runtime::ProjectRun;
+
+fn walk(run: &mut ProjectRun, key: Key, frames: usize) {
+    run.key(key, true);
+    for frame in 0..=frames {
+        if frame == frames {
+            run.key(key, false);
+        }
+        let notes = run.step(1.0 / 60.0).expect("update").notes();
+        assert!(notes.is_empty(), "{notes:?}");
+    }
+    run.present().expect("present valley");
+}
+
+#[test]
+fn lantern_draws_the_moth_and_crosses_the_brook() {
+    let mut run = ProjectRun::open(&project(), [1280.0, 720.0]).expect("open valley");
+    let keeper = run.entity("keeper").expect("new lamplighter");
+    let moth = run.entity("silkmoth").expect("silkmoth");
+    assert!(run.entity("wick").is_none());
+    let resting = run.position(moth)[1];
+    let bell = run.entity("bell").expect("bell");
+    walk(&mut run, Key::W, 50);
+    assert!(run.position(keeper)[1] < 0.0, "the bank blocks crossing");
+    walk(&mut run, Key::S, 34);
+    walk(&mut run, Key::D, 60);
+    assert!(run.position(moth)[1] > resting + 0.4);
+    let flying = run.world.get(moth).expect("moth");
+    assert_eq!(
+        flying.components["sindri.animation.sprite"]["playing"],
+        "fly"
+    );
+    walk(&mut run, Key::A, 127);
+    assert!(run.position(moth)[1] < resting + 0.1);
+    walk(&mut run, Key::W, 100);
+    let [x, y] = run.position(keeper);
+    assert!(y > 4.2 && x < -7.0, "reached cottage at {x}, {y}");
+    let light = &run.world.get(bell).expect("bell").components["sindri.light"];
+    assert!(light["intensity"].as_f64().expect("light intensity") > 0.0);
+    walk(&mut run, Key::S, 100);
+    assert!(run.position(keeper)[1] < -2.0);
+}
+
+#[test]
+fn turning_changes_the_walk_and_keeps_the_facing_at_rest() {
+    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let keeper = run.entity("keeper").expect("keeper");
+    for (key, view, mirrored) in [
+        (Key::W, "north", false),
+        (Key::A, "side", true),
+        (Key::S, "south", false),
+        (Key::D, "side", false),
+    ] {
+        for (down, action) in [(true, "walk"), (false, "idle")] {
+            run.key(key, down);
+            let notes = run.step(1.0 / 60.0).expect("step").notes();
+            assert!(notes.is_empty(), "{notes:?}");
+            let data = run.world.get(keeper).expect("keeper");
+            assert_eq!(
+                data.components["sindri.animation.sprite"]["playing"],
+                format!("{action}-{view}")
+            );
+            assert_eq!(
+                data.transform_3d.expect("pose").scale[0].is_sign_negative(),
+                mirrored
+            );
+        }
+    }
+}
