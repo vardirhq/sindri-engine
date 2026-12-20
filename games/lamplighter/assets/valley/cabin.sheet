@@ -1,0 +1,7 @@
+{
+  "format_version": 1,
+  "sprites": {
+    "wall": [0, 0, 1, 0.48],
+    "floor": [0, 0.48, 1, 0.52]
+  }
+}

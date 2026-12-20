@@ -147,3 +147,40 @@ fn steer_and_advance_time_with_two_thumbs() {
         );
     }
 }
+
+#[test]
+fn cabin_bench_lights_the_way_home_at_night() {
+    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let keeper = run.entity("keeper").expect("keeper");
+    let lamp = run.entity("waylamp-0").expect("bridge lamp");
+    let brightness = |run: &ProjectRun| {
+        run.world.get(lamp).unwrap().components["sindri.light"]["intensity"]
+            .as_f64()
+            .unwrap()
+    };
+    walk(&mut run, Key::A, 67);
+    walk(&mut run, Key::W, 170);
+    let [x, y] = run.position(keeper);
+    assert!(x > 99.0 && y > 0.0, "inside at {x}, {y}");
+    walk(&mut run, Key::T, 1);
+    walk(&mut run, Key::T, 1);
+    assert!(brightness(&run) < 0.01);
+    walk(&mut run, Key::A, 66);
+    walk(&mut run, Key::W, 35);
+    assert!(brightness(&run) > 2.0);
+    // The south wall is solid except for the mat.
+    walk(&mut run, Key::S, 105);
+    assert!(run.position(keeper)[0] > 90.0);
+    walk(&mut run, Key::D, 66);
+    walk(&mut run, Key::S, 55);
+    let [x, y] = run.position(keeper);
+    assert!(
+        (x + 9.0).abs() < 0.1 && (0.0..3.0).contains(&y),
+        "back on bridge at {x}, {y}"
+    );
+    assert!(brightness(&run) > 2.0);
+    for _ in 0..4 {
+        walk(&mut run, Key::T, 1);
+    }
+    assert!(brightness(&run) < 0.01);
+}

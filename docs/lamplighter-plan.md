@@ -6,7 +6,12 @@ Open `games/lamplighter` in Sindri and press Play. The starting scene is
 `assets/valley.scene`. Walk with WASD, the arrow keys or the left stick.
 Head east to draw the silkmoth toward the lantern. Follow the dirt path
 west, cross the wooden bridge north and approach the bell by the cottage
-to light it.
+to light it. Keep walking north from the bridge through the cottage door.
+
+Inside, walk up to the workbench under the left window to kindle seven
+lamps along the path. They brighten at dusk and fade in daylight. Walk
+south over the middle of the doormat to leave. The clock, bell and lamps
+keep their state for the rest of the session.
 
 On a touchscreen, drag anywhere on the left half to steer. The compass
 follows your thumb. Tap the sun or moon on the right to advance three
