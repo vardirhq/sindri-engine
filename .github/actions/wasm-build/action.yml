@@ -1,0 +1,64 @@
+name: Browser build, cached by its sources
+description: >
+  Builds one crate with wasm-pack into <crate>/pkg, or restores that output
+  from the cache when nothing the crate compiles from has changed.
+
+inputs:
+  crate:
+    description: The crate's folder, relative to the repository root.
+    required: true
+  optimize:
+    description: "'true' runs wasm-opt, as deployed; 'false' passes --no-opt."
+    required: true
+  save:
+    description: "'true' caches a fresh build for later runs."
+    default: 'true'
+  prebuilt:
+    description: >
+      'true' when <crate>/pkg already holds this commit's optimised build,
+      taken from an artifact: it is only cached, never built.
+    default: 'false'
+
+outputs:
+  restored:
+    description: "'true' when the build came from the cache."
+    value: ${{ steps.restore.outputs.cache-matched-key != '' }}
+
+runs:
+  using: composite
+  steps:
+    # The key is a hash of the crate's sources and every in-repository crate
+    # it reaches (scripts/wasm_cache_key.py), so an edit to a game, a doc or an
+    # unrelated crate leaves it unchanged. The tool version and flags are in
+    # the key too. The variant suffix keeps optimised and unoptimised builds
+    # apart, and an unoptimised request accepts either.
+    - id: key
+      shell: bash
+      env:
+        CRATE: ${{ inputs.crate }}
+        OPTIMIZE: ${{ inputs.optimize }}
+      run: |
+        hash="$(python3 scripts/wasm_cache_key.py "$CRATE" --salt "wasm-pack 0.13.1 --target web --release")"
+        prefix="wasm-$(basename "$CRATE")-$hash-"
+        if [[ "$OPTIMIZE" == true ]]; then variant=opt; else variant=noopt; fi
+        echo "key=$prefix$variant" >>"$GITHUB_OUTPUT"
+        echo "prefix=$prefix" >>"$GITHUB_OUTPUT"
+    - id: restore
+      if: inputs.prebuilt != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ inputs.crate }}/pkg
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ inputs.optimize != 'true' && steps.key.outputs.prefix || '' }}
+    - name: Build ${{ inputs.crate }}
+      if: inputs.prebuilt != 'true' && steps.restore.outputs.cache-matched-key == ''
+      shell: bash
+      env:
+        CRATE: ${{ inputs.crate }}
+        WASM_OPT: ${{ inputs.optimize != 'true' && '--no-opt' || '' }}
+      run: wasm-pack build "$CRATE" --target web --release --out-dir pkg $WASM_OPT
+    - if: inputs.save == 'true' && steps.restore.outputs.cache-matched-key == ''
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.crate }}/pkg
+        key: ${{ steps.key.outputs.key }}
