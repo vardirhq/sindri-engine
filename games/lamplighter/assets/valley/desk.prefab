@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "desk"
+  },
+  "entities": [
+    {
+      "id": "decor-desk",
+      "name": "decor-desk",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          2.24,
+          2.24,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/home.png#desk",
+          "offset": [
+            0,
+            0.44
+          ],
+          "billboard": true,
+          "layer": 5,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece",
+            "home-solid"
+          ]
+        }
+      }
+    }
+  ]
+}

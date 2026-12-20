@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "stones"
+  },
+  "entities": [
+    {
+      "id": "decor-stones",
+      "name": "decor-stones",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.23,
+          1.23,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/home.png#stones",
+          "offset": [
+            0,
+            0
+          ],
+          "billboard": false,
+          "layer": 2,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece"
+          ]
+        }
+      }
+    }
+  ]
+}

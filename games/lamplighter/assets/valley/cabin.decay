@@ -1,0 +1,41 @@
+// The cottage stays in the same world so the evening and bell continue.
+script Cabin {
+    var keeper: Entity = null;
+    var signal: Entity = null;
+    var kindled: bool = false;
+    var age: number = 0.0;
+    var boards: Entity = null;
+    var fire: Entity = null;
+
+    fn start() {
+        this.keeper = World.find("keeper");
+        this.signal = World.find("bench-spark");
+        this.boards = World.find("cabin-floor");
+        this.fire = World.find("cabin-fire");
+    }
+
+    fn update(dt: number) {
+        this.age += dt;
+        this.sprite.shader_params.x = HollowTime.daylight;
+        this.boards.sprite.shader_params.x = HollowTime.daylight;
+        this.fire.light2d.intensity = 2.6 + sin(this.age * 8.7) * 0.35 + sin(this.age * 15.2) * 0.2;
+
+        let p = this.keeper.transform.position;
+        if !this.kindled && abs(p.x - 94.0) < 2.0 && p.y > 2.1 {
+            this.kindled = true;
+            Audio.play("audio/light.wav", 0.6);
+        }
+        if this.kindled {
+            this.signal.sprite.tint = Color(1.9, 1.1, 0.25, 1.0);
+            let dim = 1.0 - HollowTime.daylight;
+            for lamp in World.with_tag("waylamp") {
+                let flicker = sin(this.age * 7.0 + lamp.transform.position.y);
+                lamp.sprite.shader_params.x = 0.25 + dim * (0.69 + flicker * 0.06);
+                lamp.light2d.intensity = dim * (2.3 + flicker * 0.14);
+                lamp.light.intensity = dim * (3.0 + flicker * 0.25);
+            }
+        } else {
+            this.signal.sprite.tint = Color(1.6, 1.0, 0.4, 0.5 + 0.45 * sin(this.age * 3.0));
+        }
+    }
+}

@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "apple"
+  },
+  "entities": [
+    {
+      "id": "decor-apple",
+      "name": "decor-apple",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          3.7,
+          3.7,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/home.png#apple",
+          "offset": [
+            0,
+            0.44
+          ],
+          "billboard": true,
+          "layer": 5,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece",
+            "home-solid"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "format_version": 1,
+  "grid": {"columns": 3, "rows": 3, "names": [
+    "hammer", "confirm", "rotate",
+    "move", "remove", "close",
+    "prev", "next", "frame"
+  ]}
+}

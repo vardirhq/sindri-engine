@@ -1,6 +1,29 @@
 // The sprite stands on the XY ground. Only its lift changes along Z.
+// Where the Keeper can walk outdoors. valley/build.py reads these
+// constants to keep light trails on walkable ground, so rename them there too.
+const VALLEY_WEST: number = -12.7;
+const VALLEY_EAST: number = 23.45;
+const VALLEY_SOUTH: number = -6.7;
+const VALLEY_NORTH: number = 6.7;
+// The brook runs between these banks. Bridges cross it at these X positions.
+const BROOK_SOUTH: number = -0.15;
+const BROOK_NORTH: number = 3.15;
+const WEST_BRIDGE: number = -9.0;
+const EAST_BRIDGE: number = 20.0;
+const DECK_HALF_WIDTH: number = 0.86;
+// The far bank is a shelf, then a terrace below the cottage.
+const SHELF_SOUTH: number = 4.8;
+const SHELF_WEST: number = -11.8;
+const SHELF_EAST: number = 0.8;
+const TERRACE_SOUTH: number = 5.8;
+const TERRACE_EAST: number = -4.2;
+
 script Keeper {
+    var indoors: bool = false;
+    var target: Entity = null;
+    var camera: Entity = null;
     var age: number = 0.0;
+    var lift: number = 0.0;
     var gait: number = 0.0;
     var facing: number = 1.0;
     var view: String = "side";
@@ -11,6 +34,8 @@ script Keeper {
     var shade: Entity = null;
 
     fn start() {
+        this.target = World.find("view-target");
+        this.camera = World.find("Camera");
         this.flame = World.find("flame");
         this.glow = World.find("flame-glow");
         this.shade = World.find("keeper-shadow");
@@ -27,14 +52,15 @@ script Keeper {
             dy = -Stick.y;
         }
         let length = sqrt(dx * dx + dy * dy);
-        let moving = length > 0.15;
+        let moving = !Decorating.active && length > 0.15;
+        let was_indoors = this.indoors;
         let p = this.transform.position;
         var x: number = p.x;
         var y: number = p.y;
         if moving {
             let pace = 5.4 * dt / max(1.0, length);
-            x = clamp(x + dx * pace, -12.7, 12.7);
-            y = clamp(y + dy * pace, -6.7, 6.7);
+            x += dx * pace;
+            y += dy * pace;
             this.facing = 1.0;
             this.view = "side";
             if abs(dy) > abs(dx) {
@@ -43,48 +69,99 @@ script Keeper {
             } else if dx < 0.0 {
                 this.facing = -1.0;
             }
-            // Stop at the bank. Once on the deck, slide along its rails.
-            if y > -0.15 && y < 3.15 {
-                if p.y > -0.15 && p.y < 3.15 {
-                    x = clamp(x, -9.86, -8.14);
-                } else if x < -9.86 || x > -8.14 {
-                    if p.y <= -0.15 { y = -0.15; }
-                    else { y = 3.15; }
+            if this.indoors {
+                x = clamp(x, 92.0, 108.0);
+                y = clamp(y, -5.5, 3.35);
+                if y <= -5.5 && abs(x - 100.0) < 1.45 && dy < 0.0 {
+                    this.indoors = false;
+                    x = -9.0;
+                    y = 6.0;
+                }
+            } else {
+                x = clamp(x, VALLEY_WEST, VALLEY_EAST);
+                y = clamp(y, VALLEY_SOUTH, VALLEY_NORTH);
+                // Stop at the bank. Once on the deck, slide along its rails.
+                if y > BROOK_SOUTH && y < BROOK_NORTH {
+                    var bridge: number = WEST_BRIDGE;
+                    if p.x > (WEST_BRIDGE + EAST_BRIDGE) / 2.0 { bridge = EAST_BRIDGE; }
+                    if p.y > BROOK_SOUTH && p.y < BROOK_NORTH {
+                        x = clamp(x, bridge - DECK_HALF_WIDTH, bridge + DECK_HALF_WIDTH);
+                    } else if abs(x - bridge) > DECK_HALF_WIDTH {
+                        if p.y <= BROOK_SOUTH { y = BROOK_SOUTH; }
+                        else { y = BROOK_NORTH; }
+                    }
+                }
+                // The far bank is a narrow shelf below the cottage. Slide
+                // along each terrace instead of climbing through its face.
+                if y > SHELF_SOUTH && (x < SHELF_WEST || x > SHELF_EAST) {
+                    if p.y > SHELF_SOUTH { x = clamp(x, SHELF_WEST, SHELF_EAST); }
+                    else { y = SHELF_SOUTH; }
+                }
+                if y > TERRACE_SOUTH && x > TERRACE_EAST {
+                    if p.y > TERRACE_SOUTH { x = TERRACE_EAST; }
+                    else { y = TERRACE_SOUTH; }
+                }
+                if y >= 6.65 && abs(x + 9.0) < 0.9 && dy > 0.0 {
+                    this.indoors = true;
+                    x = 100.0;
+                    y = -4.4;
                 }
             }
-            // The far bank is a narrow shelf below the cottage. Slide
-            // along each terrace instead of climbing through its face.
-            if y > 4.8 && (x < -11.8 || x > 0.8) {
-                if p.y > 4.8 { x = clamp(x, -11.8, 0.8); }
-                else { y = 4.8; }
+        }
+        // Slide along furniture and trunks. A piece placed on top of us
+        // must always let us walk out, even after loading an old layout.
+        if moving && this.indoors == was_indoors {
+            for piece in World.with_tag("home-solid") {
+                let base = piece.transform.position;
+                let dx0 = abs(p.x - base.x);
+                let dy0 = abs(p.y - base.y);
+                if abs(x - base.x) < 0.84 && abs(y - base.y) < 0.54 {
+                    if dx0 >= 0.84 { x = p.x; }
+                    if dy0 >= 0.54 { y = p.y; }
+                }
             }
-            if y > 5.8 && x > -4.2 {
-                if p.y > 5.8 { x = -4.2; }
-                else { y = 5.8; }
-            }
+        }
+        // Keep the doorway and fireplace in view on wide displays.
+        var focus = Vec3(x, y, 0.05);
+        if this.indoors {
+            let pan = clamp(1.75 - Viewport.aspect, 0.15, 1.0);
+            focus = Vec3(100.0 + (x - 100.0) * pan, -1.1 + y * 0.06, 0.05);
+        }
+        this.target.transform.position = focus;
+        if this.indoors != was_indoors {
+            this.camera.transform.position = Vec3(focus.x, focus.y - 13.8, 13.3);
+            Audio.play("audio/step.wav", 0.4);
         }
         let stepping = abs(x - p.x) + abs(y - p.y) > 0.0001;
         var next_clip: String = "idle-" + this.view;
         if stepping { next_clip = "walk-" + this.view; }
         if next_clip != this.clip {
             this.clip = next_clip;
-            this.gait = 0.0;
+            if !stepping { this.gait = 0.0; }
             Animation.play(this.entity, next_clip);
         }
         let size = 2.48;
-        var lift: number = 0.0;
+        // Keep the footfall clock running across turns. A partial thumb
+        // deflection slows the clip and the sound together.
+        var stride: number = 1.0;
+        var rise: number = 0.0;
         if stepping {
-            this.gait += dt;
+            stride = clamp(length, 0.32, 1.0);
+            this.gait += dt * stride;
             if this.gait >= 0.21 {
-                this.gait -= 0.21;
+                this.gait = this.gait % 0.21;
                 Audio.play("audio/step.wav", 0.11);
             }
-            lift = 0.026 * abs(sin(this.gait * 14.96));
+            rise = 0.014 * (1.0 - cos(this.gait * 29.92)) * stride;
         }
+        Animation.set_speed(this.entity, stride);
+        // Settle the body and light without carrying movement past release.
+        this.lift += (rise - this.lift) * dt / (0.034 + dt);
+        let lift = this.lift;
         this.transform.position = Vec3(x, y, 0.035 + lift * size);
         this.transform.scale = Vec3(this.facing * size, size * (1.0 + 0.012 * sin(this.age * 3.2)), 1.0);
         this.shade.transform.position = Vec3(x, y, 0.05);
-        this.shade.transform.scale = Vec3(size * 0.68, size * 0.13, 1.0);
+        this.shade.transform.scale = Vec3(size * (0.68 - lift * 2.0), size * (0.13 - lift * 0.4), 1.0);
         let lamp_x = x + this.facing * size * 0.30;
         let lamp_y = y + size * 0.29;
         let pulse = 0.09 * sin(this.age * 9.0) + 0.05 * sin(this.age * 21.0);
@@ -92,7 +169,7 @@ script Keeper {
         this.flame.light2d.radius = size * 1.45;
         this.flame.light2d.intensity = 1.55 + pulse;
         this.flame.light.intensity = 3.0 + 2.0 * pulse;
-        this.glow.transform.position = Vec3(lamp_x, lamp_y - 0.07, 0.98 + lift * size);
+        this.glow.transform.position = Vec3(lamp_x, lamp_y - 0.07, 0.98 + lift * size + lift * size);
         this.glow.transform.scale = Vec3(size * 0.52, size * 0.52, 1.0);
         this.glow.sprite.tint = Color(1.0, 0.62, 0.1, 0.35 + pulse);
         if !this.lit && y > 4.25 && abs(x + 10.15) < 1.8 {

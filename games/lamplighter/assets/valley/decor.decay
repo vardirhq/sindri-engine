@@ -1,0 +1,372 @@
+state Decorating {
+    var active: bool = false;
+}
+
+struct Piece {
+    key: String,
+    title: String,
+    area: String,
+    width: number,
+    turn: String,
+    model: Prefab,
+}
+
+struct Placed {
+    item: number,
+    x: number,
+    y: number,
+    angle: number,
+    body: Entity,
+}
+
+script Decor {
+    // BEGIN catalogue
+    @export let piece_flowers: Prefab;
+    @export let piece_apple: Prefab;
+    @export let piece_fence: Prefab;
+    @export let piece_stones: Prefab;
+    @export let piece_lamp: Prefab;
+    @export let piece_chair: Prefab;
+    @export let piece_desk: Prefab;
+    @export let piece_fern: Prefab;
+    @export let piece_rug: Prefab;
+
+    fn catalog() {
+        this.items.push(Piece(key: "flowers", title: "Wildflowers", area: "garden", width: 1, turn: "mirror", model: this.piece_flowers));
+        this.items.push(Piece(key: "apple", title: "Apple tree", area: "garden", width: 2, turn: "mirror", model: this.piece_apple));
+        this.items.push(Piece(key: "fence", title: "Oak fence", area: "garden", width: 2, turn: "fence", model: this.piece_fence));
+        this.items.push(Piece(key: "stones", title: "Stepping stones", area: "garden", width: 1, turn: "ground", model: this.piece_stones));
+        this.items.push(Piece(key: "lamp", title: "Brass lantern", area: "both", width: 1, turn: "mirror", model: this.piece_lamp));
+        this.items.push(Piece(key: "chair", title: "Reading chair", area: "cabin", width: 2, turn: "mirror", model: this.piece_chair));
+        this.items.push(Piece(key: "desk", title: "Writing desk", area: "cabin", width: 2, turn: "mirror", model: this.piece_desk));
+        this.items.push(Piece(key: "fern", title: "Potted fern", area: "both", width: 1, turn: "mirror", model: this.piece_fern));
+        this.items.push(Piece(key: "rug", title: "Braided rug", area: "cabin", width: 2, turn: "ground", model: this.piece_rug));
+    }
+    // END catalogue
+    var items: List<Piece> = [];
+    var slots: List<Placed> = [];
+    var keeper: Entity = null;
+    var cursor: Entity = null;
+    var preview: Entity = null;
+    var choice: number = 0.0;
+    var angle: number = 0.0;
+    var x: number = 0.0;
+    var y: number = 0.0;
+    var cabin: bool = false;
+    var moving: number = -1.0;
+
+    var tools: List<Entity> = [];
+    var icons: List<Entity> = [];
+    var label: Entity = null;
+    var ghost_item: number = -1.0;
+    var selected: number = -1.0;
+    var deleting: bool = false;
+    var valid: bool = false;
+    var free: number = -1.0;
+
+    fn empty() -> Placed {
+        return Placed(item: -1.0, x: 0.0, y: 0.0, angle: 0.0, body: this.keeper);
+    }
+
+    fn start() {
+        catalog();
+        this.keeper = World.find("keeper");
+        this.cursor = World.find("build-plot");
+        this.label = World.find("build-label");
+        World.set_active(this.cursor, false);
+        World.set_active(this.label, false);
+        let names = ["hammer", "close", "prev", "frame", "next", "rotate", "confirm", "move", "remove"];
+        for name in names {
+            let button = World.find("build-" + name);
+            this.tools.push(button);
+            World.set_active(button, name == "hammer");
+        }
+        for piece in this.items {
+            let icon = World.find("build-icon-" + piece.key);
+            this.icons.push(icon);
+            World.set_active(icon, false);
+        }
+        for i in 0..48 {
+            this.slots.push(empty());
+            let prefix = "home.v1." + i;
+            let key = Save.text(prefix, "");
+            if key != "" {
+                for j in 0..this.items.length {
+                    if this.items[j].key == key {
+                        let x = Save.number(prefix + ".x", 0.0);
+                        let y = Save.number(prefix + ".y", 0.0);
+                        let a = Save.number(prefix + ".turn", 0.0);
+                        let body = World.spawn(this.items[j].model);
+                        pose(body, j, x, y, a);
+                        this.slots[i] = Placed(item: j, x: x, y: y, angle: a, body: body);
+                    }
+                }
+            }
+        }
+    }
+
+    fn store(slot: number) {
+        let prefix = "home.v1." + slot;
+        let entry = this.slots[slot];
+        if entry.item < 0.0 {
+            Save.set_text(prefix, "");
+            return;
+        }
+        Save.set_text(prefix, this.items[entry.item].key);
+        Save.set_number(prefix + ".x", entry.x);
+        Save.set_number(prefix + ".y", entry.y);
+        Save.set_number(prefix + ".turn", entry.angle);
+    }
+
+    fn pose(body: Entity, index: number, x: number, y: number, angle: number) {
+        let piece = this.items[index];
+        body.transform.position = Vec3(x, y, 0.045);
+        if piece.turn == "mirror" {
+            var side: number = 1.0;
+            if angle % 2.0 > 0.0 { side = -1.0; }
+            body.transform.scale.x = abs(body.transform.scale.x) * side;
+        } else if piece.turn == "fence" {
+            // Edge-on sprite planes disappear, so use the two diagonals.
+            var tilt: number = 0.0;
+            if angle == 1.0 { tilt = 0.78; }
+            if angle == 2.0 { tilt = -0.78; }
+            body.transform.rotation_z = tilt;
+        } else {
+            body.transform.rotation_z = angle * 1.57079633;
+        }
+    }
+
+    fn show(button: Entity, x: number, y: number, size: number, visible: bool) {
+        World.set_active(button, visible);
+        if visible {
+            button.transform.position = Vec3(x, y, 0.0);
+            button.transform.scale = Vec3(size, size, 1.0);
+        }
+    }
+
+    fn available(index: number) -> bool {
+        let area = this.items[index].area;
+        return area == "both" || (this.cabin && area == "cabin") || (!this.cabin && area == "garden");
+    }
+
+    fn cycle(direction: number) {
+        let count = this.items.length;
+        for i in 0..count {
+            this.choice = (this.choice + direction + count) % count;
+            if available(this.choice) { break; }
+        }
+        this.angle = 0.0;
+    }
+
+    fn clear_ghost() {
+        if this.ghost_item >= 0.0 {
+            World.despawn(this.preview);
+            this.ghost_item = -1.0;
+        }
+    }
+
+    fn close() {
+        clear_ghost();
+        if this.moving >= 0.0 { World.set_active(this.slots[this.moving].body, true); }
+        this.moving = -1.0;
+        this.deleting = false;
+        this.selected = -1.0;
+        Decorating.active = false;
+        World.set_active(this.cursor, false);
+        World.set_active(this.label, false);
+        for icon in this.icons { World.set_active(icon, false); }
+        for button in this.tools { World.set_active(button, false); }
+    }
+
+    // Keep the brook, bridge approaches, workbench and door clear.
+    fn ground(x: number, y: number, width: number) -> bool {
+        let extra = (width - 1.0) * 0.5;
+        if this.cabin {
+            return abs(x - 100.0) + extra <= 7.5 && y - extra >= -5.0 && y + extra <= 2.0
+                && (abs(x - 100.0) > 1.5 + extra || y - extra > -4.0);
+        }
+        if x - extra < -12.0 || x + extra > 23.0 || y - extra < -6.0 { return false; }
+        if y + extra <= -1.0 {
+            return y + extra < -1.5 || (abs(x + 9.0) > 1.0 + extra && abs(x - 20.0) > 1.0 + extra);
+        }
+        return y == 4.0 && extra == 0.0 && abs(x + 9.0) > 1.0 && abs(x - 20.0) > 1.0
+            && abs(x - 3.5) > 1.0;
+    }
+
+    fn inspect_plot() {
+        this.selected = -1.0;
+        this.free = -1.0;
+        let width = this.items[this.choice].width;
+        this.valid = ground(this.x, this.y, width);
+        for i in 0..this.slots.length {
+            let entry = this.slots[i];
+            if entry.item < 0.0 {
+                if this.free < 0.0 { this.free = i; }
+            } else if i != this.moving {
+                let distance = max(abs(entry.x - this.x), abs(entry.y - this.y));
+                if distance == 0.0 && this.moving < 0.0 { this.selected = i; }
+                if distance < (width + this.items[entry.item].width) * 0.5 { this.valid = false; }
+            }
+        }
+        if this.free < 0.0 && this.moving < 0.0 { this.valid = false; }
+    }
+
+    fn confirm() {
+        if this.selected >= 0.0 {
+            let i = this.selected;
+            let entry = this.slots[i];
+            if this.deleting {
+                World.despawn(entry.body);
+                this.slots[i] = empty();
+            } else {
+                pose(entry.body, entry.item, entry.x, entry.y, this.angle);
+                this.slots[i] = Placed(item: entry.item, x: entry.x, y: entry.y, angle: this.angle, body: entry.body);
+            }
+            store(i);
+        } else if this.valid {
+            var slot = this.free;
+            if this.moving >= 0.0 {
+                slot = this.moving;
+                World.despawn(this.slots[slot].body);
+            }
+            this.slots[slot] = Placed(item: this.choice, x: this.x, y: this.y, angle: this.angle, body: this.preview);
+            this.ghost_item = -1.0;
+            this.moving = -1.0;
+            store(slot);
+        } else { return; }
+        Audio.play("audio/build.wav", 0.45);
+        this.deleting = false;
+        this.angle = 0.0;
+        this.selected = -1.0;
+    }
+
+    fn draw_tools(unit: number) {
+        let top = 1.0 - 0.21 * unit;
+        let bottom = -1.0 + 0.25 * unit;
+        let size = 0.285 * unit;
+        let editing = this.selected >= 0.0;
+        var item = this.choice;
+        if editing { item = this.slots[this.selected].item; }
+        let choosing = !editing && this.moving < 0.0;
+        show(this.tools[1], Viewport.aspect - 0.2 * unit, top, size, true);
+        show(this.tools[2], -0.38 * unit, top, size, choosing);
+        show(this.tools[3], 0.0, top, 0.37 * unit, true);
+        show(this.tools[4], 0.38 * unit, top, size, choosing);
+        for i in 0..this.icons.length {
+            show(this.icons[i], 0.0, top, 0.26 * unit, i == item);
+        }
+        var offset: number = 0.19;
+        if editing { offset = 0.55; }
+        show(this.tools[5], -offset * unit, bottom, size, !this.deleting);
+        show(this.tools[6], offset * unit, bottom, size, editing || this.valid);
+        show(this.tools[7], -0.18 * unit, bottom, size, editing && !this.deleting);
+        show(this.tools[8], 0.18 * unit, bottom, size, editing);
+        var message = this.items[item].title;
+        if !this.valid && !editing {
+            message = "Choose a clear spot";
+            if this.free < 0.0 && this.moving < 0.0 { message = "Storage full"; }
+        }
+        if this.deleting { message = "Remove " + message + "?"; }
+        World.set_active(this.label, true);
+        this.label.transform.position = Vec3(0.0, top - 0.26 * unit, 0.0);
+        Ui.set_text(this.label, message);
+        if editing {
+            clear_ghost();
+        } else {
+            if this.ghost_item != item {
+                clear_ghost();
+                this.preview = World.spawn(this.items[item].model);
+                this.ghost_item = item;
+            }
+            pose(this.preview, item, this.x, this.y, this.angle);
+        }
+        World.set_active(this.cursor, true);
+        let width = this.items[item].width;
+        this.cursor.transform.position = Vec3(this.x, this.y, 0.065);
+        this.cursor.transform.scale = Vec3(width, width, 1.0);
+        this.cursor.sprite.tint = Color(0.18, 1.3, 0.76, 1.0);
+        if editing { this.cursor.sprite.tint = Color(1.6, 0.89, 0.25, 1.0); }
+        if this.deleting || (!editing && !this.valid) {
+            this.cursor.sprite.tint = Color(1.5, 0.12, 0.09, 1.0);
+        }
+    }
+
+    fn aim() {
+        if Pointer.just_pressed("Left") && !Pointer.over_ui {
+            let o = Pointer.ray_origin;
+            let d = Pointer.ray_direction;
+            if d.z < -0.01 {
+                this.x = floor(o.x - o.z * d.x / d.z + 0.5);
+                this.y = floor(o.y - o.z * d.y / d.z + 0.5);
+            }
+        }
+        if Input.Keyboard.just_pressed("ArrowLeft") || Input.Keyboard.just_pressed("A") { this.x -= 1.0; }
+        if Input.Keyboard.just_pressed("ArrowRight") || Input.Keyboard.just_pressed("D") { this.x += 1.0; }
+        if Input.Keyboard.just_pressed("ArrowUp") || Input.Keyboard.just_pressed("W") { this.y += 1.0; }
+        if Input.Keyboard.just_pressed("ArrowDown") || Input.Keyboard.just_pressed("S") { this.y -= 1.0; }
+        let p = this.keeper.transform.position;
+        this.x = clamp(this.x, floor(p.x) - 10.0, floor(p.x) + 10.0);
+        this.y = clamp(this.y, floor(p.y) - 7.0, floor(p.y) + 7.0);
+    }
+
+    fn update(dt: number) {
+        let unit = min(1.0, Viewport.aspect);
+        let toggle = Input.Keyboard.just_pressed("B");
+        show(this.tools[0], Viewport.aspect - 0.21 * unit, 1.0 - 0.21 * unit, 0.28 * unit, !Decorating.active);
+        if !Decorating.active {
+            if !toggle && !Ui.is_pressed(this.tools[0]) { return; }
+            Decorating.active = true;
+            World.set_active(this.tools[0], false);
+            let p = this.keeper.transform.position;
+            this.cabin = p.x > 50.0;
+            this.x = floor(p.x + 0.5) + 2.0;
+            this.y = floor(p.y + 0.5);
+            this.choice = 0.0;
+            if !available(this.choice) { cycle(1.0); }
+            this.angle = 0.0;
+        } else if toggle || Input.Keyboard.just_pressed("Escape") || Ui.is_pressed(this.tools[1]) {
+            close();
+            return;
+        } else {
+            aim();
+        }
+        let previous = this.selected;
+        inspect_plot();
+        if previous != this.selected {
+            this.deleting = false;
+            if this.selected >= 0.0 { this.angle = this.slots[this.selected].angle; }
+            else { this.angle = 0.0; }
+        }
+        if this.selected < 0.0 && this.moving < 0.0 {
+            if Ui.is_pressed(this.tools[2]) || Input.Keyboard.just_pressed("Q") { cycle(-1.0); }
+            if Ui.is_pressed(this.tools[4]) || Input.Keyboard.just_pressed("E") { cycle(1.0); }
+        }
+        if this.selected >= 0.0 {
+            if Ui.is_pressed(this.tools[8]) || Input.Keyboard.just_pressed("X") { this.deleting = !this.deleting; }
+            if !this.deleting && (Ui.is_pressed(this.tools[7]) || Input.Keyboard.just_pressed("M")) {
+                this.moving = this.selected;
+                let entry = this.slots[this.moving];
+                this.choice = entry.item;
+                World.set_active(entry.body, false);
+                this.selected = -1.0;
+            }
+        }
+        inspect_plot();
+        if !this.deleting && (Ui.is_pressed(this.tools[5]) || Input.Keyboard.just_pressed("R")) {
+            var item = this.choice;
+            if this.selected >= 0.0 { item = this.slots[this.selected].item; }
+            var turns: number = 4.0;
+            if this.items[item].turn == "fence" { turns = 3.0; }
+            this.angle = (this.angle + 1.0) % turns;
+            if this.selected >= 0.0 {
+                confirm();
+                inspect_plot();
+                this.angle = this.slots[this.selected].angle;
+            }
+        }
+        draw_tools(unit);
+        if Ui.is_pressed(this.tools[6]) || Input.Keyboard.just_pressed("Enter") {
+            confirm();
+        }
+    }
+}

@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "fern"
+  },
+  "entities": [
+    {
+      "id": "decor-fern",
+      "name": "decor-fern",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.45,
+          1.45,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/home.png#fern",
+          "offset": [
+            0,
+            0.45
+          ],
+          "billboard": true,
+          "layer": 5,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece"
+          ]
+        }
+      }
+    }
+  ]
+}

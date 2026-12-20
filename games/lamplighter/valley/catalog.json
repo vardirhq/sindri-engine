@@ -1,0 +1,11 @@
+[
+  {"id":"flowers", "name":"Wildflowers", "where":"garden", "size":1.35, "width":1, "offset":0.35},
+  {"id":"apple", "solid":true, "name":"Apple tree", "where":"garden", "size":3.7, "width":2, "offset":0.44},
+  {"id":"fence", "solid":true, "name":"Oak fence", "where":"garden", "size":2.2, "width":2, "offset":0.34, "turn":"fence"},
+  {"id":"stones", "name":"Stepping stones", "where":"garden", "size":1.23, "width":1, "turn":"ground"},
+  {"id":"lamp", "name":"Brass lantern", "where":"both", "size":1.9, "width":1, "offset":0.48, "light":true},
+  {"id":"chair", "solid":true, "name":"Reading chair", "where":"cabin", "size":2.05, "width":2, "offset":0.46},
+  {"id":"desk", "solid":true, "name":"Writing desk", "where":"cabin", "size":2.24, "width":2, "offset":0.44},
+  {"id":"fern", "name":"Potted fern", "where":"both", "size":1.45, "width":1, "offset":0.45},
+  {"id":"rug", "name":"Braided rug", "where":"cabin", "size":2.3, "width":2, "turn":"ground"}
+]

@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "fence"
+  },
+  "entities": [
+    {
+      "id": "decor-fence",
+      "name": "decor-fence",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          2.2,
+          2.2,
+          2.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.tags": {
+          "tags": [
+            "home-piece",
+            "home-solid"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rail",
+      "name": "rail",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0.70710678,
+          0,
+          0,
+          0.70710678
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/home.png#fence",
+          "offset": [
+            0,
+            0.34
+          ],
+          "billboard": false,
+          "layer": 5,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "parent": "decor-fence"
+    }
+  ]
+}

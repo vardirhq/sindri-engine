@@ -1,0 +1,66 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "lamp"
+  },
+  "entities": [
+    {
+      "id": "decor-lamp",
+      "name": "decor-lamp",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.9,
+          1.9,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/home.png#lamp",
+          "offset": [
+            0,
+            0.48
+          ],
+          "billboard": true,
+          "layer": 5,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "sindri.light2d": {
+          "enabled": true,
+          "color": [
+            1,
+            0.54,
+            0.19,
+            1
+          ],
+          "intensity": 2.1,
+          "radius": 3.4,
+          "height": 1,
+          "falloff": 1.5,
+          "shadows": false
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece"
+          ]
+        }
+      }
+    }
+  ]
+}

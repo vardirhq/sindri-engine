@@ -16,7 +16,7 @@ script Compass {
 
     fn update(dt: number) {
         if Touch.count > 0.0 { this.touched = true; }
-        let visible = this.touched || Viewport.aspect < 1.0;
+        let visible = !Decorating.active && (this.touched || Viewport.aspect < 1.0);
         World.set_active(this.ring, visible);
         World.set_active(this.star, visible);
         World.set_active(this.clock, visible);
