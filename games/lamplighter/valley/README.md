@@ -52,3 +52,34 @@ The builder owns scene IDs beginning with `route-`. It copies the brass
 lamp from `waylamp-0` without the cabin control tag. The shared scripts
 are `assets/valley/beacon.decay` and `guide.decay`. Keep the scene's
 one-line entity layout. The builder stops if the editor reformats it.
+
+## Add a decoration
+
+Append an entry to [catalog.json](catalog.json). For example, this entry
+uses an existing sprite as a second garden flower.
+
+```json
+{"id":"bluebells", "name":"Bluebells", "texture":"valley/grove.png#flowers", "where":"garden", "size":1.5, "width":1, "offset":-0.125}
+```
+
+Run from the repository root and commit the generated prefab, scene and
+catalogue section of `assets/valley/decor.decay` with the JSON.
+
+```sh
+python3 games/lamplighter/valley/catalog.py
+python3 games/lamplighter/valley/catalog.py --check
+```
+
+- Keep `id` stable across updates. Saves use it even if the list is reordered.
+  Use lowercase letters, digits and underscores, starting with a letter.
+- `texture` defaults to the matching frame of `valley/home.png`. Other
+  paths are relative to `assets`. Use square art with a centered pivot.
+- `where` is `garden`, `cabin` or `both`. `size` controls art in world units.
+  `width` reserves a one- or two-cell square. `offset` lifts an upright image
+  by a fraction of its size to position its feet.
+- `turn` defaults to `mirror` for upright sprites. Choose `ground` for quarter
+  turns on the floor or `fence` for an upright rail with diagonal turns.
+- `solid` adds a walking obstacle at the base. `light` emits warm light.
+  Both default to false. Keep floor items walkable.
+- The generator owns the `build-` scene IDs and `assets/valley/<id>.prefab`.
+  Keep them separate from manually authored objects.

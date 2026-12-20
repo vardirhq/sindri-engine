@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "rug"
+  },
+  "entities": [
+    {
+      "id": "decor-rug",
+      "name": "decor-rug",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          2.3,
+          2.3,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/home.png#rug",
+          "offset": [
+            0,
+            0
+          ],
+          "billboard": false,
+          "layer": 2,
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece"
+          ]
+        }
+      }
+    }
+  ]
+}
