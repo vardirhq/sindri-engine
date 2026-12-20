@@ -53,6 +53,22 @@ every playable project, that each play page exists and does not load its game
 early, that full page fills the window on desktop and phone, that Back and the
 close button leave it, that the switch is remembered, and the no-script link.
 
+## Browser build cache
+
+The site's WebAssembly builds (the shared player, Voxel Lab, Normal Map
+Studio, Particle Lab and Sound Lab) are most of a site build. Each goes through
+`.github/actions/wasm-build`, which restores the build from the Actions cache
+when nothing it compiles from has changed. The key is
+`scripts/wasm_cache_key.py`: a hash of the crate, every in-repository crate it
+reaches by path, the workspace manifests they inherit from, files they include
+from outside their folder, `Cargo.lock`, the toolchain and the wasm-pack flags.
+A change to a game, a doc or the site compiles none of them;
+`python3 scripts/wasm_cache_key.py <crate> --list` shows what would.
+
+Main caches the optimised builds when it promotes the merge queue's site,
+because only main's caches are visible to later runs. Pull requests accept an
+optimised build in place of the unoptimised one they would make.
+
 ## Deployment and WIP previews
 
 Pages replaces the whole site on every deployment, so exactly one workflow

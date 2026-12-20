@@ -76,6 +76,61 @@ jobs:
         if: steps.promote.outputs.promoted == 'true'
         with:
           path: target/pages
+      # Main builds nothing when it promotes, yet only main's caches are
+      # visible to later pull requests and queue entries. So the browser builds
+      # the queue made are taken back out of its site and cached here, under
+      # the keys this commit's sources give them.
+      - name: Take the browser builds back out of the site
+        id: builds
+        if: steps.promote.outputs.promoted == 'true'
+        run: |
+          for pair in \
+            "examples/flappy/pkg:crates/sindri-player" \
+            "examples/voxel-lab/pkg:games/voxel-lab" \
+            "examples/normal-map-studio/pkg:tools/normal-map-web" \
+            "examples/particle-lab/pkg:tools/sindri-particle-lab" \
+            "examples/sound-lab/pkg:tools/sindri-chiptune"; do
+            from="target/pages/${pair%%:*}"
+            to="${pair##*:}/pkg"
+            test -f "$from/package.json"
+            mkdir -p "$to"
+            cp -R "$from/." "$to/"
+          done
+      - name: Cache the browser host
+        if: steps.builds.outcome == 'success'
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: crates/sindri-player
+          optimize: 'true'
+          prebuilt: 'true'
+      - name: Cache Voxel Lab
+        if: steps.builds.outcome == 'success'
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: games/voxel-lab
+          optimize: 'true'
+          prebuilt: 'true'
+      - name: Cache Normal Map Studio
+        if: steps.builds.outcome == 'success'
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: tools/normal-map-web
+          optimize: 'true'
+          prebuilt: 'true'
+      - name: Cache Particle Lab
+        if: steps.builds.outcome == 'success'
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: tools/sindri-particle-lab
+          optimize: 'true'
+          prebuilt: 'true'
+      - name: Cache Sound Lab
+        if: steps.builds.outcome == 'success'
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: tools/sindri-chiptune
+          optimize: 'true'
+          prebuilt: 'true'
       - name: Keep the stable site for the publisher
         if: steps.promote.outputs.promoted == 'true'
         uses: actions/upload-artifact@v7
@@ -137,8 +192,13 @@ jobs:
         run: |
           npm install --prefix scripts/browser
           npx --prefix scripts/browser playwright install --with-deps chromium
+      # A game-only change leaves the player's sources as main has them, so
+      # this is nearly always main's optimised build, restored in seconds.
       - name: Build shared browser host
-        run: wasm-pack build crates/sindri-player --target web --out-dir pkg --no-opt
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: crates/sindri-player
+          optimize: 'false'
       - name: Export changed game
         env:
           GAME: ${{ needs.scope.outputs.game }}
@@ -227,26 +287,41 @@ jobs:
         run: python -m pip install --disable-pip-version-check 'Markdown==3.8.2'
       # `wasm-opt` is for what gets deployed. A pull request only proves the
       # site assembles, so it skips the optimiser, which is most of each build.
+      # Each build is restored from the cache when none of its sources changed
+      # (see .github/actions/wasm-build), which is most runs: a change to a
+      # game, a doc or the site itself compiles none of them. A queue entry's
+      # cache is scoped to its temporary branch, so it only restores; main
+      # caches what the queue built when it promotes the site.
       - name: Build the browser host
-        env:
-          WASM_OPT: ${{ github.event_name == 'pull_request' && '--no-opt' || '' }}
-        run: wasm-pack build crates/sindri-player --target web --release --out-dir pkg $WASM_OPT
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: crates/sindri-player
+          optimize: ${{ github.event_name != 'pull_request' }}
+          save: ${{ github.event_name != 'merge_group' }}
       - name: Build Voxel Lab
-        env:
-          WASM_OPT: ${{ github.event_name == 'pull_request' && '--no-opt' || '' }}
-        run: wasm-pack build games/voxel-lab --target web --release --out-dir pkg $WASM_OPT
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: games/voxel-lab
+          optimize: ${{ github.event_name != 'pull_request' }}
+          save: ${{ github.event_name != 'merge_group' }}
       - name: Build Normal Map Studio
-        env:
-          WASM_OPT: ${{ github.event_name == 'pull_request' && '--no-opt' || '' }}
-        run: wasm-pack build tools/normal-map-web --target web --release --out-dir pkg $WASM_OPT
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: tools/normal-map-web
+          optimize: ${{ github.event_name != 'pull_request' }}
+          save: ${{ github.event_name != 'merge_group' }}
       - name: Build Particle Lab
-        env:
-          WASM_OPT: ${{ github.event_name == 'pull_request' && '--no-opt' || '' }}
-        run: wasm-pack build tools/sindri-particle-lab --target web --release --out-dir pkg $WASM_OPT
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: tools/sindri-particle-lab
+          optimize: ${{ github.event_name != 'pull_request' }}
+          save: ${{ github.event_name != 'merge_group' }}
       - name: Build Sound Lab
-        env:
-          WASM_OPT: ${{ github.event_name == 'pull_request' && '--no-opt' || '' }}
-        run: wasm-pack build tools/sindri-chiptune --target web --release --out-dir pkg $WASM_OPT
+        uses: ./.github/actions/wasm-build
+        with:
+          crate: tools/sindri-chiptune
+          optimize: ${{ github.event_name != 'pull_request' }}
+          save: ${{ github.event_name != 'merge_group' }}
       - uses: actions/configure-pages@v6
         id: pages
         if: github.event_name != 'pull_request'
