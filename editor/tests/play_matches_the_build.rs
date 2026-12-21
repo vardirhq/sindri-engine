@@ -278,8 +278,8 @@ fn the_3d_character_example_plays_the_same_in_the_editor_and_the_build() {
 }
 
 #[test]
-fn low_tide_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("games/low-tide");
+fn the_spatial_example_plays_the_same_in_the_editor_and_the_build() {
+    plays_the_same("examples/spatial");
 }
 
 #[test]

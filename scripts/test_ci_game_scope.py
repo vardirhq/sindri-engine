@@ -14,7 +14,6 @@ class ScopeTests(unittest.TestCase):
         for path, game, package in [
             ('game/assets/main.scene', 'causeway', 'sindri-causeway'),
             ('games/platformer/assets/level-1.scene', 'platformer', 'platformer'),
-            ('games/low-tide/assets/main.scene', 'low-tide', 'low-tide'),
             ('games/orbital-baked/assets/main.scene', 'orbital-baked', 'orbital-baked'),
             ('games/weave-poc/assets/main.scene', 'weave-poc', 'weave-poc'),
         ]:
@@ -25,7 +24,7 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(classify(['tools/level.py', 'game/tests/run.rs']), ('causeway', 'sindri-causeway'))
 
     def test_shared_and_ambiguous_always_full(self):
-        for paths in [[], ['CHANGELOG.md'], ['games/platformer/assets/x', 'games/low-tide/assets/x'],
+        for paths in [[], ['CHANGELOG.md'], ['games/platformer/assets/x', 'games/orbital-baked/assets/x'],
                       ['games/platformer/assets/x', 'crates/sindri-render/src/lib.rs'],
                       ['games/platformer/Cargo.toml'], ['games/platformer/build.rs'],
                       ['games/platformer/assets/x', 'docs/parity.md'], ['games/unknown/assets/x'],
@@ -35,7 +34,7 @@ class ScopeTests(unittest.TestCase):
                 self.assertIsNone(classify(paths))
 
     def test_rename_across_boundaries_is_full(self):
-        self.assertIsNone(classify(['games/platformer/assets/a', 'games/low-tide/assets/b']))
+        self.assertIsNone(classify(['games/platformer/assets/a', 'games/orbital-baked/assets/b']))
 
     def test_git_diff_rename_and_failed_base_are_conservative(self):
         script = Path(__file__).with_name('ci_game_scope.py').resolve()
@@ -49,7 +48,7 @@ class ScopeTests(unittest.TestCase):
             old.write_text('scene')
             subprocess.run(['git', 'add', '.'], cwd=root, check=True)
             subprocess.run(['git', 'commit', '-qm', 'base'], cwd=root, check=True)
-            new = root / 'games/low-tide/assets/new.scene'
+            new = root / 'games/orbital-baked/assets/new.scene'
             new.parent.mkdir(parents=True)
             old.rename(new)
             subprocess.run(['git', 'add', '-A'], cwd=root, check=True)

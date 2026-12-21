@@ -69,7 +69,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Particle sys
 
 **Tested by:** [`crates/sindri-scene/src/effects/emitter_tests.rs`](../../crates/sindri-scene/src/effects/emitter_tests.rs), [`crates/sindri-scene/src/effects/particles.rs`](../../crates/sindri-scene/src/effects/particles.rs), [`tools/sindri-particle-lab/src/preview.rs`](../../tools/sindri-particle-lab/src/preview.rs), [`editor/src/native/particle_lab.rs`](../../editor/src/native/particle_lab.rs), [`crates/sindri-decay/tests/a_script_drives_particles.rs`](../../crates/sindri-decay/tests/a_script_drives_particles.rs), [`games/platformer/tests/sparkle_and_dust.rs`](../../games/platformer/tests/sparkle_and_dust.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/particles.md`](../../docs/particles.md)
 

@@ -41,7 +41,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Orthogonal an
 
 **Tested by:** [`crates/sindri-grid/src/geometry/tests.rs`](../../crates/sindri-grid/src/geometry/tests.rs), [`crates/sindri-decay/tests/grid_position.rs`](../../crates/sindri-decay/tests/grid_position.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/grid.md`](../../docs/grid.md)
 
@@ -74,7 +74,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Footprints, o
 
 **Tested by:** [`crates/sindri-scene/tests/navigation/authored.rs`](../../crates/sindri-scene/tests/navigation/authored.rs), [`crates/sindri-scene/tests/navigation/volume.rs`](../../crates/sindri-scene/tests/navigation/volume.rs), [`crates/sindri-grid/src/pathfinding/tests.rs`](../../crates/sindri-grid/src/pathfinding/tests.rs), [`crates/sindri-decay/tests/a_script_asks_what_is_walkable.rs`](../../crates/sindri-decay/tests/a_script_asks_what_is_walkable.rs)
 
-**Exercised in:** [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -350,9 +350,9 @@ a generated world, and Voxel Lab picks its blocks with it.
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Voxel world viewed as a map*
 
-**Tested by:** [`crates/sindri-scene/src/extract/voxel_map_tests.rs`](../../crates/sindri-scene/src/extract/voxel_map_tests.rs), [`crates/sindri-scene/tests/extraction/voxel_map.rs`](../../crates/sindri-scene/tests/extraction/voxel_map.rs), [`games/low-tide/tests/the_basin_is_lit.rs`](../../games/low-tide/tests/the_basin_is_lit.rs)
+**Tested by:** [`crates/sindri-scene/src/extract/voxel_map_tests.rs`](../../crates/sindri-scene/src/extract/voxel_map_tests.rs), [`crates/sindri-scene/tests/extraction/voxel_map.rs`](../../crates/sindri-scene/tests/extraction/voxel_map.rs), [`sindri-games/low-tide/tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs)
 
-**Exercised in:** [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **Limits:**
 
@@ -385,9 +385,9 @@ A map-only flood overlay with one continuous water height, set and read from Dec
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Reversible voxel map flooding*
 
-**Tested by:** [`crates/sindri-decay/tests/a_script_floods_a_map.rs`](../../crates/sindri-decay/tests/a_script_floods_a_map.rs), [`games/low-tide/tests/a_flood_season.rs`](../../games/low-tide/tests/a_flood_season.rs)
+**Tested by:** [`crates/sindri-decay/tests/a_script_floods_a_map.rs`](../../crates/sindri-decay/tests/a_script_floods_a_map.rs), [`sindri-games/low-tide/tests/a_flood_season.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_flood_season.rs)
 
-**Exercised in:** [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/voxel-terrain.md`](../../docs/voxel-terrain.md)
 

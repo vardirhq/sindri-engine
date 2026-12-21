@@ -316,9 +316,9 @@ tests = [
   "crates/sindri-scene/src/animation/tests.rs",
   "crates/sindri-scene/tests/extraction/animation.rs",
   "crates/sindri-decay/tests/a_script_plays_a_clip.rs",
-  "games/low-tide/tests/a_crawler_looks_alive.rs",
+  "sindri-games/low-tide/tests/a_crawler_looks_alive.rs",
 ]
-proof = ["games/low-tide", "games/platformer"]
+proof = ["sindri-games/low-tide", "games/platformer"]
 detail = """
 `sindri.animation.sprite` holds clips of sprite names and which one plays,
 `SpriteAnimations` holds where each sprite has got to, and the cursor holds a
@@ -426,9 +426,9 @@ tests = [
   "crates/sindri-scene/src/light_field.rs",
   "crates/sindri-decay/tests/a_script_asks_the_light.rs",
   "games/platformer/tests/cave_lights.rs",
-  "games/low-tide/tests/the_basin_is_lit.rs",
+  "sindri-games/low-tide/tests/the_basin_is_lit.rs",
 ]
-proof = ["games/platformer", "games/low-tide"]
+proof = ["games/platformer", "sindri-games/low-tide"]
 docs = ["docs/2d-lights.md"]
 limits = ["A frame carries the 16 lights nearest the camera.", "A source holds 256 angular intervals; past that the narrowest slivers of shadow fold into their neighbors."]
 detail = """
@@ -504,7 +504,7 @@ tests = [
   "crates/sindri-scene/tests/extraction/tilemap.rs",
   "editor/src/tilemap/tests.rs",
 ]
-proof = ["games/platformer", "games/low-tide"]
+proof = ["games/platformer", "sindri-games/low-tide"]
 limits = ["Screen-space tilemaps render and edit as data, but direct painting is limited to world space."]
 detail = """
 A tilemap is a grid of tiles drawn from one entity: `sindri.tilemap` carries

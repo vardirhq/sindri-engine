@@ -93,7 +93,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Child transfo
 
 **Tested by:** [`crates/sindri-core/src/world/space_tests.rs`](../../crates/sindri-core/src/world/space_tests.rs), [`crates/sindri-decay/tests/a_script_reads_where_a_child_is.rs`](../../crates/sindri-decay/tests/a_script_reads_where_a_child_is.rs)
 
-**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **Limits:**
 
