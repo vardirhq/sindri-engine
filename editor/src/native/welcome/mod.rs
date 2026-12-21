@@ -71,7 +71,7 @@ const SHIPPED: [(&str, &str); 10] = [
     ("games/voxel-lab", "3D voxel terrain"),
     ("games/low-tide", "Top-down moving-home game"),
     ("games/drift", "First-person zero-g survival"),
-    ("games/flappy", "One-button arcade"),
+    ("examples/one-button", "One-button arcade"),
     ("games/shapes-lab", "Zero-art visual proving ground"),
 ];
 

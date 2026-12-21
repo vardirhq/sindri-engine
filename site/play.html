@@ -52,7 +52,7 @@
   </div>
 
   <section class="shell" aria-label="Play {{title}}">
-    <div class="stage" id="stage" data-src="../../{{path}}" data-title="{{title}}">
+    <div class="stage" id="stage" data-src="{{export}}" data-title="{{title}}">
       <div class="poster {{poster_class}}">
         {{poster}}
         <div class="launch">
@@ -81,10 +81,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Expand
         </button>
-        <a class="tool" href="../../{{path}}">Standalone ↗</a>
+        <a class="tool" href="{{export}}">Standalone ↗</a>
       </div>
     </div>
-    <noscript><p class="stage-hint">JavaScript is off, so the game can't be embedded. <a href="../../{{path}}">Open {{title}} on its own page</a>.</p></noscript>
+    <noscript><p class="stage-hint">JavaScript is off, so the game can't be embedded. <a href="{{export}}">Open {{title}} on its own page</a>.</p></noscript>
   </section>
 
   <section class="shell play-info">
@@ -101,7 +101,7 @@
         <div><dt>Kind</dt><dd>{{kind}}</dd></div>
         <div><dt>Input</dt><dd>{{inputs}}</dd></div>
         <div><dt>Needs</dt><dd>{{needs}}</dd></div>
-        <div><dt>Source</dt><dd><a href="https://github.com/vardirhq/sindri-engine/tree/main/{{source}}"><code>{{source}}</code> ↗</a></dd></div>
+        <div><dt>Source</dt><dd><a href="{{source_href}}"><code>{{source}}</code> ↗</a></dd></div>
       </dl>
       <p class="open-in-editor">Open <code>{{source}}</code> in the Sindri editor to see its scenes and scripts, then press Play.</p>
     </aside>

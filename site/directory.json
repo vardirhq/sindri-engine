@@ -401,7 +401,8 @@
     "category": "games",
     "title": "Flappy",
     "path": "examples/flappy/",
-    "source": "games/flappy",
+    "url": "https://sindri-games.github.io/flappy/",
+    "source": "https://github.com/sindri-games/flappy",
     "description": "A small flapping arcade game.",
     "tags": [
       "2d",
@@ -418,7 +419,7 @@
       ],
       "about": [
         "One-button flight through an endless line of gaps. They change height every lap, the course speeds up as the score climbs, and the sky, hills and ground scroll in parallax.",
-        "Flappy is the smallest complete game in the repository: one scene and a handful of Decay scripts. Copy it to start a one-button arcade game."
+        "Flappy is the smallest complete Sindri game: one scene and a handful of Decay scripts, in its own repository with its tests and deployment. Copy it to start a one-button arcade game."
       ],
       "proves": [
         "A whole arcade loop in Decay",

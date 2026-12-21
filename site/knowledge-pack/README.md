@@ -37,8 +37,8 @@ in `DOC_FILES` and `EXAMPLE_FILES` in the builder:
   with each component's smallest real use found in the example projects;
 - the subsystem documents, grouped by topic, with links rewritten to name the
   pack file that holds their target;
-- the feature examples in `examples/`, every text file whole, and Flappy as the
-  one complete game, for wiring rather than design.
+- the feature examples in `examples/`, every text file whole, with the
+  one-button example as the one complete game, for wiring rather than design.
 
 A listed document that no longer exists fails the build, so a rename cannot
 leave a silent gap. To change what the pack says, change the source document;

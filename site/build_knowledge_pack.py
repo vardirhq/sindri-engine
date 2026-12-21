@@ -196,12 +196,13 @@ EXAMPLE_FILES = [
         ],
     ),
     (
-        "14-example-wiring-flappy.md",
+        "14-example-wiring-one-button.md",
         "Wiring reference: one small complete game",
-        "Flappy, the smallest complete game in the repository, shown whole. Use "
-        "it to see how a scene, several scripts, shared state and a HUD fit "
-        "together, not as a model of game design.",
-        ["games/flappy"],
+        "The one-button example, the smallest complete game in the repository "
+        "and a copy of Flappy's project, shown whole. Use it to see how a scene, "
+        "several scripts, shared state and a HUD fit together, not as a model "
+        "of game design.",
+        ["examples/one-button"],
     ),
 ]
 

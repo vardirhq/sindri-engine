@@ -85,7 +85,7 @@ jobs:
         if: steps.promote.outputs.promoted == 'true'
         run: |
           for pair in \
-            "examples/flappy/pkg:crates/sindri-player" \
+            "examples/tween/pkg:crates/sindri-player" \
             "examples/voxel-lab/pkg:games/voxel-lab" \
             "examples/normal-map-studio/pkg:tools/normal-map-web" \
             "examples/particle-lab/pkg:tools/sindri-particle-lab" \
@@ -363,7 +363,6 @@ jobs:
             "examples/lighting3d:lighting3d" \
             "examples/daynight:daynight" \
             "game:causeway" \
-            "games/flappy:flappy" \
             "games/orbital-baked:orbital-baked" \
             "games/shapes-lab:shapes-lab" \
             "games/weave-poc:weave-poc" \
@@ -472,7 +471,7 @@ jobs:
           CHECK
           test -f target/pages/docs/scripting/index.html
           test -f target/pages/docs/language/index.html
-          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight causeway flappy orbital-baked shapes-lab weave-poc platformer lamplighter scorchball low-tide drift; do
+          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight causeway orbital-baked shapes-lab weave-poc platformer lamplighter scorchball low-tide drift; do
             test -f "target/pages/examples/$route/index.html"
             test -f "target/pages/examples/$route/assets/sindri.manifest"
             test -f "target/pages/examples/$route/pkg/sindri_player.js"

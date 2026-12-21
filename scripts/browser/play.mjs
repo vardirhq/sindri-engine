@@ -70,6 +70,9 @@ try {
       await page.goto(`${base}/play/${route(entry)}/`);
       assert.equal(await page.locator('h1').textContent(), entry.title);
       assert.equal(await page.locator('#stage iframe').count(), 0, `${entry.title} loads before Play`);
+      // A game hosted elsewhere is embedded from its own address.
+      const embeds = entry.url ?? `../../${entry.path}`;
+      assert.equal(await page.locator('#stage').getAttribute('data-src'), embeds, `${entry.title} embeds ${embeds}`);
       await noOverflow(page, entry.title);
     }
 

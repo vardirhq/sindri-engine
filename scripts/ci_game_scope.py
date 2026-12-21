@@ -7,7 +7,6 @@ import sys
 # Only games with their own Rust test package and project export are scoped.
 GAMES = {
     'causeway': ('game/', 'sindri-causeway'),
-    'flappy': ('games/flappy/', 'flappy'),
     'platformer': ('games/platformer/', 'platformer'),
     'lamplighter': ('games/lamplighter/', 'lamplighter'),
     'low-tide': ('games/low-tide/', 'low-tide'),

@@ -13,7 +13,6 @@ class ScopeTests(unittest.TestCase):
     def test_each_game_and_changelog(self):
         for path, game, package in [
             ('game/assets/main.scene', 'causeway', 'sindri-causeway'),
-            ('games/flappy/assets/main.scene', 'flappy', 'flappy'),
             ('games/platformer/assets/level-1.scene', 'platformer', 'platformer'),
             ('games/lamplighter/assets/world.scene', 'lamplighter', 'lamplighter'),
             ('games/low-tide/assets/main.scene', 'low-tide', 'low-tide'),
