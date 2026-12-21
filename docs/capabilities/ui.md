@@ -33,9 +33,9 @@ Viewport-space images, templated text, fill bars and pressable buttons, in norma
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Anchored image and text, fill bars, buttons, row/column, safe area*
 
-**Tested by:** [`crates/sindri-scene/tests/screen_ui.rs`](../../crates/sindri-scene/tests/screen_ui.rs), [`crates/sindri-scene/src/screen_ui/hierarchy/tests.rs`](../../crates/sindri-scene/src/screen_ui/hierarchy/tests.rs), [`games/orbital-baked/tests/the_ui_fits_every_screen.rs`](../../games/orbital-baked/tests/the_ui_fits_every_screen.rs)
+**Tested by:** [`crates/sindri-scene/tests/screen_ui.rs`](../../crates/sindri-scene/tests/screen_ui.rs), [`crates/sindri-scene/src/screen_ui/hierarchy/tests.rs`](../../crates/sindri-scene/src/screen_ui/hierarchy/tests.rs), [`sindri-games/orbital/tests/the_ui_fits_every_screen.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_ui_fits_every_screen.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -75,7 +75,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Pointer hit-t
 
 **Tested by:** [`crates/sindri-scene/tests/screen_ui.rs`](../../crates/sindri-scene/tests/screen_ui.rs), [`crates/sindri-decay/tests/a_script_reads_a_button.rs`](../../crates/sindri-decay/tests/a_script_reads_a_button.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -104,9 +104,9 @@ A dragged value whose pointer and script writes pass through one clamp-and-quant
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Slider*
 
-**Tested by:** [`crates/sindri-scene/tests/slider_interaction.rs`](../../crates/sindri-scene/tests/slider_interaction.rs), [`crates/sindri-scene/tests/sliders_by_keyboard.rs`](../../crates/sindri-scene/tests/sliders_by_keyboard.rs), [`crates/sindri-weave/tests/slider_presentation.rs`](../../crates/sindri-weave/tests/slider_presentation.rs), [`games/orbital-baked/tests/the_mixer.rs`](../../games/orbital-baked/tests/the_mixer.rs)
+**Tested by:** [`crates/sindri-scene/tests/slider_interaction.rs`](../../crates/sindri-scene/tests/slider_interaction.rs), [`crates/sindri-scene/tests/sliders_by_keyboard.rs`](../../crates/sindri-scene/tests/sliders_by_keyboard.rs), [`crates/sindri-weave/tests/slider_presentation.rs`](../../crates/sindri-weave/tests/slider_presentation.rs), [`sindri-games/orbital/tests/the_mixer.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_mixer.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`games/weave-poc`](../../games/weave-poc)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`games/weave-poc`](../../games/weave-poc)
 
 **Limits:**
 
@@ -141,9 +141,9 @@ The remaining form widgets, each with one check shared by a person's change and 
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅
 
-**Tested by:** [`crates/sindri-scene/tests/widgets.rs`](../../crates/sindri-scene/tests/widgets.rs), [`crates/sindri-scene/tests/choices_and_editing.rs`](../../crates/sindri-scene/tests/choices_and_editing.rs), [`crates/sindri-decay/tests/a_script_reads_widgets.rs`](../../crates/sindri-decay/tests/a_script_reads_widgets.rs), [`game/tests/the_ui_demo_works.rs`](../../game/tests/the_ui_demo_works.rs), [`scripts/browser/ui-demo.mjs`](../../scripts/browser/ui-demo.mjs), [`games/orbital-baked/tests/boss_rush.rs`](../../games/orbital-baked/tests/boss_rush.rs)
+**Tested by:** [`crates/sindri-scene/tests/widgets.rs`](../../crates/sindri-scene/tests/widgets.rs), [`crates/sindri-scene/tests/choices_and_editing.rs`](../../crates/sindri-scene/tests/choices_and_editing.rs), [`crates/sindri-decay/tests/a_script_reads_widgets.rs`](../../crates/sindri-decay/tests/a_script_reads_widgets.rs), [`game/tests/the_ui_demo_works.rs`](../../game/tests/the_ui_demo_works.rs), [`scripts/browser/ui-demo.mjs`](../../scripts/browser/ui-demo.mjs), [`sindri-games/orbital/tests/boss_rush.rs`](https://github.com/sindri-games/orbital/blob/main/tests/boss_rush.rs)
 
-**Exercised in:** [`examples/ui`](../../examples/ui), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`examples/ui`](../../examples/ui), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -188,7 +188,7 @@ Engine 🟡 · Editor 🟡 · Decay — · Proof ✅ — parity row *Weave respo
 
 **Tested by:** [`crates/sindri-weave/src/tests.rs`](../../crates/sindri-weave/src/tests.rs), [`crates/sindri-weave/tests/web_style.rs`](../../crates/sindri-weave/tests/web_style.rs), [`crates/sindri-weave/tests/structural.rs`](../../crates/sindri-weave/tests/structural.rs), [`crates/sindri-export/tests/weave_assets.rs`](../../crates/sindri-export/tests/weave_assets.rs), [`weave/crates/weave/tests/smoke.rs`](../../weave/crates/weave/tests/smoke.rs)
 
-**Exercised in:** [`games/weave-poc`](../../games/weave-poc), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`games/weave-poc`](../../games/weave-poc), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/weave.md`](../../docs/weave.md), [`docs/weave-reference.md`](../../docs/weave-reference.md)
 
@@ -244,7 +244,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-weave/tests/flex.rs`](../../crates/sindri-weave/tests/flex.rs), [`crates/sindri-weave/tests/grid.rs`](../../crates/sindri-weave/tests/grid.rs), [`crates/sindri-weave/tests/padding.rs`](../../crates/sindri-weave/tests/padding.rs), [`crates/sindri-scene/src/screen_ui/flex/tests.rs`](../../crates/sindri-scene/src/screen_ui/flex/tests.rs), [`crates/sindri-scene/src/screen_ui/grid/tests.rs`](../../crates/sindri-scene/src/screen_ui/grid/tests.rs), [`crates/sindri-scene/tests/text_sizing.rs`](../../crates/sindri-scene/tests/text_sizing.rs), [`crates/sindri-scene/tests/screen_ui.rs`](../../crates/sindri-scene/tests/screen_ui.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`games/weave-poc`](../../games/weave-poc)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`games/weave-poc`](../../games/weave-poc)
 
 <details markdown="1">
 <summary>Evidence</summary>

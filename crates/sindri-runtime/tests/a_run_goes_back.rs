@@ -8,7 +8,7 @@ use sindri_platform::{InputEvent, InputState, Key, MouseButton};
 use sindri_runtime::{ProjectRun, STEP};
 
 fn orbital() -> ProjectRun {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/orbital-baked");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/orbital-baked");
     ProjectRun::open(&root, [1280.0, 720.0]).expect("Orbital opens")
 }
 

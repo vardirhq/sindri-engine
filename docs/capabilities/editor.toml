@@ -33,7 +33,7 @@ tests = [
   "editor/src/project/manifest/tests.rs",
   "editor/src/native/welcome/create.rs",
 ]
-proof = ["game", "games/orbital-baked"]
+proof = ["game", "sindri-games/orbital"]
 docs = ["docs/project-format.md"]
 detail = """
 A project is a directory holding `sindri.toml`, which carries a format version,
@@ -63,7 +63,7 @@ title = "Shows a project's scenes as a board"
 summary = "The Scenes panel draws a card per scene with arrows for the `Scene.go` and `Scene.restart` doors between them, and edits the manifest's scene list."
 status = { engine = "n/a", editor = "yes", decay = "n/a", proof = "yes" }
 tests = ["editor/src/project/scene_board.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 limits = ["A door named at run time (`Scene.go(next)`) is not drawn on the board."]
 detail = """
 The Scenes panel (a tab beside the Scene view, or beside the Game view in the
@@ -404,7 +404,7 @@ summary = "A script's exported fields are drawn from its declaration, without ru
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "`@export` properties discovered and authored"
 tests = ["editor/src/scripts/tests.rs"]
-proof = ["games/platformer", "games/orbital-baked"]
+proof = ["games/platformer", "sindri-games/orbital"]
 detail = """
 The inspector draws the field's name, its type, and its default, without
 running anything. A field the scene has not set shows its default and says so,
@@ -586,7 +586,7 @@ tests = [
   "editor/src/native/tests/runtime.rs",
   "crates/sindri-platform/tests/game_loop.rs",
 ]
-proof = ["games/platformer", "sindri-games/scorchball", "sindri-games/low-tide", "games/orbital-baked"]
+proof = ["games/platformer", "sindri-games/scorchball", "sindri-games/low-tide", "sindri-games/orbital"]
 detail = """
 Play runs **the session a shipped game runs**: `sindri_runtime::Session`, the
 one the browser host, `sindri-player` and every game's test harness step. The
@@ -661,7 +661,7 @@ title = "Plays a scene's audio in Play, and mixes it for the author"
 summary = "Play performs every audio request through the build's mixer; the Audio panel trims, mutes and solos buses without changing the game."
 status = { engine = "n/a", editor = "yes", decay = "n/a", proof = "yes" }
 tests = ["editor/src/play_audio/tests.rs", "editor/src/native/audio_view.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 limits = ["No level meters, and buses are not yet declared by the project."]
 detail = """
 Play starts a scene's autoplay `sindri.audio.source`s and performs every

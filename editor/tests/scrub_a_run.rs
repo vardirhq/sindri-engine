@@ -82,7 +82,7 @@ fn play(run: &mut ProjectRun, recording: &mut Recording) {
 fn orbital_scrubbed_back_a_wave_and_resumed_plays_the_same_again() {
     const LENGTH: usize = 1200;
     const BACK_TO: u64 = 500;
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../games/orbital-baked");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures/orbital-baked");
     let mut run = ProjectRun::open(&root, SIZE).expect("Orbital opens");
     let mut recording = Recording::start(&run.world, &run.session);
     let mut recorded = Vec::with_capacity(LENGTH);

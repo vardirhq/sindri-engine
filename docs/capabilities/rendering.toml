@@ -22,7 +22,7 @@ tests = [
   "crates/sindri-desktop/src/host/app.rs",
   "crates/sindri-platform/tests/game_loop.rs",
 ]
-proof = ["games/platformer", "games/orbital-baked"]
+proof = ["games/platformer", "sindri-games/orbital"]
 docs = ["docs/platform-host.md"]
 detail = """
 `Game` receives `start`, `fixed_update`, `update`, and `stop`, each with a
@@ -146,7 +146,7 @@ tests = [
   "crates/sindri-scene/src/picking/tests.rs",
   "crates/sindri-core/src/sheet/tests.rs",
 ]
-proof = ["games/platformer", "games/orbital-baked", "sindri-games/lamplighter"]
+proof = ["games/platformer", "sindri-games/orbital", "sindri-games/lamplighter"]
 detail = """
 Textured sprites carry tint, anchor, and layer. A sprite is either
 screen-anchored, which is the default and cannot be occluded by the world, or
@@ -186,7 +186,7 @@ summary = "Per-instance RGBA multipliers and offsets, `sample * tint * multiply 
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Advanced sprite colour transform"
 tests = ["crates/sindri-scene/tests/extraction/sprites.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 docs = ["docs/color-transform-design.md"]
 detail = """
 A sprite may carry independent RGBA multipliers and offsets evaluated as
@@ -213,9 +213,9 @@ parity = "Procedural shapes"
 tests = [
   "crates/sindri-render/src/shape/mod.rs",
   "crates/sindri-decay/tests/a_script_authors_shape.rs",
-  "games/orbital-baked/tests/every_boss_is_its_own.rs",
+  "sindri-games/orbital/tests/every_boss_is_its_own.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 detail = """
 Rectangles, ellipses, grids, and regular polygons are evaluated in the shape
 shader. A polygon may also carry up to eight explicit 2D vertices; those points
@@ -385,9 +385,9 @@ parity = "World-space text"
 tests = [
   "crates/sindri-scene/tests/extraction/world_text.rs",
   "crates/sindri-render/tests/text_measurement.rs",
-  "games/orbital-baked/tests/damage_numbers.rs",
+  "sindri-games/orbital/tests/damage_numbers.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 docs = ["docs/world-text.md"]
 detail = """
 `sindri.text` is the UI label's fields in world units, placed at its entity and
@@ -404,7 +404,7 @@ summary = "With `rich: true`, `[b]`, `[i]` and `[color=#rrggbb]` tags in UI or w
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Rich text"
 tests = ["crates/sindri-render/src/text/rich.rs", "crates/sindri-scene/tests/extraction/text.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 detail = """
 With `rich: true`, `[b]`, `[i]` and `[color=#rrggbb]` tags in either kind of
 text are spans. Orbital's critical hits float their damage in bold gold.

@@ -8,7 +8,6 @@ import sys
 GAMES = {
     'causeway': ('game/', 'sindri-causeway'),
     'platformer': ('games/platformer/', 'platformer'),
-    'orbital-baked': ('games/orbital-baked/', 'orbital-baked'),
     'weave-poc': ('games/weave-poc/', 'weave-poc'),
 }
 CAUSEWAY_TOOLS = {'tools/causeway_art.py', 'tools/level.py', 'tools/check_causeway_art.py'}

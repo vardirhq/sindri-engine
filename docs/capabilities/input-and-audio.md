@@ -126,9 +126,9 @@ A scene declares named actions; scripts read them by name and rebind them while 
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Action mapping (named actions, rebindable)*
 
-**Tested by:** [`crates/sindri-platform/src/input/action/map.rs`](../../crates/sindri-platform/src/input/action/map.rs), [`crates/sindri-platform/src/input/action/state.rs`](../../crates/sindri-platform/src/input/action/state.rs), [`games/platformer/tests/a_run_reaches_the_flag.rs`](../../games/platformer/tests/a_run_reaches_the_flag.rs), [`game/tests/the_mixer_and_input_demos_work.rs`](../../game/tests/the_mixer_and_input_demos_work.rs), [`games/orbital-baked/tests/the_complete_game.rs`](../../games/orbital-baked/tests/the_complete_game.rs)
+**Tested by:** [`crates/sindri-platform/src/input/action/map.rs`](../../crates/sindri-platform/src/input/action/map.rs), [`crates/sindri-platform/src/input/action/state.rs`](../../crates/sindri-platform/src/input/action/state.rs), [`games/platformer/tests/a_run_reaches_the_flag.rs`](../../games/platformer/tests/a_run_reaches_the_flag.rs), [`game/tests/the_mixer_and_input_demos_work.rs`](../../game/tests/the_mixer_and_input_demos_work.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`examples/input`](../../examples/input), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`examples/input`](../../examples/input), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 
@@ -200,9 +200,9 @@ Every voice plays through a named bus under `master`; scripts move and read bus 
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Buses / mixer / master volume*
 
-**Tested by:** [`crates/sindri-platform/src/audio/mixer.rs`](../../crates/sindri-platform/src/audio/mixer.rs), [`games/orbital-baked/tests/the_mixer.rs`](../../games/orbital-baked/tests/the_mixer.rs), [`game/tests/the_mixer_and_input_demos_work.rs`](../../game/tests/the_mixer_and_input_demos_work.rs), [`games/orbital-baked/tests/the_complete_game.rs`](../../games/orbital-baked/tests/the_complete_game.rs)
+**Tested by:** [`crates/sindri-platform/src/audio/mixer.rs`](../../crates/sindri-platform/src/audio/mixer.rs), [`sindri-games/orbital/tests/the_mixer.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_mixer.rs), [`game/tests/the_mixer_and_input_demos_work.rs`](../../game/tests/the_mixer_and_input_demos_work.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`examples/audio`](../../examples/audio)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`examples/audio`](../../examples/audio)
 
 **Limits:**
 

@@ -27,7 +27,7 @@ export const EXAMPLES = [
   ['fixtures/project/prefabs/standing-stone.isobake', 'standing-stone.isobake'],
   ['fixtures/models/crate.isobake', 'crate.isobake'],
   ['fixtures/models/barrel.isobake', 'barrel.isobake'],
-  ['../../games/orbital-baked/assets/textures/detonation.isobake', 'detonation.isobake'],
+  ['../../fixtures/orbital-baked/assets/textures/detonation.isobake', 'detonation.isobake'],
   ['../../games/voxel-lab/recipes/block-tops.isobake', 'block-tops.isobake'],
   ['../../games/voxel-lab/recipes/ground-side.isobake', 'ground-side.isobake'],
 ];

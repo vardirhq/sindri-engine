@@ -301,7 +301,7 @@ mod shipped {
     fn orbital_has_a_door_each_way_between_its_two_scenes() {
         let root = PathBuf::from(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../games/orbital-baked"
+            "/../fixtures/orbital-baked"
         ));
         let board = SceneBoard::read(&Project::open(&root).expect("Orbital opens"));
         let names: Vec<&str> = board.cards.iter().map(|card| card.name.as_str()).collect();

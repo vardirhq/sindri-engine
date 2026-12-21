@@ -31,7 +31,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Pooled fleck
 
 **Tested by:** [`crates/sindri-scene/src/effects/pool.rs`](../../crates/sindri-scene/src/effects/pool.rs), [`crates/sindri-decay/tests/a_script_throws_flecks.rs`](../../crates/sindri-decay/tests/a_script_throws_flecks.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/effect-scaling.md`](../../docs/effect-scaling.md)
 
@@ -103,9 +103,9 @@ A flat, versioned key/value save written atomically to disk or `localStorage` by
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Game progress saves (numbers, flags and text)*
 
-**Tested by:** [`crates/sindri-core/src/save.rs`](../../crates/sindri-core/src/save.rs), [`crates/sindri-platform/src/saves/file.rs`](../../crates/sindri-platform/src/saves/file.rs), [`crates/sindri-platform/src/saves/mod.rs`](../../crates/sindri-platform/src/saves/mod.rs), [`crates/sindri-decay/tests/a_script_remembers.rs`](../../crates/sindri-decay/tests/a_script_remembers.rs), [`games/orbital-baked/tests/the_mixer.rs`](../../games/orbital-baked/tests/the_mixer.rs), [`games/orbital-baked/tests/the_complete_game.rs`](../../games/orbital-baked/tests/the_complete_game.rs)
+**Tested by:** [`crates/sindri-core/src/save.rs`](../../crates/sindri-core/src/save.rs), [`crates/sindri-platform/src/saves/file.rs`](../../crates/sindri-platform/src/saves/file.rs), [`crates/sindri-platform/src/saves/mod.rs`](../../crates/sindri-platform/src/saves/mod.rs), [`crates/sindri-decay/tests/a_script_remembers.rs`](../../crates/sindri-decay/tests/a_script_remembers.rs), [`sindri-games/orbital/tests/the_mixer.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_mixer.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 
@@ -166,7 +166,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅
 
 **Tested by:** [`crates/sindri-core/src/random.rs`](../../crates/sindri-core/src/random.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 

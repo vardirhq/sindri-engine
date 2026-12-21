@@ -65,7 +65,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Typed host, 
 
 **Tested by:** [`crates/sindri-decay/src/surface/tests.rs`](../../crates/sindri-decay/src/surface/tests.rs), [`crates/sindri-decay/tests/documented_surface.rs`](../../crates/sindri-decay/tests/documented_surface.rs), [`crates/sindri-runtime/tests/a_session_steps_a_scene.rs`](../../crates/sindri-runtime/tests/a_session_steps_a_scene.rs), [`crates/sindri-decay/tests/spatial_transforms.rs`](../../crates/sindri-decay/tests/spatial_transforms.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/platformer`](../../games/platformer), [`examples/transform`](../../examples/transform)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/platformer`](../../games/platformer), [`examples/transform`](../../examples/transform)
 
 **See:** [`docs/scripting.md`](../../docs/scripting.md), [`docs/generated/decay-api.md`](../../docs/generated/decay-api.md)
 
@@ -134,7 +134,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Safe entity, 
 
 **Tested by:** [`crates/sindri-decay/tests/finding_an_entity_by_name.rs`](../../crates/sindri-decay/tests/finding_an_entity_by_name.rs), [`crates/sindri-decay/tests/one_script_reaches_another_entity.rs`](../../crates/sindri-decay/tests/one_script_reaches_another_entity.rs), [`crates/sindri-decay/tests/a_script_makes_an_entity.rs`](../../crates/sindri-decay/tests/a_script_makes_an_entity.rs), [`crates/sindri-decay/tests/a_script_reads_a_profile.rs`](../../crates/sindri-decay/tests/a_script_reads_a_profile.rs), [`crates/sindri-decay/tests/a_struct_holds_an_entity.rs`](../../crates/sindri-decay/tests/a_struct_holds_an_entity.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -184,7 +184,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Scripts reach
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_reach_each_other_by_type.rs`](../../crates/sindri-decay/tests/scripts_reach_each_other_by_type.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -284,7 +284,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Tags and quer
 
 **Tested by:** [`crates/sindri-decay/tests/a_script_asks_for_a_group.rs`](../../crates/sindri-decay/tests/a_script_asks_for_a_group.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 
@@ -313,9 +313,9 @@ full-world query per impact.
 
 Engine ✅ · Editor — · Decay ✅ · Proof ✅ — parity row *Deterministic gameplay nearest / radius queries*
 
-**Tested by:** [`crates/sindri-decay/src/host/query/tests.rs`](../../crates/sindri-decay/src/host/query/tests.rs), [`crates/sindri-decay/tests/a_script_queries_spatial_entities.rs`](../../crates/sindri-decay/tests/a_script_queries_spatial_entities.rs), [`crates/sindri-decay/tests/spatial_demo.rs`](../../crates/sindri-decay/tests/spatial_demo.rs), [`games/orbital-baked/tests/spatial_targeting.rs`](../../games/orbital-baked/tests/spatial_targeting.rs)
+**Tested by:** [`crates/sindri-decay/src/host/query/tests.rs`](../../crates/sindri-decay/src/host/query/tests.rs), [`crates/sindri-decay/tests/a_script_queries_spatial_entities.rs`](../../crates/sindri-decay/tests/a_script_queries_spatial_entities.rs), [`crates/sindri-decay/tests/spatial_demo.rs`](../../crates/sindri-decay/tests/spatial_demo.rs), [`sindri-games/orbital/tests/spatial_targeting.rs`](https://github.com/sindri-games/orbital/blob/main/tests/spatial_targeting.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`examples/spatial`](../../examples/spatial)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`examples/spatial`](../../examples/spatial)
 
 **Limits:**
 
@@ -371,9 +371,9 @@ Typed `Tween` handles for numbers, vectors and colours with delay, loops, yoyo a
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Tweening / easing*
 
-**Tested by:** [`crates/sindri-decay/tests/scripts_tween.rs`](../../crates/sindri-decay/tests/scripts_tween.rs), [`crates/sindri-decay/tests/tween_demo.rs`](../../crates/sindri-decay/tests/tween_demo.rs), [`games/orbital-baked/tests/pickup_tween.rs`](../../games/orbital-baked/tests/pickup_tween.rs)
+**Tested by:** [`crates/sindri-decay/tests/scripts_tween.rs`](../../crates/sindri-decay/tests/scripts_tween.rs), [`crates/sindri-decay/tests/tween_demo.rs`](../../crates/sindri-decay/tests/tween_demo.rs), [`sindri-games/orbital/tests/pickup_tween.rs`](https://github.com/sindri-games/orbital/blob/main/tests/pickup_tween.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`examples/tween`](../../examples/tween)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`examples/tween`](../../examples/tween)
 
 **See:** [`docs/scripting.md`](../../docs/scripting.md)
 
@@ -415,7 +415,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Vectors as v
 
 **Tested by:** [`decay/crates/decay-runtime/src/tests/vectors.rs`](../../decay/crates/decay-runtime/src/tests/vectors.rs)
 
-**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -466,7 +466,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Shared helper
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_share_functions.rs`](../../crates/sindri-decay/tests/scripts_share_functions.rs), [`decay/crates/decay-semantic/src/tests/functions.rs`](../../decay/crates/decay-semantic/src/tests/functions.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <a id="constants"></a>
 
@@ -478,7 +478,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Constants*
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_share_constants.rs`](../../crates/sindri-decay/tests/scripts_share_constants.rs), [`decay/crates/decay-runtime/src/tests/constants.rs`](../../decay/crates/decay-runtime/src/tests/constants.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <a id="structs"></a>
 
@@ -490,7 +490,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Structs*
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_use_structs.rs`](../../crates/sindri-decay/tests/scripts_use_structs.rs), [`crates/sindri-decay/tests/scripts_use_struct_methods.rs`](../../crates/sindri-decay/tests/scripts_use_struct_methods.rs), [`crates/sindri-decay/tests/scenes_author_lists_and_structs.rs`](../../crates/sindri-decay/tests/scenes_author_lists_and_structs.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -514,7 +514,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Lists and ran
 
 **Tested by:** [`decay/crates/decay-runtime/src/tests/lists.rs`](../../decay/crates/decay-runtime/src/tests/lists.rs), [`decay/crates/decay-runtime/src/tests/loops.rs`](../../decay/crates/decay-runtime/src/tests/loops.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 
@@ -530,7 +530,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Maps*
 
 **Tested by:** [`decay/crates/decay-runtime/src/tests/maps.rs`](../../decay/crates/decay-runtime/src/tests/maps.rs), [`decay/crates/decay-semantic/src/tests/maps.rs`](../../decay/crates/decay-semantic/src/tests/maps.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -551,7 +551,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Text: joining
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_use_text.rs`](../../crates/sindri-decay/tests/scripts_use_text.rs), [`decay/crates/decay-runtime/src/tests/text.rs`](../../decay/crates/decay-runtime/src/tests/text.rs)
 
-**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <a id="enums"></a>
 
@@ -575,7 +575,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Optional valu
 
 **Tested by:** [`decay/crates/decay-runtime/src/tests/optionals.rs`](../../decay/crates/decay-runtime/src/tests/optionals.rs), [`decay/crates/decay-semantic/src/tests/optionals.rs`](../../decay/crates/decay-semantic/src/tests/optionals.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <a id="colours"></a>
 
@@ -587,7 +587,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Colours*
 
 **Tested by:** [`decay/crates/decay-runtime/src/tests/colors.rs`](../../decay/crates/decay-runtime/src/tests/colors.rs), [`decay/crates/decay-semantic/src/tests/colors.rs`](../../decay/crates/decay-semantic/src/tests/colors.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <a id="language-pipeline"></a>
 

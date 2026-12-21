@@ -41,7 +41,7 @@ tests = [
   "crates/sindri-decay/tests/a_script_drives_a_body.rs",
   "crates/sindri-physics/tests/copies_go_on_as_the_original.rs",
 ]
-proof = ["games/orbital-baked", "games/platformer"]
+proof = ["sindri-games/orbital", "games/platformer"]
 docs = ["docs/physics.md"]
 detail = """
 `PhysicsWorld2d` owns fixed, dynamic, position-kinematic, and
@@ -64,10 +64,10 @@ title = "Masks, sensors, collision events"
 summary = "Independent membership and filter masks, sensor colliders, and normalized collision/sensor start and stop events."
 status = { engine = "yes", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Masks, sensors, collision events"
-tests = ["games/orbital-baked/tests/asteroid_physics.rs"]
-proof = ["games/orbital-baked"]
+tests = ["sindri-games/orbital/tests/asteroid_physics.rs"]
+proof = ["sindri-games/orbital"]
 detail = '''
-`games/orbital-baked` is the end-to-end proof: player, enemies, projectiles,
+`sindri-games/orbital` is the end-to-end proof: player, enemies, projectiles,
 pickups, and effects use distinct masks and collision or sensor events
 continuously.
 
@@ -519,9 +519,9 @@ status = { engine = "yes", editor = "n/a", decay = "yes", proof = "yes" }
 parity = "Overlap and shape casts (2D)"
 tests = [
   "crates/sindri-physics/tests/overlap_and_shape_cast.rs",
-  "games/orbital-baked/tests/combat_lab.rs",
+  "sindri-games/orbital/tests/combat_lab.rs",
 ]
-proof = ["games/orbital-baked", "examples/physics"]
+proof = ["sindri-games/orbital", "examples/physics"]
 detail = """
 `PhysicsWorld2d::overlap` lists every entity with a piece overlapping a circle,
 box or capsule placed in the world, and `shape_cast` sweeps one along a line to

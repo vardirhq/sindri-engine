@@ -104,9 +104,9 @@ tests = [
   "crates/sindri-platform/src/input/action/state.rs",
   "games/platformer/tests/a_run_reaches_the_flag.rs",
   "game/tests/the_mixer_and_input_demos_work.rs",
-  "games/orbital-baked/tests/the_complete_game.rs",
+  "sindri-games/orbital/tests/the_complete_game.rs",
 ]
-proof = ["games/platformer", "examples/input", "games/orbital-baked"]
+proof = ["games/platformer", "examples/input", "sindri-games/orbital"]
 limits = [
   "Actions are per scene, not per project or per player.",
   "No automatic binding persistence; a game can store and restore a binding with Save.text.",
@@ -170,11 +170,11 @@ status = { engine = "yes", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Buses / mixer / master volume"
 tests = [
   "crates/sindri-platform/src/audio/mixer.rs",
-  "games/orbital-baked/tests/the_mixer.rs",
+  "sindri-games/orbital/tests/the_mixer.rs",
   "game/tests/the_mixer_and_input_demos_work.rs",
-  "games/orbital-baked/tests/the_complete_game.rs",
+  "sindri-games/orbital/tests/the_complete_game.rs",
 ]
-proof = ["games/orbital-baked", "examples/audio"]
+proof = ["sindri-games/orbital", "examples/audio"]
 limits = ["There are no bus effects, ducking or snapshots."]
 detail = """
 `AudioMixer` in `sindri-platform` sits in front of any backend: it starts a

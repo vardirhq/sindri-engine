@@ -26,19 +26,13 @@ const REQUIRED_PREFABS: [&str; 3] = [
     "prefabs/splitter.prefab",
 ];
 
-/// The acceptance project's scene, from this crate's own directory.
+/// The acceptance project's scene: the frozen copy under `fixtures/`, from
+/// this crate's own directory. The game itself is sindri-games/orbital.
 fn scene_path() -> PathBuf {
-    game_scene("orbital-baked")
-}
-
-/// A game's main scene under `games/`, from this crate's own directory.
-fn game_scene(game: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("the editor crate sits in the workspace")
-        .join("games")
-        .join(game)
-        .join("assets/orbital.scene")
+        .join("fixtures/orbital-baked/assets/orbital.scene")
 }
 
 /// Opens the scene and lets the loader settle, as an editor frame loop does.
@@ -147,7 +141,7 @@ fn every_prefab_the_scripts_spawn_is_loaded() {
 /// stand for them.
 #[test]
 fn every_texture_a_spawned_enemy_draws_with_is_asked_for() {
-    let (scripts, world, _components) = opened_at(&game_scene("orbital-baked"));
+    let (scripts, world, _components) = opened_at(&scene_path());
     let from_scene = sindri_scene::referenced_textures(&world);
     let from_prefabs = sindri_scene::referenced_textures(&sindri_editor::textures::prefab_world(
         scripts.prefabs(),
