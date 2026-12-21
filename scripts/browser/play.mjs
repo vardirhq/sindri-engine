@@ -13,6 +13,8 @@ const captures = resolve(process.argv[3] || 'target/directory-captures');
 const entries = JSON.parse(await readFile('site/directory.json', 'utf8'));
 const playable = entries.filter(entry => entry.play);
 const route = entry => entry.path.split('/')[1];
+// The launch checks below need a game this site serves itself.
+const local = playable.find(entry => !entry.url);
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (url.pathname === '/favicon.ico') return response.writeHead(204).end();
@@ -77,14 +79,14 @@ try {
     }
 
     // Playing: inline on a desktop, full page on a phone, by default.
-    await page.goto(`${base}/play/causeway/`);
+    await page.goto(`${base}/play/${route(local)}/`);
     await page.screenshot({ path: join(captures, `play-${name}.png`), fullPage: true });
     const switchOn = name === 'phone';
     assert.equal(await page.locator('#fullpage-pref').isChecked(), switchOn);
     await page.locator('#launch').click();
     const frame = page.locator('#stage iframe');
     await frame.waitFor();
-    assert.equal(new URL(await frame.getAttribute('src'), base + '/play/causeway/').pathname, '/examples/causeway/');
+    assert.equal(new URL(await frame.getAttribute('src'), `${base}/play/${route(local)}/`).pathname, `/${local.path}`);
     const stage = page.locator('#stage');
     assert.equal(await stage.evaluate(node => node.classList.contains('full')), switchOn);
     if (!switchOn) await page.locator('.stage-actions [data-action="fullpage"]').click();
@@ -97,7 +99,7 @@ try {
     // Back leaves full page and stays on the page, with the game still there.
     await page.goBack();
     await page.waitForFunction(() => !document.querySelector('#stage').classList.contains('full'));
-    assert.match(page.url(), /\/play\/causeway\/$/);
+    assert.ok(page.url().endsWith(`/play/${route(local)}/`), page.url());
     assert.equal(await frame.count(), 1);
 
     // The exit button does the same, and the switch is remembered.
