@@ -33,7 +33,6 @@ members = [
     "examples/camera",
     "game",
     "games/drift",
-    "games/lamplighter",
     "games/low-tide",
     "games/orbital-baked",
     "games/platformer",

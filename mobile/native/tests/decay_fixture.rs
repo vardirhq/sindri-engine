@@ -15,7 +15,7 @@ use sindri_authoring::visual_decay;
 fn the_lamp_script_fixture_is_what_the_phone_reads() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let source =
-        std::fs::read_to_string(root.join("games/lamplighter/assets/scripts/lantern.decay"))
+        std::fs::read_to_string(root.join("fixtures/lamplighter/assets/scripts/lantern.decay"))
             .expect("the lamp post's script reads");
     let blocks = visual_decay::blocks(&source);
     let graph = visual_decay::graph_flowing(&blocks, &source, visual_decay::Flow::Down);

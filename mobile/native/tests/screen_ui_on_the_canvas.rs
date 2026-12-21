@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use sindri_mobile::{Editing, OpenedScene};
 
 fn lamplighter() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter")
 }
 
 #[test]

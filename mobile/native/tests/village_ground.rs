@@ -26,7 +26,7 @@ fn sprites(world: &World, id: &str) -> Vec<Option<String>> {
 
 #[test]
 fn editor_sees_the_village_ground_before_play() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let editor = OpenedScene::open(&project, "village.scene").expect("editor opens village");
     let mut play = ProjectRun::open_scene(&project, "village.scene", [1080.0, 2400.0])
         .expect("Play opens village");

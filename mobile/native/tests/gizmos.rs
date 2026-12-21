@@ -9,7 +9,7 @@ use sindri_mobile::{Editing, OpenedScene};
 const SIZE: [f32; 2] = [1080.0, 2400.0];
 
 fn lamplighter(scene: &str) -> OpenedScene {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     OpenedScene::open(&project, scene).unwrap()
 }
 

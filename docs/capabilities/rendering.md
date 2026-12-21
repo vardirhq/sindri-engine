@@ -228,7 +228,7 @@ Engine ✅ · Editor ✅ · Decay 🟡 · Proof ✅ — parity row *Sprites, she
 
 **Tested by:** [`crates/sindri-gpu/tests/sprite_batches_are_independent.rs`](../../crates/sindri-gpu/tests/sprite_batches_are_independent.rs), [`crates/sindri-gpu/tests/sprite_uv_rect.rs`](../../crates/sindri-gpu/tests/sprite_uv_rect.rs), [`crates/sindri-gpu/tests/world_sprites.rs`](../../crates/sindri-gpu/tests/world_sprites.rs), [`crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs`](../../crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs), [`crates/sindri-render/src/sprite_batch/tests.rs`](../../crates/sindri-render/src/sprite_batch/tests.rs), [`crates/sindri-scene/tests/extraction/sprites.rs`](../../crates/sindri-scene/tests/extraction/sprites.rs), [`crates/sindri-scene/src/picking/tests.rs`](../../crates/sindri-scene/src/picking/tests.rs), [`crates/sindri-core/src/sheet/tests.rs`](../../crates/sindri-core/src/sheet/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/orbital-baked`](../../games/orbital-baked), [`games/lamplighter`](../../games/lamplighter)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`games/orbital-baked`](../../games/orbital-baked), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -674,9 +674,9 @@ A sheet declares 16-edge, 47-blob or 16-corner terrains; painting one redraws ev
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Autotiling / rule tiles*
 
-**Tested by:** [`crates/sindri-core/src/terrain.rs`](../../crates/sindri-core/src/terrain.rs), [`crates/sindri-scene/src/terrain_paint_tests.rs`](../../crates/sindri-scene/src/terrain_paint_tests.rs), [`crates/sindri-scene/src/terrain_corners_tests.rs`](../../crates/sindri-scene/src/terrain_corners_tests.rs), [`crates/sindri-decay/tests/a_script_paints_terrain.rs`](../../crates/sindri-decay/tests/a_script_paints_terrain.rs), [`crates/sindri-decay/tests/a_script_paints_corners.rs`](../../crates/sindri-decay/tests/a_script_paints_corners.rs), [`games/lamplighter/tests/the_ground_is_painted.rs`](../../games/lamplighter/tests/the_ground_is_painted.rs)
+**Tested by:** [`crates/sindri-core/src/terrain.rs`](../../crates/sindri-core/src/terrain.rs), [`crates/sindri-scene/src/terrain_paint_tests.rs`](../../crates/sindri-scene/src/terrain_paint_tests.rs), [`crates/sindri-scene/src/terrain_corners_tests.rs`](../../crates/sindri-scene/src/terrain_corners_tests.rs), [`crates/sindri-decay/tests/a_script_paints_terrain.rs`](../../crates/sindri-decay/tests/a_script_paints_terrain.rs), [`crates/sindri-decay/tests/a_script_paints_corners.rs`](../../crates/sindri-decay/tests/a_script_paints_corners.rs), [`sindri-games/lamplighter/tests/the_ground_is_painted.rs`](https://github.com/sindri-games/lamplighter/blob/main/tests/the_ground_is_painted.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/lamplighter`](../../games/lamplighter)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 **See:** [`docs/terrains.md`](../../docs/terrains.md)
 

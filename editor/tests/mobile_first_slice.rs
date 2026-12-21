@@ -34,7 +34,7 @@ fn lamplighter_copy() -> (tempfile::TempDir, PathBuf) {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("the editor crate sits in the workspace")
-        .join("games/lamplighter");
+        .join("fixtures/lamplighter");
     let dir = tempfile::tempdir().expect("a temporary directory");
     let root = dir.path().join("lamplighter");
     copy_project(&source, &root);

@@ -8,7 +8,6 @@ import sys
 GAMES = {
     'causeway': ('game/', 'sindri-causeway'),
     'platformer': ('games/platformer/', 'platformer'),
-    'lamplighter': ('games/lamplighter/', 'lamplighter'),
     'low-tide': ('games/low-tide/', 'low-tide'),
     'orbital-baked': ('games/orbital-baked/', 'orbital-baked'),
     'scorchball': ('games/scorchball/', 'scorchball'),

@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Lamplighter moved to its own repository, [sindri-games/lamplighter](https://github.com/sindri-games/lamplighter), with its history, tests, valley generators, plan and deployment; its play page embeds that deployment. Sindri Mobile, the `sindri` command tests and the visual Decay tests keep a frozen copy of its project at `fixtures/lamplighter`. Capability evidence can now name a test or proof project in a `sindri-games` repository, and the MCP style tools are tested against `examples/ui`.
+
 - Flappy moved to its own repository, [sindri-games/flappy](https://github.com/sindri-games/flappy), with its history, tests and deployment; its play page now embeds that deployment, so a Flappy update is live without rebuilding the site. The site's play pages can embed any game hosted this way. The engine keeps a copy of its project as `examples/one-button`, the small complete game the `sindri` command's tests and the knowledge pack use.
 
 - The first selected spotlight can cast shadows when world shadows are enabled; DRIFT uses this for the helmet lamp. Point lights and additional spotlights are not shadowed yet.

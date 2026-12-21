@@ -9,7 +9,7 @@ use sindri_mobile::{Editing, OpenedScene};
 
 #[test]
 fn a_named_light_part_is_shown_with_its_defaults_and_edited_under_its_own_key() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").expect("the scene opens");
     let lantern = opened.world.spawn(EntityData {
         name: Some("Lantern".to_owned()),

@@ -114,7 +114,7 @@ remain with Orbital Last Stand.
 
 ## Lamplighter
 
-- [Lamplighter plan](lamplighter-plan.md)
+- [Lamplighter plan](https://github.com/sindri-games/lamplighter/blob/main/docs/plan.md) (in the game's repository)
 
 The platformer genre showcase, becoming a short real game: its premise, levels,
 art, the engine capabilities it leans on, and the stages of work.

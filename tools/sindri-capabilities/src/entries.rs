@@ -23,6 +23,37 @@ pub(crate) const DIRECTORY: &str = "docs/capabilities";
 
 const PARITY: &str = "docs/parity.md";
 
+/// Games live in their own repositories in this organisation (see `AGENTS.md`).
+/// Evidence names one as `sindri-games/<repository>[/<path>]`. It cannot be
+/// checked out from here, so only its shape is checked; the game's own CI
+/// keeps the test running against this engine.
+const GAMES_ORG: &str = "sindri-games";
+const GAMES: &str = "sindri-games/";
+
+fn external_ok(rest: &str) -> bool {
+    let (repository, path) = rest.split_once('/').unwrap_or((rest, ""));
+    !repository.is_empty()
+        && repository
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        && !path.contains("..")
+        && !path.starts_with('/')
+        && !rest.ends_with('/')
+}
+
+/// Where a test, proof project or document named as evidence is read.
+fn link(path: &str) -> String {
+    match path.strip_prefix(GAMES) {
+        Some(rest) => match rest.split_once('/') {
+            Some((repository, inner)) => {
+                format!("https://github.com/{GAMES_ORG}/{repository}/blob/main/{inner}")
+            }
+            None => format!("https://github.com/{GAMES_ORG}/{rest}"),
+        },
+        None => format!("../../{path}"),
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Area {
@@ -253,7 +284,13 @@ fn check(
         .chain(&capability.proof)
         .chain(&capability.docs)
     {
-        if path.contains("..") || path.starts_with('/') {
+        if let Some(rest) = path.strip_prefix(GAMES) {
+            if !external_ok(rest) {
+                problems.push(format!(
+                    "`{path}` must name a repository in {GAMES_ORG}, as `{GAMES}<repository>` or `{GAMES}<repository>/<path>`"
+                ));
+            }
+        } else if path.contains("..") || path.starts_with('/') {
             problems.push(format!("`{path}` must be a path inside the repository"));
         } else if !root.join(path).exists() {
             problems.push(format!("`{path}` does not exist"));
@@ -442,7 +479,7 @@ fn render_capability(page: &mut String, capability: &Capability) {
         if !paths.is_empty() {
             let links: Vec<String> = paths
                 .iter()
-                .map(|path| format!("[`{path}`](../../{path})"))
+                .map(|path| format!("[`{path}`]({})", link(path)))
                 .collect();
             let _ = write!(page, "\n**{label}:** {}\n", links.join(", "));
         }
@@ -468,5 +505,29 @@ fn render_capability(page: &mut String, capability: &Capability) {
             page,
             "\n<details markdown=\"1\">\n<summary>Evidence</summary>\n\n{detail}\n\n</details>\n"
         );
+    }
+}
+
+#[cfg(test)]
+mod external_tests {
+    use super::{external_ok, link};
+
+    #[test]
+    fn a_game_in_its_own_repository_is_named_by_shape() {
+        assert!(external_ok("scorchball"));
+        assert!(external_ok("scorchball/tests/a_match_is_played.rs"));
+        assert!(!external_ok(""));
+        assert!(!external_ok("Scorch_Ball"));
+        assert!(!external_ok("scorchball/../x"));
+        assert!(!external_ok("scorchball/"));
+        assert_eq!(
+            link("sindri-games/scorchball"),
+            "https://github.com/sindri-games/scorchball"
+        );
+        assert_eq!(
+            link("sindri-games/scorchball/tests/a_bot_plays.rs"),
+            "https://github.com/sindri-games/scorchball/blob/main/tests/a_bot_plays.rs"
+        );
+        assert_eq!(link("examples/ui"), "../../examples/ui");
     }
 }

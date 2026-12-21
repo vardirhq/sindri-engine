@@ -120,7 +120,7 @@ val robolectricRuntime by tasks.registering(Sync::class) {
 // `projects/lamplighter`: its manifest and `assets/`, which is everything
 // opening a project reads.
 val bundleProjects by tasks.registering(Sync::class) {
-    from(repositoryRoot.resolve("games/lamplighter")) {
+    from(repositoryRoot.resolve("fixtures/lamplighter")) {
         include("sindri.toml", "assets/**")
         into("projects/lamplighter")
     }

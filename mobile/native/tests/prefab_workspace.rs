@@ -14,7 +14,7 @@ const PREFAB: &str = "prefabs/lamp.prefab";
 /// A copy of Lamplighter with one lamp prefab added, so the checked-in game is
 /// never touched.
 fn lamplighter_with_a_prefab() -> (tempfile::TempDir, PathBuf) {
-    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let dir = tempfile::tempdir().expect("a temporary directory");
     let root = dir.path().join("lamplighter");
     std::fs::create_dir_all(&root).expect("the copy's folder");

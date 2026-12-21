@@ -83,7 +83,8 @@ rule editor for arbitrary neighbor conditions.
 
 Lamplighter's ground is a `corners` terrain, the first grass-to-dirt tileset Pixel
 Lab generated: `assets/scripts/ground.decay` paints its dirt path corner by corner
-with `Grid.set_terrain_corner`, and `games/lamplighter/tests/the_ground_is_painted.rs`
+with `Grid.set_terrain_corner`, and [`tests/the_ground_is_painted.rs`](https://github.com/sindri-games/lamplighter/blob/main/tests/the_ground_is_painted.rs)
+in [sindri-games/lamplighter](https://github.com/sindri-games/lamplighter)
 reads the tiles back.
 
 The platformer's level is painted with the `ground` terrain of

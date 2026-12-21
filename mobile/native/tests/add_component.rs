@@ -3,7 +3,7 @@ use std::path::Path;
 
 #[test]
 fn add_collider_is_checked_and_undoable() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").unwrap();
     let mut editing = Editing::for_scene(&opened).unwrap();
     let entity = editing.add_basic(&mut opened.world, "empty").unwrap();
@@ -58,7 +58,7 @@ fn add_collider_is_checked_and_undoable() {
 
 #[test]
 fn a_loaded_texture_can_be_added_as_an_undoable_sprite() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").unwrap();
     let texture = opened
         .assets
@@ -83,7 +83,7 @@ fn a_loaded_texture_can_be_added_as_an_undoable_sprite() {
 
 #[test]
 fn sprite_component_can_be_added_and_changed_without_replacing_the_object() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").unwrap();
     let first = opened.assets.textures[0].0.as_str().to_owned();
     let second = opened.assets.textures[1].0.as_str().to_owned();
@@ -121,7 +121,7 @@ fn sprite_component_can_be_added_and_changed_without_replacing_the_object() {
 
 #[test]
 fn legacy_collider_is_shown_and_compound_edits_undo() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").unwrap();
     let mut editing = Editing::for_scene(&opened).unwrap();
     let entity = editing.add_basic(&mut opened.world, "empty").unwrap();
@@ -196,7 +196,7 @@ fn legacy_collider_is_shown_and_compound_edits_undo() {
 
 #[test]
 fn a_collider_fits_its_sprite_as_one_undo_step() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").unwrap();
     let mut editing = Editing::for_scene(&opened).unwrap();
     let entity = editing.add_basic(&mut opened.world, "empty").unwrap();
@@ -238,7 +238,7 @@ fn a_collider_fits_its_sprite_as_one_undo_step() {
 
 #[test]
 fn a_clip_event_is_written_through_its_path_and_undone() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").unwrap();
     let mut editing = Editing::for_scene(&opened).unwrap();
     let kind = "sindri.animation.sprite";

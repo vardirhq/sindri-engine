@@ -14,7 +14,6 @@ class ScopeTests(unittest.TestCase):
         for path, game, package in [
             ('game/assets/main.scene', 'causeway', 'sindri-causeway'),
             ('games/platformer/assets/level-1.scene', 'platformer', 'platformer'),
-            ('games/lamplighter/assets/world.scene', 'lamplighter', 'lamplighter'),
             ('games/low-tide/assets/main.scene', 'low-tide', 'low-tide'),
             ('games/orbital-baked/assets/main.scene', 'orbital-baked', 'orbital-baked'),
             ('games/scorchball/assets/main.scene', 'scorchball', 'scorchball'),
@@ -32,7 +31,8 @@ class ScopeTests(unittest.TestCase):
                       ['games/platformer/assets/x', 'crates/sindri-render/src/lib.rs'],
                       ['games/platformer/Cargo.toml'], ['games/platformer/build.rs'],
                       ['games/platformer/assets/x', 'docs/parity.md'], ['games/unknown/assets/x'],
-                      ['games/shapes-lab/assets/x'], ['games/voxel-lab/src/lib.rs']]:
+                      ['games/shapes-lab/assets/x'], ['games/voxel-lab/src/lib.rs'],
+                      ['fixtures/lamplighter/assets/world.scene']]:
             with self.subTest(paths=paths):
                 self.assertIsNone(classify(paths))
 
