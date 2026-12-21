@@ -150,7 +150,7 @@ summary = "A script attached as a named part (`sindri.script#halo`) runs beside 
 status = { engine = "partial", editor = "partial", decay = "partial", proof = "partial" }
 parity = "Several parts of one kind on an object"
 tests = ["crates/sindri-decay/tests/an_object_runs_several_scripts.rs"]
-proof = ["games/lamplighter"]
+proof = ["sindri-games/lamplighter"]
 detail = """
 A script can be attached as a named part, so one object runs several, each
 with its own fields, timers and tweens. A script attached as `#halo` reads

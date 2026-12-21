@@ -105,10 +105,10 @@ fn the_language_tools_answer_from_the_engine() {
             "params": {"name": name, "arguments": arguments}}))["result"]
             .clone()
     };
-    let scorchball = concat!(env!("CARGO_MANIFEST_DIR"), "/../../games/scorchball");
+    let widgets = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/ui");
     let reached = call(
         "style_match",
-        json!({"project": scorchball, "selector": ".title-button"}),
+        json!({"project": widgets, "selector": ".track"}),
     );
     assert_eq!(
         reached["structuredContent"]["found"]
@@ -120,10 +120,10 @@ fn the_language_tools_answer_from_the_engine() {
     );
     let styled = call(
         "style_show",
-        json!({"project": scorchball, "id": "play-bot"}),
+        json!({"project": widgets, "id": "toggle-track"}),
     );
     assert_eq!(
-        styled["structuredContent"]["computed"]["background"], "#f26a16",
+        styled["structuredContent"]["computed"]["background"], "#0f3b3a",
         "{styled}"
     );
 

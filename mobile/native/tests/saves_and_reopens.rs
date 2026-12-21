@@ -22,7 +22,7 @@ const SCENE: &str = "world.scene";
 
 /// A copy of Lamplighter to save into, so the checked-in game is never touched.
 fn lamplighter_copy() -> (tempfile::TempDir, PathBuf) {
-    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let dir = tempfile::tempdir().expect("a temporary directory");
     let root = dir.path().join("lamplighter");
     std::fs::create_dir_all(&root).expect("the copy's folder");
@@ -203,7 +203,7 @@ fn recovery_survives_a_failed_save_and_restart() {
     assert!(opened.save().is_err());
     drop(opened);
     copy_tree(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter/assets"),
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter/assets"),
         &root.join("assets"),
     );
     assert_eq!(std::fs::read(&scene).unwrap(), original);

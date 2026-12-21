@@ -6,7 +6,7 @@ use sindri_mobile::{Editing, OpenedScene};
 
 #[test]
 fn frame_all_fits_tilemap_and_ignores_screen_ui() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "village.scene").unwrap();
     let mut editing = Editing::for_scene(&opened).unwrap();
     opened.world = World::default();
@@ -39,7 +39,7 @@ fn frame_all_fits_tilemap_and_ignores_screen_ui() {
 
 #[test]
 fn frame_all_leaves_an_empty_scene_alone() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut opened = OpenedScene::open(&project, "world.scene").unwrap();
     let mut editing = Editing::for_scene(&opened).unwrap();
     opened.world = World::default();

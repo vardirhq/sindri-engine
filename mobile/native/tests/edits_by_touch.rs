@@ -15,7 +15,7 @@ const SIZE: [f32; 2] = [1080.0, 2400.0];
 const LIGHT: &str = "sindri.light2d";
 
 fn opened() -> OpenedScene {
-    let root: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let root: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     OpenedScene::open(&root, "world.scene").expect("the field opens")
 }
 

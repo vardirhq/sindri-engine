@@ -12,7 +12,7 @@ const SIZE: [f32; 2] = [1080.0, 2400.0];
 const FRAME: f32 = 1.0 / 60.0;
 
 fn lamplighter() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter")
 }
 
 fn wick(world: &World) -> EntityId {

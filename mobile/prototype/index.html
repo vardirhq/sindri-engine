@@ -95,8 +95,8 @@ input{font-family:inherit}
             <div style="font-size:13px;color:#68717A;font-weight:500;padding-left:4px">Your games</div>
             <sc-if value="{{ created }}" hint-placeholder-val="{{ false }}">
               <button onClick="{{ openCreated }}" style="display:flex;gap:14px;align-items:center;padding:10px;border-radius:16px;border:1px solid #1B2026;background:#0F1317;text-align:left;cursor:pointer">
-                <div style="width:72px;height:72px;border-radius:10px;overflow:hidden;position:relative;background-image:url(../../games/lamplighter/assets/textures/ground.png);background-size:64px 64px;image-rendering:pixelated;flex-shrink:0">
-                  <div style="position:absolute;left:12px;top:14px;width:48px;height:44px;background-image:url(../../games/lamplighter/assets/textures/wick.png);background-size:816px 176px;image-rendering:pixelated"></div>
+                <div style="width:72px;height:72px;border-radius:10px;overflow:hidden;position:relative;background-image:url(../../fixtures/lamplighter/assets/textures/ground.png);background-size:64px 64px;image-rendering:pixelated;flex-shrink:0">
+                  <div style="position:absolute;left:12px;top:14px;width:48px;height:44px;background-image:url(../../fixtures/lamplighter/assets/textures/wick.png);background-size:816px 176px;image-rendering:pixelated"></div>
                 </div>
                 <div style="flex:1;min-width:0">
                   <div style="font-size:16px;font-weight:600">{{ projName }}</div>
@@ -106,10 +106,10 @@ input{font-family:inherit}
               </button>
             </sc-if>
             <button onClick="{{ openLantern }}" style="display:flex;flex-direction:column;border-radius:18px;border:1px solid #1B2026;background:#0F1317;text-align:left;cursor:pointer;padding:0;overflow:hidden">
-              <div style="position:relative;height:190px;width:100%;background-image:url(../../games/lamplighter/assets/textures/ground.png);background-size:128px 128px;image-rendering:pixelated;overflow:hidden">
-                <div style="position:absolute;left:-10px;top:-6px;width:168px;height:168px;background-image:url(../../games/lamplighter/assets/textures/village.png);background-size:6888px 168px;background-position:-168px 0;image-rendering:pixelated"></div>
-                <div style="position:absolute;left:150px;top:44px;width:128px;height:128px;background-image:url(../../games/lamplighter/assets/textures/objects.png);background-size:1408px 128px;background-position:-128px 0;image-rendering:pixelated"></div>
-                <div style="position:absolute;left:220px;top:96px;width:96px;height:88px;background-image:url(../../games/lamplighter/assets/textures/wick.png);background-size:1632px 352px;image-rendering:pixelated"></div>
+              <div style="position:relative;height:190px;width:100%;background-image:url(../../fixtures/lamplighter/assets/textures/ground.png);background-size:128px 128px;image-rendering:pixelated;overflow:hidden">
+                <div style="position:absolute;left:-10px;top:-6px;width:168px;height:168px;background-image:url(../../fixtures/lamplighter/assets/textures/village.png);background-size:6888px 168px;background-position:-168px 0;image-rendering:pixelated"></div>
+                <div style="position:absolute;left:150px;top:44px;width:128px;height:128px;background-image:url(../../fixtures/lamplighter/assets/textures/objects.png);background-size:1408px 128px;background-position:-128px 0;image-rendering:pixelated"></div>
+                <div style="position:absolute;left:220px;top:96px;width:96px;height:88px;background-image:url(../../fixtures/lamplighter/assets/textures/wick.png);background-size:1632px 352px;image-rendering:pixelated"></div>
               </div>
               <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
                 <div style="flex:1;min-width:0">
@@ -725,7 +725,7 @@ input{font-family:inherit}
             </div>
             <div style="flex:1;overflow:auto;padding:0 16px 20px;display:flex;flex-direction:column;gap:14px">
               <div style="border-radius:16px;border:1px solid #1B2026;padding:18px 0;display:flex;justify-content:center;background-color:#0B0E12;background-image:linear-gradient(45deg,#12161B 25%,transparent 25%,transparent 75%,#12161B 75%),linear-gradient(45deg,#12161B 25%,transparent 25%,transparent 75%,#12161B 75%);background-size:16px 16px;background-position:0 0,8px 8px;flex-shrink:0">
-                <div style="position:relative;width:320px;height:80px;max-width:100%;background-image:url(../../games/lamplighter/assets/textures/gloom.png);background-size:320px 80px;image-rendering:pixelated">
+                <div style="position:relative;width:320px;height:80px;max-width:100%;background-image:url(../../fixtures/lamplighter/assets/textures/gloom.png);background-size:320px 80px;image-rendering:pixelated">
                   <sc-for list="{{ sliceCells }}" as="c" hint-placeholder-count="4">
                     <button onClick="{{ c.toggle }}" style="{{ c.style }}"><span style="{{ c.badgeStyle }}">{{ c.badge }}</span></button>
                   </sc-for>
@@ -893,7 +893,7 @@ input{font-family:inherit}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 const T=32,COLS=16,ROWS=36,WW=COLS*T,WH=ROWS*T;
-const TX='../../games/lamplighter/assets/textures/';
+const TX='../../fixtures/lamplighter/assets/textures/';
 const SHEETS={
   wick:{src:TX+'wick.png',w:816,h:176,cw:48,ch:44,file:'wick.png'},
   objects:{src:TX+'objects.png',w:704,h:64,cw:64,ch:64,file:'objects.png'},

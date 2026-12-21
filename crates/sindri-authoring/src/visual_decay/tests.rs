@@ -243,7 +243,7 @@ script Lamp {
 #[test]
 fn a_block_edit_changes_only_its_slot_and_the_rest_stays_byte_for_byte() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../games/lamplighter/assets/scripts/wick.decay");
+        .join("../../fixtures/lamplighter/assets/scripts/wick.decay");
     let source = std::fs::read_to_string(path).expect("wick reads");
     let script = blocks(&source);
     let speed = script.containers[0]

@@ -525,7 +525,7 @@ tests = [
   "crates/sindri-authoring/src/fit/tests.rs",
   "mobile/native/tests/add_component.rs",
 ]
-proof = ["game", "games/lamplighter"]
+proof = ["game", "sindri-games/lamplighter"]
 detail = """
 The inspector's 2D collider, on an object that draws a sprite, offers *Fit to
 picture* and *Fit to footing*, and the phone's collider workspace offers the

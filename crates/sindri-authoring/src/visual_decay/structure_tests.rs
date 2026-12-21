@@ -185,7 +185,8 @@ fn a_change_that_would_not_check_is_refused_with_the_reason() {
 
 #[test]
 fn a_real_script_takes_a_change_against_its_project() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter/assets/scripts");
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter/assets/scripts");
     let mut sources = sindri_decay::ScriptSources::new();
     for entry in std::fs::read_dir(&root).expect("scripts").flatten() {
         let name = format!("scripts/{}", entry.file_name().to_string_lossy());

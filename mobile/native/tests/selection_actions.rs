@@ -6,7 +6,7 @@ use sindri_core::{EntityData, SceneEntityId};
 use sindri_mobile::{Editing, OpenedScene};
 
 fn scene() -> OpenedScene {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     OpenedScene::open(&project, "world.scene").expect("scene opens")
 }
 

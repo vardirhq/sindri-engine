@@ -337,16 +337,6 @@ jobs:
           git status --porcelain --untracked-files=all -- games/platformer | tee drift.txt
           test ! -s drift.txt
 
-      # Bellwater's light trails and decor catalogue are generated from
-      # routes.json and catalog.json. A hand edit to the generated scene,
-      # prefabs or decor.decay, or a JSON change nobody rebuilt, fails here.
-      - name: Check Bellwater's generated trails and decor are up to date
-        if: ${{ needs.scope.outputs.light != 'true' || needs.scope.outputs.game == 'lamplighter' }}
-        run: |
-          python3 games/lamplighter/valley/test_valley.py
-          python3 games/lamplighter/valley/build.py --check
-          python3 games/lamplighter/valley/catalog.py --check
-
   clippy:
     name: Clippy
     needs: [reuse, scope]

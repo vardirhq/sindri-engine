@@ -691,7 +691,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-authoring/src/fit/tests.rs`](../../crates/sindri-authoring/src/fit/tests.rs), [`mobile/native/tests/add_component.rs`](../../mobile/native/tests/add_component.rs)
 
-**Exercised in:** [`game`](../../game), [`games/lamplighter`](../../games/lamplighter)
+**Exercised in:** [`game`](../../game), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 <details markdown="1">
 <summary>Evidence</summary>

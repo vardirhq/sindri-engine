@@ -211,7 +211,7 @@ Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *Several p
 
 **Tested by:** [`crates/sindri-decay/tests/an_object_runs_several_scripts.rs`](../../crates/sindri-decay/tests/an_object_runs_several_scripts.rs)
 
-**Exercised in:** [`games/lamplighter`](../../games/lamplighter)
+**Exercised in:** [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 <details markdown="1">
 <summary>Evidence</summary>

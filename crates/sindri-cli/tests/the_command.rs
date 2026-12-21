@@ -88,7 +88,7 @@ fn a_folder_that_is_not_a_project_is_a_usage_error() {
 /// build a fire, and read both results from the JSON.
 #[test]
 fn a_headless_run_reports_the_board_and_where_things_went() {
-    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .args(["play", "run"])
         .arg(&lamplighter)
@@ -123,7 +123,7 @@ fn a_headless_run_reports_the_board_and_where_things_went() {
 
 #[test]
 fn a_step_that_does_not_read_is_a_usage_error() {
-    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .args(["play", "run"])
         .arg(&lamplighter)
@@ -369,7 +369,7 @@ fn the_mcp_tools_default_to_the_folder_the_server_started_in() {
 
 #[test]
 fn expectations_pass_and_fail_where_they_stand() {
-    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let run = |steps: &str| {
         let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
             .args(["play", "run"])
@@ -420,7 +420,7 @@ fn expectations_pass_and_fail_where_they_stand() {
 
 #[test]
 fn a_film_is_one_sheet_of_frames_across_its_span() {
-    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let lamplighter = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let out = tempfile::tempdir().unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .args(["play", "run"])

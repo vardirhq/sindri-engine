@@ -9,7 +9,7 @@ const SIZE: [f32; 2] = [1080.0, 2400.0];
 
 #[test]
 fn transparent_padding_pans_and_visible_lamp_picks_and_moves() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let mut scene = OpenedScene::open(&project, "village.scene").unwrap();
     let lamp = scene
         .world

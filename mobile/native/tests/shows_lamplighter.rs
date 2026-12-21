@@ -23,7 +23,7 @@ const PIXEL_8: [u32; 2] = [1080, 2400];
 
 fn lamplighter() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../games/lamplighter")
+        .join("../../fixtures/lamplighter")
         .canonicalize()
         .expect("Lamplighter is in the repository")
 }

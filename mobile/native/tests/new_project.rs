@@ -25,7 +25,7 @@ fn mobile_blank_scene_opens_and_reopens() {
     fs::create_dir(directory.path().join("assets/textures")).unwrap();
     fs::copy(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../games/lamplighter/assets/textures/decor.png"),
+            .join("../../fixtures/lamplighter/assets/textures/decor.png"),
         directory.path().join("assets/textures/decor.png"),
     )
     .unwrap();

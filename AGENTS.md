@@ -38,7 +38,8 @@ scripts and plays a short scripted run to its goal, so none can rot unnoticed.
 
 **Games move to the [sindri-games](https://github.com/sindri-games)
 organisation**, one repository each, so they can be worked on and deployed
-without this repository's build; Flappy (`sindri-games/flappy`) is the first.
+without this repository's build; Flappy (`sindri-games/flappy`) and Lamplighter
+(`sindri-games/lamplighter`) have moved so far.
 A game there still proves the engine when it pins an engine commit in
 `.sindri-engine`, runs its test against that commit on every push, and runs it
 nightly against this repository's `main`, so an engine change that breaks it is
@@ -46,7 +47,11 @@ found within a day. Evidence that names such a game names its repository and
 the test, not a path in this repository. The site embeds its own deployment
 (see `site/README.md`). Feature examples stay here, and so does
 `examples/one-button`, a copy of Flappy's project that the engine's own tests
-use as their small complete game.
+use as their small complete game. When engine tests lean on a moved game too
+heavily to rewrite, its manifest and assets are frozen under `fixtures/<game>`
+(Lamplighter's, for Sindri Mobile and the command tests). A fixture is not the
+game: change the game in its repository, and change a fixture only for the
+engine test that needs it.
 
 **Causeway is the showcase.** It demonstrates capabilities the engine already
 has, in a real gameplay context. A unit test, component type, editor control,
@@ -100,8 +105,8 @@ Wick, a wandering lamplighter with a sword and a lantern, keeps a light alive in
 a generated land shut under the Lid: a dark broken only by the lights people
 keep, gold sunfalls through its cracks and the red light of what searches, a
 lantern that burns what he gathers, things to craft, and pixel sprites standing in a 3D
-world under a tilted camera, in `games/lamplighter`. It belongs to the broad
-family of Don't Starve without copying it. `docs/lamplighter-plan.md` is its
+world under a tilted camera, in `sindri-games/lamplighter`. It belongs to the broad
+family of Don't Starve without copying it. `docs/plan.md` there is its
 design and the order of work. It is where the 2D-in-3D path is proven at the
 scale of a real game: 2D lighting as the core mechanic, generated voxel worlds
 with billboard sprites, survival systems in Decay and screen UI, and saves. Like
@@ -160,9 +165,6 @@ These documents govern the work:
 - `docs/scripting.md` and `decay/LANGUAGE.md` — scripting contracts.
 - `docs/decay-agent-guide.md` — mandatory preflight and runtime-contract checklist
   before changing Decay scripts or their host APIs.
-- `docs/lamplighter-plan.md` — Lamplighter, the survival game: the game, its
-  world, its 2D-in-3D look and the stages of work. Read it before changing
-  `games/lamplighter`.
 - `docs/drift-plan.md` — DRIFT, the first-person zero-gravity game: the game,
   the engine gaps it closes and the stages of work. Read it before changing
   `games/drift`.

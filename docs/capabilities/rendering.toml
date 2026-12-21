@@ -146,7 +146,7 @@ tests = [
   "crates/sindri-scene/src/picking/tests.rs",
   "crates/sindri-core/src/sheet/tests.rs",
 ]
-proof = ["games/platformer", "games/orbital-baked", "games/lamplighter"]
+proof = ["games/platformer", "games/orbital-baked", "sindri-games/lamplighter"]
 detail = """
 Textured sprites carry tint, anchor, and layer. A sprite is either
 screen-anchored, which is the default and cannot be occluded by the world, or
@@ -536,14 +536,14 @@ tests = [
   "crates/sindri-scene/src/terrain_corners_tests.rs",
   "crates/sindri-decay/tests/a_script_paints_terrain.rs",
   "crates/sindri-decay/tests/a_script_paints_corners.rs",
-  "games/lamplighter/tests/the_ground_is_painted.rs",
+  "sindri-games/lamplighter/tests/the_ground_is_painted.rs",
 ]
 limits = [
   "Corners terrains are proven only by Lamplighter's one ground terrain; the platformer proves edge and blob terrains.",
   "The editor brush does not offer a corners terrain.",
   "No random variants, probabilities or custom rules, and no Tiled map import.",
 ]
-proof = ["games/platformer", "games/lamplighter"]
+proof = ["games/platformer", "sindri-games/lamplighter"]
 docs = ["docs/terrains.md"]
 detail = """
 A sheet can declare terrains: the sixteen `edges` or forty-seven `blob`

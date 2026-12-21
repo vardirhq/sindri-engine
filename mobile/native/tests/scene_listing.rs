@@ -6,7 +6,7 @@ use sindri_mobile::{OpenedScene, listed_scenes};
 
 #[test]
 fn lamplighter_lists_and_opens_its_manifest_scenes() {
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let scenes = listed_scenes(&project).expect("the manifest reads");
     assert_eq!(scenes.iter().filter(|scene| scene.main).count(), 1);
     assert!(scenes[0].main);

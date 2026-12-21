@@ -13,7 +13,7 @@ const SIZE: [f32; 2] = [1080.0, 2400.0];
 fn a_sprite_standing_on_its_feet_is_boxed_where_it_is_drawn() {
     // The lantern's sheet anchors it at the bottom: the picture stands on its
     // origin, so the box (and the handles on it) must too, not straddle it.
-    let root: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/lamplighter");
+    let root: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/lamplighter");
     let opened = OpenedScene::open(&root, "world.scene").expect("the field opens");
     let mut editing = Editing::new(&opened.world, &opened.extractor).expect("editing starts");
     let lantern = opened
