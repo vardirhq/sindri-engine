@@ -8,7 +8,7 @@ use super::*;
 fn every_script() -> Vec<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut found = Vec::new();
-    for top in ["games", "examples"] {
+    for top in ["games", "fixtures", "examples"] {
         walk(&root.join(top), &mut found);
     }
     found.sort();

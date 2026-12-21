@@ -95,9 +95,15 @@ fn a_script_is_event_nodes_chains_of_statements_and_values_wired_in() {
 
 #[test]
 fn every_script_makes_a_graph_with_unique_keys_and_no_loose_wires() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut seen = 0;
-    for game in std::fs::read_dir(root).expect("games").flatten() {
+    // The games still in this repository and the frozen copies of those that
+    // moved to sindri-games.
+    let projects = ["games", "fixtures"]
+        .iter()
+        .flat_map(|top| std::fs::read_dir(root.join(top)).expect("a project folder"))
+        .flatten();
+    for game in projects {
         let scripts = game.path().join("assets/scripts");
         let Ok(entries) = std::fs::read_dir(scripts) else {
             continue;
