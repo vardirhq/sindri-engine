@@ -5,12 +5,12 @@
 //
 //   NODE_PATH=$(npm root -g) node record.js [screen...]
 //
-// Fonts a page loads from `fonts/` are linked in from game/assets/fonts.
+// Fonts a page loads from `fonts/` are linked in from fixtures/causeway/assets/fonts.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const fonts = path.join(__dirname, '../../../../../game/assets/fonts');
+const fonts = path.join(__dirname, '../../../../../fixtures/causeway/assets/fonts');
 const screens = process.argv.slice(2).length
   ? process.argv.slice(2)
   : fs.readdirSync(__dirname).filter((name) => fs.existsSync(path.join(__dirname, name, 'page.html')));

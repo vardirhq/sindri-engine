@@ -29,7 +29,7 @@ Four fields, and each is read by something today.
   worse than one that says it needs a newer editor.
 - `name` is what the project is called. Stored rather than taken from the
   directory name, because the two are not the same thing: the companion game is
-  called Causeway and lives in a folder called `game`. It is what the welcome
+  called Causeway and its engine fixture lives in a folder called `causeway`. It is what the welcome
   window lists and what the project browser's header shows.
 - `main_scene` is the scene opening the project opens, relative to the root and
   written with forward slashes so a checkout on another platform still finds it.

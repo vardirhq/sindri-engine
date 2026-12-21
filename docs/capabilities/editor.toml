@@ -33,7 +33,7 @@ tests = [
   "editor/src/project/manifest/tests.rs",
   "editor/src/native/welcome/create.rs",
 ]
-proof = ["game", "sindri-games/orbital"]
+proof = ["sindri-games/causeway", "sindri-games/orbital"]
 docs = ["docs/project-format.md"]
 detail = """
 A project is a directory holding `sindri.toml`, which carries a format version,
@@ -525,7 +525,7 @@ tests = [
   "crates/sindri-authoring/src/fit/tests.rs",
   "mobile/native/tests/add_component.rs",
 ]
-proof = ["game", "sindri-games/lamplighter"]
+proof = ["sindri-games/causeway", "sindri-games/lamplighter"]
 detail = """
 The inspector's 2D collider, on an object that draws a sprite, offers *Fit to
 picture* and *Fit to footing*, and the phone's collider workspace offers the

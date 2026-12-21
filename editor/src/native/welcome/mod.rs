@@ -62,8 +62,7 @@ const MIN_SIZE: [f32; 2] = [820.0, 520.0];
 /// Projects only. The cube example is a scene and a texture rather than
 /// something anyone would work in, and the Weave proof of concept is a test
 /// bed for one subsystem rather than something to learn the engine from.
-const SHIPPED: [(&str, &str); 4] = [
-    ("game", "Companion adventure"),
+const SHIPPED: [(&str, &str); 3] = [
     ("games/voxel-lab", "3D voxel terrain"),
     ("examples/one-button", "One-button arcade"),
     ("games/shapes-lab", "Zero-art visual proving ground"),

@@ -84,7 +84,7 @@ jobs:
           test -f target/pages/directory/index.html
           test -f target/pages/wip/index.html
           test -f target/pages/wip/manifest.json
-          for route in physics causeway voxel-lab; do
+          for route in physics ui voxel-lab; do
             test -f "target/pages/examples/$route/index.html"
           done
           for pr in ${PREVIEWS//,/ }; do

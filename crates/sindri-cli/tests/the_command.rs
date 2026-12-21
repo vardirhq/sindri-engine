@@ -14,7 +14,7 @@ use common::no_gpu;
 fn projects() -> Vec<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut found = Vec::new();
-    for parent in ["game", "games", "examples"] {
+    for parent in ["games", "examples"] {
         let parent = root.join(parent);
         if parent.join("sindri.toml").is_file() {
             found.push(parent.clone());

@@ -45,10 +45,10 @@ parity = "Unified pointer, bounded fingers"
 tests = [
   "crates/sindri-platform/src/input/state_tests.rs",
   "crates/sindri-decay/tests/a_script_reads_the_pointer.rs",
-  "game/tests/the_game_is_played/rotation.rs",
-  "scripts/browser/causeway-rotation.mjs",
+  "sindri-games/causeway/tests/the_game_is_played/rotation.rs",
+  "sindri-games/causeway/tools/browser/causeway-rotation.mjs",
 ]
-proof = ["examples/physics", "game"]
+proof = ["examples/physics", "sindri-games/causeway"]
 detail = """
 Touch is held beside the mouse rather than folded into it, because they are
 different facts: a mouse has one position and is always somewhere, while

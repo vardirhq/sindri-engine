@@ -82,7 +82,7 @@ fn a_bold_only_font_is_drawn_in_its_own_face() {
 fn each_face_of_a_family_is_drawn_at_its_own_weight() {
     let read = |name: &str| {
         std::fs::read(format!(
-            "{}/../../game/assets/fonts/{name}",
+            "{}/../../fixtures/causeway/assets/fonts/{name}",
             env!("CARGO_MANIFEST_DIR")
         ))
         .expect("the fixture font is in the repository")

@@ -1119,7 +1119,7 @@ summary = "`PhysicsWorld3d` exercises fixed steps, all body kinds, box/sphere/ca
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "3D physics"
 tests = ["crates/sindri-capture/tests/the_3d_physics_works.rs"]
-proof = ["game"]
+proof = ["sindri-games/causeway"]
 docs = ["docs/physics.md"]
 detail = '''
 `PhysicsWorld3d` exercises fixed steps, all body kinds, box/sphere/capsule compounds, quaternion/local offsets, compound mass, collision/sensor events, masks, controls, keyed static groups and atomic validation. `ScenePhysics3d` owns authored bodies, colliders and voxel colliders, validates each batch before committing it and writes back parent-space poses. Shared native/browser sessions and editor Play step it before scripts. Typed `Physics3d` controls, ordered spawn queues and copied collision/sensor events are exercised in bridge/session tests and Chromium. Causeway uses it: a block taken back is a dynamic body that lands on the voxel world before it counts. [The native review](../physics-voxel-editor-review.md) authors Rigid Body 3D/Collider 3D in the inspector and lands the body on voxels in Play, with Stop and replay. Behind because joints, CCD and one-way support remain 2D-only; 3D profiles and characters still await their game proof, and the 3D scene/controller foundation is tracked below

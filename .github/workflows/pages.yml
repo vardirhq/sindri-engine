@@ -204,7 +204,6 @@ jobs:
           GAME: ${{ needs.scope.outputs.game }}
         run: |
           project="games/$GAME"
-          if [[ "$GAME" == causeway ]]; then project=game; fi
           cargo run --quiet --package sindri-export --bin sindri-export -- \
             "$project" target/game-preview --base "/examples/$GAME/" --build-id "${GITHUB_SHA:0:7}"
           mkdir -p target/game-preview/pkg
@@ -218,7 +217,6 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           project="games/$GAME"
-          if [[ "$GAME" == causeway ]]; then project=game; fi
           for item in "examples/transform:transform" "examples/orbit:orbit" \
             "examples/character3d:character3d" "examples/model-collision:model-collision" \
             "$project:$GAME"; do
@@ -362,7 +360,6 @@ jobs:
             "examples/model-collision:model-collision" \
             "examples/lighting3d:lighting3d" \
             "examples/daynight:daynight" \
-            "game:causeway" \
             "games/shapes-lab:shapes-lab" \
             "games/weave-poc:weave-poc"; do
             src="${project%%:*}"
@@ -465,7 +462,7 @@ jobs:
           CHECK
           test -f target/pages/docs/scripting/index.html
           test -f target/pages/docs/language/index.html
-          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight causeway shapes-lab weave-poc; do
+          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight shapes-lab weave-poc; do
             test -f "target/pages/examples/$route/index.html"
             test -f "target/pages/examples/$route/assets/sindri.manifest"
             test -f "target/pages/examples/$route/pkg/sindri_player.js"

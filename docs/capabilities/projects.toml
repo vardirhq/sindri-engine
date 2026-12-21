@@ -22,11 +22,11 @@ title = "Causeway"
 summary = "The flagship showcase: a tactics game of three wardens holding islands against the Hollow until the tide closes the causeway."
 status = { engine = "n/a", editor = "n/a", decay = "yes", proof = "yes" }
 tests = [
-  "game/tests/the_game_is_played/main.rs",
-  "game/tests/the_game_holds_together.rs",
-  "game/tests/a_crossing_is_played.rs",
+  "sindri-games/causeway/tests/the_game_is_played/main.rs",
+  "sindri-games/causeway/tests/the_game_holds_together.rs",
+  "sindri-games/causeway/tests/a_crossing_is_played.rs",
 ]
-proof = ["game"]
+proof = ["sindri-games/causeway"]
 detail = """
 Causeway is a turn-based tactics game. Wardens hold an eight-by-eight
 island while the Hollow cross the causeway from the mainland at low tide; each
@@ -46,7 +46,7 @@ from the crossing's seed to its world's rules and built at runtime.
 The rules are one value and pure shared functions in `rules.decay`, so aiming
 previews a skill by running it on a copy of the board; the director plays back
 the beats each change leaves. The islands are text in `islands.decay`, read by
-the rules and by `tools/causeway_art.py`, which builds every island, figure and
+the rules and by its `tools/causeway_art.py`, which builds every island, figure and
 building as a low-poly GLB. It uses imported models with point lights, the
 environment's grade and bloom in the shipped player, Weave screens, the
 pointer's world ray for picking cells, camera shake, and Sound Lab effects and

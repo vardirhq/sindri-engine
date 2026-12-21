@@ -1300,7 +1300,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *3D physics*
 
 **Tested by:** [`crates/sindri-capture/tests/the_3d_physics_works.rs`](../../crates/sindri-capture/tests/the_3d_physics_works.rs)
 
-**Exercised in:** [`game`](../../game)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **See:** [`docs/physics.md`](../../docs/physics.md)
 

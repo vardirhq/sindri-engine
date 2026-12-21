@@ -30,10 +30,11 @@ Orbital Last Stand's pictures (`orbital-baked-*.png`) are taken in
 [sindri-games/orbital](https://github.com/sindri-games/orbital): its
 `orbital-baked-capture` bin, and the engine's `project-capture` pointed at that
 checkout. Its README has the commands. The editor picture above opens the
-engine's frozen copy in `fixtures/orbital-baked`.
+engine's frozen copy in `fixtures/orbital-baked`. `causeway.png` comes from
+[sindri-games/causeway](https://github.com/sindri-games/causeway)'s
+`causeway-capture` bin.
 
 ```
-cargo run -p sindri-causeway --bin causeway-capture -- site/screenshots/causeway.png
 cargo run -p sindri-cube --bin capture -- site/screenshots/scene-frame-pipeline.png
 ```
 

@@ -909,7 +909,7 @@ Engine 🟡 · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Post-proces
 
 **Tested by:** [`crates/sindri-render/src/bloom/mod.rs`](../../crates/sindri-render/src/bloom/mod.rs)
 
-**Exercised in:** [`games/voxel-lab`](../../games/voxel-lab), [`game`](../../game)
+**Exercised in:** [`games/voxel-lab`](../../games/voxel-lab), [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **Limits:**
 
@@ -923,9 +923,9 @@ The shared native/browser player and the offscreen project renderer apply an env
 
 Engine ✅ · Editor — · Decay ✅ · Proof ✅ — parity row *Authored fog/AO/post stack in shipped project hosts*
 
-**Tested by:** [`game/tests/the_game_holds_together.rs`](../../game/tests/the_game_holds_together.rs), [`crates/sindri-decay/tests/environment.rs`](../../crates/sindri-decay/tests/environment.rs)
+**Tested by:** [`sindri-games/causeway/tests/the_game_holds_together.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_holds_together.rs), [`crates/sindri-decay/tests/environment.rs`](../../crates/sindri-decay/tests/environment.rs)
 
-**Exercised in:** [`game`](../../game)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **See:** [`docs/3d-foundation-review.md`](../../docs/3d-foundation-review.md)
 
@@ -1023,9 +1023,9 @@ Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and
 
 Engine 🟡 · Editor ❌ · Decay ❌ · Proof ✅ — parity row *glTF / model import*
 
-**Tested by:** [`game/tests/the_game_holds_together.rs`](../../game/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
+**Tested by:** [`sindri-games/causeway/tests/the_game_holds_together.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
 
-**Exercised in:** [`game`](../../game), [`examples/model-collision`](../../examples/model-collision), [`sindri-games/drift`](https://github.com/sindri-games/drift)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway), [`examples/model-collision`](../../examples/model-collision), [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
 **See:** [`docs/imported-models.md`](../../docs/imported-models.md)
 
@@ -1456,7 +1456,7 @@ Engine ✅ · Editor ❌ · Decay — · Proof ✅ — parity row *Imported-mode
 
 **Tested by:** [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-gpu/tests/imported_models/occlusion.rs`](../../crates/sindri-gpu/tests/imported_models/occlusion.rs)
 
-**Exercised in:** [`game`](../../game)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **See:** [`docs/model-occlusion.md`](../../docs/model-occlusion.md)
 

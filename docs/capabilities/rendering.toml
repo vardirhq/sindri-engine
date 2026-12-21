@@ -735,7 +735,7 @@ summary = "Exposure, tone mapping, contrast, saturation, bloom and vignette in o
 status = { engine = "partial", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Post-processing stack"
 tests = ["crates/sindri-render/src/bloom/mod.rs"]
-proof = ["games/voxel-lab", "game"]
+proof = ["games/voxel-lab", "sindri-games/causeway"]
 limits = ["LUT grading and advanced cinematic effects remain future slices."]
 
 [[capability]]
@@ -795,7 +795,7 @@ title = "glTF / model import"
 summary = "Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and textures, and draws natively and in the browser."
 status = { engine = "partial", editor = "no", decay = "no", proof = "yes" }
 parity = "glTF / model import"
-tests = ["game/tests/the_game_holds_together.rs", "crates/sindri-assets/src/decode/model/tests.rs", "crates/sindri-render/src/model/tests.rs", "crates/sindri-gpu/tests/imported_models.rs", "crates/sindri-gpu/tests/imported_models/maps.rs", "sindri-games/drift/tests/culling.rs", "crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-export/tests/imported_models.rs", "crates/sindri/tests/imported_model.rs"]
+tests = ["sindri-games/causeway/tests/the_game_holds_together.rs", "crates/sindri-assets/src/decode/model/tests.rs", "crates/sindri-render/src/model/tests.rs", "crates/sindri-gpu/tests/imported_models.rs", "crates/sindri-gpu/tests/imported_models/maps.rs", "sindri-games/drift/tests/culling.rs", "crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-export/tests/imported_models.rs", "crates/sindri/tests/imported_model.rs"]
 docs = ["docs/imported-models.md"]
 limits = ["Full model authoring, animation and skinning remain deferred.", "Causeway draws only static, generated models; no flagship imports artist-authored animated GLB yet."]
 detail = '''
@@ -835,7 +835,7 @@ emissive materials, lit by the sun and point lights.
 DRIFT exercises mapped materials through all eight shuttle block GLBs.
 See [imported models](../imported-models.md).
 '''
-proof = ["game", "examples/model-collision", "sindri-games/drift"]
+proof = ["sindri-games/causeway", "examples/model-collision", "sindri-games/drift"]
 
 [[capability]]
 id = "font-fallback"
@@ -1074,8 +1074,8 @@ title = "Authored fog/AO/post stack in shipped project hosts"
 summary = "The shared native/browser player and the offscreen project renderer apply an environment's fog, occlusion, grade and bloom as the editor does"
 status = { engine = "yes", editor = "n/a", decay = "yes", proof = "yes" }
 parity = "Authored fog/AO/post stack in shipped project hosts"
-tests = ["game/tests/the_game_holds_together.rs", "crates/sindri-decay/tests/environment.rs"]
-proof = ["game"]
+tests = ["sindri-games/causeway/tests/the_game_holds_together.rs", "crates/sindri-decay/tests/environment.rs"]
+proof = ["sindri-games/causeway"]
 docs = ["docs/3d-foundation-review.md"]
 detail = '''
 `SceneExtractor::world_settings` gathers an environment's light, shadows, fog,
@@ -1164,7 +1164,7 @@ summary = "Optional muted model silhouettes keep Causeway units visible behind e
 status = { engine = "yes", editor = "no", decay = "n/a", proof = "yes" }
 parity = "Imported-model occlusion silhouettes"
 tests = ["crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-gpu/tests/imported_models/occlusion.rs"]
-proof = ["game"]
+proof = ["sindri-games/causeway"]
 docs = ["docs/model-occlusion.md"]
 detail = """
 `sindri.model.occluded_color` opts into a depth-tested flat RGBA pass. Opaque

@@ -12,28 +12,25 @@ from scripts.ci_game_scope import classify
 class ScopeTests(unittest.TestCase):
     def test_each_game_and_changelog(self):
         for path, game, package in [
-            ('game/assets/main.scene', 'causeway', 'sindri-causeway'),
             ('games/weave-poc/assets/main.scene', 'weave-poc', 'weave-poc'),
         ]:
             with self.subTest(game=game):
                 self.assertEqual(classify([path, 'CHANGELOG.md']), (game, package))
 
-    def test_causeway_generators(self):
-        self.assertEqual(classify(['tools/level.py', 'game/tests/run.rs']), ('causeway', 'sindri-causeway'))
-
     def test_shared_and_ambiguous_always_full(self):
-        for paths in [[], ['CHANGELOG.md'], ['games/weave-poc/assets/x', 'game/assets/x'],
+        for paths in [[], ['CHANGELOG.md'], ['games/weave-poc/assets/x', 'games/shapes-lab/assets/x'],
                       ['games/weave-poc/assets/x', 'crates/sindri-render/src/lib.rs'],
                       ['games/weave-poc/Cargo.toml'], ['games/weave-poc/build.rs'],
                       ['games/weave-poc/assets/x', 'docs/parity.md'], ['games/unknown/assets/x'],
                       ['games/shapes-lab/assets/x'], ['games/voxel-lab/src/lib.rs'],
                       ['fixtures/lamplighter/assets/world.scene'],
-                      ['fixtures/platformer/assets/level-1.scene']]:
+                      ['fixtures/platformer/assets/level-1.scene'],
+                      ['fixtures/causeway/assets/causeway.scene'], ['tools/level.py']]:
             with self.subTest(paths=paths):
                 self.assertIsNone(classify(paths))
 
     def test_rename_across_boundaries_is_full(self):
-        self.assertIsNone(classify(['game/assets/a', 'games/weave-poc/assets/b']))
+        self.assertIsNone(classify(['games/weave-poc/assets/a', 'games/voxel-lab/assets/b']))
 
     def test_git_diff_rename_and_failed_base_are_conservative(self):
         script = Path(__file__).with_name('ci_game_scope.py').resolve()
@@ -42,12 +39,12 @@ class ScopeTests(unittest.TestCase):
             subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
             subprocess.run(['git', 'config', 'user.email', 'ci@example.invalid'], cwd=root, check=True)
             subprocess.run(['git', 'config', 'user.name', 'CI test'], cwd=root, check=True)
-            old = root / 'game/assets/old.scene'
+            old = root / 'games/weave-poc/assets/old.scene'
             old.parent.mkdir(parents=True)
             old.write_text('scene')
             subprocess.run(['git', 'add', '.'], cwd=root, check=True)
             subprocess.run(['git', 'commit', '-qm', 'base'], cwd=root, check=True)
-            new = root / 'games/weave-poc/assets/new.scene'
+            new = root / 'games/shapes-lab/assets/new.scene'
             new.parent.mkdir(parents=True)
             old.rename(new)
             subprocess.run(['git', 'add', '-A'], cwd=root, check=True)

@@ -56,7 +56,10 @@ engine test that needs it.
 has, in a real gameplay context. A unit test, component type, editor control,
 or callable Decay API is necessary evidence but is not a substitute for a
 feature being used in a game — and Causeway is where a finished capability
-proves it can be used. It is not a disposable demo.
+proves it can be used. It is not a disposable demo. It lives in
+[sindri-games/causeway](https://github.com/sindri-games/causeway); engine tests
+that need a lit 3D project of imported models use its frozen copy in
+`fixtures/causeway`.
 
 Causeway is a turn-based tactics game: three wardens hold small islands against
 the Hollow, who cross the causeway at low tide, until the rising sea drowns
@@ -77,7 +80,7 @@ game needs a capability Sindri lacks, that capability is added, as a general
 one, on the same terms as any other. What separates it from the forcing
 function below is *why* the gap is found: Causeway finds gaps by trying to be a
 good game, Orbital by trying to be a faithful recreation. Causeway also carries
-the art: its models, textures, sounds and score are generated in-tree by
+the art: its models, textures, sounds and score are generated in its repository by
 `tools/causeway_art.py`, `tools/level.py` and the Sound Lab, because a showcase
 that looks approximate sells an engine that looks approximate.
 
@@ -202,7 +205,6 @@ sindri-player     -> assets + core + decay + desktop + platform + render + runti
 sindri-authoring  -> core + decay + runtime + scene (+ decay-syntax, decay-semantic)
 editor            -> assets + authoring + core + decay + physics + platform + render + runtime + scene
 sindri-mobile     -> assets + authoring + core + gpu + platform + render + runtime + scene (+ jni/ndk on Android)
-sindri-causeway   -> consumer of the engine; nothing depends on it
 games/*, examples/* -> consumers of the engine; nothing depends on them
 ```
 

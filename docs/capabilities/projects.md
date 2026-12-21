@@ -35,9 +35,9 @@ The flagship showcase: a tactics game of three wardens holding islands against t
 
 Engine — · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`game/tests/the_game_is_played/main.rs`](../../game/tests/the_game_is_played/main.rs), [`game/tests/the_game_holds_together.rs`](../../game/tests/the_game_holds_together.rs), [`game/tests/a_crossing_is_played.rs`](../../game/tests/a_crossing_is_played.rs)
+**Tested by:** [`sindri-games/causeway/tests/the_game_is_played/main.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_is_played/main.rs), [`sindri-games/causeway/tests/the_game_holds_together.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_holds_together.rs), [`sindri-games/causeway/tests/a_crossing_is_played.rs`](https://github.com/sindri-games/causeway/blob/main/tests/a_crossing_is_played.rs)
 
-**Exercised in:** [`game`](../../game)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -60,7 +60,7 @@ from the crossing's seed to its world's rules and built at runtime.
 The rules are one value and pure shared functions in `rules.decay`, so aiming
 previews a skill by running it on a copy of the board; the director plays back
 the beats each change leaves. The islands are text in `islands.decay`, read by
-the rules and by `tools/causeway_art.py`, which builds every island, figure and
+the rules and by its `tools/causeway_art.py`, which builds every island, figure and
 building as a low-poly GLB. It uses imported models with point lights, the
 environment's grade and bloom in the shipped player, Weave screens, the
 pointer's world ray for picking cells, camera shake, and Sound Lab effects and

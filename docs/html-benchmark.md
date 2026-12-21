@@ -14,7 +14,7 @@ Chrome/Sindri comparison per screen.
 Each lives in `crates/sindri-cli/tests/fixtures/html/<screen>/`:
 
 - `page.html`: the screen, with its CSS. Fonts load from `fonts/`, which the
-  test, the recorder and the benchmark fill from `game/assets/fonts`.
+  test, the recorder and the benchmark fill from `fixtures/causeway/assets/fonts`.
 - `chromium-boxes.json`: where Chromium lays out every element with an id at
   1280×720, recorded by `fixtures/html/record.js`.
 - `known-gaps.txt` (optional): what does not match yet, one per line with the

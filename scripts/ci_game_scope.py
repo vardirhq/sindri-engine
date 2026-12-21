@@ -6,10 +6,8 @@ import sys
 
 # Only games with their own Rust test package and project export are scoped.
 GAMES = {
-    'causeway': ('game/', 'sindri-causeway'),
     'weave-poc': ('games/weave-poc/', 'weave-poc'),
 }
-CAUSEWAY_TOOLS = {'tools/causeway_art.py', 'tools/level.py', 'tools/check_causeway_art.py'}
 
 
 def classify(paths):
@@ -17,9 +15,6 @@ def classify(paths):
     found = set()
     for path in paths:
         if path == 'CHANGELOG.md':
-            continue
-        if path in CAUSEWAY_TOOLS:
-            found.add('causeway')
             continue
         match = next((game for game, (prefix, _) in GAMES.items() if path.startswith(prefix)), None)
         if match is None:

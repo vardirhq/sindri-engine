@@ -19,7 +19,7 @@ new file rather than as another five hundred lines in an old one.
   small and whose tests are enormous is still a file nobody can navigate.
 
 Both numbers apply to `.rs` files in the main workspace, in `decay/`, in
-`editor/`, in `game/`, and in `examples/`. Generated files and vendored code are
+`editor/`, in `games/`, and in `examples/`. Generated files and vendored code are
 exempt and are listed in the script.
 
 Passing the cap is not the goal. A 590-line file that does four unrelated things

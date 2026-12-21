@@ -84,7 +84,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/src/project/tests.rs`](../../editor/src/project/tests.rs), [`editor/src/project/recent.rs`](../../editor/src/project/recent.rs), [`editor/src/project/launch.rs`](../../editor/src/project/launch.rs), [`editor/src/project/manifest/tests.rs`](../../editor/src/project/manifest/tests.rs), [`editor/src/native/welcome/create.rs`](../../editor/src/native/welcome/create.rs)
 
-**Exercised in:** [`game`](../../game), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/project-format.md`](../../docs/project-format.md)
 
@@ -691,7 +691,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-authoring/src/fit/tests.rs`](../../crates/sindri-authoring/src/fit/tests.rs), [`mobile/native/tests/add_component.rs`](../../mobile/native/tests/add_component.rs)
 
-**Exercised in:** [`game`](../../game), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 <details markdown="1">
 <summary>Evidence</summary>

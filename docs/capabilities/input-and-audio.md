@@ -65,9 +65,9 @@ Touch is kept beside the mouse; `pointer_position` and `pointer_down` unify them
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Unified pointer, bounded fingers*
 
-**Tested by:** [`crates/sindri-platform/src/input/state_tests.rs`](../../crates/sindri-platform/src/input/state_tests.rs), [`crates/sindri-decay/tests/a_script_reads_the_pointer.rs`](../../crates/sindri-decay/tests/a_script_reads_the_pointer.rs), [`game/tests/the_game_is_played/rotation.rs`](../../game/tests/the_game_is_played/rotation.rs), [`scripts/browser/causeway-rotation.mjs`](../../scripts/browser/causeway-rotation.mjs)
+**Tested by:** [`crates/sindri-platform/src/input/state_tests.rs`](../../crates/sindri-platform/src/input/state_tests.rs), [`crates/sindri-decay/tests/a_script_reads_the_pointer.rs`](../../crates/sindri-decay/tests/a_script_reads_the_pointer.rs), [`sindri-games/causeway/tests/the_game_is_played/rotation.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_is_played/rotation.rs), [`sindri-games/causeway/tools/browser/causeway-rotation.mjs`](https://github.com/sindri-games/causeway/blob/main/tools/browser/causeway-rotation.mjs)
 
-**Exercised in:** [`examples/physics`](../../examples/physics), [`game`](../../game)
+**Exercised in:** [`examples/physics`](../../examples/physics), [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 <details markdown="1">
 <summary>Evidence</summary>

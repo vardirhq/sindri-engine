@@ -3,7 +3,8 @@
     "category": "games",
     "title": "Causeway",
     "path": "examples/causeway/",
-    "source": "game",
+    "url": "https://sindri-games.github.io/causeway/",
+    "source": "https://github.com/sindri-games/causeway",
     "description": "Hold the islands against the Hollow until the tide rises, in a turn-based tactics crossing.",
     "tags": [
       "tactics",

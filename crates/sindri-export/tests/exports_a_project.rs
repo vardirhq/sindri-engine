@@ -8,9 +8,9 @@ use sindri_export::ProjectExport;
 /// Gather, which is the one complete project in the repository.
 fn gather() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../game")
+        .join("../../fixtures/causeway")
         .canonicalize()
-        .expect("the companion game is beside the engine")
+        .expect("the companion game's frozen copy is beside the engine")
 }
 
 struct Scratch(PathBuf);
