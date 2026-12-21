@@ -2,6 +2,10 @@
 
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import terrain
 
 import build
 import catalog
@@ -80,6 +84,39 @@ class RouteTests(unittest.TestCase):
             build.limits("const VALLEY_EAST: number = 1.0;")
 
 
+class TerrainTests(unittest.TestCase):
+    def setUp(self):
+        self.config = json.loads((HERE / "terrain.json").read_text())
+        self.scene = SCENE.read_text()
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+
+    def test_current_scene_and_models_are_fresh(self):
+        saved = editor_layout(self.scene)
+        result = terrain.build(self.config, saved, self.folder)
+        self.assertTrue(scene_text.same(saved, result))
+        for name in self.config["rocks"]:
+            model = name + ".glb"
+            self.assertEqual((self.folder / model).read_bytes(),
+                             (terrain.ASSETS / "valley" / model).read_bytes())
+
+    def test_moving_a_waterfall_moves_every_part(self):
+        fall = self.config["falls"][0]
+        fall["x"] += 1
+        result = terrain.build(self.config, self.scene, self.folder)
+        original = {e["id"]: e for e in scene_text.entities(self.scene)}
+        for e in scene_text.entities(result):
+            if e["id"].startswith("stone-" + fall["id"] + "-"):
+                before = original[e["id"]]["transform_3d"]["position"]
+                self.assertAlmostEqual(e["transform_3d"]["position"][0], before[0] + 1)
+
+    def test_invalid_slab(self):
+        self.config["rocks"]["spire"]["slabs"][0][-1] = 0
+        with self.assertRaisesRegex(ValueError, "spire slab 0"):
+            terrain.build(self.config, self.scene, self.folder)
+
+
 class CatalogTests(unittest.TestCase):
     def setUp(self):
         self.entries = json.loads((HERE / "catalog.json").read_text())
@@ -106,7 +143,9 @@ class CatalogTests(unittest.TestCase):
 
     def test_errors_name_the_entry_and_the_fix(self):
         cases = [
-            ({"id": "x", "name": "X", "where": "garden"}, "entry 10 \\(x\\): missing size, width"),
+            ({"id": "x", "name": "X", "where": "garden"}, f"entry {len(self.entries) + 1} \\(x\\): missing size, width"),
+            (dict(BLUEBELLS, model="missing.glb", turn="ground"), "missing model"),
+            (dict(BLUEBELLS, cascade=True), "use ground turns"),
             (dict(BLUEBELLS, colour="blue"), "unknown field colour"),
             (dict(BLUEBELLS, where="attic"), "where must be one of"),
             (dict(BLUEBELLS, width=3), "width must be one of"),

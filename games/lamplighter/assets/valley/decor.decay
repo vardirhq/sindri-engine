@@ -30,6 +30,10 @@ script Decor {
     @export let piece_desk: Prefab;
     @export let piece_fern: Prefab;
     @export let piece_rug: Prefab;
+    @export let piece_shelf: Prefab;
+    @export let piece_skerry: Prefab;
+    @export let piece_spire: Prefab;
+    @export let piece_spring: Prefab;
 
     fn catalog() {
         this.items.push(Piece(key: "flowers", title: "Wildflowers", area: "garden", width: 1, turn: "mirror", model: this.piece_flowers));
@@ -41,6 +45,10 @@ script Decor {
         this.items.push(Piece(key: "desk", title: "Writing desk", area: "cabin", width: 2, turn: "mirror", model: this.piece_desk));
         this.items.push(Piece(key: "fern", title: "Potted fern", area: "both", width: 1, turn: "mirror", model: this.piece_fern));
         this.items.push(Piece(key: "rug", title: "Braided rug", area: "cabin", width: 2, turn: "ground", model: this.piece_rug));
+        this.items.push(Piece(key: "shelf", title: "Mossy shelf", area: "garden", width: 2, turn: "ground", model: this.piece_shelf));
+        this.items.push(Piece(key: "skerry", title: "River stones", area: "garden", width: 1, turn: "ground", model: this.piece_skerry));
+        this.items.push(Piece(key: "spire", title: "Slate spire", area: "garden", width: 2, turn: "ground", model: this.piece_spire));
+        this.items.push(Piece(key: "spring", title: "Garden spring", area: "garden", width: 2, turn: "ground", model: this.piece_spring));
     }
     // END catalogue
     var items: List<Piece> = [];

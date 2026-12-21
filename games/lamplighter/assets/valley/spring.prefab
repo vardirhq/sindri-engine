@@ -1,0 +1,262 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "spring"
+  },
+  "entities": [
+    {
+      "id": "decor-spring",
+      "name": "decor-spring",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.59,
+          0.59,
+          0.59
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.tags": {
+          "tags": [
+            "home-piece",
+            "home-solid"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stone-spring-lip",
+      "name": "stone-spring-lip",
+      "transform_3d": {
+        "position": [
+          0,
+          0.79,
+          0.0
+        ],
+        "scale": [
+          1.6875,
+          1.6875,
+          3.5375
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "valley/shelf.glb"
+        }
+      },
+      "parent": "decor-spring"
+    },
+    {
+      "id": "stone-spring-cheek-1",
+      "name": "stone-spring-cheek-1",
+      "transform_3d": {
+        "position": [
+          -0.972,
+          0.52,
+          0.0
+        ],
+        "scale": [
+          1.2875,
+          1.2875,
+          1.2875
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          -0.14780941112961063,
+          0.9890158633619168
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "valley/spire.glb"
+        }
+      },
+      "parent": "decor-spring"
+    },
+    {
+      "id": "stone-spring-foot-1",
+      "name": "stone-spring-foot-1",
+      "transform_3d": {
+        "position": [
+          -0.8640000000000001,
+          -0.3799999999999999,
+          -0.08999999999999997
+        ],
+        "scale": [
+          1.0125000000000002,
+          1.0125000000000002,
+          1.0125000000000002
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          -0.28401534470392265,
+          0.958819734868193
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "valley/skerry.glb"
+        }
+      },
+      "parent": "decor-spring"
+    },
+    {
+      "id": "stone-spring-cheek1",
+      "name": "stone-spring-cheek1",
+      "transform_3d": {
+        "position": [
+          0.972,
+          0.52,
+          0.0
+        ],
+        "scale": [
+          1.6624999999999999,
+          1.6624999999999999,
+          1.6624999999999999
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.14780941112961063,
+          0.9890158633619168
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "valley/spire.glb"
+        }
+      },
+      "parent": "decor-spring"
+    },
+    {
+      "id": "stone-spring-foot1",
+      "name": "stone-spring-foot1",
+      "transform_3d": {
+        "position": [
+          0.8640000000000001,
+          -0.3799999999999999,
+          -0.08999999999999997
+        ],
+        "scale": [
+          1.0125000000000002,
+          1.0125000000000002,
+          1.0125000000000002
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.28401534470392265,
+          0.958819734868193
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "valley/skerry.glb"
+        }
+      },
+      "parent": "decor-spring"
+    },
+    {
+      "id": "stone-spring-veil",
+      "name": "stone-spring-veil",
+      "transform_3d": {
+        "position": [
+          0,
+          0.0,
+          0.625
+        ],
+        "scale": [
+          1.35,
+          1.6650825805346714,
+          1
+        ],
+        "rotation": [
+          0.41192966942669673,
+          0.0,
+          0.0,
+          0.9112156426697318
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/falloff.png",
+          "layer": 1,
+          "shader": "valley/cascade.wgsl",
+          "shader_params": [
+            1,
+            0.88,
+            0,
+            0
+          ],
+          "unlit": true
+        },
+        "sindri.tags": {
+          "tags": [
+            "brook"
+          ]
+        }
+      },
+      "parent": "decor-spring"
+    },
+    {
+      "id": "stone-spring-pool",
+      "name": "stone-spring-pool",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.55,
+          0.040000000000000036
+        ],
+        "scale": [
+          2.565,
+          1.62,
+          1
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "components": {
+        "sindri.sprite": {
+          "texture": "valley/falloff.png",
+          "layer": 1,
+          "shader": "valley/cascade.wgsl",
+          "shader_params": [
+            1,
+            0.88,
+            1,
+            0
+          ],
+          "unlit": true
+        },
+        "sindri.tags": {
+          "tags": [
+            "brook"
+          ]
+        }
+      },
+      "parent": "decor-spring"
+    }
+  ]
+}

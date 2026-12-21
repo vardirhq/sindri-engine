@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "shelf"
+  },
+  "entities": [
+    {
+      "id": "decor-shelf",
+      "name": "decor-shelf",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.95,
+          1.95,
+          1.95
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "valley/shelf.glb"
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece",
+            "home-solid"
+          ]
+        }
+      }
+    }
+  ]
+}

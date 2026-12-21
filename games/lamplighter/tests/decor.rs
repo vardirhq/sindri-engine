@@ -144,3 +144,28 @@ fn a_tree_blocks_the_walk_but_can_be_removed_from_the_path() {
     }
     assert!(run.tagged("home-solid").is_empty());
 }
+
+#[test]
+fn spring_keeps_its_water_when_rotated_and_reloaded() {
+    let size = [844.0, 390.0];
+    let mut run = ProjectRun::open(&project(), size).unwrap();
+    frame(&mut run);
+    let natural = run.tagged("brook").len();
+    for key in [Key::B, Key::Q, Key::R, Key::Enter, Key::B] {
+        press(&mut run, key);
+    }
+    assert_eq!(run.session.saves().text("home.v1.0", ""), "spring");
+    assert_eq!(run.tagged("brook").len(), natural + 2);
+    let saved = run.session.saves().to_document();
+    let mut run = ProjectRun::open(&project(), size).unwrap();
+    run.session
+        .keep_saves_in(Box::new(MemorySaves::holding(saved)));
+    frame(&mut run);
+    frame(&mut run);
+    assert_eq!(run.tagged("brook").len(), natural + 2);
+    assert!(run.session.saves().number("home.v1.0.turn", 0.0) > 0.5);
+    for key in [Key::B, Key::X, Key::Enter, Key::B] {
+        press(&mut run, key);
+    }
+    assert_eq!(run.tagged("brook").len(), natural);
+}

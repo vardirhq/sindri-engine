@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "spire"
+  },
+  "entities": [
+    {
+      "id": "decor-spire",
+      "name": "decor-spire",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          2.1,
+          2.1,
+          2.1
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "valley/spire.glb"
+        },
+        "sindri.tags": {
+          "tags": [
+            "home-piece",
+            "home-solid"
+          ]
+        }
+      }
+    }
+  ]
+}

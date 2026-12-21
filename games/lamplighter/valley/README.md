@@ -1,7 +1,8 @@
 # Extending Bellwater Hollow
 
-Two kinds of content are generated from JSON in this folder:
+The valley uses three JSON files for authoring.
 
+- **Cliffs and falls** from [terrain.json](terrain.json), by `terrain.py`
 - **Light trails** from [routes.json](routes.json), by `build.py`
 - **Decorations** from [catalog.json](catalog.json), by `catalog.py`
 
@@ -19,6 +20,7 @@ that touches Lamplighter. Run them before pushing.
 python3 games/lamplighter/valley/test_valley.py      # the generators' own tests
 python3 games/lamplighter/valley/build.py --check    # trails match routes.json
 python3 games/lamplighter/valley/catalog.py --check  # decor matches catalog.json
+python3 games/lamplighter/valley/terrain.py --check  # stone models and falls
 cargo run -q -p sindri-cli -- project check games/lamplighter
 cargo test -p lamplighter --test bellwater --test decor
 ```
@@ -45,10 +47,30 @@ formatting or entity order.
 
 | Generator | Owns scene IDs | Also writes |
 | --- | --- | --- |
+| `terrain.py` | `stone-*` | `assets/valley/<shape>.glb` |
 | `build.py` | `route-*` | nothing else |
 | `catalog.py` | `build-*` | `assets/valley/<id>.prefab`, the catalogue block of `assets/valley/decor.decay` |
 
 Never edit those by hand: the next run replaces them and CI rejects the drift.
+
+## Reshape the cliffs and falls
+
+Edit `terrain.json`, then run `python3 games/lamplighter/valley/terrain.py`.
+The models sit on the voxel terrain. These edits leave the walkable bounds,
+bridge crossings and light trail destinations in place.
+
+- In `falls`, try changing Willow's `width` to 1.5 and `speed` to 1.2.
+  The lip, side rocks, water and ripples move together along the brook
+  when you change `x`. Use a unique lowercase letter name for each fall.
+  Width runs up to 4, height from 0.4 to 2.5 and speed up to 3.
+- Each row of `outcrops` is `[shape, x, y, z, scale, yawDegrees]`.
+  Copy a row to add an outcrop. Positive Y points north and Z points up.
+- Each shape in `rocks` has a repeatable `seed`, `moss` from 0 to 1 and
+  slabs of `[centerX, centerY, baseZ, width, depth, height]`. Copy a recipe
+  under a new lowercase name to vary one ledge independently. Keep the
+  shelf, skerry and spire recipes for the falls and hammer menu.
+- `palette` tints the stone layers and moss. The upper half of
+  `slate-moss.png` supplies stone detail and the lower half supplies moss.
 
 ## Add a light trail
 
@@ -125,6 +147,9 @@ Optional fields:
 - `texture` defaults to the frame of `valley/home.png` named after the `id`.
   Other paths are relative to `assets`; a `#frame` must exist in the image's
   `.sheet`. Use square art with a centered pivot.
+- For 3D pieces use `"turn": "ground"` and either `"model": "valley/shelf.glb"`
+  or `"cascade": true`. For these pieces `texture` supplies the toolbar icon.
+  Run the terrain generator first if you added a new rock recipe.
 - `offset` lifts an upright image by a fraction of its size to place its feet.
 - `turn` is `mirror` (default) for upright sprites, `ground` for quarter turns
   on the floor, or `fence` for an upright rail with diagonal turns.
