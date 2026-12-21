@@ -38,8 +38,8 @@ scripts and plays a short scripted run to its goal, so none can rot unnoticed.
 
 **Games move to the [sindri-games](https://github.com/sindri-games)
 organisation**, one repository each, so they can be worked on and deployed
-without this repository's build; Flappy, Lamplighter, Scorchball and DRIFT
-have moved so far. A game there still proves the engine when it pins an
+without this repository's build; Flappy, Lamplighter, Scorchball, DRIFT and
+Low Tide have moved so far. A game there still proves the engine when it pins an
 engine commit in `.sindri-engine`, runs its test against that commit on every push, and runs it
 nightly against this repository's `main`, so an engine change that breaks it is
 found within a day. Evidence that names such a game names its repository and
@@ -132,7 +132,7 @@ game several people play at once.
 
 **Low Tide is the moving-home genre showcase.** A top-down game about a base
 that travels: a crawler laid out room by room like Prison Architect, driven
-across a drained seabed ahead of the returning sea, in `games/low-tide`. It is
+across a drained seabed ahead of the returning sea, in `sindri-games/low-tide`. It is
 where a walkable world riding a moving, turning parent is proven: a crew in a
 tilemap deck's own coordinates, re-parented at the ramp, and a camera that
 turns with the deck. Its world is a voxel world viewed as a map, so it is also

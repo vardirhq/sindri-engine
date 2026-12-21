@@ -21,7 +21,7 @@ tests = [
   "crates/sindri-grid/src/geometry/tests.rs",
   "crates/sindri-decay/tests/grid_position.rs",
 ]
-proof = ["games/platformer", "games/low-tide"]
+proof = ["games/platformer", "sindri-games/low-tide"]
 docs = ["docs/grid.md"]
 detail = """
 `sindri-grid` provides renderer-independent signed cell coordinates,
@@ -52,7 +52,7 @@ tests = [
   "crates/sindri-grid/src/pathfinding/tests.rs",
   "crates/sindri-decay/tests/a_script_asks_what_is_walkable.rs",
 ]
-proof = ["games/low-tide"]
+proof = ["sindri-games/low-tide"]
 detail = """
 `sindri.grid.navigation` adds authored internal wall edges without duplicating
 the map's bounds or projection settings, while `sindri.grid.occupant` names its
@@ -290,9 +290,9 @@ parity = "Voxel world viewed as a map"
 tests = [
   "crates/sindri-scene/src/extract/voxel_map_tests.rs",
   "crates/sindri-scene/tests/extraction/voxel_map.rs",
-  "games/low-tide/tests/the_basin_is_lit.rs",
+  "sindri-games/low-tide/tests/the_basin_is_lit.rs",
 ]
-proof = ["games/low-tide"]
+proof = ["sindri-games/low-tide"]
 limits = ["Not drawn: decoration that holds nothing up, and a face's animation or glow."]
 detail = """
 A world with `"view": "map"` is drawn instead as a flat map from straight
@@ -319,9 +319,9 @@ status = { engine = "yes", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Reversible voxel map flooding"
 tests = [
   "crates/sindri-decay/tests/a_script_floods_a_map.rs",
-  "games/low-tide/tests/a_flood_season.rs",
+  "sindri-games/low-tide/tests/a_flood_season.rs",
 ]
-proof = ["games/low-tide"]
+proof = ["sindri-games/low-tide"]
 docs = ["docs/voxel-terrain.md"]
 limits = [
   "The editor Scene view is unverified.",

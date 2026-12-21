@@ -765,7 +765,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/tests/play_matches_the_build.rs`](../../editor/tests/play_matches_the_build.rs), [`editor/src/native/tests/runtime.rs`](../../editor/src/native/tests/runtime.rs), [`crates/sindri-platform/tests/game_loop.rs`](../../crates/sindri-platform/tests/game_loop.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/low-tide`](../../games/low-tide), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`games/orbital-baked`](../../games/orbital-baked)
 
 <details markdown="1">
 <summary>Evidence</summary>

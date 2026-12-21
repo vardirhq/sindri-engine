@@ -586,7 +586,7 @@ tests = [
   "editor/src/native/tests/runtime.rs",
   "crates/sindri-platform/tests/game_loop.rs",
 ]
-proof = ["games/platformer", "sindri-games/scorchball", "games/low-tide", "games/orbital-baked"]
+proof = ["games/platformer", "sindri-games/scorchball", "sindri-games/low-tide", "games/orbital-baked"]
 detail = """
 Play runs **the session a shipped game runs**: `sindri_runtime::Session`, the
 one the browser host, `sindri-player` and every game's test harness step. The

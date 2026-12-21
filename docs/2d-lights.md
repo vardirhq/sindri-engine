@@ -301,5 +301,5 @@ as the tide turns: day at low water, a golden hour as it runs out, moonlight at
 high water. The crawler's cabin lamps, headlights and the crew's lantern come on
 at dusk, and a wreck's box occluder throws a shadow in the headlights.
 `art/normals.py` writes every lit picture's normal map from the picture itself,
-reading brightness as height. `games/low-tide/tests/the_basin_is_lit.rs` checks
+reading brightness as height. [`tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs) in `sindri-games/low-tide` checks
 the cycle and the lamps.

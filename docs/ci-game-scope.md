@@ -7,7 +7,7 @@ and an exported phone-viewport browser smoke of the game. The Pages workflow
 builds a PR preview containing the changed game and the existing lab routes.
 It does not build or smoke the rest of the site on that pull request.
 
-Supported projects: Causeway (`game/`), Low Tide, Orbital Last Stand
+Supported projects: Causeway (`game/`), Orbital Last Stand
 (`orbital-baked`), the platformer and Weave PoC. Games that moved to
 `sindri-games` have their own CI there. The classifier
 also accepts Causeway's dedicated generators and `CHANGELOG.md`. A game

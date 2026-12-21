@@ -71,7 +71,7 @@ tests = [
   "crates/sindri-core/src/world/space_tests.rs",
   "crates/sindri-decay/tests/a_script_reads_where_a_child_is.rs",
 ]
-proof = ["sindri-games/scorchball", "games/low-tide"]
+proof = ["sindri-games/scorchball", "sindri-games/low-tide"]
 limits = ["Scale composes per axis, which is exact unless a rotated parent is scaled unevenly."]
 detail = """
 Moving, turning or growing a parent carries its children, and

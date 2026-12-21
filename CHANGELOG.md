@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Low Tide moved to its own repository, [sindri-games/low-tide](https://github.com/sindri-games/low-tide), with its history, tests, art scripts and deployment; its play page embeds that deployment. The editor-versus-build check plays the spatial example in its place.
+
 - DRIFT moved to its own repository, [sindri-games/drift](https://github.com/sindri-games/drift), with its history, tests, art scripts, plan and deployment; its play page embeds that deployment. The export test for a model named only by a block set now builds its own small project, and the editor-versus-build check plays the 3D character example in DRIFT's place.
 
 - Scorchball moved to its own repository, [sindri-games/scorchball](https://github.com/sindri-games/scorchball), with its history, tests and deployment; its play page embeds that deployment. The editor-versus-build check now plays the UI and one-button examples in its place.

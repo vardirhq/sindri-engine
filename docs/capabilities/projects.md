@@ -213,9 +213,9 @@ The moving-home genre showcase: drive a crawler across a drained voxel sea, gath
 
 Engine — · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`games/low-tide/tests/a_voyage_is_played.rs`](../../games/low-tide/tests/a_voyage_is_played.rs), [`games/low-tide/tests/gathering_fills_the_hold.rs`](../../games/low-tide/tests/gathering_fills_the_hold.rs), [`games/low-tide/tests/a_home_grows.rs`](../../games/low-tide/tests/a_home_grows.rs), [`games/low-tide/tests/a_flood_season.rs`](../../games/low-tide/tests/a_flood_season.rs), [`games/low-tide/tests/a_high_tide_dive.rs`](../../games/low-tide/tests/a_high_tide_dive.rs), [`games/low-tide/tests/played_on_a_phone.rs`](../../games/low-tide/tests/played_on_a_phone.rs)
+**Tested by:** [`sindri-games/low-tide/tests/a_voyage_is_played.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_voyage_is_played.rs), [`sindri-games/low-tide/tests/gathering_fills_the_hold.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/gathering_fills_the_hold.rs), [`sindri-games/low-tide/tests/a_home_grows.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_home_grows.rs), [`sindri-games/low-tide/tests/a_flood_season.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_flood_season.rs), [`sindri-games/low-tide/tests/a_high_tide_dive.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_high_tide_dive.rs), [`sindri-games/low-tide/tests/played_on_a_phone.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/played_on_a_phone.rs)
 
-**Exercised in:** [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **Limits:**
 

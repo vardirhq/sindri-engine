@@ -50,7 +50,7 @@ class CacheInputTests(unittest.TestCase):
 
     def test_sources_and_assets_are_not(self):
         self.assertEqual(
-            ci_reuse.changes_cache_inputs(["games/low-tide/assets/low-tide.scene", "src/lib.rs"]),
+            ci_reuse.changes_cache_inputs(["games/platformer/assets/level-1.scene", "src/lib.rs"]),
             [],
         )
 

@@ -425,9 +425,9 @@ Clips of named sheet parts, played as runtime state and chosen by scripts withou
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Sprite frame clips, timing, loop state*
 
-**Tested by:** [`crates/sindri-scene/src/animation/tests.rs`](../../crates/sindri-scene/src/animation/tests.rs), [`crates/sindri-scene/tests/extraction/animation.rs`](../../crates/sindri-scene/tests/extraction/animation.rs), [`crates/sindri-decay/tests/a_script_plays_a_clip.rs`](../../crates/sindri-decay/tests/a_script_plays_a_clip.rs), [`games/low-tide/tests/a_crawler_looks_alive.rs`](../../games/low-tide/tests/a_crawler_looks_alive.rs)
+**Tested by:** [`crates/sindri-scene/src/animation/tests.rs`](../../crates/sindri-scene/src/animation/tests.rs), [`crates/sindri-scene/tests/extraction/animation.rs`](../../crates/sindri-scene/tests/extraction/animation.rs), [`crates/sindri-decay/tests/a_script_plays_a_clip.rs`](../../crates/sindri-decay/tests/a_script_plays_a_clip.rs), [`sindri-games/low-tide/tests/a_crawler_looks_alive.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_crawler_looks_alive.rs)
 
-**Exercised in:** [`games/low-tide`](../../games/low-tide), [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`games/platformer`](../../games/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -550,9 +550,9 @@ Ambient plus point lights, normal maps and exact visibility shadows from occlude
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *2D lights and shadows*
 
-**Tested by:** [`crates/sindri-render/src/light2d/tests.rs`](../../crates/sindri-render/src/light2d/tests.rs), [`crates/sindri-gpu/tests/sprite_lights.rs`](../../crates/sindri-gpu/tests/sprite_lights.rs), [`crates/sindri-scene/tests/extraction/lights_2d.rs`](../../crates/sindri-scene/tests/extraction/lights_2d.rs), [`crates/sindri-scene/tests/extraction/shadows_2d.rs`](../../crates/sindri-scene/tests/extraction/shadows_2d.rs), [`crates/sindri-scene/src/components/shadow2d.rs`](../../crates/sindri-scene/src/components/shadow2d.rs), [`crates/sindri-scene/src/light_field.rs`](../../crates/sindri-scene/src/light_field.rs), [`crates/sindri-decay/tests/a_script_asks_the_light.rs`](../../crates/sindri-decay/tests/a_script_asks_the_light.rs), [`games/platformer/tests/cave_lights.rs`](../../games/platformer/tests/cave_lights.rs), [`games/low-tide/tests/the_basin_is_lit.rs`](../../games/low-tide/tests/the_basin_is_lit.rs)
+**Tested by:** [`crates/sindri-render/src/light2d/tests.rs`](../../crates/sindri-render/src/light2d/tests.rs), [`crates/sindri-gpu/tests/sprite_lights.rs`](../../crates/sindri-gpu/tests/sprite_lights.rs), [`crates/sindri-scene/tests/extraction/lights_2d.rs`](../../crates/sindri-scene/tests/extraction/lights_2d.rs), [`crates/sindri-scene/tests/extraction/shadows_2d.rs`](../../crates/sindri-scene/tests/extraction/shadows_2d.rs), [`crates/sindri-scene/src/components/shadow2d.rs`](../../crates/sindri-scene/src/components/shadow2d.rs), [`crates/sindri-scene/src/light_field.rs`](../../crates/sindri-scene/src/light_field.rs), [`crates/sindri-decay/tests/a_script_asks_the_light.rs`](../../crates/sindri-decay/tests/a_script_asks_the_light.rs), [`games/platformer/tests/cave_lights.rs`](../../games/platformer/tests/cave_lights.rs), [`sindri-games/low-tide/tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/2d-lights.md`](../../docs/2d-lights.md)
 
@@ -640,7 +640,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Tilemaps (ort
 
 **Tested by:** [`crates/sindri-scene/tests/extraction/tilemap.rs`](../../crates/sindri-scene/tests/extraction/tilemap.rs), [`editor/src/tilemap/tests.rs`](../../editor/src/tilemap/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/low-tide`](../../games/low-tide)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **Limits:**
 

@@ -288,7 +288,8 @@
     "category": "games",
     "title": "Low Tide",
     "path": "examples/low-tide/",
-    "source": "games/low-tide",
+    "url": "https://sindri-games.github.io/low-tide/",
+    "source": "https://github.com/sindri-games/low-tide",
     "description": "Drive your home across a drained sea ahead of the returning Tide.",
     "tags": [
       "2d",
