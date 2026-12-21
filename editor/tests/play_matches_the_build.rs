@@ -32,12 +32,12 @@ use sindri_scene::TileSetBindings;
 const SIZE: [f32; 2] = [1280.0, 720.0];
 const STEPS: usize = 600;
 
-fn game(name: &str) -> PathBuf {
+/// A project in this repository, by its path from the root.
+fn project(path: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("the editor crate sits in the workspace")
-        .join("games")
-        .join(name)
+        .join(path)
 }
 
 /// The project as editor Play starts it.
@@ -224,7 +224,7 @@ fn state(run: &ProjectRun) -> (BTreeMap<String, String>, Vec<String>) {
 }
 
 fn plays_the_same(name: &str) {
-    let root = game(name);
+    let root = project(name);
     let mut editor = in_the_editor(&root);
     let mut build = ProjectRun::open(&root, SIZE).expect("the build opens");
     for step in 0..STEPS {
@@ -259,27 +259,32 @@ fn plays_the_same(name: &str) {
 
 #[test]
 fn platformer_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("platformer");
+    plays_the_same("games/platformer");
 }
 
 #[test]
-fn scorchball_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("scorchball");
+fn the_ui_example_plays_the_same_in_the_editor_and_the_build() {
+    plays_the_same("examples/ui");
+}
+
+#[test]
+fn the_one_button_example_plays_the_same_in_the_editor_and_the_build() {
+    plays_the_same("examples/one-button");
 }
 
 #[test]
 fn drift_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("drift");
+    plays_the_same("games/drift");
 }
 
 #[test]
 fn low_tide_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("low-tide");
+    plays_the_same("games/low-tide");
 }
 
 #[test]
 fn orbital_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("orbital-baked");
+    plays_the_same("games/orbital-baked");
 }
 
 #[test]

@@ -74,7 +74,7 @@ tests = [
   "crates/sindri-platform/src/input/gamepad_tests.rs",
   "crates/sindri-decay/tests/a_script_reads_a_gamepad.rs",
 ]
-proof = ["games/scorchball"]
+proof = ["sindri-games/scorchball"]
 detail = """
 Gamepads are read on desktop and in the browser (`GamepadReader`, over
 `gilrs`, behind the platform's default `gamepad` feature, which links libudev

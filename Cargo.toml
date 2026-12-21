@@ -36,7 +36,6 @@ members = [
     "games/low-tide",
     "games/orbital-baked",
     "games/platformer",
-    "games/scorchball",
     "games/weave-poc",
     "games/voxel-lab",
 ]

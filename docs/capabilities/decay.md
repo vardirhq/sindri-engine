@@ -65,7 +65,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Typed host, 
 
 **Tested by:** [`crates/sindri-decay/src/surface/tests.rs`](../../crates/sindri-decay/src/surface/tests.rs), [`crates/sindri-decay/tests/documented_surface.rs`](../../crates/sindri-decay/tests/documented_surface.rs), [`crates/sindri-runtime/tests/a_session_steps_a_scene.rs`](../../crates/sindri-runtime/tests/a_session_steps_a_scene.rs), [`crates/sindri-decay/tests/spatial_transforms.rs`](../../crates/sindri-decay/tests/spatial_transforms.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`games/scorchball`](../../games/scorchball), [`games/platformer`](../../games/platformer), [`examples/transform`](../../examples/transform)
+**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/platformer`](../../games/platformer), [`examples/transform`](../../examples/transform)
 
 **See:** [`docs/scripting.md`](../../docs/scripting.md), [`docs/generated/decay-api.md`](../../docs/generated/decay-api.md)
 
@@ -238,7 +238,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Events (emit,
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_hear_events.rs`](../../crates/sindri-decay/tests/scripts_hear_events.rs), [`decay/crates/decay-semantic/src/tests/events.rs`](../../decay/crates/decay-semantic/src/tests/events.rs), [`decay/crates/decay-runtime/src/tests/events.rs`](../../decay/crates/decay-runtime/src/tests/events.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -259,7 +259,7 @@ Engine 🟡 · Editor ✅ · Decay 🟡 · Proof 🟡 — parity row *Shared gam
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_share_state.rs`](../../crates/sindri-decay/tests/scripts_share_state.rs), [`decay/crates/decay-semantic/src/tests/states.rs`](../../decay/crates/decay-semantic/src/tests/states.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball), [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/platformer`](../../games/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -415,7 +415,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Vectors as v
 
 **Tested by:** [`decay/crates/decay-runtime/src/tests/vectors.rs`](../../decay/crates/decay-runtime/src/tests/vectors.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/orbital-baked`](../../games/orbital-baked)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -444,7 +444,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Timers as va
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_keep_time.rs`](../../crates/sindri-decay/tests/scripts_keep_time.rs), [`decay/crates/decay-runtime/src/tests/timers.rs`](../../decay/crates/decay-runtime/src/tests/timers.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -551,7 +551,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Text: joining
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_use_text.rs`](../../crates/sindri-decay/tests/scripts_use_text.rs), [`decay/crates/decay-runtime/src/tests/text.rs`](../../decay/crates/decay-runtime/src/tests/text.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`games/orbital-baked`](../../games/orbital-baked)
 
 <a id="enums"></a>
 
@@ -563,7 +563,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Enums and exh
 
 **Tested by:** [`crates/sindri-decay/tests/scripts_use_enums.rs`](../../crates/sindri-decay/tests/scripts_use_enums.rs), [`decay/crates/decay-semantic/src/tests/enums.rs`](../../decay/crates/decay-semantic/src/tests/enums.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball)
 
 <a id="optionals"></a>
 

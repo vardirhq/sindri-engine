@@ -215,7 +215,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Scene gravity
 
 **Tested by:** [`crates/sindri-physics/tests/gravity_changes.rs`](../../crates/sindri-physics/tests/gravity_changes.rs), [`crates/sindri-decay/tests/a_script_turns_gravity.rs`](../../crates/sindri-decay/tests/a_script_turns_gravity.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/scorchball`](../../games/scorchball), [`examples/physics`](../../examples/physics)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`examples/physics`](../../examples/physics)
 
 **Limits:**
 

@@ -16,7 +16,6 @@ class ScopeTests(unittest.TestCase):
             ('games/platformer/assets/level-1.scene', 'platformer', 'platformer'),
             ('games/low-tide/assets/main.scene', 'low-tide', 'low-tide'),
             ('games/orbital-baked/assets/main.scene', 'orbital-baked', 'orbital-baked'),
-            ('games/scorchball/assets/main.scene', 'scorchball', 'scorchball'),
             ('games/weave-poc/assets/main.scene', 'weave-poc', 'weave-poc'),
             ('games/drift/assets/hold.scene', 'drift', 'drift'),
         ]:

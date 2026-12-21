@@ -121,7 +121,9 @@ capabilities; each is proven on a genre showcase or flagship named in its slice.
   `sindri-player`; editor Play starts its session through
   `play_session::start`; every game's harness is a `ProjectRun`;
   `editor/tests/play_matches_the_build.rs` ends the platformer, Scorchball,
-  Low Tide and Orbital in the same world both ways after 600 scripted steps;
+  Low Tide and Orbital in the same world both ways after 600 scripted steps
+  (since Scorchball moved to `sindri-games`, the UI and one-button examples
+  take its place);
   WASM and CI's real-browser run of every export pass. Voxel Lab keeps its
   own browser app: it is an engine lab whose Rust terrain and camera are the
   subject, as Shapes Lab's are.
