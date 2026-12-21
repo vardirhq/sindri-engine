@@ -36,6 +36,18 @@ More can be added; a new one says which kind it is and what it is for.
 Every project, of every kind, carries a test that opens it, compiles its
 scripts and plays a short scripted run to its goal, so none can rot unnoticed.
 
+**Games move to the [sindri-games](https://github.com/sindri-games)
+organisation**, one repository each, so they can be worked on and deployed
+without this repository's build; Flappy (`sindri-games/flappy`) is the first.
+A game there still proves the engine when it pins an engine commit in
+`.sindri-engine`, runs its test against that commit on every push, and runs it
+nightly against this repository's `main`, so an engine change that breaks it is
+found within a day. Evidence that names such a game names its repository and
+the test, not a path in this repository. The site embeds its own deployment
+(see `site/README.md`). Feature examples stay here, and so does
+`examples/one-button`, a copy of Flappy's project that the engine's own tests
+use as their small complete game.
+
 **Causeway is the showcase.** It demonstrates capabilities the engine already
 has, in a real gameplay context. A unit test, component type, editor control,
 or callable Decay API is necessary evidence but is not a substitute for a

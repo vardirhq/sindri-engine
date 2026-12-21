@@ -30,6 +30,13 @@ list a game that is not published or miss one that is. It refuses an unknown
 `kind` or input, a missing `about` or `proves`, a named screenshot absent from
 `site/screenshots/`, and a play page with no export behind it.
 
+Games developed in the [sindri-games](https://github.com/sindri-games)
+organisation are built and deployed by their own repositories. Their entries
+carry `url`, the address of that deployment (`https://sindri-games.github.io/<repo>/`),
+and `source`, the repository's GitHub address. Their play page embeds `url`,
+so a game update is live without rebuilding this site; `path` still names the
+play page's route, and the directory checks that no export exists for it here.
+
 A `play` block holds:
 
 - `kind`: `Flagship`, `Genre showcase`, `Feature example`, `Lab` or `Tool`.

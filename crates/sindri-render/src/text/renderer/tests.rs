@@ -62,7 +62,7 @@ fn a_shadow_fades_with_the_letters_that_cast_it() {
 fn a_bold_only_font_is_drawn_in_its_own_face() {
     let bytes = std::fs::read(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../games/flappy/assets/fonts/ChakraPetch-Bold.ttf"
+        "/../../examples/one-button/assets/fonts/ChakraPetch-Bold.ttf"
     ))
     .expect("the fixture font is in the repository");
     let mut renderer = TextRenderer::new();

@@ -11,7 +11,7 @@ use common::no_gpu;
 
 #[test]
 fn a_probe_says_what_is_at_a_pixel_and_needs_no_gpu() {
-    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/flappy");
+    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/one-button");
     let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .args(["play", "run"])
         .arg(&flappy)
@@ -37,7 +37,7 @@ fn a_probe_says_what_is_at_a_pixel_and_needs_no_gpu() {
 
 #[test]
 fn a_debug_shot_draws_the_colliders_physics_has() {
-    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/flappy");
+    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/one-button");
     let out = tempfile::tempdir().unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .args(["play", "run"])

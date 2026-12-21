@@ -21,10 +21,13 @@ def build(root: Path) -> None:
         for group in ("examples", "docs")
         for page in (root / group).glob("*/index.html")
     }
-    if set(paths) != published:
+    # A game built and hosted elsewhere (an entry with a `url`) has a play page
+    # here but no export, so it is not one of this site's published routes.
+    local = {entry["path"] for entry in entries if "url" not in entry}
+    if local != published:
         raise SystemExit(
-            f"Directory route mismatch: unlisted={sorted(published - set(paths))}, "
-            f"unpublished={sorted(set(paths) - published)}"
+            f"Directory route mismatch: unlisted={sorted(published - local)}, "
+            f"unpublished={sorted(local - published)}"
         )
     cards = []
     for entry in entries:
@@ -32,7 +35,10 @@ def build(root: Path) -> None:
         if category not in LABELS or not entry["path"].startswith(("examples/", "docs/")):
             raise SystemExit(f"Invalid directory entry: {entry}")
         source = entry["source"]
-        if ".." in Path(source).parts or source.startswith(("/", "http:")):
+        if "url" in entry:
+            if not (entry.get("play") and source.startswith("https://github.com/")):
+                raise SystemExit(f"An external entry needs a play block and a GitHub source: {entry}")
+        elif ".." in Path(source).parts or source.startswith(("/", "http:", "https:")):
             raise SystemExit(f"Invalid source path: {source}")
         escape = html.escape
         terms = " ".join([entry["title"], entry["description"], *entry["tags"]]).lower()
@@ -47,7 +53,7 @@ def build(root: Path) -> None:
             f'<img class="entry-thumb" src="../assets/screenshots/{escape(shot)}" alt="" '
             f'loading="lazy" decoding="async">' if shot else ""
         )
-        source_link = "https://github.com/vardirhq/sindri-engine/" + (
+        source_link = source if "url" in entry else "https://github.com/vardirhq/sindri-engine/" + (
             "blob/main/" if category == "docs" else "tree/main/"
         ) + source
         cards.append(

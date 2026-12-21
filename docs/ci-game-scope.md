@@ -7,7 +7,7 @@ and an exported phone-viewport browser smoke of the game. The Pages workflow
 builds a PR preview containing the changed game and the existing lab routes.
 It does not build or smoke the rest of the site on that pull request.
 
-Supported projects: Causeway (`game/`), Flappy, Lamplighter, Low Tide,
+Supported projects: Causeway (`game/`), Lamplighter, Low Tide,
 Orbital Last Stand (`orbital-baked`), Scorchball and Weave PoC. The classifier
 also accepts Causeway's dedicated generators and `CHANGELOG.md`. A game
 plus shared engine, workflow or documentation changes, more than one game,

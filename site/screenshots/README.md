@@ -70,7 +70,7 @@ PNGs their terrain is over a megabyte each.
 
 ```
 C="cargo run --release -p sindri-causeway --bin project-capture --"
-for p in games/flappy examples/tween examples/camera examples/spatial \
+for p in examples/tween examples/camera examples/spatial \
   examples/physics examples/input examples/audio examples/sprite-shaders \
   examples/sprite-masks examples/ui examples/transform examples/orbit \
   examples/character3d examples/model-collision examples/lighting3d \

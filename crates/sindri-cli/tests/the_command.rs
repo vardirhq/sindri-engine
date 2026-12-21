@@ -138,7 +138,7 @@ fn a_step_that_does_not_read_is_a_usage_error() {
 /// asked, and says where.
 #[test]
 fn a_capture_is_a_picture_at_the_size_asked() {
-    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/flappy");
+    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/one-button");
     let dir = tempfile::tempdir().unwrap();
     let out = dir.path().join("title.png");
     let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
@@ -168,7 +168,7 @@ fn a_capture_is_a_picture_at_the_size_asked() {
 #[test]
 fn the_mcp_capture_tool_answers_with_the_picture() {
     use std::io::Write as _;
-    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/flappy");
+    let flappy = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/one-button");
     let mut child = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .arg("mcp")
         .stdin(std::process::Stdio::piped())
@@ -348,7 +348,7 @@ fn mcp_install_registers_this_binary_by_its_own_path_from_anywhere() {
 #[test]
 fn the_mcp_tools_default_to_the_folder_the_server_started_in() {
     use std::io::Write;
-    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/flappy");
+    let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/one-button");
     let mut server = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .arg("mcp")
         .current_dir(&project)

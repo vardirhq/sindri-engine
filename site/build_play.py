@@ -3,7 +3,9 @@
 
 Every entry in `directory.json` with a `play` block gets `/play/<route>/`,
 which embeds the exported project at `/examples/<route>/` and says what it is,
-how to play it and what it proves. The landing page's game and example grids
+how to play it and what it proves. An entry with a `url` is built and hosted
+elsewhere, as the games in the sindri-games organisation are: its page embeds
+that address instead, so the game updates without rebuilding this site. The landing page's game and example grids
 are written from the same catalog, so they cannot drift from what is
 published. Run after the exports and before `build_directory.py`.
 """
@@ -31,8 +33,31 @@ GROUPS = {
 }
 
 
+ENGINE_TREE = "https://github.com/vardirhq/sindri-engine/tree/main/"
+
+
 def route_of(entry: dict) -> str:
     return entry["path"].split("/")[1]
+
+
+def external(entry: dict) -> bool:
+    """Whether the entry's build is hosted outside this site."""
+    return "url" in entry
+
+
+def export_href(entry: dict, prefix: str) -> str:
+    """Where the playable build is, from a page `prefix` below the site root."""
+    return entry["url"] if external(entry) else prefix + entry["path"]
+
+
+def source_href(entry: dict) -> str:
+    source = entry["source"]
+    return source if source.startswith("https://") else ENGINE_TREE + source
+
+
+def source_label(entry: dict) -> str:
+    source = entry["source"]
+    return source.removeprefix("https://github.com/") if source.startswith("https://") else source
 
 
 def playable(entries: list) -> list:
@@ -47,6 +72,12 @@ def playable(entries: list) -> list:
             raise SystemExit(f"Unknown kind {play['kind']!r} for {entry['title']}")
         if unknown := set(play.get("input", [])) - set(INPUTS):
             raise SystemExit(f"Unknown input {sorted(unknown)} for {entry['title']}")
+        if external(entry) and not (
+            entry["url"].startswith("https://") and entry["url"].endswith("/")
+            and entry["source"].startswith("https://github.com/")
+        ):
+            raise SystemExit(f"{entry['title']}: an external game needs an https url ending in / "
+                             "and its GitHub repository as source")
         if not play.get("about") or not play.get("proves"):
             raise SystemExit(f"{entry['title']} needs about and proves")
         shot = play.get("shot")
@@ -99,7 +130,7 @@ def feature(entry: dict, index: int) -> str:
         f'<h3>{escape(entry["title"])}</h3><p>{escape(play["about"][0])}</p>'
         f'<ul class="chips" aria-label="What it proves">{chips}</ul>'
         f'<div class="actions"><a class="button primary" href="./play/{route}/">Play {escape(entry["title"])}</a>'
-        f'<a class="button" href="https://github.com/vardirhq/sindri-engine/tree/main/{escape(entry["source"])}">Source ↗</a></div>'
+        f'<a class="button" href="{escape(source_href(entry))}">Source ↗</a></div>'
         f'</div>\n    </article>'
     )
 
@@ -135,8 +166,9 @@ def page(template: str, entry: dict, more: list) -> str:
     values = {
         "title": title,
         "description": escape(entry["description"]),
-        "path": escape(entry["path"]),
-        "source": escape(entry["source"]),
+        "export": escape(export_href(entry, "../../")),
+        "source_href": escape(source_href(entry)),
+        "source": escape(source_label(entry)),
         "kind": escape(play["kind"]),
         "role_class": "flagship" if group == "flagship" else ("tool" if play["kind"] == "Tool" else ""),
         "group_label": label,
@@ -181,7 +213,7 @@ def build(root: Path, verify_exports: bool = True) -> None:
     template = (SITE / "play.html").read_text()
     for index, entry in enumerate(games):
         route = route_of(entry)
-        if verify_exports and not (root / entry["path"] / "index.html").is_file():
+        if verify_exports and not external(entry) and not (root / entry["path"] / "index.html").is_file():
             raise SystemExit(f"{entry['title']} has a play page but no export at {entry['path']}")
         destination = root / "play" / route / "index.html"
         destination.parent.mkdir(parents=True, exist_ok=True)

@@ -41,7 +41,7 @@ fn it_introduces_itself_and_lists_its_tools() {
 
 #[test]
 fn a_tool_answers_with_its_command_s_json() {
-    let project = concat!(env!("CARGO_MANIFEST_DIR"), "/../../games/flappy");
+    let project = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/one-button");
     let checked = ask(&json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
         "params": {"name": "project_check", "arguments": {"project": project}}}));
     assert_eq!(checked["result"]["isError"], false);
@@ -68,7 +68,7 @@ fn it_hands_out_the_schemas_the_engine_writes() {
 
 #[test]
 fn the_questions_answer_with_their_command_s_json() {
-    let project = concat!(env!("CARGO_MANIFEST_DIR"), "/../../games/flappy");
+    let project = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/one-button");
     let ask_tool = |name: &str, arguments: Value| {
         let mut arguments = arguments;
         arguments["project"] = json!(project);
@@ -127,7 +127,7 @@ fn the_language_tools_answer_from_the_engine() {
         "{styled}"
     );
 
-    let flappy = concat!(env!("CARGO_MANIFEST_DIR"), "/../../games/flappy");
+    let flappy = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/one-button");
     let draft = "script Probe {\n    fn update(dt: number) {\n        World.despawn(this.entiy);\n    }\n}\n";
     let checked = call("check_script", json!({"project": flappy, "source": draft}));
     assert_eq!(checked["structuredContent"]["ok"], false);

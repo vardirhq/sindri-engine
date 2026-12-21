@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Flappy moved to its own repository, [sindri-games/flappy](https://github.com/sindri-games/flappy), with its history, tests and deployment; its play page now embeds that deployment, so a Flappy update is live without rebuilding the site. The site's play pages can embed any game hosted this way. The engine keeps a copy of its project as `examples/one-button`, the small complete game the `sindri` command's tests and the knowledge pack use.
+
 - The first selected spotlight can cast shadows when world shadows are enabled; DRIFT uses this for the helmet lamp. Point lights and additional spotlights are not shadowed yet.
 
 - Imported GLB models support embedded normal and packed roughness/metalness maps. All eight DRIFT shuttle blocks use them for painted, brushed, ceramic and emissive finishes.
