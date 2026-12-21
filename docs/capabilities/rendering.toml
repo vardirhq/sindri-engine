@@ -238,7 +238,7 @@ tests = [
   "crates/sindri-render/src/sprite_shader/tests.rs",
   "crates/sindri-gpu/tests/sprite_shaders.rs",
   "crates/sindri-scene/tests/extraction/sprite_shaders.rs",
-  "game/tests/the_sprite_shader_demo_works.rs",
+  "crates/sindri-capture/tests/the_sprite_shader_demo_works.rs",
 ]
 proof = ["examples/sprite-shaders"]
 docs = ["docs/sprite-shaders.md"]
@@ -270,7 +270,7 @@ parity = "Sprite masking / stencil"
 tests = [
   "crates/sindri-gpu/tests/sprite_masks.rs",
   "crates/sindri-scene/tests/extraction/sprite_masks.rs",
-  "game/tests/the_sprite_mask_demo_works.rs",
+  "crates/sindri-capture/tests/the_sprite_mask_demo_works.rs",
 ]
 proof = ["examples/sprite-masks"]
 docs = ["docs/sprite-masks.md"]
@@ -963,7 +963,7 @@ title = "Lighting"
 summary = "One authored ambient contribution plus one directional world light shade textured 3D geometry and voxel terrain in editor viewports and Voxel Lab, with one bounded directional shadow map"
 status = { engine = "partial", editor = "partial", decay = "partial", proof = "partial" }
 parity = "Lighting"
-tests = ["game/tests/a_3d_lighting_project_plays.rs"]
+tests = ["crates/sindri-capture/tests/a_3d_lighting_project_plays.rs"]
 proof = ["examples/lighting3d"]
 docs = ["docs/3d-lights.md"]
 detail = '''
@@ -1050,7 +1050,7 @@ title = "Scripted day/night cycle"
 summary = "Day/Night Lab opens, compiles and plays two Decay clock configurations through sunrise/midday/sunset/night and a continuing goal"
 status = { engine = "partial", editor = "partial", decay = "partial", proof = "partial" }
 parity = "Scripted day/night cycle"
-tests = ["game/tests/a_daynight_project_plays.rs"]
+tests = ["crates/sindri-capture/tests/a_daynight_project_plays.rs"]
 proof = ["examples/daynight"]
 docs = ["docs/daynight.md"]
 detail = '''
@@ -1098,7 +1098,7 @@ title = "Retained inline mesh geometry"
 summary = "Immutable u32 resources share shadow/color buffers and survive independent draw-state changes"
 status = { engine = "partial", editor = "partial", decay = "n/a", proof = "partial" }
 parity = "Retained inline mesh geometry"
-tests = ["crates/sindri-core/src/component/decoded.rs", "crates/sindri-scene/tests/extraction/retained_meshes.rs", "crates/sindri-gpu/tests/standard_materials/retained.rs", "crates/sindri-gpu/tests/standard_materials/normals.rs", "game/tests/a_3d_benchmark_project_plays.rs"]
+tests = ["crates/sindri-core/src/component/decoded.rs", "crates/sindri-scene/tests/extraction/retained_meshes.rs", "crates/sindri-gpu/tests/standard_materials/retained.rs", "crates/sindri-gpu/tests/standard_materials/normals.rs", "crates/sindri-capture/tests/a_3d_benchmark_project_plays.rs"]
 proof = ["examples/benchmark3d", "examples/lighting3d"]
 docs = ["docs/retained-meshes.md"]
 detail = """
@@ -1121,7 +1121,7 @@ title = "Authored material sidedness"
 summary = "Inherit, single and double face visibility share color/shadow policy across world geometry"
 status = { engine = "partial", editor = "partial", decay = "n/a", proof = "partial" }
 parity = "Authored material sidedness"
-tests = ["crates/sindri-gpu/tests/standard_materials/sidedness.rs", "crates/sindri-gpu/tests/imported_models/sidedness.rs", "crates/sindri-scene/tests/extraction/material.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "game/tests/a_3d_lighting_project_plays.rs"]
+tests = ["crates/sindri-gpu/tests/standard_materials/sidedness.rs", "crates/sindri-gpu/tests/imported_models/sidedness.rs", "crates/sindri-scene/tests/extraction/material.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "crates/sindri-capture/tests/a_3d_lighting_project_plays.rs"]
 proof = ["examples/lighting3d"]
 docs = ["docs/rendering-materials.md"]
 detail = """
@@ -1140,7 +1140,7 @@ title = "Shared render material profiles"
 summary = "Typed profile assets share numeric material factors and face visibility with explicit local overrides"
 status = { engine = "partial", editor = "partial", decay = "n/a", proof = "partial" }
 parity = "Shared render material profiles"
-tests = ["crates/sindri-scene/src/render_material/tests.rs", "crates/sindri-scene/tests/extraction/material_profiles.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "crates/sindri-export/tests/render_materials.rs", "editor/src/scripts/tests.rs", "editor/src/profile.rs", "game/tests/a_3d_lighting_project_plays.rs"]
+tests = ["crates/sindri-scene/src/render_material/tests.rs", "crates/sindri-scene/tests/extraction/material_profiles.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "crates/sindri-export/tests/render_materials.rs", "editor/src/scripts/tests.rs", "editor/src/profile.rs", "crates/sindri-capture/tests/a_3d_lighting_project_plays.rs"]
 proof = ["examples/lighting3d"]
 docs = ["docs/rendering-materials.md", "docs/profiles.md"]
 detail = """

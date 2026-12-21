@@ -12,7 +12,7 @@ use sindri_runtime::ProjectRun;
 
 #[test]
 fn a_block_dropped_on_voxel_lab_comes_to_rest_on_its_blocks() {
-    let repository = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let repository = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let project = std::env::temp_dir().join(format!("voxel-landing-{}", std::process::id()));
     let status = Command::new("python3")
         .arg(repository.join("scripts/browser/prepare-voxel-landing.py"))

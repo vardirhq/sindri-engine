@@ -16,7 +16,7 @@ first click or key.
 The layout is `assets/ui/mixer.weave`: one centred column and a panel of bus
 rows, with rules for a phone held upright and a phone on its side.
 
-All behaviour is in `assets/mixer.decay`. `game/tests/the_mixer_and_input_demos_work.rs`
+All behaviour is in `assets/mixer.decay`. `crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs`
 moves the buses by keyboard and by touch and plays an effect through its bus;
 the platform's `AudioMixer` tests prove the volumes reach live voices.
 

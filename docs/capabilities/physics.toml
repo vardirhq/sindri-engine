@@ -413,7 +413,7 @@ tests = [
   "crates/sindri-decay/tests/character_controllers.rs",
   "crates/sindri-decay/tests/character_controllers/motions.rs",
   "crates/sindri-decay/tests/character_controllers/requests.rs",
-  "game/tests/the_character_controller_works.rs",
+  "crates/sindri-capture/tests/the_character_controller_works.rs",
   "sindri-games/platformer/tests/character_gameplay.rs",
   "sindri-games/platformer/tests/controller_terrain.rs",
   "sindri-games/platformer/tests/moving_platform.rs",
@@ -1118,7 +1118,7 @@ title = "3D physics"
 summary = "`PhysicsWorld3d` exercises fixed steps, all body kinds, box/sphere/capsule compounds, quaternion/local offsets, compound mass, collision/sensor events, masks, controls, keyed static groups and atomic validation"
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "3D physics"
-tests = ["game/tests/the_3d_physics_works.rs"]
+tests = ["crates/sindri-capture/tests/the_3d_physics_works.rs"]
 proof = ["game"]
 docs = ["docs/physics.md"]
 detail = '''

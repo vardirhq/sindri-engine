@@ -516,7 +516,7 @@ filtering; hosts own duration and cancellation.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Character controller (2D)*
 
-**Tested by:** [`crates/sindri-scene/src/characters/tests.rs`](../../crates/sindri-scene/src/characters/tests.rs), [`crates/sindri-decay/tests/character_controllers.rs`](../../crates/sindri-decay/tests/character_controllers.rs), [`crates/sindri-decay/tests/character_controllers/motions.rs`](../../crates/sindri-decay/tests/character_controllers/motions.rs), [`crates/sindri-decay/tests/character_controllers/requests.rs`](../../crates/sindri-decay/tests/character_controllers/requests.rs), [`game/tests/the_character_controller_works.rs`](../../game/tests/the_character_controller_works.rs), [`sindri-games/platformer/tests/character_gameplay.rs`](https://github.com/sindri-games/platformer/blob/main/tests/character_gameplay.rs), [`sindri-games/platformer/tests/controller_terrain.rs`](https://github.com/sindri-games/platformer/blob/main/tests/controller_terrain.rs), [`sindri-games/platformer/tests/moving_platform.rs`](https://github.com/sindri-games/platformer/blob/main/tests/moving_platform.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs)
+**Tested by:** [`crates/sindri-scene/src/characters/tests.rs`](../../crates/sindri-scene/src/characters/tests.rs), [`crates/sindri-decay/tests/character_controllers.rs`](../../crates/sindri-decay/tests/character_controllers.rs), [`crates/sindri-decay/tests/character_controllers/motions.rs`](../../crates/sindri-decay/tests/character_controllers/motions.rs), [`crates/sindri-decay/tests/character_controllers/requests.rs`](../../crates/sindri-decay/tests/character_controllers/requests.rs), [`crates/sindri-capture/tests/the_character_controller_works.rs`](../../crates/sindri-capture/tests/the_character_controller_works.rs), [`sindri-games/platformer/tests/character_gameplay.rs`](https://github.com/sindri-games/platformer/blob/main/tests/character_gameplay.rs), [`sindri-games/platformer/tests/controller_terrain.rs`](https://github.com/sindri-games/platformer/blob/main/tests/controller_terrain.rs), [`sindri-games/platformer/tests/moving_platform.rs`](https://github.com/sindri-games/platformer/blob/main/tests/moving_platform.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
@@ -1298,7 +1298,7 @@ Controllers collide geometrically, but carry support excludes other controllers:
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *3D physics*
 
-**Tested by:** [`game/tests/the_3d_physics_works.rs`](../../game/tests/the_3d_physics_works.rs)
+**Tested by:** [`crates/sindri-capture/tests/the_3d_physics_works.rs`](../../crates/sindri-capture/tests/the_3d_physics_works.rs)
 
 **Exercised in:** [`game`](../../game)
 

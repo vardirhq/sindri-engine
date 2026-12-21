@@ -2,7 +2,7 @@
 
 use std::{path::Path, sync::Arc};
 
-use sindri_causeway::project::{ProjectPlayer, open};
+use sindri_capture::{ProjectPlayer, open};
 use sindri_render::{FrameCommand, TextureId, Viewport};
 use sindri_runtime::STEP;
 use sindri_scene::{CameraView, TextureBindings};
@@ -27,7 +27,7 @@ fn step(player: &mut ProjectPlayer) -> bool {
 
 #[test]
 fn the_fixed_workload_reaches_ready_and_extracts_all_three_geometry_kinds() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/benchmark3d");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/benchmark3d");
     let mut opened = open(&root, [960.0, 540.0]).unwrap();
     let player = &mut opened.player;
     let mut ready = false;

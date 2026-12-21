@@ -6,10 +6,10 @@
 
 use std::{collections::BTreeMap, path::PathBuf, time::Duration};
 
-use sindri_causeway::{Session, extractor};
 use sindri_core::{EntityId, LoadedScenes, SceneDocument, SceneEntityId, World};
 use sindri_decay::{ScriptSources, Scripts};
 use sindri_platform::{InputEvent, InputState, Key, MouseButton};
+use sindri_runtime::{Session, scene_extractor as extractor};
 use sindri_scene::UiTextSizes;
 
 const STEP: f32 = 1.0 / 60.0;
@@ -24,7 +24,7 @@ struct Demo {
 
 impl Demo {
     fn open(project: &str, scene: &str, script: &str, sheet: &str, size: [f32; 2]) -> Self {
-        let root = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../examples"))
+        let root = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples"))
             .join(project)
             .join("assets");
         let read = |id: &str| std::fs::read_to_string(root.join(id)).expect("the file reads");

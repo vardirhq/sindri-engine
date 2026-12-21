@@ -1,5 +1,5 @@
 //! The feature example drives real lights through Session before frame extraction.
-use sindri_causeway::project::{ProjectPlayer, open};
+use sindri_capture::{ProjectPlayer, open};
 use sindri_core::{EntityId, World};
 use sindri_runtime::STEP;
 use sindri_scene::LightComponent;
@@ -86,7 +86,7 @@ fn check_geometry(player: &ProjectPlayer) {
 
 #[test]
 fn lighting_lab_alternates_composed_lights_and_reaches_both_control_goals() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/lighting3d");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/lighting3d");
     for lit in [true, false] {
         let mut opened = open(&root, [960.0, 540.0]).unwrap();
         let player = &mut opened.player;

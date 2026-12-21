@@ -891,7 +891,7 @@ ends them. Without an audio device Play carries on silently.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Timeline / cutscenes*
 
-**Tested by:** [`editor/src/timeline/tests.rs`](../../editor/src/timeline/tests.rs), [`editor/src/native/timeline_view/tests.rs`](../../editor/src/native/timeline_view/tests.rs), [`crates/sindri-decay/tests/a_script_plays_a_sequence.rs`](../../crates/sindri-decay/tests/a_script_plays_a_sequence.rs), [`game/tests/the_sequence_demo_works.rs`](../../game/tests/the_sequence_demo_works.rs)
+**Tested by:** [`editor/src/timeline/tests.rs`](../../editor/src/timeline/tests.rs), [`editor/src/native/timeline_view/tests.rs`](../../editor/src/native/timeline_view/tests.rs), [`crates/sindri-decay/tests/a_script_plays_a_sequence.rs`](../../crates/sindri-decay/tests/a_script_plays_a_sequence.rs), [`crates/sindri-capture/tests/the_sequence_demo_works.rs`](../../crates/sindri-capture/tests/the_sequence_demo_works.rs)
 
 **Exercised in:** [`examples/sequence`](../../examples/sequence)
 

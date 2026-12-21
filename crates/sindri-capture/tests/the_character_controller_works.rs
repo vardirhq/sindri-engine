@@ -1,9 +1,9 @@
 //! The shared native/exported session offers the controller queue and snapshots.
 use serde_json::json;
-use sindri_causeway::{Session, extractor};
 use sindri_core::{EntityData, SceneComponent, Transform3D, World};
 use sindri_decay::{ScriptComponent, ScriptSources};
 use sindri_platform::InputState;
+use sindri_runtime::{Session, scene_extractor as extractor};
 
 #[test]
 fn generic_session_applies_script_motion_and_reads_copied_ground_results() {

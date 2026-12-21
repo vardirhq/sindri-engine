@@ -14,6 +14,6 @@ A keyhole wanders over a night sky in a slow figure of eight:
 - `gem` is masked `inside` the keyhole, so it is only ever seen when the hole
   passes over it.
 
-The art is drawn by `art/draw.py`. `game/tests/the_sprite_mask_demo_works.rs`
+The art is drawn by `art/draw.py`. `crates/sindri-capture/tests/the_sprite_mask_demo_works.rs`
 plays the scene and checks both masks. See [the sprite mask
 contract](../../docs/sprite-masks.md).

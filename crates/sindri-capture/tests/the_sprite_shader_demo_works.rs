@@ -4,10 +4,10 @@
 
 use std::{path::PathBuf, time::Duration};
 
-use sindri_causeway::{Session, extractor};
 use sindri_core::{EntityId, LoadedScenes, SceneDocument, SceneEntityId, World};
 use sindri_decay::{ScriptSources, Scripts};
 use sindri_platform::InputState;
+use sindri_runtime::{Session, scene_extractor as extractor};
 use sindri_scene::{SpriteShaderBindings, referenced_sprite_shaders, unresolved_sprite_shaders};
 
 const STEP: f32 = 1.0 / 60.0;
@@ -17,7 +17,7 @@ const SCRIPT: &str = "scripts/shader-demo.decay";
 fn root() -> PathBuf {
     PathBuf::from(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../examples/sprite-shaders/assets"
+        "/../../examples/sprite-shaders/assets"
     ))
 }
 

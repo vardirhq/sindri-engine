@@ -10,13 +10,13 @@ use std::{
     time::Duration,
 };
 
-use sindri_causeway::{Session, extractor};
 use sindri_core::{
     EntityId, LoadedScenes, PrefabDocument, ProfileDocument, SceneDocument, SceneEntityId,
     TileSetDocument, World,
 };
 use sindri_decay::{PrefabSources, ProfileSources, ScriptSources, Scripts};
 use sindri_platform::{InputEvent, InputState, Key, MouseButton};
+use sindri_runtime::{Session, scene_extractor as extractor};
 use sindri_scene::{TileSetBindings, UiTextSizes};
 
 pub const STEP: f32 = 1.0 / 60.0;
@@ -53,7 +53,7 @@ static CAPTURE: Capture = Capture;
 static INSTALL: Once = Once::new();
 
 fn project() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/physics/assets")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/physics/assets")
 }
 
 /// Every file under `dir` with `extension`, by its asset ID.

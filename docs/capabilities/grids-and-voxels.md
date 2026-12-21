@@ -273,7 +273,7 @@ persistent-cache and settled-remesh counters.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof 🟡 — parity row *Voxel collision*
 
-**Tested by:** [`crates/sindri-scene/src/physics_sync3d/voxel_tests.rs`](../../crates/sindri-scene/src/physics_sync3d/voxel_tests.rs), [`crates/sindri-scene/src/voxel_collision3d/tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/tests.rs), [`crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs), [`game/tests/a_block_lands_on_voxel_lab.rs`](../../game/tests/a_block_lands_on_voxel_lab.rs), [`scripts/browser/voxel-landing/observer.decay`](../../scripts/browser/voxel-landing/observer.decay)
+**Tested by:** [`crates/sindri-scene/src/physics_sync3d/voxel_tests.rs`](../../crates/sindri-scene/src/physics_sync3d/voxel_tests.rs), [`crates/sindri-scene/src/voxel_collision3d/tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/tests.rs), [`crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs), [`crates/sindri-capture/tests/a_block_lands_on_voxel_lab.rs`](../../crates/sindri-capture/tests/a_block_lands_on_voxel_lab.rs), [`scripts/browser/voxel-landing/observer.decay`](../../scripts/browser/voxel-landing/observer.decay)
 
 **Exercised in:** [`games/voxel-lab`](../../games/voxel-lab)
 

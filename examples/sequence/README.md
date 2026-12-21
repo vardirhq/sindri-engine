@@ -18,7 +18,7 @@ which sequence plays and prints the cues it hears with `Sequence.cued`. The
 scene is saved at the intro's finished look, so the editor shows the stage;
 turn on the Timeline's preview and click the ruler to see any moment of it.
 
-`game/tests/the_sequence_demo_works.rs` opens the project, compiles its
+`crates/sindri-capture/tests/the_sequence_demo_works.rs` opens the project, compiles its
 script and plays it through the session every export runs: the ship lands,
 the title fades up, the stage moves on to its idle loop, and Space replays.
 

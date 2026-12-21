@@ -330,7 +330,7 @@ Artifacts: `/tmp/sindri-query3d-{preflight,clippy,focused,catalogue,wasm-build,w
 Scratch project/export: `/tmp/sindri-query3d-{project,export}`. Observer harness:
 `/tmp/sindri-physics-tools/browser/query3d-smoke.mjs` (standard checks plus the
 completion marker and bounded simulation wait). Permanent driver:
-`game/tests/physics3d_driver.decay`; bridge query regression:
+`crates/sindri-capture/tests/physics3d_driver.decay`; bridge query regression:
 `crates/sindri-decay/tests/physics3d_queries.rs` and `physics3d_query.decay`.
 
 Typed velocity/angular-velocity reads/setters, dynamic impulses and four copied
@@ -450,7 +450,7 @@ WASM checks passed (Decay/platformer all targets; game excludes native-only test
 The rebuilt browser host loaded a small exported fixture under
 `/examples/character-api/`, fetched scene/script assets, configured WebGPU,
 rendered its actor/floor and printed the verified movement/ground/copied-cache
-observation from `game/tests/character_controller.decay`. Browser log/capture:
+observation from `crates/sindri-capture/tests/character_controller.decay`. Browser log/capture:
 `/tmp/sindri-character-api-browser.log` and `-browser.png`; fixture/export:
 `/tmp/sindri-character-api-project` and `-export`. The prior refactoring head
 `3842bac5` passed all CI; the newly pushed API head requires verification.

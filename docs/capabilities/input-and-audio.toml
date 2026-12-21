@@ -103,7 +103,7 @@ tests = [
   "crates/sindri-platform/src/input/action/map.rs",
   "crates/sindri-platform/src/input/action/state.rs",
   "sindri-games/platformer/tests/a_run_reaches_the_flag.rs",
-  "game/tests/the_mixer_and_input_demos_work.rs",
+  "crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs",
   "sindri-games/orbital/tests/the_complete_game.rs",
 ]
 proof = ["sindri-games/platformer", "examples/input", "sindri-games/orbital"]
@@ -171,7 +171,7 @@ parity = "Buses / mixer / master volume"
 tests = [
   "crates/sindri-platform/src/audio/mixer.rs",
   "sindri-games/orbital/tests/the_mixer.rs",
-  "game/tests/the_mixer_and_input_demos_work.rs",
+  "crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs",
   "sindri-games/orbital/tests/the_complete_game.rs",
 ]
 proof = ["sindri-games/orbital", "examples/audio"]

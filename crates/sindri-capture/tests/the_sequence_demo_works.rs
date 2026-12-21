@@ -6,10 +6,10 @@
 
 use std::{path::PathBuf, time::Duration};
 
-use sindri_causeway::{Session, extractor};
 use sindri_core::{EntityId, LoadedScenes, SceneDocument, SceneEntityId, World};
 use sindri_decay::{ScriptSources, Scripts};
 use sindri_platform::{InputEvent, InputState, Key};
+use sindri_runtime::{Session, scene_extractor as extractor};
 
 const STEP: f32 = 1.0 / 60.0;
 
@@ -23,7 +23,7 @@ impl Stage {
     fn open() -> Self {
         let root = PathBuf::from(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../examples/sequence/assets"
+            "/../../examples/sequence/assets"
         ));
         let read = |id: &str| std::fs::read_to_string(root.join(id)).expect("the file reads");
         let scene = "sequence.scene";

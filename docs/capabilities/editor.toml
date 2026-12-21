@@ -686,7 +686,7 @@ tests = [
   "editor/src/timeline/tests.rs",
   "editor/src/native/timeline_view/tests.rs",
   "crates/sindri-decay/tests/a_script_plays_a_sequence.rs",
-  "game/tests/the_sequence_demo_works.rs",
+  "crates/sindri-capture/tests/the_sequence_demo_works.rs",
 ]
 proof = ["examples/sequence"]
 limits = ["No curve editor, blending, or tracks beyond numbers and cues."]

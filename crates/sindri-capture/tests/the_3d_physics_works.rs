@@ -1,13 +1,13 @@
 //! Shared native/exported session physics; this is not voxel/game proof.
 
 use serde_json::json;
-use sindri_causeway::{Session, extractor};
 use sindri_core::{
     EntityData, EntityId, PrefabDocument, SceneComponent, SceneEntity, SceneEntityId, Transform3D,
     World,
 };
 use sindri_decay::{PrefabSources, ScriptComponent, ScriptSources};
 use sindri_platform::InputState;
+use sindri_runtime::{Session, scene_extractor as extractor};
 use sindri_scene::{Collider3dComponent, PhysicsWorld3dComponent, RigidBody3dComponent};
 
 fn fixture() -> (World, Session, EntityId) {
@@ -151,7 +151,7 @@ fn shared_session_replays_typed_prefab_controls_before_first_solve() {
     let mut sources = ScriptSources::new();
     sources.insert(
         "spawn.decay",
-        include_str!("../../crates/sindri-decay/tests/physics3d_spawn.decay"),
+        include_str!("../../sindri-decay/tests/physics3d_spawn.decay"),
     );
     world.spawn(EntityData {
         components: [(

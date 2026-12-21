@@ -1,5 +1,5 @@
 //! Open the real feature project, run its Decay clock and observe frame state.
-use sindri_causeway::project::{ProjectPlayer, open};
+use sindri_capture::{ProjectPlayer, open};
 use sindri_core::{EntityId, World};
 use sindri_runtime::STEP;
 use std::{collections::BTreeSet, path::Path};
@@ -29,9 +29,9 @@ fn step(player: &mut ProjectPlayer) -> Vec<String> {
         .map(|line| line.message)
         .collect()
 }
-fn project() -> sindri_causeway::project::OpenedProject {
+fn project() -> sindri_capture::OpenedProject {
     open(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/daynight"),
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/daynight"),
         [960.0, 540.0],
     )
     .unwrap()

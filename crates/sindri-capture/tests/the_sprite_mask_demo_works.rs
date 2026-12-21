@@ -3,11 +3,11 @@
 
 use std::path::PathBuf;
 
-use sindri_causeway::{Session, extractor};
 use sindri_core::{LoadedScenes, SceneDocument, World};
 use sindri_decay::{ScriptSources, Scripts};
 use sindri_platform::InputState;
 use sindri_render::{FrameCommand, Viewport};
+use sindri_runtime::{Session, scene_extractor as extractor};
 use sindri_scene::{CameraView, TextureBindings};
 
 const STEP: f32 = 1.0 / 60.0;
@@ -17,7 +17,7 @@ const SCRIPT: &str = "scripts/keyhole.decay";
 fn read(id: &str) -> String {
     let root = PathBuf::from(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../examples/sprite-masks/assets"
+        "/../../examples/sprite-masks/assets"
     ));
     std::fs::read_to_string(root.join(id)).unwrap_or_else(|error| panic!("{id}: {error}"))
 }

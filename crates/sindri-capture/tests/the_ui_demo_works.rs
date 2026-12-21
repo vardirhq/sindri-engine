@@ -7,10 +7,10 @@
 
 use std::{collections::BTreeMap, path::Path, time::Duration};
 
-use sindri_causeway::{Session, extractor};
 use sindri_core::{EntityId, LoadedScenes, SceneDocument, SceneEntityId, World};
 use sindri_decay::{ScriptSources, Scripts};
 use sindri_platform::{InputEvent, InputState, Key, MouseButton};
+use sindri_runtime::{Session, scene_extractor as extractor};
 use sindri_scene::UiTextSizes;
 
 const STEP: f32 = 1.0 / 60.0;
@@ -18,7 +18,7 @@ const STEP: f32 = 1.0 / 60.0;
 fn project() -> &'static Path {
     Path::new(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../examples/ui/assets"
+        "/../../examples/ui/assets"
     ))
 }
 

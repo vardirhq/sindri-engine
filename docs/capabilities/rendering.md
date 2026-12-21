@@ -330,7 +330,7 @@ A sprite can be drawn through a project `.wgsl` function, validated with naga by
 
 Engine 🟡 · Editor ✅ · Decay ✅ · Proof 🟡 — parity row *Custom shaders / materials*
 
-**Tested by:** [`crates/sindri-render/src/sprite_shader/tests.rs`](../../crates/sindri-render/src/sprite_shader/tests.rs), [`crates/sindri-gpu/tests/sprite_shaders.rs`](../../crates/sindri-gpu/tests/sprite_shaders.rs), [`crates/sindri-scene/tests/extraction/sprite_shaders.rs`](../../crates/sindri-scene/tests/extraction/sprite_shaders.rs), [`game/tests/the_sprite_shader_demo_works.rs`](../../game/tests/the_sprite_shader_demo_works.rs)
+**Tested by:** [`crates/sindri-render/src/sprite_shader/tests.rs`](../../crates/sindri-render/src/sprite_shader/tests.rs), [`crates/sindri-gpu/tests/sprite_shaders.rs`](../../crates/sindri-gpu/tests/sprite_shaders.rs), [`crates/sindri-scene/tests/extraction/sprite_shaders.rs`](../../crates/sindri-scene/tests/extraction/sprite_shaders.rs), [`crates/sindri-capture/tests/the_sprite_shader_demo_works.rs`](../../crates/sindri-capture/tests/the_sprite_shader_demo_works.rs)
 
 **Exercised in:** [`examples/sprite-shaders`](../../examples/sprite-shaders)
 
@@ -368,7 +368,7 @@ built-in look. Decay writes `this.sprite.shader_params.{x,y,z,w}`.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Sprite masking / stencil*
 
-**Tested by:** [`crates/sindri-gpu/tests/sprite_masks.rs`](../../crates/sindri-gpu/tests/sprite_masks.rs), [`crates/sindri-scene/tests/extraction/sprite_masks.rs`](../../crates/sindri-scene/tests/extraction/sprite_masks.rs), [`game/tests/the_sprite_mask_demo_works.rs`](../../game/tests/the_sprite_mask_demo_works.rs)
+**Tested by:** [`crates/sindri-gpu/tests/sprite_masks.rs`](../../crates/sindri-gpu/tests/sprite_masks.rs), [`crates/sindri-scene/tests/extraction/sprite_masks.rs`](../../crates/sindri-scene/tests/extraction/sprite_masks.rs), [`crates/sindri-capture/tests/the_sprite_mask_demo_works.rs`](../../crates/sindri-capture/tests/the_sprite_mask_demo_works.rs)
 
 **Exercised in:** [`examples/sprite-masks`](../../examples/sprite-masks)
 
@@ -1228,7 +1228,7 @@ One authored ambient contribution plus one directional world light shade texture
 
 Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *Lighting*
 
-**Tested by:** [`game/tests/a_3d_lighting_project_plays.rs`](../../game/tests/a_3d_lighting_project_plays.rs)
+**Tested by:** [`crates/sindri-capture/tests/a_3d_lighting_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_lighting_project_plays.rs)
 
 **Exercised in:** [`examples/lighting3d`](../../examples/lighting3d)
 
@@ -1336,7 +1336,7 @@ Day/Night Lab opens, compiles and plays two Decay clock configurations through s
 
 Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *Scripted day/night cycle*
 
-**Tested by:** [`game/tests/a_daynight_project_plays.rs`](../../game/tests/a_daynight_project_plays.rs)
+**Tested by:** [`crates/sindri-capture/tests/a_daynight_project_plays.rs`](../../crates/sindri-capture/tests/a_daynight_project_plays.rs)
 
 **Exercised in:** [`examples/daynight`](../../examples/daynight)
 
@@ -1367,7 +1367,7 @@ Immutable u32 resources share shadow/color buffers and survive independent draw-
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof 🟡 — parity row *Retained inline mesh geometry*
 
-**Tested by:** [`crates/sindri-core/src/component/decoded.rs`](../../crates/sindri-core/src/component/decoded.rs), [`crates/sindri-scene/tests/extraction/retained_meshes.rs`](../../crates/sindri-scene/tests/extraction/retained_meshes.rs), [`crates/sindri-gpu/tests/standard_materials/retained.rs`](../../crates/sindri-gpu/tests/standard_materials/retained.rs), [`crates/sindri-gpu/tests/standard_materials/normals.rs`](../../crates/sindri-gpu/tests/standard_materials/normals.rs), [`game/tests/a_3d_benchmark_project_plays.rs`](../../game/tests/a_3d_benchmark_project_plays.rs)
+**Tested by:** [`crates/sindri-core/src/component/decoded.rs`](../../crates/sindri-core/src/component/decoded.rs), [`crates/sindri-scene/tests/extraction/retained_meshes.rs`](../../crates/sindri-scene/tests/extraction/retained_meshes.rs), [`crates/sindri-gpu/tests/standard_materials/retained.rs`](../../crates/sindri-gpu/tests/standard_materials/retained.rs), [`crates/sindri-gpu/tests/standard_materials/normals.rs`](../../crates/sindri-gpu/tests/standard_materials/normals.rs), [`crates/sindri-capture/tests/a_3d_benchmark_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_benchmark_project_plays.rs)
 
 **Exercised in:** [`examples/benchmark3d`](../../examples/benchmark3d), [`examples/lighting3d`](../../examples/lighting3d)
 
@@ -1396,7 +1396,7 @@ Inherit, single and double face visibility share color/shadow policy across worl
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof 🟡 — parity row *Authored material sidedness*
 
-**Tested by:** [`crates/sindri-gpu/tests/standard_materials/sidedness.rs`](../../crates/sindri-gpu/tests/standard_materials/sidedness.rs), [`crates/sindri-gpu/tests/imported_models/sidedness.rs`](../../crates/sindri-gpu/tests/imported_models/sidedness.rs), [`crates/sindri-scene/tests/extraction/material.rs`](../../crates/sindri-scene/tests/extraction/material.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`game/tests/a_3d_lighting_project_plays.rs`](../../game/tests/a_3d_lighting_project_plays.rs)
+**Tested by:** [`crates/sindri-gpu/tests/standard_materials/sidedness.rs`](../../crates/sindri-gpu/tests/standard_materials/sidedness.rs), [`crates/sindri-gpu/tests/imported_models/sidedness.rs`](../../crates/sindri-gpu/tests/imported_models/sidedness.rs), [`crates/sindri-scene/tests/extraction/material.rs`](../../crates/sindri-scene/tests/extraction/material.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`crates/sindri-capture/tests/a_3d_lighting_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_lighting_project_plays.rs)
 
 **Exercised in:** [`examples/lighting3d`](../../examples/lighting3d)
 
@@ -1422,7 +1422,7 @@ Typed profile assets share numeric material factors and face visibility with exp
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof 🟡 — parity row *Shared render material profiles*
 
-**Tested by:** [`crates/sindri-scene/src/render_material/tests.rs`](../../crates/sindri-scene/src/render_material/tests.rs), [`crates/sindri-scene/tests/extraction/material_profiles.rs`](../../crates/sindri-scene/tests/extraction/material_profiles.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`crates/sindri-export/tests/render_materials.rs`](../../crates/sindri-export/tests/render_materials.rs), [`editor/src/scripts/tests.rs`](../../editor/src/scripts/tests.rs), [`editor/src/profile.rs`](../../editor/src/profile.rs), [`game/tests/a_3d_lighting_project_plays.rs`](../../game/tests/a_3d_lighting_project_plays.rs)
+**Tested by:** [`crates/sindri-scene/src/render_material/tests.rs`](../../crates/sindri-scene/src/render_material/tests.rs), [`crates/sindri-scene/tests/extraction/material_profiles.rs`](../../crates/sindri-scene/tests/extraction/material_profiles.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`crates/sindri-export/tests/render_materials.rs`](../../crates/sindri-export/tests/render_materials.rs), [`editor/src/scripts/tests.rs`](../../editor/src/scripts/tests.rs), [`editor/src/profile.rs`](../../editor/src/profile.rs), [`crates/sindri-capture/tests/a_3d_lighting_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_lighting_project_plays.rs)
 
 **Exercised in:** [`examples/lighting3d`](../../examples/lighting3d)
 
