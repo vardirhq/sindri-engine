@@ -471,18 +471,18 @@ jobs:
         run: |
           cargo run --package sindri-cube --bin capture -- target/render-artifacts/scene-frame-pipeline.png
           python3 scripts/browser/prepare-benchmark3d.py target/native-benchmark3d-no-shadows
-          cargo run --package sindri-causeway --bin project-capture -- examples/benchmark3d target/render-artifacts/native-benchmark3d.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/native-benchmark3d-no-shadows target/render-artifacts/native-benchmark3d-no-shadows.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- examples/benchmark3d target/render-artifacts/native-benchmark3d.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/native-benchmark3d-no-shadows target/render-artifacts/native-benchmark3d-no-shadows.png 960 540 wait:0.5
           node scripts/browser/compare-shadows.mjs target/render-artifacts/native-benchmark3d.png target/render-artifacts/native-benchmark3d-no-shadows.png
           python3 scripts/browser/prepare-model-receiver.py target/model-receiver
           python3 scripts/browser/prepare-model-receiver.py target/model-receiver-no-shadows --no-shadows
-          cargo run --package sindri-causeway --bin project-capture -- target/model-receiver target/render-artifacts/native-model-receiver.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/model-receiver-no-shadows target/render-artifacts/native-model-receiver-no-shadows.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/model-receiver target/render-artifacts/native-model-receiver.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/model-receiver-no-shadows target/render-artifacts/native-model-receiver-no-shadows.png 960 540 wait:0.5
           node scripts/browser/compare-shadows.mjs target/render-artifacts/native-model-receiver.png target/render-artifacts/native-model-receiver-no-shadows.png --green-receiver
           python3 scripts/browser/prepare-model-receiver.py target/model-caster --model-caster
           python3 scripts/browser/prepare-model-receiver.py target/model-caster-no-shadows --model-caster --no-shadows
-          cargo run --package sindri-causeway --bin project-capture -- target/model-caster target/render-artifacts/native-model-caster.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/model-caster-no-shadows target/render-artifacts/native-model-caster-no-shadows.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/model-caster target/render-artifacts/native-model-caster.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/model-caster-no-shadows target/render-artifacts/native-model-caster-no-shadows.png 960 540 wait:0.5
           node scripts/browser/compare-shadows.mjs target/render-artifacts/native-model-caster.png target/render-artifacts/native-model-caster-no-shadows.png --green-receiver
           python3 scripts/browser/prepare-standard-materials.py target/standard-materials
           python3 scripts/browser/prepare-standard-materials.py target/standard-materials-legacy --legacy
@@ -498,51 +498,51 @@ jobs:
           python3 scripts/browser/prepare-lighting3d.py target/lighting3d-single --single-sided
           python3 scripts/browser/prepare-lighting3d.py target/lighting3d-inline --inline-materials
           python3 scripts/browser/prepare-lighting3d.py target/lighting3d-green --green-materials
-          cargo run --package sindri-causeway --bin project-capture -- target/standard-materials target/render-artifacts/native-standard-materials.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/standard-materials-legacy target/render-artifacts/native-standard-materials-legacy.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/standard-materials target/render-artifacts/native-standard-materials.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/standard-materials-legacy target/render-artifacts/native-standard-materials-legacy.png 960 540 wait:0.5
           node scripts/browser/compare-materials.mjs target/render-artifacts/native-standard-materials.png target/render-artifacts/native-standard-materials-legacy.png
-          cargo run --package sindri-causeway --bin project-capture -- target/imported-emission target/render-artifacts/native-imported-emission.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/imported-emission-off target/render-artifacts/native-imported-emission-off.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/imported-emission target/render-artifacts/native-imported-emission.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/imported-emission-off target/render-artifacts/native-imported-emission-off.png 960 540 wait:0.5
           node scripts/browser/compare-materials.mjs target/render-artifacts/native-imported-emission.png target/render-artifacts/native-imported-emission-off.png
-          cargo run --package sindri-causeway --bin project-capture -- target/surface-normals target/render-artifacts/native-surface-normals.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/surface-normals-flat target/render-artifacts/native-surface-normals-flat.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/surface-normals target/render-artifacts/native-surface-normals.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/surface-normals-flat target/render-artifacts/native-surface-normals-flat.png 960 540 wait:0.5
           node scripts/browser/compare-normals.mjs target/render-artifacts/native-surface-normals.png target/render-artifacts/native-surface-normals-flat.png
-          cargo run --package sindri-causeway --bin project-capture -- target/point-lights target/render-artifacts/native-point-lights.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/point-lights-off target/render-artifacts/native-point-lights-off.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/point-lights target/render-artifacts/native-point-lights.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/point-lights-off target/render-artifacts/native-point-lights-off.png 960 540 wait:0.5
           node scripts/browser/compare-point-lights.mjs target/render-artifacts/native-point-lights.png target/render-artifacts/native-point-lights-off.png
-          cargo run --package sindri-causeway --bin project-capture -- target/spot-lights target/render-artifacts/native-spot-lights.png 960 540 wait:0.5
-          cargo run --package sindri-causeway --bin project-capture -- target/spot-lights-away target/render-artifacts/native-spot-lights-away.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/spot-lights target/render-artifacts/native-spot-lights.png 960 540 wait:0.5
+          cargo run --package sindri-capture --bin project-capture -- target/spot-lights-away target/render-artifacts/native-spot-lights-away.png 960 540 wait:0.5
           node scripts/browser/compare-point-lights.mjs target/render-artifacts/native-spot-lights.png target/render-artifacts/native-spot-lights-away.png
-          cargo run --package sindri-causeway --bin project-capture -- examples/lighting3d target/render-artifacts/native-lighting3d.png 960 540 wait:4
-          cargo run --package sindri-causeway --bin project-capture -- target/lighting3d-single target/render-artifacts/native-lighting3d-single.png 960 540 wait:4
+          cargo run --package sindri-capture --bin project-capture -- examples/lighting3d target/render-artifacts/native-lighting3d.png 960 540 wait:4
+          cargo run --package sindri-capture --bin project-capture -- target/lighting3d-single target/render-artifacts/native-lighting3d-single.png 960 540 wait:4
           node scripts/browser/compare-sidedness.mjs target/render-artifacts/native-lighting3d.png target/render-artifacts/native-lighting3d-single.png
-          cargo run --package sindri-causeway --bin project-capture -- target/lighting3d-inline target/render-artifacts/native-lighting3d-inline.png 960 540 wait:4
+          cargo run --package sindri-capture --bin project-capture -- target/lighting3d-inline target/render-artifacts/native-lighting3d-inline.png 960 540 wait:4
           cmp target/render-artifacts/native-lighting3d.png target/render-artifacts/native-lighting3d-inline.png
-          cargo run --package sindri-causeway --bin project-capture -- target/lighting3d-green target/render-artifacts/native-lighting3d-green.png 960 540 wait:4
+          cargo run --package sindri-capture --bin project-capture -- target/lighting3d-green target/render-artifacts/native-lighting3d-green.png 960 540 wait:4
           node scripts/browser/compare-material-profiles.mjs target/render-artifacts/native-lighting3d.png target/render-artifacts/native-lighting3d-green.png
-          cargo run --package sindri-causeway --bin project-capture -- target/lighting3d-off target/render-artifacts/native-lighting3d-off.png 960 540 wait:4
+          cargo run --package sindri-capture --bin project-capture -- target/lighting3d-off target/render-artifacts/native-lighting3d-off.png 960 540 wait:4
           node scripts/browser/compare-point-lights.mjs target/render-artifacts/native-lighting3d.png target/render-artifacts/native-lighting3d-off.png
-          cargo run --package sindri-causeway --bin project-capture -- examples/lighting3d target/render-artifacts/native-lighting3d-point-phase.png 960 540 wait:0
-          cargo run --package sindri-causeway --bin project-capture -- examples/lighting3d target/render-artifacts/native-lighting3d-spot-phase.png 960 540 wait:0.6
+          cargo run --package sindri-capture --bin project-capture -- examples/lighting3d target/render-artifacts/native-lighting3d-point-phase.png 960 540 wait:0
+          cargo run --package sindri-capture --bin project-capture -- examples/lighting3d target/render-artifacts/native-lighting3d-spot-phase.png 960 540 wait:0.6
           node scripts/browser/compare-light-phases.mjs target/render-artifacts/native-lighting3d-point-phase.png target/render-artifacts/native-lighting3d-spot-phase.png
           for daynight_phase in sunrise:0 midday:2.2 sunset:4.7 night:6.2; do
-            cargo run --package sindri-causeway --bin project-capture -- examples/daynight target/render-artifacts/native-daynight-${daynight_phase%:*}.png 960 540 wait:${daynight_phase#*:}
+            cargo run --package sindri-capture --bin project-capture -- examples/daynight target/render-artifacts/native-daynight-${daynight_phase%:*}.png 960 540 wait:${daynight_phase#*:}
           done
           node scripts/browser/compare-daynight.mjs cycle target/render-artifacts/native-daynight-{sunrise,midday,sunset,night}.png
           for daynight_hour in 10 14; do
             python3 scripts/browser/prepare-daynight.py target/daynight-$daynight_hour --hour $daynight_hour --stationary
             python3 scripts/browser/prepare-daynight.py target/daynight-$daynight_hour-off --hour $daynight_hour --stationary --no-shadows
-            cargo run --package sindri-causeway --bin project-capture -- target/daynight-$daynight_hour target/render-artifacts/native-daynight-$daynight_hour.png 960 540 wait:0
-            cargo run --package sindri-causeway --bin project-capture -- target/daynight-$daynight_hour-off target/render-artifacts/native-daynight-$daynight_hour-off.png 960 540 wait:0
+            cargo run --package sindri-capture --bin project-capture -- target/daynight-$daynight_hour target/render-artifacts/native-daynight-$daynight_hour.png 960 540 wait:0
+            cargo run --package sindri-capture --bin project-capture -- target/daynight-$daynight_hour-off target/render-artifacts/native-daynight-$daynight_hour-off.png 960 540 wait:0
           done
           node scripts/browser/compare-daynight.mjs shadows target/render-artifacts/native-daynight-{10,10-off,14,14-off}.png
           python3 scripts/browser/prepare-daynight.py target/daynight-night --hour 0 --stationary
           python3 scripts/browser/prepare-daynight.py target/daynight-night-off --hour 0 --stationary --no-night
-          cargo run --package sindri-causeway --bin project-capture -- target/daynight-night target/render-artifacts/native-daynight-lights.png 960 540 wait:0
-          cargo run --package sindri-causeway --bin project-capture -- target/daynight-night-off target/render-artifacts/native-daynight-lights-off.png 960 540 wait:0
+          cargo run --package sindri-capture --bin project-capture -- target/daynight-night target/render-artifacts/native-daynight-lights.png 960 540 wait:0
+          cargo run --package sindri-capture --bin project-capture -- target/daynight-night-off target/render-artifacts/native-daynight-lights-off.png 960 540 wait:0
           node scripts/browser/compare-daynight.mjs night target/render-artifacts/native-daynight-lights{,-off}.png
-          cargo run --package sindri-causeway --bin project-benchmark -- examples/benchmark3d target/render-artifacts/benchmark3d.json 3 30
-          cargo run --package sindri-causeway --bin project-benchmark -- target/native-benchmark3d-no-shadows target/render-artifacts/benchmark3d-no-shadows.json 3 30
+          cargo run --package sindri-capture --bin project-benchmark -- examples/benchmark3d target/render-artifacts/benchmark3d.json 3 30
+          cargo run --package sindri-capture --bin project-benchmark -- target/native-benchmark3d-no-shadows target/render-artifacts/benchmark3d-no-shadows.json 3 30
           python3 scripts/check-3d-benchmark.py target/render-artifacts/benchmark3d.json target/render-artifacts/benchmark3d-no-shadows.json --require-gpu-timing
           timeout 120s xvfb-run --auto-servernum --server-args="-screen 0 1600x1200x24" target/debug/sindri-editor examples/benchmark3d --benchmark target/render-artifacts/editor-benchmark3d.json --frames 3 --settle 30
           timeout 120s xvfb-run --auto-servernum --server-args="-screen 0 1600x1200x24" target/debug/sindri-editor target/native-benchmark3d-no-shadows --benchmark target/render-artifacts/editor-benchmark3d-no-shadows.json --frames 3 --settle 30
@@ -550,7 +550,7 @@ jobs:
           # The game opens on its title screen; the batch accounting is the
           # level's, so both hosts play a copy that opens on it.
           python3 scripts/browser/prepare-platformer.py target/benchmark-platformer --without-observer
-          cargo run --package sindri-causeway --bin project-benchmark -- target/benchmark-platformer target/render-artifacts/platformer-batches.json 3 30
+          cargo run --package sindri-capture --bin project-benchmark -- target/benchmark-platformer target/render-artifacts/platformer-batches.json 3 30
           timeout 120s xvfb-run --auto-servernum --server-args="-screen 0 1600x1200x24" target/debug/sindri-editor target/benchmark-platformer --benchmark target/render-artifacts/editor-platformer-batches.json --frames 3 --settle 30
           python3 scripts/check-platformer-batches.py target/render-artifacts/platformer-batches.json target/render-artifacts/editor-platformer-batches.json
       - name: Capture the companion game mid-run

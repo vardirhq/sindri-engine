@@ -2,7 +2,7 @@
 //! with the editor playing the same project.
 //!
 //! ```bash
-//! cargo run -p sindri-causeway --bin project-benchmark -- \
+//! cargo run -p sindri-capture --bin project-benchmark -- \
 //!     fixtures/platformer target/bench/platformer-standalone.json [frames] [settle]
 //! ```
 //!
@@ -20,7 +20,7 @@ mod benchmark {
     use std::{error::Error, fs, path::Path, time::Instant};
 
     use serde_json::{Value, json};
-    use sindri_causeway::project::{ProjectRenderer, open};
+    use sindri_capture::{ProjectRenderer, open};
     use sindri_gpu::{GpuContext, GpuRequestOptions};
 
     const SIZE: (u32, u32) = (1280, 720);

@@ -3,7 +3,7 @@
 //! draw, with the person's clicks, keys and wheel delivered as a host would.
 //!
 //! ```bash
-//! cargo run -p sindri-causeway --bin project-capture -- \
+//! cargo run -p sindri-capture --bin project-capture -- \
 //!     examples/ui target/ui.png 390 844 click:callsign type:Nova key:Enter wait:0.5
 //! ```
 //!
@@ -24,7 +24,7 @@
 mod capture {
     use std::{error::Error, path::Path};
 
-    use sindri_causeway::project::{open, photograph};
+    use sindri_capture::{open, photograph};
 
     pub(super) async fn run(args: Vec<String>) -> Result<(), Box<dyn Error>> {
         env_logger::builder()
@@ -51,10 +51,10 @@ mod capture {
     #[cfg(test)]
     #[test]
     fn native_project_delivery_expands_prefabs_and_resolves_physics_profiles() {
-        use sindri_causeway::project::open_scene;
+        use sindri_capture::open_scene;
         use sindri_core::SceneEntityId;
 
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures/platformer");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/platformer");
         // The game opens on its title screen; the crate, prefabs and profiles
         // this checks are the first level's.
         let mut opened = open_scene(&root, "level-1.scene", [960.0, 540.0]).unwrap();

@@ -10,7 +10,7 @@ writes each report to `target/bench/`, and prints the comparison. `summarize`
 prints the same table for reports that already exist.
 
 The editor's report is `sindri-editor --benchmark` (`editor/src/benchmark.rs`)
-and the standalone one is `project-benchmark` (`game/src/bin/`). Both hold raw
+and the standalone one is `project-benchmark` (`crates/sindri-capture/src/bin/`). Both hold raw
 frames in microseconds; everything below is worked out from them, so the
 statistics can change without measuring again.
 
@@ -188,7 +188,7 @@ def run(args: argparse.Namespace) -> int:
     profile = ["--profile", args.profile]
     subprocess.run(["cargo", "build", "-p", "sindri-editor", *profile], cwd=ROOT, check=True)
     subprocess.run(
-        ["cargo", "build", "-p", "sindri-causeway", "--bin", "project-benchmark", *profile],
+        ["cargo", "build", "-p", "sindri-capture", "--bin", "project-benchmark", *profile],
         cwd=ROOT,
         check=True,
     )

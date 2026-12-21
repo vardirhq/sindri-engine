@@ -45,7 +45,7 @@ The genre showcases and feature examples are photographed by the same
 PNG its terrain is over a megabyte.
 
 ```
-C="cargo run --release -p sindri-causeway --bin project-capture --"
+C="cargo run --release -p sindri-capture --bin project-capture --"
 for p in examples/tween examples/camera examples/spatial \
   examples/physics examples/input examples/audio examples/sprite-shaders \
   examples/sprite-masks examples/ui examples/transform examples/orbit \
