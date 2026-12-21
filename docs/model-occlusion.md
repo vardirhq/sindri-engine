@@ -5,7 +5,7 @@ readable behind raised terrain without changing their lit low-poly artwork.
 
 An optional `sindri.model.occluded_color` is a flat RGBA array with finite
 channels in 0..=1. An absent or null value preserves the ordinary model path.
-Causeway authors muted gold for wardens and rust for Hollow in `tools/level.py`.
+Causeway authors muted gold for wardens and rust for Hollow in its `tools/level.py` ([sindri-games/causeway](https://github.com/sindri-games/causeway)).
 
 The frame draws ordinary opaque geometry first, then opted-in subjects' hidden
 fragments with a greater-depth test, alpha blending and no depth writes, then

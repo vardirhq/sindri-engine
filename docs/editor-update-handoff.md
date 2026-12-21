@@ -38,7 +38,7 @@ Slice 3 left:
   Decay project. Slice 3 does not name it.
 - The browser smoke's intermittent "red button" failure was the Physics
   Playground's domino run ending marginally on its button (main had it too);
-  fixed in the playground, with `game/tests/the_physics_playground_works/smoke.rs`.
+  fixed in the playground, with `crates/sindri-capture/tests/the_physics_playground_works/smoke.rs`.
 
 Slice 4 so far: the editor benchmark times the GPU it waits on as GPU (the
 platformer's "encoding" was a software GPU finishing egui's frame); an

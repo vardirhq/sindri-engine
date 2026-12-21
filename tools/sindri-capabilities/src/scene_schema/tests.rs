@@ -228,10 +228,13 @@ fn documents(directory: &Path, found: &mut Vec<PathBuf>) {
         let name = entry.file_name();
         let name = name.to_string_lossy();
         if path.is_dir() {
-            if !matches!(
-                name.as_ref(),
-                "target" | "build" | "fixtures" | "node_modules"
-            ) && !name.starts_with('.')
+            // A crate's `fixtures` may hold documents that are wrong on
+            // purpose; the repository's own `fixtures/` holds the frozen
+            // copies of games that moved out, which are real projects.
+            let test_fixtures = name == "fixtures" && directory != crate::repository_root();
+            if !matches!(name.as_ref(), "target" | "build" | "node_modules")
+                && !test_fixtures
+                && !name.starts_with('.')
             {
                 documents(&path, found);
             }

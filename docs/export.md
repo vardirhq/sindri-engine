@@ -76,9 +76,9 @@ the browser host in beside each one:
 
 ```bash
 cargo run -p sindri-export --bin sindri-export -- \
-  games/platformer target/pages/examples/platformer \
-  --base "${PAGES_BASE_PATH}/examples/platformer/"
-cp -R crates/sindri-player/pkg/. target/pages/examples/platformer/pkg/
+  examples/ui target/pages/examples/ui \
+  --base "${PAGES_BASE_PATH}/examples/ui/"
+cp -R crates/sindri-player/pkg/. target/pages/examples/ui/pkg/
 ```
 
 One host serves every project, because it reads the manifest rather than
@@ -87,8 +87,8 @@ will be served from, which for a Pages project site includes the repository
 name. The workflow gets that prefix from `actions/configure-pages`'s
 `base_path` output before exporting: `/sindri-engine` for the default project
 site, and an empty prefix for the custom domain. Thus the current live route is
-`https://sindri.vardir.no/examples/platformer/`, with
-`--base /examples/platformer/`. Do not infer the prefix from the repository
+`https://sindri.vardir.no/examples/ui/`, with
+`--base /examples/ui/`. Do not infer the prefix from the repository
 name: custom-domain Pages sites are served at the domain root.
 
 The site used to copy an asset directory and write its own manifest instead.

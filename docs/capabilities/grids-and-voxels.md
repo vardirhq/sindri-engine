@@ -41,7 +41,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Orthogonal an
 
 **Tested by:** [`crates/sindri-grid/src/geometry/tests.rs`](../../crates/sindri-grid/src/geometry/tests.rs), [`crates/sindri-decay/tests/grid_position.rs`](../../crates/sindri-decay/tests/grid_position.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/grid.md`](../../docs/grid.md)
 
@@ -273,7 +273,7 @@ persistent-cache and settled-remesh counters.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof 🟡 — parity row *Voxel collision*
 
-**Tested by:** [`crates/sindri-scene/src/physics_sync3d/voxel_tests.rs`](../../crates/sindri-scene/src/physics_sync3d/voxel_tests.rs), [`crates/sindri-scene/src/voxel_collision3d/tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/tests.rs), [`crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs), [`game/tests/a_block_lands_on_voxel_lab.rs`](../../game/tests/a_block_lands_on_voxel_lab.rs), [`scripts/browser/voxel-landing/observer.decay`](../../scripts/browser/voxel-landing/observer.decay)
+**Tested by:** [`crates/sindri-scene/src/physics_sync3d/voxel_tests.rs`](../../crates/sindri-scene/src/physics_sync3d/voxel_tests.rs), [`crates/sindri-scene/src/voxel_collision3d/tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/tests.rs), [`crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs`](../../crates/sindri-scene/src/voxel_collision3d/lifecycle_tests.rs), [`crates/sindri-capture/tests/a_block_lands_on_voxel_lab.rs`](../../crates/sindri-capture/tests/a_block_lands_on_voxel_lab.rs), [`scripts/browser/voxel-landing/observer.decay`](../../scripts/browser/voxel-landing/observer.decay)
 
 **Exercised in:** [`games/voxel-lab`](../../games/voxel-lab)
 

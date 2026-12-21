@@ -24,6 +24,14 @@ sindri-runtime = { path = "../sindri-runtime" }
 sindri-scene = { path = "../sindri-scene" }
 weave = { path = "../../weave/crates/weave" }
 wgpu.workspace = true
+# For the project-capture and project-benchmark command-line tools.
+env_logger = "0.11"
+pollster.workspace = true
+serde_json.workspace = true
+
+# The example projects played to the end, as the browser host plays them.
+[dev-dependencies]
+sindri-decay = { path = "../sindri-decay" }
 
 [lints]
 workspace = true

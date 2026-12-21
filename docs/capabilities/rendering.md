@@ -81,7 +81,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Native deskto
 
 **Tested by:** [`crates/sindri-desktop/src/host/app.rs`](../../crates/sindri-desktop/src/host/app.rs), [`crates/sindri-platform/tests/game_loop.rs`](../../crates/sindri-platform/tests/game_loop.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/platform-host.md`](../../docs/platform-host.md)
 
@@ -113,7 +113,7 @@ Engine ✅ · Editor — · Decay — · Proof ✅ — parity row *Browser / WAS
 
 **Tested by:** [`scripts/browser/smoke.mjs`](../../scripts/browser/smoke.mjs), [`crates/sindri-export/tests/exports_a_project.rs`](../../crates/sindri-export/tests/exports_a_project.rs)
 
-**Exercised in:** [`examples/cube`](../../examples/cube), [`games/platformer`](../../games/platformer)
+**Exercised in:** [`examples/cube`](../../examples/cube), [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 **See:** [`docs/browser.md`](../../docs/browser.md)
 
@@ -165,7 +165,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-render/src/frame.rs`](../../crates/sindri-render/src/frame.rs), [`crates/sindri-scene/tests/extraction/passes.rs`](../../crates/sindri-scene/tests/extraction/passes.rs), [`crates/sindri-scene/tests/extraction/textures.rs`](../../crates/sindri-scene/tests/extraction/textures.rs), [`crates/sindri-scene/tests/extraction/assets.rs`](../../crates/sindri-scene/tests/extraction/assets.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 **See:** [`docs/rendering-frame-pipeline.md`](../../docs/rendering-frame-pipeline.md), [`docs/scene-extraction.md`](../../docs/scene-extraction.md)
 
@@ -228,7 +228,7 @@ Engine ✅ · Editor ✅ · Decay 🟡 · Proof ✅ — parity row *Sprites, she
 
 **Tested by:** [`crates/sindri-gpu/tests/sprite_batches_are_independent.rs`](../../crates/sindri-gpu/tests/sprite_batches_are_independent.rs), [`crates/sindri-gpu/tests/sprite_uv_rect.rs`](../../crates/sindri-gpu/tests/sprite_uv_rect.rs), [`crates/sindri-gpu/tests/world_sprites.rs`](../../crates/sindri-gpu/tests/world_sprites.rs), [`crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs`](../../crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs), [`crates/sindri-render/src/sprite_batch/tests.rs`](../../crates/sindri-render/src/sprite_batch/tests.rs), [`crates/sindri-scene/tests/extraction/sprites.rs`](../../crates/sindri-scene/tests/extraction/sprites.rs), [`crates/sindri-scene/src/picking/tests.rs`](../../crates/sindri-scene/src/picking/tests.rs), [`crates/sindri-core/src/sheet/tests.rs`](../../crates/sindri-core/src/sheet/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -330,7 +330,7 @@ A sprite can be drawn through a project `.wgsl` function, validated with naga by
 
 Engine 🟡 · Editor ✅ · Decay ✅ · Proof 🟡 — parity row *Custom shaders / materials*
 
-**Tested by:** [`crates/sindri-render/src/sprite_shader/tests.rs`](../../crates/sindri-render/src/sprite_shader/tests.rs), [`crates/sindri-gpu/tests/sprite_shaders.rs`](../../crates/sindri-gpu/tests/sprite_shaders.rs), [`crates/sindri-scene/tests/extraction/sprite_shaders.rs`](../../crates/sindri-scene/tests/extraction/sprite_shaders.rs), [`game/tests/the_sprite_shader_demo_works.rs`](../../game/tests/the_sprite_shader_demo_works.rs)
+**Tested by:** [`crates/sindri-render/src/sprite_shader/tests.rs`](../../crates/sindri-render/src/sprite_shader/tests.rs), [`crates/sindri-gpu/tests/sprite_shaders.rs`](../../crates/sindri-gpu/tests/sprite_shaders.rs), [`crates/sindri-scene/tests/extraction/sprite_shaders.rs`](../../crates/sindri-scene/tests/extraction/sprite_shaders.rs), [`crates/sindri-capture/tests/the_sprite_shader_demo_works.rs`](../../crates/sindri-capture/tests/the_sprite_shader_demo_works.rs)
 
 **Exercised in:** [`examples/sprite-shaders`](../../examples/sprite-shaders)
 
@@ -368,7 +368,7 @@ built-in look. Decay writes `this.sprite.shader_params.{x,y,z,w}`.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Sprite masking / stencil*
 
-**Tested by:** [`crates/sindri-gpu/tests/sprite_masks.rs`](../../crates/sindri-gpu/tests/sprite_masks.rs), [`crates/sindri-scene/tests/extraction/sprite_masks.rs`](../../crates/sindri-scene/tests/extraction/sprite_masks.rs), [`game/tests/the_sprite_mask_demo_works.rs`](../../game/tests/the_sprite_mask_demo_works.rs)
+**Tested by:** [`crates/sindri-gpu/tests/sprite_masks.rs`](../../crates/sindri-gpu/tests/sprite_masks.rs), [`crates/sindri-scene/tests/extraction/sprite_masks.rs`](../../crates/sindri-scene/tests/extraction/sprite_masks.rs), [`crates/sindri-capture/tests/the_sprite_mask_demo_works.rs`](../../crates/sindri-capture/tests/the_sprite_mask_demo_works.rs)
 
 **Exercised in:** [`examples/sprite-masks`](../../examples/sprite-masks)
 
@@ -398,9 +398,9 @@ A `sliced` sprite or UI image keeps its sheet-recorded border and stretches only
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Nine-slice sprites*
 
-**Tested by:** [`crates/sindri-scene/tests/extraction/nine_slice.rs`](../../crates/sindri-scene/tests/extraction/nine_slice.rs), [`games/platformer/tests/sliced_panels.rs`](../../games/platformer/tests/sliced_panels.rs)
+**Tested by:** [`crates/sindri-scene/tests/extraction/nine_slice.rs`](../../crates/sindri-scene/tests/extraction/nine_slice.rs), [`sindri-games/platformer/tests/sliced_panels.rs`](https://github.com/sindri-games/platformer/blob/main/tests/sliced_panels.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 **See:** [`docs/nine-slice.md`](../../docs/nine-slice.md)
 
@@ -427,7 +427,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Sprite frame 
 
 **Tested by:** [`crates/sindri-scene/src/animation/tests.rs`](../../crates/sindri-scene/src/animation/tests.rs), [`crates/sindri-scene/tests/extraction/animation.rs`](../../crates/sindri-scene/tests/extraction/animation.rs), [`crates/sindri-decay/tests/a_script_plays_a_clip.rs`](../../crates/sindri-decay/tests/a_script_plays_a_clip.rs), [`sindri-games/low-tide/tests/a_crawler_looks_alive.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_crawler_looks_alive.rs)
 
-**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -471,7 +471,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅ — parity row *Clip authorin
 
 **Tested by:** [`editor/src/slicer/tests.rs`](../../editor/src/slicer/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -550,9 +550,9 @@ Ambient plus point lights, normal maps and exact visibility shadows from occlude
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *2D lights and shadows*
 
-**Tested by:** [`crates/sindri-render/src/light2d/tests.rs`](../../crates/sindri-render/src/light2d/tests.rs), [`crates/sindri-gpu/tests/sprite_lights.rs`](../../crates/sindri-gpu/tests/sprite_lights.rs), [`crates/sindri-scene/tests/extraction/lights_2d.rs`](../../crates/sindri-scene/tests/extraction/lights_2d.rs), [`crates/sindri-scene/tests/extraction/shadows_2d.rs`](../../crates/sindri-scene/tests/extraction/shadows_2d.rs), [`crates/sindri-scene/src/components/shadow2d.rs`](../../crates/sindri-scene/src/components/shadow2d.rs), [`crates/sindri-scene/src/light_field.rs`](../../crates/sindri-scene/src/light_field.rs), [`crates/sindri-decay/tests/a_script_asks_the_light.rs`](../../crates/sindri-decay/tests/a_script_asks_the_light.rs), [`games/platformer/tests/cave_lights.rs`](../../games/platformer/tests/cave_lights.rs), [`sindri-games/low-tide/tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs)
+**Tested by:** [`crates/sindri-render/src/light2d/tests.rs`](../../crates/sindri-render/src/light2d/tests.rs), [`crates/sindri-gpu/tests/sprite_lights.rs`](../../crates/sindri-gpu/tests/sprite_lights.rs), [`crates/sindri-scene/tests/extraction/lights_2d.rs`](../../crates/sindri-scene/tests/extraction/lights_2d.rs), [`crates/sindri-scene/tests/extraction/shadows_2d.rs`](../../crates/sindri-scene/tests/extraction/shadows_2d.rs), [`crates/sindri-scene/src/components/shadow2d.rs`](../../crates/sindri-scene/src/components/shadow2d.rs), [`crates/sindri-scene/src/light_field.rs`](../../crates/sindri-scene/src/light_field.rs), [`crates/sindri-decay/tests/a_script_asks_the_light.rs`](../../crates/sindri-decay/tests/a_script_asks_the_light.rs), [`sindri-games/platformer/tests/cave_lights.rs`](https://github.com/sindri-games/platformer/blob/main/tests/cave_lights.rs), [`sindri-games/low-tide/tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/2d-lights.md`](../../docs/2d-lights.md)
 
@@ -603,9 +603,9 @@ The Normal map tab derives a sprite's normal map and previews it under the game'
 
 Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
-**Tested by:** [`crates/sindri-assets/src/normal_map/tests.rs`](../../crates/sindri-assets/src/normal_map/tests.rs), [`tools/normal-map-web/src/lib.rs`](../../tools/normal-map-web/src/lib.rs), [`editor/src/normal_studio/tests.rs`](../../editor/src/normal_studio/tests.rs), [`editor/src/native/normal_studio/scene/tests.rs`](../../editor/src/native/normal_studio/scene/tests.rs), [`games/platformer/tests/studio_normal_map.rs`](../../games/platformer/tests/studio_normal_map.rs)
+**Tested by:** [`crates/sindri-assets/src/normal_map/tests.rs`](../../crates/sindri-assets/src/normal_map/tests.rs), [`tools/normal-map-web/src/lib.rs`](../../tools/normal-map-web/src/lib.rs), [`editor/src/normal_studio/tests.rs`](../../editor/src/normal_studio/tests.rs), [`editor/src/native/normal_studio/scene/tests.rs`](../../editor/src/native/normal_studio/scene/tests.rs), [`sindri-games/platformer/tests/studio_normal_map.rs`](https://github.com/sindri-games/platformer/blob/main/tests/studio_normal_map.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 **See:** [`docs/normal-map-studio.md`](../../docs/normal-map-studio.md)
 
@@ -640,7 +640,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Tilemaps (ort
 
 **Tested by:** [`crates/sindri-scene/tests/extraction/tilemap.rs`](../../crates/sindri-scene/tests/extraction/tilemap.rs), [`editor/src/tilemap/tests.rs`](../../editor/src/tilemap/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **Limits:**
 
@@ -676,7 +676,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Autotiling /
 
 **Tested by:** [`crates/sindri-core/src/terrain.rs`](../../crates/sindri-core/src/terrain.rs), [`crates/sindri-scene/src/terrain_paint_tests.rs`](../../crates/sindri-scene/src/terrain_paint_tests.rs), [`crates/sindri-scene/src/terrain_corners_tests.rs`](../../crates/sindri-scene/src/terrain_corners_tests.rs), [`crates/sindri-decay/tests/a_script_paints_terrain.rs`](../../crates/sindri-decay/tests/a_script_paints_terrain.rs), [`crates/sindri-decay/tests/a_script_paints_corners.rs`](../../crates/sindri-decay/tests/a_script_paints_corners.rs), [`sindri-games/lamplighter/tests/the_ground_is_painted.rs`](https://github.com/sindri-games/lamplighter/blob/main/tests/the_ground_is_painted.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 **See:** [`docs/terrains.md`](../../docs/terrains.md)
 
@@ -822,9 +822,9 @@ Orthographic 2D camera confinement keeps the view within level edges and can loo
 
 Engine ✅ · Editor 🟡 · Decay 🟡 · Proof ✅ — parity row *Camera follow / confine / shake*
 
-**Tested by:** [`crates/sindri-scene/src/components/camera_confine.rs`](../../crates/sindri-scene/src/components/camera_confine.rs), [`games/platformer/tests/the_shell.rs`](../../games/platformer/tests/the_shell.rs)
+**Tested by:** [`crates/sindri-scene/src/components/camera_confine.rs`](../../crates/sindri-scene/src/components/camera_confine.rs), [`sindri-games/platformer/tests/the_shell.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_shell.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 **See:** [`docs/cameras.md`](../../docs/cameras.md)
 
@@ -909,7 +909,7 @@ Engine 🟡 · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Post-proces
 
 **Tested by:** [`crates/sindri-render/src/bloom/mod.rs`](../../crates/sindri-render/src/bloom/mod.rs)
 
-**Exercised in:** [`games/voxel-lab`](../../games/voxel-lab), [`game`](../../game)
+**Exercised in:** [`games/voxel-lab`](../../games/voxel-lab), [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **Limits:**
 
@@ -923,9 +923,9 @@ The shared native/browser player and the offscreen project renderer apply an env
 
 Engine ✅ · Editor — · Decay ✅ · Proof ✅ — parity row *Authored fog/AO/post stack in shipped project hosts*
 
-**Tested by:** [`game/tests/the_game_holds_together.rs`](../../game/tests/the_game_holds_together.rs), [`crates/sindri-decay/tests/environment.rs`](../../crates/sindri-decay/tests/environment.rs)
+**Tested by:** [`sindri-games/causeway/tests/the_game_holds_together.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_holds_together.rs), [`crates/sindri-decay/tests/environment.rs`](../../crates/sindri-decay/tests/environment.rs)
 
-**Exercised in:** [`game`](../../game)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **See:** [`docs/3d-foundation-review.md`](../../docs/3d-foundation-review.md)
 
@@ -1023,9 +1023,9 @@ Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and
 
 Engine 🟡 · Editor ❌ · Decay ❌ · Proof ✅ — parity row *glTF / model import*
 
-**Tested by:** [`game/tests/the_game_holds_together.rs`](../../game/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
+**Tested by:** [`sindri-games/causeway/tests/the_game_holds_together.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
 
-**Exercised in:** [`game`](../../game), [`examples/model-collision`](../../examples/model-collision), [`sindri-games/drift`](https://github.com/sindri-games/drift)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway), [`examples/model-collision`](../../examples/model-collision), [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
 **See:** [`docs/imported-models.md`](../../docs/imported-models.md)
 
@@ -1228,7 +1228,7 @@ One authored ambient contribution plus one directional world light shade texture
 
 Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *Lighting*
 
-**Tested by:** [`game/tests/a_3d_lighting_project_plays.rs`](../../game/tests/a_3d_lighting_project_plays.rs)
+**Tested by:** [`crates/sindri-capture/tests/a_3d_lighting_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_lighting_project_plays.rs)
 
 **Exercised in:** [`examples/lighting3d`](../../examples/lighting3d)
 
@@ -1336,7 +1336,7 @@ Day/Night Lab opens, compiles and plays two Decay clock configurations through s
 
 Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *Scripted day/night cycle*
 
-**Tested by:** [`game/tests/a_daynight_project_plays.rs`](../../game/tests/a_daynight_project_plays.rs)
+**Tested by:** [`crates/sindri-capture/tests/a_daynight_project_plays.rs`](../../crates/sindri-capture/tests/a_daynight_project_plays.rs)
 
 **Exercised in:** [`examples/daynight`](../../examples/daynight)
 
@@ -1367,7 +1367,7 @@ Immutable u32 resources share shadow/color buffers and survive independent draw-
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof 🟡 — parity row *Retained inline mesh geometry*
 
-**Tested by:** [`crates/sindri-core/src/component/decoded.rs`](../../crates/sindri-core/src/component/decoded.rs), [`crates/sindri-scene/tests/extraction/retained_meshes.rs`](../../crates/sindri-scene/tests/extraction/retained_meshes.rs), [`crates/sindri-gpu/tests/standard_materials/retained.rs`](../../crates/sindri-gpu/tests/standard_materials/retained.rs), [`crates/sindri-gpu/tests/standard_materials/normals.rs`](../../crates/sindri-gpu/tests/standard_materials/normals.rs), [`game/tests/a_3d_benchmark_project_plays.rs`](../../game/tests/a_3d_benchmark_project_plays.rs)
+**Tested by:** [`crates/sindri-core/src/component/decoded.rs`](../../crates/sindri-core/src/component/decoded.rs), [`crates/sindri-scene/tests/extraction/retained_meshes.rs`](../../crates/sindri-scene/tests/extraction/retained_meshes.rs), [`crates/sindri-gpu/tests/standard_materials/retained.rs`](../../crates/sindri-gpu/tests/standard_materials/retained.rs), [`crates/sindri-gpu/tests/standard_materials/normals.rs`](../../crates/sindri-gpu/tests/standard_materials/normals.rs), [`crates/sindri-capture/tests/a_3d_benchmark_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_benchmark_project_plays.rs)
 
 **Exercised in:** [`examples/benchmark3d`](../../examples/benchmark3d), [`examples/lighting3d`](../../examples/lighting3d)
 
@@ -1396,7 +1396,7 @@ Inherit, single and double face visibility share color/shadow policy across worl
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof 🟡 — parity row *Authored material sidedness*
 
-**Tested by:** [`crates/sindri-gpu/tests/standard_materials/sidedness.rs`](../../crates/sindri-gpu/tests/standard_materials/sidedness.rs), [`crates/sindri-gpu/tests/imported_models/sidedness.rs`](../../crates/sindri-gpu/tests/imported_models/sidedness.rs), [`crates/sindri-scene/tests/extraction/material.rs`](../../crates/sindri-scene/tests/extraction/material.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`game/tests/a_3d_lighting_project_plays.rs`](../../game/tests/a_3d_lighting_project_plays.rs)
+**Tested by:** [`crates/sindri-gpu/tests/standard_materials/sidedness.rs`](../../crates/sindri-gpu/tests/standard_materials/sidedness.rs), [`crates/sindri-gpu/tests/imported_models/sidedness.rs`](../../crates/sindri-gpu/tests/imported_models/sidedness.rs), [`crates/sindri-scene/tests/extraction/material.rs`](../../crates/sindri-scene/tests/extraction/material.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`crates/sindri-capture/tests/a_3d_lighting_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_lighting_project_plays.rs)
 
 **Exercised in:** [`examples/lighting3d`](../../examples/lighting3d)
 
@@ -1422,7 +1422,7 @@ Typed profile assets share numeric material factors and face visibility with exp
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof 🟡 — parity row *Shared render material profiles*
 
-**Tested by:** [`crates/sindri-scene/src/render_material/tests.rs`](../../crates/sindri-scene/src/render_material/tests.rs), [`crates/sindri-scene/tests/extraction/material_profiles.rs`](../../crates/sindri-scene/tests/extraction/material_profiles.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`crates/sindri-export/tests/render_materials.rs`](../../crates/sindri-export/tests/render_materials.rs), [`editor/src/scripts/tests.rs`](../../editor/src/scripts/tests.rs), [`editor/src/profile.rs`](../../editor/src/profile.rs), [`game/tests/a_3d_lighting_project_plays.rs`](../../game/tests/a_3d_lighting_project_plays.rs)
+**Tested by:** [`crates/sindri-scene/src/render_material/tests.rs`](../../crates/sindri-scene/src/render_material/tests.rs), [`crates/sindri-scene/tests/extraction/material_profiles.rs`](../../crates/sindri-scene/tests/extraction/material_profiles.rs), [`crates/sindri-scene/tests/extraction/voxel_world.rs`](../../crates/sindri-scene/tests/extraction/voxel_world.rs), [`crates/sindri-export/tests/render_materials.rs`](../../crates/sindri-export/tests/render_materials.rs), [`editor/src/scripts/tests.rs`](../../editor/src/scripts/tests.rs), [`editor/src/profile.rs`](../../editor/src/profile.rs), [`crates/sindri-capture/tests/a_3d_lighting_project_plays.rs`](../../crates/sindri-capture/tests/a_3d_lighting_project_plays.rs)
 
 **Exercised in:** [`examples/lighting3d`](../../examples/lighting3d)
 
@@ -1456,7 +1456,7 @@ Engine ✅ · Editor ❌ · Decay — · Proof ✅ — parity row *Imported-mode
 
 **Tested by:** [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-gpu/tests/imported_models/occlusion.rs`](../../crates/sindri-gpu/tests/imported_models/occlusion.rs)
 
-**Exercised in:** [`game`](../../game)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **See:** [`docs/model-occlusion.md`](../../docs/model-occlusion.md)
 

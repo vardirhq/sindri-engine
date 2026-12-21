@@ -22,7 +22,7 @@ tests = [
   "crates/sindri-desktop/src/host/app.rs",
   "crates/sindri-platform/tests/game_loop.rs",
 ]
-proof = ["games/platformer", "sindri-games/orbital"]
+proof = ["sindri-games/platformer", "sindri-games/orbital"]
 docs = ["docs/platform-host.md"]
 detail = """
 `Game` receives `start`, `fixed_update`, `update`, and `stop`, each with a
@@ -47,7 +47,7 @@ summary = "The engine runs in Chromium over WebGPU with the same pictures and th
 status = { engine = "yes", editor = "n/a", decay = "n/a", proof = "yes" }
 parity = "Browser / WASM"
 tests = ["scripts/browser/smoke.mjs", "crates/sindri-export/tests/exports_a_project.rs"]
-proof = ["examples/cube", "games/platformer"]
+proof = ["examples/cube", "sindri-games/platformer"]
 docs = ["docs/browser.md"]
 detail = """
 The cube example draws the same picture in Chromium as it does natively, in
@@ -86,7 +86,7 @@ tests = [
   "crates/sindri-scene/tests/extraction/textures.rs",
   "crates/sindri-scene/tests/extraction/assets.rs",
 ]
-proof = ["games/platformer"]
+proof = ["sindri-games/platformer"]
 docs = ["docs/rendering-frame-pipeline.md", "docs/scene-extraction.md"]
 detail = """
 A frame goes through extraction, preparation, and rendering. Preparation
@@ -146,7 +146,7 @@ tests = [
   "crates/sindri-scene/src/picking/tests.rs",
   "crates/sindri-core/src/sheet/tests.rs",
 ]
-proof = ["games/platformer", "sindri-games/orbital", "sindri-games/lamplighter"]
+proof = ["sindri-games/platformer", "sindri-games/orbital", "sindri-games/lamplighter"]
 detail = """
 Textured sprites carry tint, anchor, and layer. A sprite is either
 screen-anchored, which is the default and cannot be occluded by the world, or
@@ -238,7 +238,7 @@ tests = [
   "crates/sindri-render/src/sprite_shader/tests.rs",
   "crates/sindri-gpu/tests/sprite_shaders.rs",
   "crates/sindri-scene/tests/extraction/sprite_shaders.rs",
-  "game/tests/the_sprite_shader_demo_works.rs",
+  "crates/sindri-capture/tests/the_sprite_shader_demo_works.rs",
 ]
 proof = ["examples/sprite-shaders"]
 docs = ["docs/sprite-shaders.md"]
@@ -270,7 +270,7 @@ parity = "Sprite masking / stencil"
 tests = [
   "crates/sindri-gpu/tests/sprite_masks.rs",
   "crates/sindri-scene/tests/extraction/sprite_masks.rs",
-  "game/tests/the_sprite_mask_demo_works.rs",
+  "crates/sindri-capture/tests/the_sprite_mask_demo_works.rs",
 ]
 proof = ["examples/sprite-masks"]
 docs = ["docs/sprite-masks.md"]
@@ -293,9 +293,9 @@ status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Nine-slice sprites"
 tests = [
   "crates/sindri-scene/tests/extraction/nine_slice.rs",
-  "games/platformer/tests/sliced_panels.rs",
+  "sindri-games/platformer/tests/sliced_panels.rs",
 ]
-proof = ["games/platformer"]
+proof = ["sindri-games/platformer"]
 docs = ["docs/nine-slice.md"]
 detail = """
 A sprite or UI image drawn `sliced` keeps the border its sheet records, in
@@ -318,7 +318,7 @@ tests = [
   "crates/sindri-decay/tests/a_script_plays_a_clip.rs",
   "sindri-games/low-tide/tests/a_crawler_looks_alive.rs",
 ]
-proof = ["sindri-games/low-tide", "games/platformer"]
+proof = ["sindri-games/low-tide", "sindri-games/platformer"]
 detail = """
 `sindri.animation.sprite` holds clips of sprite names and which one plays,
 `SpriteAnimations` holds where each sprite has got to, and the cursor holds a
@@ -356,7 +356,7 @@ summary = "The Sprite sheet tab slices an image on the canvas, names cells, and 
 status = { engine = "n/a", editor = "yes", decay = "n/a", proof = "yes" }
 parity = "Clip authoring and preview"
 tests = ["editor/src/slicer/tests.rs"]
-proof = ["games/platformer"]
+proof = ["sindri-games/platformer"]
 detail = """
 Selecting a texture opens it in the Sprite sheet tab, a top-row tab beside the
 Scene and Game views, where the image fills the canvas pixel-sharp on a
@@ -425,10 +425,10 @@ tests = [
   "crates/sindri-scene/src/components/shadow2d.rs",
   "crates/sindri-scene/src/light_field.rs",
   "crates/sindri-decay/tests/a_script_asks_the_light.rs",
-  "games/platformer/tests/cave_lights.rs",
+  "sindri-games/platformer/tests/cave_lights.rs",
   "sindri-games/low-tide/tests/the_basin_is_lit.rs",
 ]
-proof = ["games/platformer", "sindri-games/low-tide"]
+proof = ["sindri-games/platformer", "sindri-games/low-tide"]
 docs = ["docs/2d-lights.md"]
 limits = ["A frame carries the 16 lights nearest the camera.", "A source holds 256 angular intervals; past that the narrowest slivers of shadow fold into their neighbors."]
 detail = """
@@ -473,9 +473,9 @@ tests = [
   "tools/normal-map-web/src/lib.rs",
   "editor/src/normal_studio/tests.rs",
   "editor/src/native/normal_studio/scene/tests.rs",
-  "games/platformer/tests/studio_normal_map.rs",
+  "sindri-games/platformer/tests/studio_normal_map.rs",
 ]
-proof = ["games/platformer"]
+proof = ["sindri-games/platformer"]
 docs = ["docs/normal-map-studio.md"]
 detail = """
 The responsive browser studio uses the same generation library and saves PNG
@@ -504,7 +504,7 @@ tests = [
   "crates/sindri-scene/tests/extraction/tilemap.rs",
   "editor/src/tilemap/tests.rs",
 ]
-proof = ["games/platformer", "sindri-games/low-tide"]
+proof = ["sindri-games/platformer", "sindri-games/low-tide"]
 limits = ["Screen-space tilemaps render and edit as data, but direct painting is limited to world space."]
 detail = """
 A tilemap is a grid of tiles drawn from one entity: `sindri.tilemap` carries
@@ -543,7 +543,7 @@ limits = [
   "The editor brush does not offer a corners terrain.",
   "No random variants, probabilities or custom rules, and no Tiled map import.",
 ]
-proof = ["games/platformer", "sindri-games/lamplighter"]
+proof = ["sindri-games/platformer", "sindri-games/lamplighter"]
 docs = ["docs/terrains.md"]
 detail = """
 A sheet can declare terrains: the sixteen `edges` or forty-seven `blob`
@@ -670,8 +670,8 @@ title = "Camera follow / confine / shake"
 summary = "Orthographic 2D camera confinement keeps the view within level edges and can look ahead in portrait as the target moves."
 status = { engine = "yes", editor = "partial", decay = "partial", proof = "yes" }
 parity = "Camera follow / confine / shake"
-tests = ["crates/sindri-scene/src/components/camera_confine.rs", "games/platformer/tests/the_shell.rs"]
-proof = ["games/platformer"]
+tests = ["crates/sindri-scene/src/components/camera_confine.rs", "sindri-games/platformer/tests/the_shell.rs"]
+proof = ["sindri-games/platformer"]
 docs = ["docs/cameras.md"]
 limits = ["Viewport confinement assumes an unrotated, unscaled 2D camera and an untransformed scene root; shake can cross the bounds."]
 
@@ -735,7 +735,7 @@ summary = "Exposure, tone mapping, contrast, saturation, bloom and vignette in o
 status = { engine = "partial", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Post-processing stack"
 tests = ["crates/sindri-render/src/bloom/mod.rs"]
-proof = ["games/voxel-lab", "game"]
+proof = ["games/voxel-lab", "sindri-games/causeway"]
 limits = ["LUT grading and advanced cinematic effects remain future slices."]
 
 [[capability]]
@@ -795,7 +795,7 @@ title = "glTF / model import"
 summary = "Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and textures, and draws natively and in the browser."
 status = { engine = "partial", editor = "no", decay = "no", proof = "yes" }
 parity = "glTF / model import"
-tests = ["game/tests/the_game_holds_together.rs", "crates/sindri-assets/src/decode/model/tests.rs", "crates/sindri-render/src/model/tests.rs", "crates/sindri-gpu/tests/imported_models.rs", "crates/sindri-gpu/tests/imported_models/maps.rs", "sindri-games/drift/tests/culling.rs", "crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-export/tests/imported_models.rs", "crates/sindri/tests/imported_model.rs"]
+tests = ["sindri-games/causeway/tests/the_game_holds_together.rs", "crates/sindri-assets/src/decode/model/tests.rs", "crates/sindri-render/src/model/tests.rs", "crates/sindri-gpu/tests/imported_models.rs", "crates/sindri-gpu/tests/imported_models/maps.rs", "sindri-games/drift/tests/culling.rs", "crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-export/tests/imported_models.rs", "crates/sindri/tests/imported_model.rs"]
 docs = ["docs/imported-models.md"]
 limits = ["Full model authoring, animation and skinning remain deferred.", "Causeway draws only static, generated models; no flagship imports artist-authored animated GLB yet."]
 detail = '''
@@ -835,7 +835,7 @@ emissive materials, lit by the sun and point lights.
 DRIFT exercises mapped materials through all eight shuttle block GLBs.
 See [imported models](../imported-models.md).
 '''
-proof = ["game", "examples/model-collision", "sindri-games/drift"]
+proof = ["sindri-games/causeway", "examples/model-collision", "sindri-games/drift"]
 
 [[capability]]
 id = "font-fallback"
@@ -963,7 +963,7 @@ title = "Lighting"
 summary = "One authored ambient contribution plus one directional world light shade textured 3D geometry and voxel terrain in editor viewports and Voxel Lab, with one bounded directional shadow map"
 status = { engine = "partial", editor = "partial", decay = "partial", proof = "partial" }
 parity = "Lighting"
-tests = ["game/tests/a_3d_lighting_project_plays.rs"]
+tests = ["crates/sindri-capture/tests/a_3d_lighting_project_plays.rs"]
 proof = ["examples/lighting3d"]
 docs = ["docs/3d-lights.md"]
 detail = '''
@@ -1050,7 +1050,7 @@ title = "Scripted day/night cycle"
 summary = "Day/Night Lab opens, compiles and plays two Decay clock configurations through sunrise/midday/sunset/night and a continuing goal"
 status = { engine = "partial", editor = "partial", decay = "partial", proof = "partial" }
 parity = "Scripted day/night cycle"
-tests = ["game/tests/a_daynight_project_plays.rs"]
+tests = ["crates/sindri-capture/tests/a_daynight_project_plays.rs"]
 proof = ["examples/daynight"]
 docs = ["docs/daynight.md"]
 detail = '''
@@ -1074,8 +1074,8 @@ title = "Authored fog/AO/post stack in shipped project hosts"
 summary = "The shared native/browser player and the offscreen project renderer apply an environment's fog, occlusion, grade and bloom as the editor does"
 status = { engine = "yes", editor = "n/a", decay = "yes", proof = "yes" }
 parity = "Authored fog/AO/post stack in shipped project hosts"
-tests = ["game/tests/the_game_holds_together.rs", "crates/sindri-decay/tests/environment.rs"]
-proof = ["game"]
+tests = ["sindri-games/causeway/tests/the_game_holds_together.rs", "crates/sindri-decay/tests/environment.rs"]
+proof = ["sindri-games/causeway"]
 docs = ["docs/3d-foundation-review.md"]
 detail = '''
 `SceneExtractor::world_settings` gathers an environment's light, shadows, fog,
@@ -1098,7 +1098,7 @@ title = "Retained inline mesh geometry"
 summary = "Immutable u32 resources share shadow/color buffers and survive independent draw-state changes"
 status = { engine = "partial", editor = "partial", decay = "n/a", proof = "partial" }
 parity = "Retained inline mesh geometry"
-tests = ["crates/sindri-core/src/component/decoded.rs", "crates/sindri-scene/tests/extraction/retained_meshes.rs", "crates/sindri-gpu/tests/standard_materials/retained.rs", "crates/sindri-gpu/tests/standard_materials/normals.rs", "game/tests/a_3d_benchmark_project_plays.rs"]
+tests = ["crates/sindri-core/src/component/decoded.rs", "crates/sindri-scene/tests/extraction/retained_meshes.rs", "crates/sindri-gpu/tests/standard_materials/retained.rs", "crates/sindri-gpu/tests/standard_materials/normals.rs", "crates/sindri-capture/tests/a_3d_benchmark_project_plays.rs"]
 proof = ["examples/benchmark3d", "examples/lighting3d"]
 docs = ["docs/retained-meshes.md"]
 detail = """
@@ -1121,7 +1121,7 @@ title = "Authored material sidedness"
 summary = "Inherit, single and double face visibility share color/shadow policy across world geometry"
 status = { engine = "partial", editor = "partial", decay = "n/a", proof = "partial" }
 parity = "Authored material sidedness"
-tests = ["crates/sindri-gpu/tests/standard_materials/sidedness.rs", "crates/sindri-gpu/tests/imported_models/sidedness.rs", "crates/sindri-scene/tests/extraction/material.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "game/tests/a_3d_lighting_project_plays.rs"]
+tests = ["crates/sindri-gpu/tests/standard_materials/sidedness.rs", "crates/sindri-gpu/tests/imported_models/sidedness.rs", "crates/sindri-scene/tests/extraction/material.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "crates/sindri-capture/tests/a_3d_lighting_project_plays.rs"]
 proof = ["examples/lighting3d"]
 docs = ["docs/rendering-materials.md"]
 detail = """
@@ -1140,7 +1140,7 @@ title = "Shared render material profiles"
 summary = "Typed profile assets share numeric material factors and face visibility with explicit local overrides"
 status = { engine = "partial", editor = "partial", decay = "n/a", proof = "partial" }
 parity = "Shared render material profiles"
-tests = ["crates/sindri-scene/src/render_material/tests.rs", "crates/sindri-scene/tests/extraction/material_profiles.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "crates/sindri-export/tests/render_materials.rs", "editor/src/scripts/tests.rs", "editor/src/profile.rs", "game/tests/a_3d_lighting_project_plays.rs"]
+tests = ["crates/sindri-scene/src/render_material/tests.rs", "crates/sindri-scene/tests/extraction/material_profiles.rs", "crates/sindri-scene/tests/extraction/voxel_world.rs", "crates/sindri-export/tests/render_materials.rs", "editor/src/scripts/tests.rs", "editor/src/profile.rs", "crates/sindri-capture/tests/a_3d_lighting_project_plays.rs"]
 proof = ["examples/lighting3d"]
 docs = ["docs/rendering-materials.md", "docs/profiles.md"]
 detail = """
@@ -1164,7 +1164,7 @@ summary = "Optional muted model silhouettes keep Causeway units visible behind e
 status = { engine = "yes", editor = "no", decay = "n/a", proof = "yes" }
 parity = "Imported-model occlusion silhouettes"
 tests = ["crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-gpu/tests/imported_models/occlusion.rs"]
-proof = ["game"]
+proof = ["sindri-games/causeway"]
 docs = ["docs/model-occlusion.md"]
 detail = """
 `sindri.model.occluded_color` opts into a depth-tested flat RGBA pass. Opaque

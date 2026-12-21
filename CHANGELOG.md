@@ -2,6 +2,10 @@
 
 # Changelog
 
+- Causeway moved to its own repository, [sindri-games/causeway](https://github.com/sindri-games/causeway), with its history, tests, art and level generators, capture tool, browser rotation check and deployment; its play page embeds that deployment. `project-capture` and `project-benchmark` now ship with `sindri-capture` (`cargo run -p sindri-capture --bin project-capture`), and the tests that played the engine's example projects moved there too. Engine tests that need Causeway's fonts, models or export keep a frozen copy in `fixtures/causeway`.
+
+- The platformer (Dusk Road) moved to its own repository, [sindri-games/platformer](https://github.com/sindri-games/platformer), with its history, tests, art scripts and deployment; CI there redraws its art and plays the first level to the goal in a browser, and its play page embeds that deployment. The engine's batch benchmark, browser goal smoke, chiptune, physics, debug-view and editor tests keep a frozen copy in `fixtures/platformer`.
+
 - Orbital Last Stand moved to its own repository, [sindri-games/orbital](https://github.com/sindri-games/orbital), with its history, tests, capture tool, baked-art check, release checklist, original plan and its whole-run browser check; its play page embeds that deployment. The editor, runtime, export and isometric-baker tests that need a dense real project keep a frozen copy in `fixtures/orbital-baked`, and CI still exports that copy and smokes it at phone width.
 
 - Low Tide moved to its own repository, [sindri-games/low-tide](https://github.com/sindri-games/low-tide), with its history, tests, art scripts and deployment; its play page embeds that deployment. The editor-versus-build check plays the spatial example in its place.

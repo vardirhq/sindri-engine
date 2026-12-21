@@ -30,10 +30,11 @@ Orbital Last Stand's pictures (`orbital-baked-*.png`) are taken in
 [sindri-games/orbital](https://github.com/sindri-games/orbital): its
 `orbital-baked-capture` bin, and the engine's `project-capture` pointed at that
 checkout. Its README has the commands. The editor picture above opens the
-engine's frozen copy in `fixtures/orbital-baked`.
+engine's frozen copy in `fixtures/orbital-baked`. `causeway.png` comes from
+[sindri-games/causeway](https://github.com/sindri-games/causeway)'s
+`causeway-capture` bin.
 
 ```
-cargo run -p sindri-causeway --bin causeway-capture -- site/screenshots/causeway.png
 cargo run -p sindri-cube --bin capture -- site/screenshots/scene-frame-pipeline.png
 ```
 
@@ -45,7 +46,7 @@ The genre showcases and feature examples are photographed by the same
 PNG its terrain is over a megabyte.
 
 ```
-C="cargo run --release -p sindri-causeway --bin project-capture --"
+C="cargo run --release -p sindri-capture --bin project-capture --"
 for p in examples/tween examples/camera examples/spatial \
   examples/physics examples/input examples/audio examples/sprite-shaders \
   examples/sprite-masks examples/ui examples/transform examples/orbit \
@@ -55,7 +56,7 @@ for p in examples/tween examples/camera examples/spatial \
 done
 $C examples/sequence site/screenshots/sequence.png 1440 900 wait:2.2
 $C examples/daynight site/screenshots/daynight.png 1440 900 wait:6.3
-$C games/platformer site/screenshots/platformer.png 1440 900 \
+$C ../platformer site/screenshots/platformer.png 1440 900 \
   hold:ArrowRight wait:1.4 release:ArrowRight wait:0.4
 convert site/screenshots/voxel-lab.png -resize 1200x750 -quality 82 site/screenshots/voxel-lab.jpg
 ```

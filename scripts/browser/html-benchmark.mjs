@@ -21,7 +21,7 @@ import { decodePng } from './png.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const fixtures = path.join(repo, 'crates/sindri-cli/tests/fixtures/html');
-const fonts = path.join(repo, 'game/assets/fonts');
+const fonts = path.join(repo, 'fixtures/causeway/assets/fonts');
 const out = path.join(repo, 'site/weave');
 // The page's images and scores: assets/weave/ once the site is assembled.
 const [binary = path.join(repo, 'target/release/sindri'), ...only] = process.argv.slice(2);

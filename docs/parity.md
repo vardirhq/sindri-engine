@@ -49,7 +49,7 @@ represented by a type, a schema, or an editor control.
 
 **What counts as proof** follows the three kinds of project in `AGENTS.md`.
 For a gameplay capability, exercised means a game uses it: Causeway, Orbital
-Last Stand, or a genre showcase (the platformer in `games/platformer`, Scorchball in
+Last Stand, or a genre showcase (the platformer in `sindri-games/platformer`, Scorchball in
 `sindri-games/scorchball` today). A feature example (`examples/<feature>`) or a lab such as Voxel Lab
 shows a capability on its own; that is a partial proof (🟡) for a rendering or
 tooling row, where isolation is the honest test, and not a proof for a gameplay

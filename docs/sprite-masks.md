@@ -52,6 +52,6 @@ One mask per sprite, so masks cannot be combined into a union or intersection.
 `examples/sprite-masks`: a keyhole wanders over a night sky. The night is
 masked outside it, so the sunny meadow under it shows through the hole, and a
 gem is masked inside it, so it is only ever seen through the hole.
-`game/tests/the_sprite_mask_demo_works.rs` plays it, and
+`crates/sindri-capture/tests/the_sprite_mask_demo_works.rs` plays it, and
 `crates/sindri-gpu/tests/sprite_masks.rs` reads back pixels inside and outside a
 mask.

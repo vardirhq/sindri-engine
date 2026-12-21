@@ -141,7 +141,7 @@ The remaining form widgets, each with one check shared by a person's change and 
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅
 
-**Tested by:** [`crates/sindri-scene/tests/widgets.rs`](../../crates/sindri-scene/tests/widgets.rs), [`crates/sindri-scene/tests/choices_and_editing.rs`](../../crates/sindri-scene/tests/choices_and_editing.rs), [`crates/sindri-decay/tests/a_script_reads_widgets.rs`](../../crates/sindri-decay/tests/a_script_reads_widgets.rs), [`game/tests/the_ui_demo_works.rs`](../../game/tests/the_ui_demo_works.rs), [`scripts/browser/ui-demo.mjs`](../../scripts/browser/ui-demo.mjs), [`sindri-games/orbital/tests/boss_rush.rs`](https://github.com/sindri-games/orbital/blob/main/tests/boss_rush.rs)
+**Tested by:** [`crates/sindri-scene/tests/widgets.rs`](../../crates/sindri-scene/tests/widgets.rs), [`crates/sindri-scene/tests/choices_and_editing.rs`](../../crates/sindri-scene/tests/choices_and_editing.rs), [`crates/sindri-decay/tests/a_script_reads_widgets.rs`](../../crates/sindri-decay/tests/a_script_reads_widgets.rs), [`crates/sindri-capture/tests/the_ui_demo_works.rs`](../../crates/sindri-capture/tests/the_ui_demo_works.rs), [`scripts/browser/ui-demo.mjs`](../../scripts/browser/ui-demo.mjs), [`sindri-games/orbital/tests/boss_rush.rs`](https://github.com/sindri-games/orbital/blob/main/tests/boss_rush.rs)
 
 **Exercised in:** [`examples/ui`](../../examples/ui), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 

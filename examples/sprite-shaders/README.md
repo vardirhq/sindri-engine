@@ -27,5 +27,5 @@ until it is fixed.
 written as decimals in the scene (`0.0`, not `0`): a script writes a value back
 in the number kind the scene stored, so an integer would round every write.
 
-`game/tests/the_sprite_shader_demo_works.rs` compiles every shader the scene
+`crates/sindri-capture/tests/the_sprite_shader_demo_works.rs` compiles every shader the scene
 names and plays the scripts. See [the sprite shader contract](../../docs/sprite-shaders.md).

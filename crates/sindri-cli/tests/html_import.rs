@@ -43,10 +43,11 @@ fn check(root: &Path, screen: &Path) -> Result<(), String> {
     std::fs::write(page.join("page.html"), &html).expect("page");
     for font in fonts(&html) {
         std::fs::copy(
-            root.join("../../game/assets/fonts").join(&font),
+            root.join("../../fixtures/causeway/assets/fonts")
+                .join(&font),
             page.join("fonts").join(&font),
         )
-        .unwrap_or_else(|_| panic!("{name}: font {font} is not in game/assets/fonts"));
+        .unwrap_or_else(|_| panic!("{name}: font {font} is not in fixtures/causeway/assets/fonts"));
     }
     let project = work.path().join("project");
     let imported = Command::new(env!("CARGO_BIN_EXE_sindri"))

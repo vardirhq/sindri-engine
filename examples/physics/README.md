@@ -54,5 +54,5 @@ It casts a ray, a circle or a box, or counts what overlaps a circle, and the
 readout under the title says what it hit, how far, and which way the surface
 faces.
 
-`game/tests/the_physics_playground_works/` plays it through the same session
+`crates/sindri-capture/tests/the_physics_playground_works/` plays it through the same session
 the browser runs, and the browser smoke tests play it on desktop and phone.

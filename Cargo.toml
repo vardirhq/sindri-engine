@@ -31,8 +31,6 @@ members = [
     "examples/triangle",
     "examples/cube",
     "examples/camera",
-    "game",
-    "games/platformer",
     "games/weave-poc",
     "games/voxel-lab",
 ]

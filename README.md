@@ -240,7 +240,7 @@ The workspace currently requires Rust 1.95.
 
 ```bash
 cargo editor                      # the welcome window, optimized
-cargo editor games/platformer     # straight into a project
+cargo editor examples/ui          # straight into a project
 ```
 
 `cargo editor` is an alias for an optimized, incrementally built profile: the

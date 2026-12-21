@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the shipped platformer so it opens on its first level.
+"""Copy the platformer fixture so it opens on its first level.
 
     prepare-platformer.py <destination> [--without-observer]
 
@@ -13,7 +13,8 @@ import shutil
 import sys
 
 repository = Path(__file__).resolve().parents[2]
-project = repository / "games/platformer"
+# The engine's frozen copy; the game is sindri-games/platformer.
+project = repository / "fixtures/platformer"
 arguments = [argument for argument in sys.argv[1:] if not argument.startswith("--")]
 observe = "--without-observer" not in sys.argv[1:]
 destination = Path(arguments[0])
@@ -26,7 +27,7 @@ assert 'main_scene = "assets/title.scene"' in manifest, "the shipped game opens 
     manifest.replace('main_scene = "assets/title.scene"', 'main_scene = "assets/level-1.scene"')
 )
 if observe:
-    shutil.copyfile(project / "tests/browser_goal.decay", destination / "assets/scripts/browser_goal.decay")
+    shutil.copyfile(project / "browser_goal.decay", destination / "assets/scripts/browser_goal.decay")
     scene_path = destination / "assets/level-1.scene"
     scene = json.loads(scene_path.read_text())
     scene["entities"].append({

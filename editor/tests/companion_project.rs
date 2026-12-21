@@ -19,12 +19,13 @@ use std::path::{Path, PathBuf};
 use sindri_editor::project::{Project, ProjectTree};
 use sindri_editor::tilemap::SpritePalette;
 
-/// The companion game's directory, from this crate's own.
+/// The companion game's frozen copy, from this crate's own directory. The game
+/// itself is sindri-games/causeway.
 fn companion() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("the editor crate sits in the workspace")
-        .join("game")
+        .join("fixtures/causeway")
 }
 
 /// The browser as the editor builds it for an open scene: rooted at the
@@ -112,7 +113,7 @@ fn the_listing_starts_at_the_assets_and_the_rest_is_still_there() {
     );
     assert!(
         tree.keeps_more_than_assets(),
-        "the companion game keeps a Cargo manifest, a src/, and a web page outside its assets"
+        "the companion game keeps its manifest outside its assets"
     );
 
     let in_assets: Vec<&str> = tree
@@ -132,9 +133,11 @@ fn the_listing_starts_at_the_assets_and_the_rest_is_still_there() {
         .into_iter()
         .map(|(entry, _)| entry.name.as_str())
         .collect();
+    // The frozen copy is its manifest and assets, so the folder above them is
+    // what the whole project adds.
     assert!(
-        whole_project.contains(&"src") && whole_project.contains(&"tests"),
-        "and asking for the whole project still shows what the game is made of: {whole_project:?}"
+        whole_project.contains(&"assets"),
+        "and asking for the whole project still shows the folder above the assets: {whole_project:?}"
     );
 }
 

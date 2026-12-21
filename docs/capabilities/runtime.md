@@ -67,9 +67,9 @@ call rather than a second rendering path.
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Particle system (emitters, curves, shapes)*
 
-**Tested by:** [`crates/sindri-scene/src/effects/emitter_tests.rs`](../../crates/sindri-scene/src/effects/emitter_tests.rs), [`crates/sindri-scene/src/effects/particles.rs`](../../crates/sindri-scene/src/effects/particles.rs), [`tools/sindri-particle-lab/src/preview.rs`](../../tools/sindri-particle-lab/src/preview.rs), [`editor/src/native/particle_lab.rs`](../../editor/src/native/particle_lab.rs), [`crates/sindri-decay/tests/a_script_drives_particles.rs`](../../crates/sindri-decay/tests/a_script_drives_particles.rs), [`games/platformer/tests/sparkle_and_dust.rs`](../../games/platformer/tests/sparkle_and_dust.rs)
+**Tested by:** [`crates/sindri-scene/src/effects/emitter_tests.rs`](../../crates/sindri-scene/src/effects/emitter_tests.rs), [`crates/sindri-scene/src/effects/particles.rs`](../../crates/sindri-scene/src/effects/particles.rs), [`tools/sindri-particle-lab/src/preview.rs`](../../tools/sindri-particle-lab/src/preview.rs), [`editor/src/native/particle_lab.rs`](../../editor/src/native/particle_lab.rs), [`crates/sindri-decay/tests/a_script_drives_particles.rs`](../../crates/sindri-decay/tests/a_script_drives_particles.rs), [`sindri-games/platformer/tests/sparkle_and_dust.rs`](https://github.com/sindri-games/platformer/blob/main/tests/sparkle_and_dust.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/particles.md`](../../docs/particles.md)
 

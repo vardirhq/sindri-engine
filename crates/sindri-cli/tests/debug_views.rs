@@ -70,7 +70,7 @@ fn a_debug_shot_draws_the_colliders_physics_has() {
 
 #[test]
 fn a_tilemap_s_ground_is_a_collider_a_probe_finds() {
-    let platformer = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../games/platformer");
+    let platformer = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/platformer");
     let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
         .args(["play", "run"])
         .arg(&platformer)

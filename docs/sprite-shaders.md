@@ -85,7 +85,7 @@ statement.
 
 `examples/sprite-shaders` draws an outline, a dissolve, a hit flash and a wave,
 with Decay scripts driving the dissolve and the flash.
-`game/tests/the_sprite_shader_demo_works.rs` compiles every shader it names and
+`crates/sindri-capture/tests/the_sprite_shader_demo_works.rs` compiles every shader it names and
 plays the scripts; `crates/sindri-gpu/tests/sprite_shaders.rs` reads drawn
 pixels back to show the shader, its per-instance parameters and the clock reach
 the screen. Low Tide draws its submerged wrecks through

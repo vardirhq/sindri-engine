@@ -204,7 +204,6 @@ jobs:
           GAME: ${{ needs.scope.outputs.game }}
         run: |
           project="games/$GAME"
-          if [[ "$GAME" == causeway ]]; then project=game; fi
           cargo run --quiet --package sindri-export --bin sindri-export -- \
             "$project" target/game-preview --base "/examples/$GAME/" --build-id "${GITHUB_SHA:0:7}"
           mkdir -p target/game-preview/pkg
@@ -218,7 +217,6 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           project="games/$GAME"
-          if [[ "$GAME" == causeway ]]; then project=game; fi
           for item in "examples/transform:transform" "examples/orbit:orbit" \
             "examples/character3d:character3d" "examples/model-collision:model-collision" \
             "$project:$GAME"; do
@@ -362,10 +360,8 @@ jobs:
             "examples/model-collision:model-collision" \
             "examples/lighting3d:lighting3d" \
             "examples/daynight:daynight" \
-            "game:causeway" \
             "games/shapes-lab:shapes-lab" \
-            "games/weave-poc:weave-poc" \
-            "games/platformer:platformer"; do
+            "games/weave-poc:weave-poc"; do
             src="${project%%:*}"
             route="${project##*:}"
             cargo run --quiet --package sindri-export --bin sindri-export -- \
@@ -466,7 +462,7 @@ jobs:
           CHECK
           test -f target/pages/docs/scripting/index.html
           test -f target/pages/docs/language/index.html
-          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight causeway shapes-lab weave-poc platformer; do
+          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight shapes-lab weave-poc; do
             test -f "target/pages/examples/$route/index.html"
             test -f "target/pages/examples/$route/assets/sindri.manifest"
             test -f "target/pages/examples/$route/pkg/sindri_player.js"
@@ -495,8 +491,6 @@ jobs:
           grep -q 'id="recipe"' target/pages/examples/isometric-baker/index.html
           grep -q '"kind": "script"' target/pages/examples/shapes-lab/assets/sindri.manifest
           grep -q '"demo.weave"' target/pages/examples/weave-poc/assets/sindri.manifest
-          grep -Fq 'wick-pixellab.sheet' target/pages/examples/platformer/assets/sindri.manifest
-          grep -q 'prefabs/coin.prefab' target/pages/examples/platformer/assets/sindri.manifest
           grep -q '"kind": "model"' target/pages/examples/model-collision/assets/sindri.manifest
       - name: Check directory, play pages, Sound Lab and baker in desktop and mobile browsers
         run: |

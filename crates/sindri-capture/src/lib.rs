@@ -2,10 +2,9 @@
 //! session, the same Weave styling for the viewport, the same draw, with
 //! clicks, keys and wheel delivered as a host delivers them.
 //!
-//! What `sindri play` photographs, and what Causeway's `project-capture` and
-//! `project-benchmark` drive (Causeway re-exports it as `project`). It reads
-//! a project from its directory rather than from what the native game embeds,
-//! so any project in the repository can be opened, not only Causeway.
+//! What `sindri play` photographs, and what this crate's `project-capture` and
+//! `project-benchmark` tools drive. It reads a project from its directory
+//! rather than from what a native game embeds, so any project can be opened.
 
 // Offscreen, with a GPU and a file system: a native tool, as it was inside
 // Causeway. In the browser it is empty rather than a build failure.

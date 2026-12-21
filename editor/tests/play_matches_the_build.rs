@@ -259,7 +259,7 @@ fn plays_the_same(name: &str) {
 
 #[test]
 fn platformer_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("games/platformer");
+    plays_the_same("fixtures/platformer");
 }
 
 #[test]

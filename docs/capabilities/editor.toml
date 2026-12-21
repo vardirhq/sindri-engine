@@ -33,7 +33,7 @@ tests = [
   "editor/src/project/manifest/tests.rs",
   "editor/src/native/welcome/create.rs",
 ]
-proof = ["game", "sindri-games/orbital"]
+proof = ["sindri-games/causeway", "sindri-games/orbital"]
 docs = ["docs/project-format.md"]
 detail = """
 A project is a directory holding `sindri.toml`, which carries a format version,
@@ -93,7 +93,7 @@ tests = [
   "editor/src/native/tests/shortcuts.rs",
   "editor/tests/fixture_scene.rs",
 ]
-proof = ["games/platformer"]
+proof = ["sindri-games/platformer"]
 detail = """
 Opens a scene from a command-line argument or **File → Open scene**, saves it
 back canonically, reloads from disk, and discards changes — including a scene
@@ -404,7 +404,7 @@ summary = "A script's exported fields are drawn from its declaration, without ru
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "`@export` properties discovered and authored"
 tests = ["editor/src/scripts/tests.rs"]
-proof = ["games/platformer", "sindri-games/orbital"]
+proof = ["sindri-games/platformer", "sindri-games/orbital"]
 detail = """
 The inspector draws the field's name, its type, and its default, without
 running anything. A field the scene has not set shows its default and says so,
@@ -525,7 +525,7 @@ tests = [
   "crates/sindri-authoring/src/fit/tests.rs",
   "mobile/native/tests/add_component.rs",
 ]
-proof = ["game", "sindri-games/lamplighter"]
+proof = ["sindri-games/causeway", "sindri-games/lamplighter"]
 detail = """
 The inspector's 2D collider, on an object that draws a sprite, offers *Fit to
 picture* and *Fit to footing*, and the phone's collider workspace offers the
@@ -586,7 +586,7 @@ tests = [
   "editor/src/native/tests/runtime.rs",
   "crates/sindri-platform/tests/game_loop.rs",
 ]
-proof = ["games/platformer", "sindri-games/scorchball", "sindri-games/low-tide", "sindri-games/orbital"]
+proof = ["sindri-games/platformer", "sindri-games/scorchball", "sindri-games/low-tide", "sindri-games/orbital"]
 detail = """
 Play runs **the session a shipped game runs**: `sindri_runtime::Session`, the
 one the browser host, `sindri-player` and every game's test harness step. The
@@ -686,7 +686,7 @@ tests = [
   "editor/src/timeline/tests.rs",
   "editor/src/native/timeline_view/tests.rs",
   "crates/sindri-decay/tests/a_script_plays_a_sequence.rs",
-  "game/tests/the_sequence_demo_works.rs",
+  "crates/sindri-capture/tests/the_sequence_demo_works.rs",
 ]
 proof = ["examples/sequence"]
 limits = ["No curve editor, blending, or tracks beyond numbers and cues."]
@@ -861,7 +861,7 @@ tests = [
   "editor/src/preview/tests.rs",
   "editor/src/audition.rs",
 ]
-proof = ["games/platformer"]
+proof = ["sindri-games/platformer"]
 detail = """
 A Project dock lists the real contents of the directory the open scene lives
 in, with a list/grid toggle, a search that filters it, a refresh, and a double

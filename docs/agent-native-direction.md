@@ -323,7 +323,7 @@ also shows whether the MCP adapter above is worth building.
    test the agent wrote, and `film:` steps show motion as one sheet of frames.
    `sindri render capture --out`
    is the same run ending in one picture. The player behind it is
-   `crates/sindri-capture`, which Causeway's `project-capture` uses too.
+   `crates/sindri-capture`, which its `project-capture` bin uses too.
 4. *Done:* the editor reloads a scene changed on disk, and asks first when it
    has unsaved edits.
 5. *Done:* `sindri project new PATH [--name]` makes the editor's project
