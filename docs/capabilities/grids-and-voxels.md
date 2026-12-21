@@ -217,11 +217,11 @@ A block set can reference an opaque unit-cell GLB for the 3D blocks view. DRIFT'
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof 🟡 — parity row *Modeled voxel blocks*
 
-**Tested by:** [`crates/sindri-scene/tests/extraction/voxel_models.rs`](../../crates/sindri-scene/tests/extraction/voxel_models.rs), [`crates/sindri-export/tests/exports_a_project.rs`](../../crates/sindri-export/tests/exports_a_project.rs), [`games/drift/tests/culling.rs`](../../games/drift/tests/culling.rs)
+**Tested by:** [`crates/sindri-scene/tests/extraction/voxel_models.rs`](../../crates/sindri-scene/tests/extraction/voxel_models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs)
 
-**Exercised in:** [`games/drift`](../../games/drift)
+**Exercised in:** [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
-**See:** [`docs/voxel-terrain.md`](../../docs/voxel-terrain.md), [`docs/drift-plan.md`](../../docs/drift-plan.md)
+**See:** [`docs/voxel-terrain.md`](../../docs/voxel-terrain.md), [`sindri-games/drift/docs/plan.md`](https://github.com/sindri-games/drift/blob/main/docs/plan.md)
 
 **Limits:**
 

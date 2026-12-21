@@ -8,7 +8,7 @@ builds a PR preview containing the changed game and the existing lab routes.
 It does not build or smoke the rest of the site on that pull request.
 
 Supported projects: Causeway (`game/`), Low Tide, Orbital Last Stand
-(`orbital-baked`), the platformer, DRIFT and Weave PoC. Games that moved to
+(`orbital-baked`), the platformer and Weave PoC. Games that moved to
 `sindri-games` have their own CI there. The classifier
 also accepts Causeway's dedicated generators and `CHANGELOG.md`. A game
 plus shared engine, workflow or documentation changes, more than one game,

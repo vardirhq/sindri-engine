@@ -955,11 +955,11 @@ Cubes and imported models wholly out of the camera's view, and out of the light'
 
 Engine 🟡 · Editor — · Decay — · Proof ✅ — parity row *3D view culling*
 
-**Tested by:** [`crates/sindri-scene/tests/extraction/culling.rs`](../../crates/sindri-scene/tests/extraction/culling.rs), [`games/drift/tests/culling.rs`](../../games/drift/tests/culling.rs)
+**Tested by:** [`crates/sindri-scene/tests/extraction/culling.rs`](../../crates/sindri-scene/tests/extraction/culling.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs)
 
-**Exercised in:** [`games/drift`](../../games/drift)
+**Exercised in:** [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
-**See:** [`docs/drift-plan.md`](../../docs/drift-plan.md)
+**See:** [`sindri-games/drift/docs/plan.md`](https://github.com/sindri-games/drift/blob/main/docs/plan.md)
 
 **Limits:**
 
@@ -1023,9 +1023,9 @@ Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and
 
 Engine 🟡 · Editor ❌ · Decay ❌ · Proof ✅ — parity row *glTF / model import*
 
-**Tested by:** [`game/tests/the_game_holds_together.rs`](../../game/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`games/drift/tests/culling.rs`](../../games/drift/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
+**Tested by:** [`game/tests/the_game_holds_together.rs`](../../game/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
 
-**Exercised in:** [`game`](../../game), [`examples/model-collision`](../../examples/model-collision), [`games/drift`](../../games/drift)
+**Exercised in:** [`game`](../../game), [`examples/model-collision`](../../examples/model-collision), [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
 **See:** [`docs/imported-models.md`](../../docs/imported-models.md)
 
@@ -1261,9 +1261,9 @@ Strongest-eight active points/spots, world-unit range/falloff, feathered half-an
 
 Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *3D point and spot lights*
 
-**Tested by:** [`crates/sindri-gpu/tests/standard_materials/points.rs`](../../crates/sindri-gpu/tests/standard_materials/points.rs), [`crates/sindri-gpu/tests/standard_materials/spots.rs`](../../crates/sindri-gpu/tests/standard_materials/spots.rs), [`games/drift/tests/lighting.rs`](../../games/drift/tests/lighting.rs)
+**Tested by:** [`crates/sindri-gpu/tests/standard_materials/points.rs`](../../crates/sindri-gpu/tests/standard_materials/points.rs), [`crates/sindri-gpu/tests/standard_materials/spots.rs`](../../crates/sindri-gpu/tests/standard_materials/spots.rs), [`sindri-games/drift/tests/lighting.rs`](https://github.com/sindri-games/drift/blob/main/tests/lighting.rs)
 
-**Exercised in:** [`examples/lighting3d`](../../examples/lighting3d), [`games/drift`](../../games/drift)
+**Exercised in:** [`examples/lighting3d`](../../examples/lighting3d), [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
 **See:** [`docs/3d-lights.md`](../../docs/3d-lights.md)
 
