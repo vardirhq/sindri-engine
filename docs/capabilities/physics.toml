@@ -144,7 +144,7 @@ tests = [
   "crates/sindri-physics/tests/gravity_changes.rs",
   "crates/sindri-decay/tests/a_script_turns_gravity.rs",
 ]
-proof = ["games/platformer", "games/scorchball", "examples/physics"]
+proof = ["games/platformer", "sindri-games/scorchball", "examples/physics"]
 limits = ["One vector; no per-area gravity."]
 detail = """
 `sindri.physics2d.world` carries the scene's gravity (straight down at 9.81 by

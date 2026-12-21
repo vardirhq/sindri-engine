@@ -155,9 +155,9 @@ The local-multiplayer genre showcase: couch football for two to four pads, porte
 
 Engine — · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`games/scorchball/tests/a_match_is_played.rs`](../../games/scorchball/tests/a_match_is_played.rs), [`games/scorchball/tests/a_bot_plays.rs`](../../games/scorchball/tests/a_bot_plays.rs)
+**Tested by:** [`sindri-games/scorchball/tests/a_match_is_played.rs`](https://github.com/sindri-games/scorchball/blob/main/tests/a_match_is_played.rs), [`sindri-games/scorchball/tests/a_bot_plays.rs`](https://github.com/sindri-games/scorchball/blob/main/tests/a_bot_plays.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball)
 
 **Limits:**
 

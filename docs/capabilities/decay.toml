@@ -22,7 +22,7 @@ summary = "`sindri.script` binds a source to an entity; paths are typed against 
 status = { engine = "yes", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Typed host, compile / run / reload"
 tests = ["crates/sindri-decay/src/surface/tests.rs", "crates/sindri-decay/tests/documented_surface.rs", "crates/sindri-runtime/tests/a_session_steps_a_scene.rs", "crates/sindri-decay/tests/spatial_transforms.rs"]
-proof = ["games/orbital-baked", "games/scorchball", "games/platformer", "examples/transform"]
+proof = ["games/orbital-baked", "sindri-games/scorchball", "games/platformer", "examples/transform"]
 docs = ["docs/scripting.md", "docs/generated/decay-api.md"]
 limits = ["No script state migration across a reload: a changed file recompiles, and the running instance keeps whatever fields it had.", "There is no general dynamic component API; purpose-built typed paths cover each subsystem.", "Despawning is not undoable — no script write is; play mode restores from a snapshot."]
 detail = '''
@@ -175,7 +175,7 @@ tests = [
   "decay/crates/decay-semantic/src/tests/events.rs",
   "decay/crates/decay-runtime/src/tests/events.rs",
 ]
-proof = ["games/scorchball"]
+proof = ["sindri-games/scorchball"]
 detail = """
 A project declares events (`event GoalScored(team: number);`) that any script
 emits and any script handles with `on GoalScored(team) { }`, delivered after
@@ -193,7 +193,7 @@ tests = [
   "crates/sindri-decay/tests/scripts_share_state.rs",
   "decay/crates/decay-semantic/src/tests/states.rs",
 ]
-proof = ["games/scorchball", "games/platformer"]
+proof = ["sindri-games/scorchball", "games/platformer"]
 detail = """
 The board earns its place for facts that belong to the game rather than to an
 entity — the score, whether the game is won. A project can declare what goes on
@@ -314,7 +314,7 @@ summary = "The language's own vector types, handed out and taken back whole by t
 status = { engine = "yes", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Vectors as values (`Vec2`, `Vec3`)"
 tests = ["decay/crates/decay-runtime/src/tests/vectors.rs"]
-proof = ["games/scorchball", "games/orbital-baked"]
+proof = ["sindri-games/scorchball", "games/orbital-baked"]
 detail = """
 Built with `Vec2(x, y)` and `Vec3(x, y, z)`, added, subtracted, scaled, negated
 and compared, with `x`/`y`/`z` components that read and assign, and `length`,
@@ -340,7 +340,7 @@ tests = [
   "crates/sindri-decay/tests/scripts_keep_time.rs",
   "decay/crates/decay-runtime/src/tests/timers.rs",
 ]
-proof = ["games/scorchball"]
+proof = ["sindri-games/scorchball"]
 detail = """
 `var cooldown = Timer(0.0);`, restarted with `Timer(2.4)` and read through
 `done`, `left`, `duration` and `progress`. Every timer a script's fields hold
@@ -430,7 +430,7 @@ summary = "Text joins with `+` and has search, slicing, replacement, case and nu
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Text: joining and methods"
 tests = ["crates/sindri-decay/tests/scripts_use_text.rs", "decay/crates/decay-runtime/src/tests/text.rs"]
-proof = ["games/scorchball", "games/orbital-baked"]
+proof = ["sindri-games/scorchball", "games/orbital-baked"]
 
 [[capability]]
 id = "enums"
@@ -440,7 +440,7 @@ summary = "Enums are shared types, `match` must be exhaustive, and an enum `@exp
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Enums and exhaustive `match`"
 tests = ["crates/sindri-decay/tests/scripts_use_enums.rs", "decay/crates/decay-semantic/src/tests/enums.rs"]
-proof = ["games/scorchball"]
+proof = ["sindri-games/scorchball"]
 
 [[capability]]
 id = "optionals"

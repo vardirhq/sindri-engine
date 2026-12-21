@@ -77,7 +77,6 @@ for p in examples/tween examples/camera examples/spatial \
   games/low-tide games/voxel-lab; do
   $C $p site/screenshots/$(basename $p).png 1440 900 wait:3
 done
-$C games/scorchball site/screenshots/scorchball.png 1440 900 wait:3
 $C examples/sequence site/screenshots/sequence.png 1440 900 wait:2.2
 $C examples/daynight site/screenshots/daynight.png 1440 900 wait:6.3
 $C games/platformer site/screenshots/platformer.png 1440 900 \
@@ -88,8 +87,7 @@ $C games/drift site/screenshots/drift.png 1440 900 place:diver=4,0,-8 wait:3
 convert site/screenshots/drift.png -resize 1200x750 -quality 82 site/screenshots/drift.jpg
 ```
 
-Scorchball is photographed on its title screen: a match starts only when a
-pad joins, which a capture cannot press. On a machine without a GPU, Mesa's
+On a machine without a GPU, Mesa's
 software Vulkan driver (`mesa-vulkan-drivers`) is enough to run these.
 
 ## The two without a capture binary

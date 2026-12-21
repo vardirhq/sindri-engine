@@ -136,10 +136,10 @@ title = "Scorchball"
 summary = "The local-multiplayer genre showcase: couch football for two to four pads, ported from Unity with no Rust of its own."
 status = { engine = "n/a", editor = "n/a", decay = "yes", proof = "yes" }
 tests = [
-  "games/scorchball/tests/a_match_is_played.rs",
-  "games/scorchball/tests/a_bot_plays.rs",
+  "sindri-games/scorchball/tests/a_match_is_played.rs",
+  "sindri-games/scorchball/tests/a_bot_plays.rs",
 ]
-proof = ["games/scorchball"]
+proof = ["sindri-games/scorchball"]
 limits = [
   "No music: the original tracks' terms are unchecked, and MP3 is an exception the dependency policy would rather not grow.",
   "No match end, pause or restart without Stop.",

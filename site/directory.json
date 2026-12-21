@@ -227,7 +227,8 @@
     "category": "games",
     "title": "Scorchball",
     "path": "examples/scorchball/",
-    "source": "games/scorchball",
+    "url": "https://sindri-games.github.io/scorchball/",
+    "source": "https://github.com/sindri-games/scorchball",
     "description": "Local multiplayer football for two to four controllers.",
     "tags": [
       "gamepads",

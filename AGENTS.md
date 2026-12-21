@@ -38,9 +38,8 @@ scripts and plays a short scripted run to its goal, so none can rot unnoticed.
 
 **Games move to the [sindri-games](https://github.com/sindri-games)
 organisation**, one repository each, so they can be worked on and deployed
-without this repository's build; Flappy (`sindri-games/flappy`) and Lamplighter
-(`sindri-games/lamplighter`) have moved so far.
-A game there still proves the engine when it pins an engine commit in
+without this repository's build; Flappy, Lamplighter and Scorchball have moved
+so far. A game there still proves the engine when it pins an engine commit in
 `.sindri-engine`, runs its test against that commit on every push, and runs it
 nightly against this repository's `main`, so an engine change that breaks it is
 found within a day. Evidence that names such a game names its repository and
@@ -126,7 +125,7 @@ standard of a game somebody would choose to play, and gaps it finds are closed
 in the engine generally, never shaped around it.
 
 **Scorchball is the local-multiplayer genre showcase.** A top-down couch
-football game for two to four pads, in `games/scorchball`. It is where playing
+football game for two to four pads, in `sindri-games/scorchball`. It is where playing
 together on one screen is proven: pads read by player slot, joining and
 leaving mid-game, and players made from prefabs, and it finds gaps by being a
 game several people play at once.

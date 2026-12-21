@@ -96,7 +96,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Gamepad, by 
 
 **Tested by:** [`crates/sindri-platform/src/input/gamepad_tests.rs`](../../crates/sindri-platform/src/input/gamepad_tests.rs), [`crates/sindri-decay/tests/a_script_reads_a_gamepad.rs`](../../crates/sindri-decay/tests/a_script_reads_a_gamepad.rs)
 
-**Exercised in:** [`games/scorchball`](../../games/scorchball)
+**Exercised in:** [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball)
 
 <details markdown="1">
 <summary>Evidence</summary>

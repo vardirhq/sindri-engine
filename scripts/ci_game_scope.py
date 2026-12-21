@@ -10,7 +10,6 @@ GAMES = {
     'platformer': ('games/platformer/', 'platformer'),
     'low-tide': ('games/low-tide/', 'low-tide'),
     'orbital-baked': ('games/orbital-baked/', 'orbital-baked'),
-    'scorchball': ('games/scorchball/', 'scorchball'),
     'weave-poc': ('games/weave-poc/', 'weave-poc'),
     'drift': ('games/drift/', 'drift'),
 }
