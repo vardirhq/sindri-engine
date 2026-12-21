@@ -64,16 +64,16 @@ title = "Orbital Last Stand"
 summary = "The recreated game that forces new capabilities into existence: waves, bosses and a growing arsenal."
 status = { engine = "n/a", editor = "n/a", decay = "yes", proof = "yes" }
 tests = [
-  "games/orbital-baked/tests/it_compiles_and_runs.rs",
-  "games/orbital-baked/tests/boss_rush.rs",
-  "games/orbital-baked/tests/the_complete_game.rs",
-  "games/orbital-baked/tests/the_build_has_teeth.rs",
-  "scripts/browser/orbital-complete.mjs",
-  "games/orbital-baked/tests/combat_lab.rs",
-  "games/orbital-baked/tests/the_ui_fits_every_screen.rs",
+  "sindri-games/orbital/tests/it_compiles_and_runs.rs",
+  "sindri-games/orbital/tests/boss_rush.rs",
+  "sindri-games/orbital/tests/the_complete_game.rs",
+  "sindri-games/orbital/tests/the_build_has_teeth.rs",
+  "sindri-games/orbital/tools/browser/orbital-complete.mjs",
+  "sindri-games/orbital/tests/combat_lab.rs",
+  "sindri-games/orbital/tests/the_ui_fits_every_screen.rs",
 ]
-proof = ["games/orbital-baked"]
-docs = ["docs/orbital-last-stand-evidence.md", "docs/orbital-combat-lab.md", "docs/orbital-release.md"]
+proof = ["sindri-games/orbital"]
+docs = ["docs/orbital-last-stand-evidence.md", "docs/orbital-combat-lab.md", "sindri-games/orbital/docs/release.md"]
 detail = """
 Orbital Last Stand is the proof named by many entries on the other pages:
 masks and sensor events, overlap queries, typed script references, profiles,
@@ -285,7 +285,7 @@ tests = [
   "tools/isometric-baker/test/quantize.test.ts",
   "tools/isometric-baker/test/unzip.test.ts",
 ]
-proof = ["games/orbital-baked/assets/textures/detonation.isobake"]
+proof = ["sindri-games/orbital/assets/textures/detonation.isobake"]
 docs = ["docs/isometric-baker.md"]
 detail = """
 Nothing the engine, editor, native game or browser export builds depends on the

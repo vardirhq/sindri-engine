@@ -19,7 +19,7 @@ tests = [
   "crates/sindri-scene/src/effects/pool.rs",
   "crates/sindri-decay/tests/a_script_throws_flecks.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 docs = ["docs/effect-scaling.md"]
 detail = """
 `Effects2d` holds short-lived visual flecks as plain values in one array. A
@@ -88,10 +88,10 @@ tests = [
   "crates/sindri-platform/src/saves/file.rs",
   "crates/sindri-platform/src/saves/mod.rs",
   "crates/sindri-decay/tests/a_script_remembers.rs",
-  "games/orbital-baked/tests/the_mixer.rs",
-  "games/orbital-baked/tests/the_complete_game.rs",
+  "sindri-games/orbital/tests/the_mixer.rs",
+  "sindri-games/orbital/tests/the_complete_game.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 limits = ["Decay's store holds numbers, truths and text; it has no world snapshot operation."]
 detail = """
 `sindri_core::SaveStore` is a flat, versioned key/value document. Flat because
@@ -140,7 +140,7 @@ title = "Seeded, portable randomness"
 summary = "A written-out PCG-XSH-RR generator: the same seed is the same run on every host, and Play restarts it."
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 tests = ["crates/sindri-core/src/random.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 limits = [
   "One stream is shared by every script, so a number drawn early shifts every number after it.",
   "Not a source of secrets: a handful of outputs reveals the state.",

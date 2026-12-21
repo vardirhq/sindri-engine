@@ -23,7 +23,7 @@ tests = [
   "crates/sindri-assets/src/manifest/tests.rs",
   "crates/sindri-gpu/tests/texture_registry.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 docs = ["docs/asset-foundation.md"]
 detail = """
 `AssetId` is a validated relative logical ID, never a path or URL. Sources
@@ -79,7 +79,7 @@ summary = "OpenType faces are validated and bound under the scene's logical refe
 status = { engine = "yes", editor = "yes", decay = "n/a", proof = "yes" }
 parity = "Project fonts"
 tests = ["crates/sindri-assets/src/decode/tests.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 detail = """
 `FontAssetDecoder` validates OpenType bytes and records their declared family;
 text binds that project-owned face under the scene's logical asset reference,

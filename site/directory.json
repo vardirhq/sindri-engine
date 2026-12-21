@@ -74,7 +74,8 @@
     "category": "games",
     "title": "Orbital Last Stand",
     "path": "examples/orbital-baked/",
-    "source": "games/orbital-baked",
+    "url": "https://sindri-games.github.io/orbital/",
+    "source": "https://github.com/sindri-games/orbital",
     "description": "Survive waves and boss fights with a growing arsenal.",
     "tags": [
       "combat",

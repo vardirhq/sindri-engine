@@ -14,7 +14,6 @@ class ScopeTests(unittest.TestCase):
         for path, game, package in [
             ('game/assets/main.scene', 'causeway', 'sindri-causeway'),
             ('games/platformer/assets/level-1.scene', 'platformer', 'platformer'),
-            ('games/orbital-baked/assets/main.scene', 'orbital-baked', 'orbital-baked'),
             ('games/weave-poc/assets/main.scene', 'weave-poc', 'weave-poc'),
         ]:
             with self.subTest(game=game):
@@ -34,7 +33,7 @@ class ScopeTests(unittest.TestCase):
                 self.assertIsNone(classify(paths))
 
     def test_rename_across_boundaries_is_full(self):
-        self.assertIsNone(classify(['games/platformer/assets/a', 'games/orbital-baked/assets/b']))
+        self.assertIsNone(classify(['games/platformer/assets/a', 'games/weave-poc/assets/b']))
 
     def test_git_diff_rename_and_failed_base_are_conservative(self):
         script = Path(__file__).with_name('ci_game_scope.py').resolve()
@@ -48,7 +47,7 @@ class ScopeTests(unittest.TestCase):
             old.write_text('scene')
             subprocess.run(['git', 'add', '.'], cwd=root, check=True)
             subprocess.run(['git', 'commit', '-qm', 'base'], cwd=root, check=True)
-            new = root / 'games/orbital-baked/assets/new.scene'
+            new = root / 'games/weave-poc/assets/new.scene'
             new.parent.mkdir(parents=True)
             old.rename(new)
             subprocess.run(['git', 'add', '-A'], cwd=root, check=True)

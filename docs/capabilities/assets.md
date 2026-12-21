@@ -28,7 +28,7 @@ Engine ✅ · Editor ✅ · Decay 🟡 · Proof ✅ — parity row *Asset IDs, m
 
 **Tested by:** [`crates/sindri-core/src/asset/tests/id.rs`](../../crates/sindri-core/src/asset/tests/id.rs), [`crates/sindri-core/src/asset/tests/store.rs`](../../crates/sindri-core/src/asset/tests/store.rs), [`crates/sindri-assets/src/queue/tests.rs`](../../crates/sindri-assets/src/queue/tests.rs), [`crates/sindri-assets/src/loader/tests.rs`](../../crates/sindri-assets/src/loader/tests.rs), [`crates/sindri-assets/src/manifest/tests.rs`](../../crates/sindri-assets/src/manifest/tests.rs), [`crates/sindri-gpu/tests/texture_registry.rs`](../../crates/sindri-gpu/tests/texture_registry.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/asset-foundation.md`](../../docs/asset-foundation.md)
 
@@ -97,7 +97,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Project fonts
 
 **Tested by:** [`crates/sindri-assets/src/decode/tests.rs`](../../crates/sindri-assets/src/decode/tests.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>

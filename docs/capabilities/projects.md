@@ -80,11 +80,11 @@ The recreated game that forces new capabilities into existence: waves, bosses an
 
 Engine — · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`games/orbital-baked/tests/it_compiles_and_runs.rs`](../../games/orbital-baked/tests/it_compiles_and_runs.rs), [`games/orbital-baked/tests/boss_rush.rs`](../../games/orbital-baked/tests/boss_rush.rs), [`games/orbital-baked/tests/the_complete_game.rs`](../../games/orbital-baked/tests/the_complete_game.rs), [`games/orbital-baked/tests/the_build_has_teeth.rs`](../../games/orbital-baked/tests/the_build_has_teeth.rs), [`scripts/browser/orbital-complete.mjs`](../../scripts/browser/orbital-complete.mjs), [`games/orbital-baked/tests/combat_lab.rs`](../../games/orbital-baked/tests/combat_lab.rs), [`games/orbital-baked/tests/the_ui_fits_every_screen.rs`](../../games/orbital-baked/tests/the_ui_fits_every_screen.rs)
+**Tested by:** [`sindri-games/orbital/tests/it_compiles_and_runs.rs`](https://github.com/sindri-games/orbital/blob/main/tests/it_compiles_and_runs.rs), [`sindri-games/orbital/tests/boss_rush.rs`](https://github.com/sindri-games/orbital/blob/main/tests/boss_rush.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs), [`sindri-games/orbital/tests/the_build_has_teeth.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_build_has_teeth.rs), [`sindri-games/orbital/tools/browser/orbital-complete.mjs`](https://github.com/sindri-games/orbital/blob/main/tools/browser/orbital-complete.mjs), [`sindri-games/orbital/tests/combat_lab.rs`](https://github.com/sindri-games/orbital/blob/main/tests/combat_lab.rs), [`sindri-games/orbital/tests/the_ui_fits_every_screen.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_ui_fits_every_screen.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
-**See:** [`docs/orbital-last-stand-evidence.md`](../../docs/orbital-last-stand-evidence.md), [`docs/orbital-combat-lab.md`](../../docs/orbital-combat-lab.md), [`docs/orbital-release.md`](../../docs/orbital-release.md)
+**See:** [`docs/orbital-last-stand-evidence.md`](../../docs/orbital-last-stand-evidence.md), [`docs/orbital-combat-lab.md`](../../docs/orbital-combat-lab.md), [`sindri-games/orbital/docs/release.md`](https://github.com/sindri-games/orbital/blob/main/docs/release.md)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -324,7 +324,7 @@ Engine — · Editor — · Decay — · Proof ✅
 
 **Tested by:** [`tools/isometric-baker/test/bake.test.ts`](../../tools/isometric-baker/test/bake.test.ts), [`tools/isometric-baker/test/anchor.test.ts`](../../tools/isometric-baker/test/anchor.test.ts), [`tools/isometric-baker/test/grain.test.ts`](../../tools/isometric-baker/test/grain.test.ts), [`tools/isometric-baker/test/tile-overhang.test.ts`](../../tools/isometric-baker/test/tile-overhang.test.ts), [`tools/isometric-baker/test/web.test.ts`](../../tools/isometric-baker/test/web.test.ts), [`tools/isometric-baker/test/imported.test.ts`](../../tools/isometric-baker/test/imported.test.ts), [`tools/isometric-baker/test/models.test.ts`](../../tools/isometric-baker/test/models.test.ts), [`tools/isometric-baker/test/quantize.test.ts`](../../tools/isometric-baker/test/quantize.test.ts), [`tools/isometric-baker/test/unzip.test.ts`](../../tools/isometric-baker/test/unzip.test.ts)
 
-**Exercised in:** [`games/orbital-baked/assets/textures/detonation.isobake`](../../games/orbital-baked/assets/textures/detonation.isobake)
+**Exercised in:** [`sindri-games/orbital/assets/textures/detonation.isobake`](https://github.com/sindri-games/orbital/blob/main/assets/textures/detonation.isobake)
 
 **See:** [`docs/isometric-baker.md`](../../docs/isometric-baker.md)
 

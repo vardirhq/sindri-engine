@@ -16,7 +16,7 @@ xvfb-run --auto-servernum --server-args="-screen 0 1600x1200x24" \
 
 xvfb-run --auto-servernum --server-args="-screen 0 1600x1200x24" \
   ./scripts/capture-editor.sh site/screenshots/editor-orbital-scene.png \
-  games/orbital-baked/assets/orbital.scene
+  fixtures/orbital-baked/assets/orbital.scene
 ```
 
 The second argument is the scene to open. `editor-orbital-scene.png` uses it to
@@ -26,37 +26,13 @@ editor is for.
 
 ## The games
 
-`orbital-capture` and `orbital-baked-capture` take an output path, a width, a
-height, and which moment to photograph: `title`, `combat` (the cast, before the
-first upgrade covers the field), `spectacle` (a deliberately excessive build,
-for the effect vocabulary), or `playing` (twelve seconds in, with the upgrade
-chooser up).
-
-`orbital-baked-capture` also takes `boss-0` through `boss-11`, which open a boss
-rush on that boss and photograph the fight seven seconds in. Bosses otherwise
-arrive on a timer, so photographing the twelfth one meant playing for most of an
-hour.
+Orbital Last Stand's pictures (`orbital-baked-*.png`) are taken in
+[sindri-games/orbital](https://github.com/sindri-games/orbital): its
+`orbital-baked-capture` bin, and the engine's `project-capture` pointed at that
+checkout. Its README has the commands. The editor picture above opens the
+engine's frozen copy in `fixtures/orbital-baked`.
 
 ```
-cargo run -p orbital-baked --bin orbital-baked-capture -- \
-  site/screenshots/orbital-baked-spectacle.png 1440 900 spectacle
-```
-
-The rest of Last Stand's pictures show its screen UI, which Weave styles, so
-they come from `project-capture`: the same session and stylesheets the browser
-runs, played through the steps that follow the size (`click:<entity>`,
-`key:<Key>`, `type:<text>`, `wheel:<entity>:<px>`, `set:<board>=<value>`,
-`wait:<seconds>`).
-
-```
-C="cargo run --release -p sindri-causeway --bin project-capture -- games/orbital-baked"
-$C site/screenshots/orbital-baked-title.png 1440 900
-$C site/screenshots/orbital-baked-combat.png 1440 900 click:title-start wait:5
-$C site/screenshots/orbital-baked-upgrade.png 1440 900 click:title-start wait:3 set:cores=40 wait:1
-$C site/screenshots/orbital-baked-phone.png 390 844 click:title-start wait:5
-$C site/screenshots/orbital-baked-aegis.png 1440 900 \
-  set:rush_from=11 wait:0.1 click:title-rush wait:7
-
 cargo run -p sindri-causeway --bin causeway-capture -- site/screenshots/causeway.png
 cargo run -p sindri-cube --bin capture -- site/screenshots/scene-frame-pipeline.png
 ```

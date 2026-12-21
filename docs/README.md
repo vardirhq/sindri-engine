@@ -125,14 +125,14 @@ Current implementation status is maintained in:
 
 - [Reference parity](last-stand-reference-parity.md)
 - [Visual parity](last-stand-visual-parity.md)
-- [Game README](../games/orbital-baked/README.md)
+- [The game's repository](https://github.com/sindri-games/orbital)
 
-The game is `games/orbital-baked`. It began as a baked-sprite copy of an
+The game is [sindri-games/orbital](https://github.com/sindri-games/orbital). It began as a baked-sprite copy of an
 original drawn with engine vector shapes, which has since been removed. The
 following documents preserve the forcing-function plan, measurements, and
 handover context written against that original:
 
-- [Recreation plan](orbital-last-stand-plan.md)
+- [Recreation plan](https://github.com/sindri-games/orbital/blob/main/docs/original-plan.md)
 - [Vertical-slice audit](orbital-last-stand-audit.md)
 - [Ten-minute-run evidence](orbital-last-stand-evidence.md)
 - [Parity handover](last-stand-handover.md)

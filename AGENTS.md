@@ -86,8 +86,10 @@ complete game built only through the editor and Decay, and its job is to find
 what the engine, editor, and language cannot do yet. Every gap it hits is closed
 as a *general* Sindri capability, never as something shaped around that game.
 A new gameplay capability is proven there first. It lives in
-`games/orbital-baked`; `docs/orbital-last-stand-plan.md` is its original plan,
-written against the vector version it replaced.
+[sindri-games/orbital](https://github.com/sindri-games/orbital), whose
+`docs/original-plan.md` is its original plan, written against the vector
+version it replaced. Engine tests that need a dense real project use the
+frozen copy in `fixtures/orbital-baked`.
 
 **The platformer is the first genre showcase.** A side-view game in
 `games/platformer`: Wick lights lanterns along Dusk Road, with a title, level

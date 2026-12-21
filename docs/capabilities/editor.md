@@ -84,7 +84,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/src/project/tests.rs`](../../editor/src/project/tests.rs), [`editor/src/project/recent.rs`](../../editor/src/project/recent.rs), [`editor/src/project/launch.rs`](../../editor/src/project/launch.rs), [`editor/src/project/manifest/tests.rs`](../../editor/src/project/manifest/tests.rs), [`editor/src/native/welcome/create.rs`](../../editor/src/native/welcome/create.rs)
 
-**Exercised in:** [`game`](../../game), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`game`](../../game), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/project-format.md`](../../docs/project-format.md)
 
@@ -122,7 +122,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/src/project/scene_board.rs`](../../editor/src/project/scene_board.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 
@@ -540,7 +540,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *`@export` pro
 
 **Tested by:** [`editor/src/scripts/tests.rs`](../../editor/src/scripts/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -765,7 +765,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/tests/play_matches_the_build.rs`](../../editor/tests/play_matches_the_build.rs), [`editor/src/native/tests/runtime.rs`](../../editor/src/native/tests/runtime.rs), [`crates/sindri-platform/tests/game_loop.rs`](../../crates/sindri-platform/tests/game_loop.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -862,7 +862,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/src/play_audio/tests.rs`](../../editor/src/play_audio/tests.rs), [`editor/src/native/audio_view.rs`](../../editor/src/native/audio_view.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 

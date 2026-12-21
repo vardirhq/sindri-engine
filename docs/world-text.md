@@ -103,7 +103,7 @@ their tags.
 Orbital's shots show their damage. Every landed shot spawns
 `prefabs/damage-number.prefab`, world text that pops, drifts up and fades over
 three quarters of a second; a critical hit is a bold gold rich span.
-`games/orbital-baked/tests/damage_numbers.rs` plays until one lands and watches
+sindri-games/orbital's `tests/damage_numbers.rs` plays until one lands and watches
 it clear.
 
 ## Limits

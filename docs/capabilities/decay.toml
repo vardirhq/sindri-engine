@@ -22,7 +22,7 @@ summary = "`sindri.script` binds a source to an entity; paths are typed against 
 status = { engine = "yes", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Typed host, compile / run / reload"
 tests = ["crates/sindri-decay/src/surface/tests.rs", "crates/sindri-decay/tests/documented_surface.rs", "crates/sindri-runtime/tests/a_session_steps_a_scene.rs", "crates/sindri-decay/tests/spatial_transforms.rs"]
-proof = ["games/orbital-baked", "sindri-games/scorchball", "games/platformer", "examples/transform"]
+proof = ["sindri-games/orbital", "sindri-games/scorchball", "games/platformer", "examples/transform"]
 docs = ["docs/scripting.md", "docs/generated/decay-api.md"]
 limits = ["No script state migration across a reload: a changed file recompiles, and the running instance keeps whatever fields it had.", "There is no general dynamic component API; purpose-built typed paths cover each subsystem.", "Despawning is not undoable — no script write is; play mode restores from a snapshot."]
 detail = '''
@@ -85,7 +85,7 @@ tests = [
   "crates/sindri-decay/tests/a_script_reads_a_profile.rs",
   "crates/sindri-decay/tests/a_struct_holds_an_entity.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 detail = """
 `Value::Reference` is a value Decay can hold, pass, compare and store but
 cannot construct or look inside; the engine packs a runtime handle into it.
@@ -129,7 +129,7 @@ summary = "Every `script` is a type: `Bolt.on(entity)` finds one, its fields rea
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Scripts reach each other by type"
 tests = ["crates/sindri-decay/tests/scripts_reach_each_other_by_type.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 detail = """
 Every `script` in a project is a type any other script can name:
 `Bolt.on(entity)` finds one (or `null`), its fields read and write live — or
@@ -212,7 +212,7 @@ summary = "`World.with_tag` and `World.has_tag` answer by authored `sindri.tags`
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Tags and queries"
 tests = ["crates/sindri-decay/tests/a_script_asks_for_a_group.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 limits = ["No query by more than one tag at a time, and no measured cost for a query at combat density."]
 detail = """
 `World.with_tag` answers with a `List<Entity>` — every active entity carrying
@@ -237,9 +237,9 @@ tests = [
   "crates/sindri-decay/src/host/query/tests.rs",
   "crates/sindri-decay/tests/a_script_queries_spatial_entities.rs",
   "crates/sindri-decay/tests/spatial_demo.rs",
-  "games/orbital-baked/tests/spatial_targeting.rs",
+  "sindri-games/orbital/tests/spatial_targeting.rs",
 ]
-proof = ["games/orbital-baked", "examples/spatial"]
+proof = ["sindri-games/orbital", "examples/spatial"]
 limits = ["These are O(n) scans without an index; cone and box queries are deferred."]
 detail = """
 `World.nearest(tag, position)` returns the closest active tagged entity to a
@@ -282,9 +282,9 @@ parity = "Tweening / easing"
 tests = [
   "crates/sindri-decay/tests/scripts_tween.rs",
   "crates/sindri-decay/tests/tween_demo.rs",
-  "games/orbital-baked/tests/pickup_tween.rs",
+  "sindri-games/orbital/tests/pickup_tween.rs",
 ]
-proof = ["games/orbital-baked", "examples/tween"]
+proof = ["sindri-games/orbital", "examples/tween"]
 docs = ["docs/scripting.md"]
 limits = ["No editor timeline, arbitrary component property binding, completion callback or CSS `@keyframes` surface."]
 detail = """
@@ -314,7 +314,7 @@ summary = "The language's own vector types, handed out and taken back whole by t
 status = { engine = "yes", editor = "partial", decay = "yes", proof = "yes" }
 parity = "Vectors as values (`Vec2`, `Vec3`)"
 tests = ["decay/crates/decay-runtime/src/tests/vectors.rs"]
-proof = ["sindri-games/scorchball", "games/orbital-baked"]
+proof = ["sindri-games/scorchball", "sindri-games/orbital"]
 detail = """
 Built with `Vec2(x, y)` and `Vec3(x, y, z)`, added, subtracted, scaled, negated
 and compared, with `x`/`y`/`z` components that read and assign, and `length`,
@@ -359,7 +359,7 @@ tests = [
   "crates/sindri-decay/tests/scripts_share_functions.rs",
   "decay/crates/decay-semantic/src/tests/functions.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 
 [[capability]]
 id = "constants"
@@ -372,7 +372,7 @@ tests = [
   "crates/sindri-decay/tests/scripts_share_constants.rs",
   "decay/crates/decay-runtime/src/tests/constants.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 
 [[capability]]
 id = "structs"
@@ -386,7 +386,7 @@ tests = [
   "crates/sindri-decay/tests/scripts_use_struct_methods.rs",
   "crates/sindri-decay/tests/scenes_author_lists_and_structs.rs",
 ]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 detail = """
 A `struct` in any file is a value type every script builds with named fields
 (`OfferCard(card: c, name: n, blurb: b)`), reads, writes through the `var`
@@ -404,7 +404,7 @@ summary = "Lists change in place, are asked and walked; `for i in 0..n` walks a 
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Lists and ranges"
 tests = ["decay/crates/decay-runtime/src/tests/lists.rs", "decay/crates/decay-runtime/src/tests/loops.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 limits = ["A script's list is capped at 10,000 elements; loops are bounded by the operation budget."]
 
 [[capability]]
@@ -415,7 +415,7 @@ summary = "Maps keyed by text, numbers, flags, variants or entities, in first-se
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Maps"
 tests = ["decay/crates/decay-runtime/src/tests/maps.rs", "decay/crates/decay-semantic/src/tests/maps.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 detail = """
 Maps are written (`["a": 1.0]`, `[:]`), read by key (`m[k]`, `get`,
 `contains`, `keys()`, `values()`, `length`) and changed in place where a `var`
@@ -430,7 +430,7 @@ summary = "Text joins with `+` and has search, slicing, replacement, case and nu
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Text: joining and methods"
 tests = ["crates/sindri-decay/tests/scripts_use_text.rs", "decay/crates/decay-runtime/src/tests/text.rs"]
-proof = ["sindri-games/scorchball", "games/orbital-baked"]
+proof = ["sindri-games/scorchball", "sindri-games/orbital"]
 
 [[capability]]
 id = "enums"
@@ -450,7 +450,7 @@ summary = "Nullable types such as `number?` and `Entity?` are checked before use
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Optional values"
 tests = ["decay/crates/decay-runtime/src/tests/optionals.rs", "decay/crates/decay-semantic/src/tests/optionals.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 
 [[capability]]
 id = "colours"
@@ -460,7 +460,7 @@ summary = "Colours are language values."
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Colours"
 tests = ["decay/crates/decay-runtime/src/tests/colors.rs", "decay/crates/decay-semantic/src/tests/colors.rs"]
-proof = ["games/orbital-baked"]
+proof = ["sindri-games/orbital"]
 
 [[capability]]
 id = "language-pipeline"

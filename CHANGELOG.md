@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Orbital Last Stand moved to its own repository, [sindri-games/orbital](https://github.com/sindri-games/orbital), with its history, tests, capture tool, baked-art check, release checklist, original plan and its whole-run browser check; its play page embeds that deployment. The editor, runtime, export and isometric-baker tests that need a dense real project keep a frozen copy in `fixtures/orbital-baked`, and CI still exports that copy and smokes it at phone width.
+
 - Low Tide moved to its own repository, [sindri-games/low-tide](https://github.com/sindri-games/low-tide), with its history, tests, art scripts and deployment; its play page embeds that deployment. The editor-versus-build check plays the spatial example in its place.
 
 - DRIFT moved to its own repository, [sindri-games/drift](https://github.com/sindri-games/drift), with its history, tests, art scripts, plan and deployment; its play page embeds that deployment. The export test for a model named only by a block set now builds its own small project, and the editor-versus-build check plays the 3D character example in DRIFT's place.

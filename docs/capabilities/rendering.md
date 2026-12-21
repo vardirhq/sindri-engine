@@ -81,7 +81,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Native deskto
 
 **Tested by:** [`crates/sindri-desktop/src/host/app.rs`](../../crates/sindri-desktop/src/host/app.rs), [`crates/sindri-platform/tests/game_loop.rs`](../../crates/sindri-platform/tests/game_loop.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/platform-host.md`](../../docs/platform-host.md)
 
@@ -228,7 +228,7 @@ Engine ✅ · Editor ✅ · Decay 🟡 · Proof ✅ — parity row *Sprites, she
 
 **Tested by:** [`crates/sindri-gpu/tests/sprite_batches_are_independent.rs`](../../crates/sindri-gpu/tests/sprite_batches_are_independent.rs), [`crates/sindri-gpu/tests/sprite_uv_rect.rs`](../../crates/sindri-gpu/tests/sprite_uv_rect.rs), [`crates/sindri-gpu/tests/world_sprites.rs`](../../crates/sindri-gpu/tests/world_sprites.rs), [`crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs`](../../crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs), [`crates/sindri-render/src/sprite_batch/tests.rs`](../../crates/sindri-render/src/sprite_batch/tests.rs), [`crates/sindri-scene/tests/extraction/sprites.rs`](../../crates/sindri-scene/tests/extraction/sprites.rs), [`crates/sindri-scene/src/picking/tests.rs`](../../crates/sindri-scene/src/picking/tests.rs), [`crates/sindri-core/src/sheet/tests.rs`](../../crates/sindri-core/src/sheet/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`games/orbital-baked`](../../games/orbital-baked), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
+**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -274,7 +274,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Advanced spri
 
 **Tested by:** [`crates/sindri-scene/tests/extraction/sprites.rs`](../../crates/sindri-scene/tests/extraction/sprites.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/color-transform-design.md`](../../docs/color-transform-design.md)
 
@@ -304,9 +304,9 @@ Rectangles, ellipses, grids, regular polygons and up-to-eight-point hulls evalua
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Procedural shapes*
 
-**Tested by:** [`crates/sindri-render/src/shape/mod.rs`](../../crates/sindri-render/src/shape/mod.rs), [`crates/sindri-decay/tests/a_script_authors_shape.rs`](../../crates/sindri-decay/tests/a_script_authors_shape.rs), [`games/orbital-baked/tests/every_boss_is_its_own.rs`](../../games/orbital-baked/tests/every_boss_is_its_own.rs)
+**Tested by:** [`crates/sindri-render/src/shape/mod.rs`](../../crates/sindri-render/src/shape/mod.rs), [`crates/sindri-decay/tests/a_script_authors_shape.rs`](../../crates/sindri-decay/tests/a_script_authors_shape.rs), [`sindri-games/orbital/tests/every_boss_is_its_own.rs`](https://github.com/sindri-games/orbital/blob/main/tests/every_boss_is_its_own.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -504,9 +504,9 @@ without changing scene state.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *World-space text*
 
-**Tested by:** [`crates/sindri-scene/tests/extraction/world_text.rs`](../../crates/sindri-scene/tests/extraction/world_text.rs), [`crates/sindri-render/tests/text_measurement.rs`](../../crates/sindri-render/tests/text_measurement.rs), [`games/orbital-baked/tests/damage_numbers.rs`](../../games/orbital-baked/tests/damage_numbers.rs)
+**Tested by:** [`crates/sindri-scene/tests/extraction/world_text.rs`](../../crates/sindri-scene/tests/extraction/world_text.rs), [`crates/sindri-render/tests/text_measurement.rs`](../../crates/sindri-render/tests/text_measurement.rs), [`sindri-games/orbital/tests/damage_numbers.rs`](https://github.com/sindri-games/orbital/blob/main/tests/damage_numbers.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/world-text.md`](../../docs/world-text.md)
 
@@ -530,7 +530,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Rich text*
 
 **Tested by:** [`crates/sindri-render/src/text/rich.rs`](../../crates/sindri-render/src/text/rich.rs), [`crates/sindri-scene/tests/extraction/text.rs`](../../crates/sindri-scene/tests/extraction/text.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>

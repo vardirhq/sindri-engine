@@ -83,7 +83,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Bodies, fixe
 
 **Tested by:** [`crates/sindri-decay/tests/a_script_drives_a_body.rs`](../../crates/sindri-decay/tests/a_script_drives_a_body.rs), [`crates/sindri-physics/tests/copies_go_on_as_the_original.rs`](../../crates/sindri-physics/tests/copies_go_on_as_the_original.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`games/platformer`](../../games/platformer)
 
 **See:** [`docs/physics.md`](../../docs/physics.md)
 
@@ -112,14 +112,14 @@ Independent membership and filter masks, sensor colliders, and normalized collis
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Masks, sensors, collision events*
 
-**Tested by:** [`games/orbital-baked/tests/asteroid_physics.rs`](../../games/orbital-baked/tests/asteroid_physics.rs)
+**Tested by:** [`sindri-games/orbital/tests/asteroid_physics.rs`](https://github.com/sindri-games/orbital/blob/main/tests/asteroid_physics.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
 
-`games/orbital-baked` is the end-to-end proof: player, enemies, projectiles,
+`sindri-games/orbital` is the end-to-end proof: player, enemies, projectiles,
 pickups, and effects use distinct masks and collision or sensor events
 continuously.
 
@@ -625,9 +625,9 @@ Circle, box and capsule overlaps and sweeps, with the raycast's mask, sensor and
 
 Engine ✅ · Editor — · Decay ✅ · Proof ✅ — parity row *Overlap and shape casts (2D)*
 
-**Tested by:** [`crates/sindri-physics/tests/overlap_and_shape_cast.rs`](../../crates/sindri-physics/tests/overlap_and_shape_cast.rs), [`games/orbital-baked/tests/combat_lab.rs`](../../games/orbital-baked/tests/combat_lab.rs)
+**Tested by:** [`crates/sindri-physics/tests/overlap_and_shape_cast.rs`](../../crates/sindri-physics/tests/overlap_and_shape_cast.rs), [`sindri-games/orbital/tests/combat_lab.rs`](https://github.com/sindri-games/orbital/blob/main/tests/combat_lab.rs)
 
-**Exercised in:** [`games/orbital-baked`](../../games/orbital-baked), [`examples/physics`](../../examples/physics)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`examples/physics`](../../examples/physics)
 
 <details markdown="1">
 <summary>Evidence</summary>

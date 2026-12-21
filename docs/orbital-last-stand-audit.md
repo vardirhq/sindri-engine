@@ -13,7 +13,7 @@ persistent progression, and a complete static-web release.
 This audit was written against Sindri `main` at commit
 `b381cb1a3801511c4fa13e887526823cdf7a5bfa`, and its statuses are updated as the
 gaps close rather than left as a permanent verdict. The work closing them is
-planned in `docs/orbital-last-stand-plan.md`; `docs/capabilities.md` remains the
+planned in sindri-games/orbital's `docs/original-plan.md`; `docs/capabilities.md` remains the
 source of truth for what Sindri demonstrably does.
 
 ## Executive finding
