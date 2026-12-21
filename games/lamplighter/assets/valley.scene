@@ -1,5 +1,5 @@
 {"format_version":10,"metadata":{"name":"Bellwater Hollow"},"entities":[
-  {"id": "build-controller", "name": "build-controller", "transform_3d": {"position": [0, 0, 0], "scale": [1, 1, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.script": {"source": "valley/decor.decay", "script": "Decor", "properties": {"piece_flowers": "valley/flowers.prefab", "piece_apple": "valley/apple.prefab", "piece_fence": "valley/fence.prefab", "piece_stones": "valley/stones.prefab", "piece_lamp": "valley/lamp.prefab", "piece_chair": "valley/chair.prefab", "piece_desk": "valley/desk.prefab", "piece_fern": "valley/fern.prefab", "piece_rug": "valley/rug.prefab"}}}},
+  {"id": "build-controller", "name": "build-controller", "transform_3d": {"position": [0, 0, 0], "scale": [1, 1, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.script": {"source": "valley/decor.decay", "script": "Decor", "properties": {"piece_flowers": "valley/flowers.prefab", "piece_apple": "valley/apple.prefab", "piece_fence": "valley/fence.prefab", "piece_stones": "valley/stones.prefab", "piece_lamp": "valley/lamp.prefab", "piece_chair": "valley/chair.prefab", "piece_desk": "valley/desk.prefab", "piece_fern": "valley/fern.prefab", "piece_rug": "valley/rug.prefab", "piece_shelf": "valley/shelf.prefab", "piece_skerry": "valley/skerry.prefab", "piece_spire": "valley/spire.prefab", "piece_spring": "valley/spring.prefab"}}}},
   {"id": "build-icon-flowers", "name": "build-icon-flowers", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/home.png#flowers"}}},
   {"id": "build-icon-apple", "name": "build-icon-apple", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/home.png#apple"}}},
   {"id": "build-icon-fence", "name": "build-icon-fence", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/home.png#fence"}}},
@@ -9,6 +9,10 @@
   {"id": "build-icon-desk", "name": "build-icon-desk", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/home.png#desk"}}},
   {"id": "build-icon-fern", "name": "build-icon-fern", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/home.png#fern"}}},
   {"id": "build-icon-rug", "name": "build-icon-rug", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/home.png#rug"}}},
+  {"id": "build-icon-shelf", "name": "build-icon-shelf", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/slate.png#shelf"}}},
+  {"id": "build-icon-skerry", "name": "build-icon-skerry", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/slate.png#stones"}}},
+  {"id": "build-icon-spire", "name": "build-icon-spire", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/slate.png#spire"}}},
+  {"id": "build-icon-spring", "name": "build-icon-spring", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 112, "texture": "valley/slate.png#falls"}}},
   {"id": "build-plot", "name": "build-plot", "transform_3d": {"position": [0, 0, 0], "scale": [1, 1, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "shader": "valley/plot.wgsl", "layer": 3, "unlit": true, "tint": [1, 1, 1, 1]}}},
   {"id": "build-hammer", "name": "build-hammer", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 110, "texture": "valley/tools.png#hammer", "tint": [1, 1, 1, 1]}, "sindri.ui.button": {"label": "Hammer", "autofocus": false, "disabled": false}}},
   {"id": "build-confirm", "name": "build-confirm", "transform_3d": {"position": [0, 0, 0], "scale": [0.01, 0.01, 1], "rotation": [0, 0, 0, 1]}, "components": {"sindri.ui.image": {"anchor": "center", "layer": 110, "texture": "valley/tools.png#confirm", "tint": [1, 1, 1, 1]}, "sindri.ui.button": {"label": "Confirm", "autofocus": false, "disabled": false}}},
@@ -39,11 +43,7 @@
   {"id": "waylamp-4", "name": "waylamp-4", "transform_3d": {"position": [-9.94, -2.92, 0.97], "rotation": [0, 0, 0, 1], "scale": [2.1, 2.1, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 5, "shader": "valley/waylamp.wgsl", "billboard": true, "unlit": true, "shader_params": [0, 0, 0, 0]}, "sindri.tags": {"tags": ["waylamp"]}, "sindri.light2d": {"color": [1, 0.48, 0.12, 1], "radius": 2.8, "intensity": 0, "falloff": 1.3, "height": 1, "enabled": true, "shadows": false}, "sindri.light": {"kind": "point", "color": [1, 0.48, 0.12], "range": 3, "intensity": 0}}},
   {"id": "waylamp-5", "name": "waylamp-5", "transform_3d": {"position": [-6.4, -3.94, 0.97], "rotation": [0, 0, 0, 1], "scale": [2.1, 2.1, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 5, "shader": "valley/waylamp.wgsl", "billboard": true, "unlit": true, "shader_params": [0, 0, 0, 0]}, "sindri.tags": {"tags": ["waylamp"]}, "sindri.light2d": {"color": [1, 0.48, 0.12, 1], "radius": 2.8, "intensity": 0, "falloff": 1.3, "height": 1, "enabled": true, "shadows": false}, "sindri.light": {"kind": "point", "color": [1, 0.48, 0.12], "range": 3, "intensity": 0}}},
   {"id": "waylamp-6", "name": "waylamp-6", "transform_3d": {"position": [-2.6, -1.95, 0.97], "rotation": [0, 0, 0, 1], "scale": [2.1, 2.1, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 5, "shader": "valley/waylamp.wgsl", "billboard": true, "unlit": true, "shader_params": [0, 0, 0, 0]}, "sindri.tags": {"tags": ["waylamp"]}, "sindri.light2d": {"color": [1, 0.48, 0.12, 1], "radius": 2.8, "intensity": 0, "falloff": 1.3, "height": 1, "enabled": true, "shadows": false}, "sindri.light": {"kind": "point", "color": [1, 0.48, 0.12], "range": 3, "intensity": 0}}},
-  {"id": "terrace-0", "name": "terrace-0", "transform_3d": {"position": [-14.2, 5, 0.02], "rotation": [0, 0, 0, 1], "scale": [5, 3.6, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "terrace-1", "name": "terrace-1", "transform_3d": {"position": [-13.4, 5.1, 0.02], "rotation": [0, 0, 0, 1], "scale": [2, 2, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ivy", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "terrace-2", "name": "terrace-2", "transform_3d": {"position": [-2.4, 5.9, 0.02], "rotation": [0, 0, 0, 1], "scale": [4, 2.2, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "terrace-3", "name": "terrace-3", "transform_3d": {"position": [-3.2, 5.5, 0.02], "rotation": [0, 0, 0, 1], "scale": [2, 1.5, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#stones", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "terrace-4", "name": "terrace-4", "transform_3d": {"position": [1.5, 4.9, 0.02], "rotation": [0, 0, 0, 1], "scale": [5.1, 3.1, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#shelf", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "terrace-5", "name": "terrace-5", "transform_3d": {"position": [0.5, 4.85, 0.02], "rotation": [0, 0, 0, 1], "scale": [2.1, 2.3, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ivy", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "willow-meadow", "name": "willow-meadow", "transform_3d": {"position": [18.5, -4, 0.009], "rotation": [0, 0, 0, 1], "scale": [11, 8, 1]}, "components": {"sindri.sprite": {"texture": "valley/grass.png", "layer": -2, "shader": "valley/meadow.wgsl"}}},
   {"id": "willow-bank", "name": "willow-bank", "transform_3d": {"position": [18.5, 4, 0.009], "rotation": [0, 0, 0, 1], "scale": [11, 2, 1]}, "components": {"sindri.sprite": {"texture": "valley/grass.png", "layer": -2, "shader": "valley/meadow.wgsl"}}},
@@ -62,17 +62,26 @@
   {"id": "willow-rim-3", "name": "willow-rim-3", "transform_3d": {"position": [25, 4, 1.42], "rotation": [0, 0, 0, 1], "scale": [8, 8, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#maple", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
   {"id": "willow-rim-4", "name": "willow-rim-4", "transform_3d": {"position": [26, 0, 2.12], "rotation": [0, 0, 0, 1], "scale": [9, 12, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
   {"id": "willow-rim-5", "name": "willow-rim-5", "transform_3d": {"position": [28, -6, 4.22], "rotation": [0, 0, 0, 1], "scale": [9, 10, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#fir", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-0", "name": "rim-wood-0", "transform_3d": {"position": [-19, 5, 2], "rotation": [0, 0, 0, 1], "scale": [11, 12, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#fir", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-1", "name": "rim-wood-1", "transform_3d": {"position": [-18, 1, 1], "rotation": [0, 0, 0, 1], "scale": [9, 10, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-2", "name": "rim-wood-2", "transform_3d": {"position": [-20, -5, 1.4], "rotation": [0, 0, 0, 1], "scale": [11, 12, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#maple", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-3", "name": "rim-wood-3", "transform_3d": {"position": [-17, -6, 0.7], "rotation": [0, 0, 0, 1], "scale": [8, 9, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#fir", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-4", "name": "rim-wood-4", "transform_3d": {"position": [-18, -12, 1], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-5", "name": "rim-wood-5", "transform_3d": {"position": [-14, -15, 0.7], "rotation": [0, 0, 0, 1], "scale": [8, 8, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#maple", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-6", "name": "rim-wood-6", "transform_3d": {"position": [-16, -8, 0.7], "rotation": [0, 0, 0, 1], "scale": [6, 6, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#thorn", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-7", "name": "rim-wood-7", "transform_3d": {"position": [25, -14, 0.7], "rotation": [0, 0, 0, 1], "scale": [7, 7, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#fir", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-8", "name": "rim-wood-8", "transform_3d": {"position": [21, -15, 0.7], "rotation": [0, 0, 0, 1], "scale": [8, 7, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-9", "name": "rim-wood-9", "transform_3d": {"position": [23, -12.5, 0.1], "rotation": [0, 0, 0, 1], "scale": [4, 3, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#bush", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "rim-wood-10", "name": "rim-wood-10", "transform_3d": {"position": [-15, -7, 0.1], "rotation": [0, 0, 0, 1], "scale": [4, 3, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#bush", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "willow-slope-0", "name": "willow-slope-0", "transform_3d": {"position": [29, -8, 1.4], "rotation": [0, 0, 0, 1], "scale": [9, 9, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "willow-slope-1", "name": "willow-slope-1", "transform_3d": {"position": [32, -6, 2], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#aspen", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "willow-slope-2", "name": "willow-slope-2", "transform_3d": {"position": [27, -9, 0.7], "rotation": [0, 0, 0, 1], "scale": [7, 8, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#thorn", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "willow-slope-3", "name": "willow-slope-3", "transform_3d": {"position": [31, -12, 1.4], "rotation": [0, 0, 0, 1], "scale": [11, 12, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#fir", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "willow-slope-4", "name": "willow-slope-4", "transform_3d": {"position": [28, -14, 1.4], "rotation": [0, 0, 0, 1], "scale": [9, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#maple", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
+  {"id": "willow-slope-5", "name": "willow-slope-5", "transform_3d": {"position": [33, -16, 1], "rotation": [0, 0, 0, 1], "scale": [12, 12, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
   {"id": "willow-rim-6", "name": "willow-rim-6", "transform_3d": {"position": [17, 7, 1.42], "rotation": [0, 0, 0, 1], "scale": [6, 7, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#aspen", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
-  {"id": "willow-rim-7", "name": "willow-rim-7", "transform_3d": {"position": [24, -6, 0.72], "rotation": [0, 0, 0, 1], "scale": [5, 5, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#thorn", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
-  {"id": "willow-rim-8", "name": "willow-rim-8", "transform_3d": {"position": [16, 5.05, 0.02], "rotation": [0, 0, 0, 1], "scale": [5, 3, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "willow-rim-9", "name": "willow-rim-9", "transform_3d": {"position": [24, 3, 0.72], "rotation": [0, 0, 0, 1], "scale": [5, 3.5, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#shelf", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "willow-rim-10", "name": "willow-rim-10", "transform_3d": {"position": [24.5, -2, 0.72], "rotation": [0, 0, 0, 1], "scale": [5, 6, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#spire", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "willow-rim-11", "name": "willow-rim-11", "transform_3d": {"position": [25, -5, 1.42], "rotation": [0, 0, 0, 1], "scale": [6, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "willow-rim-12", "name": "willow-rim-12", "transform_3d": {"position": [18, -0.2, 0.02], "rotation": [0, 0, 0, 1], "scale": [2.5, 1.4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#stones", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
+  {"id": "willow-rim-7", "name": "willow-rim-7", "transform_3d": {"position": [25.6, -6, 0.72], "rotation": [0, 0, 0, 1], "scale": [5, 5, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#thorn", "layer": 5, "billboard": true, "offset": [0, -0.06]}}},
   {"id": "willow-rim-13", "name": "willow-rim-13", "transform_3d": {"position": [19, -7.6, 0.02], "rotation": [0, 0, 0, 1], "scale": [4, 2, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#log", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "willow-rim-14", "name": "willow-rim-14", "transform_3d": {"position": [25, -7, 1.42], "rotation": [0, 0, 0, 1], "scale": [6, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#shelf", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "willow-rim-15", "name": "willow-rim-15", "transform_3d": {"position": [25, -9, 1.42], "rotation": [0, 0, 0, 1], "scale": [7, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "willow-rim-16", "name": "willow-rim-16", "transform_3d": {"position": [26, -11, 2.12], "rotation": [0, 0, 0, 1], "scale": [6, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "willow-canopy-0", "name": "willow-canopy-0", "transform_3d": {"position": [29, 6, 4.2], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#fir", "offset": [0, -0.035], "layer": 5, "billboard": true}}},
   {"id": "willow-canopy-1", "name": "willow-canopy-1", "transform_3d": {"position": [29, 2, 4.2], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "offset": [0, -0.035], "layer": 5, "billboard": true}}},
   {"id": "willow-canopy-2", "name": "willow-canopy-2", "transform_3d": {"position": [30, -3, 4.2], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#maple", "offset": [0, -0.035], "layer": 5, "billboard": true}}},
@@ -80,12 +89,9 @@
   {"id": "willow-canopy-4", "name": "willow-canopy-4", "transform_3d": {"position": [24, 11, 4.2], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "offset": [0, -0.035], "layer": 5, "billboard": true}}},
   {"id": "willow-canopy-5", "name": "willow-canopy-5", "transform_3d": {"position": [20, 10, 4.2], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#maple", "offset": [0, -0.035], "layer": 5, "billboard": true}}},
   {"id": "willow-canopy-6", "name": "willow-canopy-6", "transform_3d": {"position": [16, 11, 4.2], "rotation": [0, 0, 0, 1], "scale": [10, 11, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#fir", "offset": [0, -0.035], "layer": 5, "billboard": true}}},
-  {"id": "east-scarp", "name": "east-scarp", "transform_3d": {"position": [25, -3.6, 0], "rotation": [0, 0, 0, 1], "scale": [5, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "east-thicket", "name": "east-thicket", "transform_3d": {"position": [25, -4.6, 1.42], "rotation": [0, 0, 0, 1], "scale": [4, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#bush", "offset": [0, -0.18], "layer": 5, "billboard": true}}},
-  {"id": "east-ridge", "name": "east-ridge", "transform_3d": {"position": [25, 0, 0], "rotation": [0, 0, 0, 1], "scale": [5, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "east-thorn", "name": "east-thorn", "transform_3d": {"position": [25, 0.5, 1.42], "rotation": [0, 0, 0, 1], "scale": [4, 4, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#bush", "offset": [0, -0.18], "layer": 5, "billboard": true}}},
   {"id": "east-fern", "name": "east-fern", "transform_3d": {"position": [24, -4, 0.72], "rotation": [0, 0, 0, 1], "scale": [3, 3, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#fern", "offset": [0, -0.14], "layer": 5, "billboard": true}}},
-  {"id": "willow-falls", "name": "willow-falls", "transform_3d": {"position": [16, 1.75, -0.7], "rotation": [0, 0, 0, 1], "scale": [4.4, 2.6, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#falls", "layer": 5, "billboard": true, "offset": [0, -0.15], "shader": "valley/cascade.wgsl"}}},
   {"id": "willow-ray", "name": "willow-ray", "transform_3d": {"position": [16.5, -1, 4], "rotation": [0, 0, 0, 1], "scale": [10, 13, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "billboard": true, "layer": 6, "unlit": true, "tint": [1.7, 1.12, 0.41, 1], "shader": "valley/rays.wgsl", "shader_params": [0.26, 0, 0, 0]}, "sindri.tags": {"tags": ["sunbeam"]}}},
   {"id": "willow-herb-2", "name": "willow-herb-2", "transform_3d": {"position": [19.14, -6.81, 0.02], "rotation": [0, 0, 0, 1], "scale": [0.83, 0.83, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#bush", "offset": [0, -0.18], "layer": 5, "billboard": true}}},
   {"id": "willow-herb-3", "name": "willow-herb-3", "transform_3d": {"position": [16.82, -0.11, 0.02], "rotation": [0, 0, 0, 1], "scale": [1.74, 1.74, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#flowers", "offset": [0, -0.125], "layer": 5, "billboard": true}}},
@@ -226,6 +232,636 @@
   {"id": "glint-24", "name": "glint-24", "transform_3d": {"position": [3.32, 2.2, 2.81], "rotation": [0, 0, 0, 1], "scale": [0.13, 0.14, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 5, "unlit": true, "tint": [1, 1, 1, 1], "shader": "valley/firefly.wgsl"}, "sindri.script": {"source": "valley/glint.decay", "script": "Glint", "properties": {"water": false, "phase": 1.51}}}},
   {"id": "glint-25", "name": "glint-25", "transform_3d": {"position": [6.47, 4.95, 3.53], "rotation": [0, 0, 0, 1], "scale": [0.13, 0.14, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 5, "unlit": true, "tint": [1, 1, 1, 1], "shader": "valley/firefly.wgsl"}, "sindri.script": {"source": "valley/glint.decay", "script": "Glint", "properties": {"water": false, "phase": 4.02}}}},
   {"id": "sun", "name": "sun", "transform_3d": {"position": [0, 0, 18], "rotation": [-0.17, 0.34, 0, 0.924716], "scale": [1, 1, 1]}, "components": {"sindri.light": {"kind": "directional", "color": [1, 0.85, 0.58], "intensity": 0.56}, "sindri.light2d": {"enabled": true, "color": [0.56, 0.62, 0.68, 1], "intensity": 0, "radius": 180, "falloff": 1.4, "height": 60, "shadows": false}}},
+  {
+    "id": "stone-0",
+    "name": "stone-0",
+    "transform_3d": {
+      "position": [1.6, 6, 0],
+      "scale": [3.4, 3.4, 3.4],
+      "rotation": [0.0, 0.0, 0.0697564737441253, 0.9975640502598242]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-1",
+    "name": "stone-1",
+    "transform_3d": {
+      "position": [3.7, 6.6, 0],
+      "scale": [3.1, 3.1, 3.1],
+      "rotation": [0.0, -0.0, -0.10452846326765347, 0.9945218953682733]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-2",
+    "name": "stone-2",
+    "transform_3d": {
+      "position": [6.7, 6, 0],
+      "scale": [4.2, 4.2, 4.2],
+      "rotation": [0.0, -0.0, -0.06104853953485687, 0.9981347984218669]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-3",
+    "name": "stone-3",
+    "transform_3d": {
+      "position": [9.9, 6.25, 0],
+      "scale": [3.9, 3.9, 3.9],
+      "rotation": [0.0, 0.0, 0.08715574274765817, 0.9961946980917455]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-4",
+    "name": "stone-4",
+    "transform_3d": {
+      "position": [11.7, 6.6, 0],
+      "scale": [3.4, 3.4, 3.4],
+      "rotation": [0.0, 0.0, 0.15643446504023087, 0.9876883405951378]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-5",
+    "name": "stone-5",
+    "transform_3d": {
+      "position": [14.1, 6, 0],
+      "scale": [3.2, 3.2, 3.2],
+      "rotation": [0.0, 0.0, 0.06104853953485687, 0.9981347984218669]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-6",
+    "name": "stone-6",
+    "transform_3d": {
+      "position": [16.5, 6.05, 0],
+      "scale": [3.1, 3.1, 3.1],
+      "rotation": [0.0, -0.0, -0.08715574274765817, 0.9961946980917455]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-7",
+    "name": "stone-7",
+    "transform_3d": {
+      "position": [-0.75, 2.54, -0.74],
+      "scale": [3.2, 3.2, 3.2],
+      "rotation": [0.0, -0.0, -0.03489949670250097, 0.9993908270190958]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-8",
+    "name": "stone-8",
+    "transform_3d": {
+      "position": [5.35, 2.5, -0.74],
+      "scale": [3.5, 3.5, 3.5],
+      "rotation": [0.0, 0.0, 0.052335956242943835, 0.9986295347545738]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-9",
+    "name": "stone-9",
+    "transform_3d": {
+      "position": [7.35, 2.55, -0.79],
+      "scale": [2.2, 2.2, 2.2],
+      "rotation": [0.0, -0.0, -0.10452846326765347, 0.9945218953682733]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-10",
+    "name": "stone-10",
+    "transform_3d": {
+      "position": [10.65, 2.47, -0.74],
+      "scale": [3.25, 3.25, 3.25],
+      "rotation": [0.0, -0.0, -0.026176948307873153, 0.9996573249755573]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-11",
+    "name": "stone-11",
+    "transform_3d": {
+      "position": [12.9, 2.45, -0.75],
+      "scale": [2.5, 2.5, 2.5],
+      "rotation": [0.0, 0.0, 0.08715574274765817, 0.9961946980917455]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-12",
+    "name": "stone-12",
+    "transform_3d": {
+      "position": [-3.45, 2.25, -0.72],
+      "scale": [2.45, 2.45, 2.45],
+      "rotation": [0.0, 0.0, 0.10452846326765347, 0.9945218953682733]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-13",
+    "name": "stone-13",
+    "transform_3d": {
+      "position": [-6.12, 2.25, -0.72],
+      "scale": [3.55, 3.55, 3.55],
+      "rotation": [0.0, -0.0, -0.052335956242943835, 0.9986295347545738]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-14",
+    "name": "stone-14",
+    "transform_3d": {
+      "position": [-13.18, 2.42, -0.72],
+      "scale": [4.5, 4.5, 4.5],
+      "rotation": [0.0, 0.0, 0.06104853953485687, 0.9981347984218669]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-15",
+    "name": "stone-15",
+    "transform_3d": {
+      "position": [-13.93, 5.36, 0],
+      "scale": [3.72, 3.72, 3.72],
+      "rotation": [0.0, -0.0, -0.0697564737441253, 0.9975640502598242]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-16",
+    "name": "stone-16",
+    "transform_3d": {
+      "position": [-12.69, 4.17, 0],
+      "scale": [2.63, 2.63, 2.63],
+      "rotation": [0.0, -0.0, -0.08715574274765817, 0.9961946980917455]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-17",
+    "name": "stone-17",
+    "transform_3d": {
+      "position": [-14.43, -4.69, 0],
+      "scale": [4.58, 4.58, 4.58],
+      "rotation": [0.0, -0.0, -0.6427876096865393, 0.766044443118978]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-18",
+    "name": "stone-18",
+    "transform_3d": {
+      "position": [-2.32, 5.61, 0],
+      "scale": [3.92, 3.92, 3.92],
+      "rotation": [0.0, -0.0, -0.08715574274765817, 0.9961946980917455]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-19",
+    "name": "stone-19",
+    "transform_3d": {
+      "position": [-3.39, 5.42, 0],
+      "scale": [1.98, 1.98, 1.98],
+      "rotation": [0.0, -0.0, -0.052335956242943835, 0.9986295347545738]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-20",
+    "name": "stone-20",
+    "transform_3d": {
+      "position": [18.12, 0.12, -0.48],
+      "scale": [2.13, 2.13, 2.13],
+      "rotation": [0.0, 0.0, 0.09584575252022398, 0.9953961983671789]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-21",
+    "name": "stone-21",
+    "transform_3d": {
+      "position": [25.3, 3, 0],
+      "scale": [4.89, 4.89, 4.89],
+      "rotation": [0.0, 0.0, 0.48480962024633706, 0.8746197071393957]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-22",
+    "name": "stone-22",
+    "transform_3d": {
+      "position": [25.37, 0.41, 0],
+      "scale": [3.68, 3.68, 3.68],
+      "rotation": [0.0, 0.0, 0.15643446504023087, 0.9876883405951378]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-23",
+    "name": "stone-23",
+    "transform_3d": {
+      "position": [25.13, -2.37, 0],
+      "scale": [4.53, 4.53, 4.53],
+      "rotation": [0.0, 0.0, 0.573576436351046, 0.8191520442889918]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-24",
+    "name": "stone-24",
+    "transform_3d": {
+      "position": [26.58, -3.74, 0.7],
+      "scale": [4.22, 4.22, 4.22],
+      "rotation": [0.0, 0.0, 0.052335956242943835, 0.9986295347545738]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-25",
+    "name": "stone-25",
+    "transform_3d": {
+      "position": [25.33, -5.56, 0.14],
+      "scale": [5.12, 5.12, 5.12],
+      "rotation": [0.0, 0.0, 0.6819983600624985, 0.7313537016191705]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-26",
+    "name": "stone-26",
+    "transform_3d": {
+      "position": [25.2, -6.31, 0],
+      "scale": [2.35, 2.35, 2.35],
+      "rotation": [0.0, 0.0, 0.27563735581699916, 0.9612616959383189]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-27",
+    "name": "stone-27",
+    "transform_3d": {
+      "position": [27.2, -8.75, 0.96],
+      "scale": [5.22, 5.22, 5.22],
+      "rotation": [0.0, -0.0, -0.10452846326765347, 0.9945218953682733]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-28",
+    "name": "stone-28",
+    "transform_3d": {
+      "position": [28.3, -11.19, 1.44],
+      "scale": [5.68, 5.68, 5.68],
+      "rotation": [0.0, 0.0, 0.15643446504023087, 0.9876883405951378]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-bell-lip",
+    "name": "stone-bell-lip",
+    "transform_3d": {
+      "position": [2.45, 2.79, -0.69],
+      "scale": [1.6500000000000001, 1.6500000000000001, 4.1035],
+      "rotation": [0.0, 0.0, 0.0, 1.0]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-bell-cheek-1",
+    "name": "stone-bell-cheek-1",
+    "transform_3d": {
+      "position": [1.4996, 2.52, -0.69],
+      "scale": [1.4935, 1.4935, 1.4935],
+      "rotation": [0.0, -0.0, -0.14780941112961063, 0.9890158633619168]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-bell-foot-1",
+    "name": "stone-bell-foot-1",
+    "transform_3d": {
+      "position": [1.6052, 1.62, -0.7799999999999999],
+      "scale": [0.99, 0.99, 0.99],
+      "rotation": [0.0, -0.0, -0.28401534470392265, 0.958819734868193]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-bell-cheek1",
+    "name": "stone-bell-cheek1",
+    "transform_3d": {
+      "position": [3.4004000000000003, 2.52, -0.69],
+      "scale": [1.9284999999999997, 1.9284999999999997, 1.9284999999999997],
+      "rotation": [0.0, 0.0, 0.14780941112961063, 0.9890158633619168]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-bell-foot1",
+    "name": "stone-bell-foot1",
+    "transform_3d": {
+      "position": [3.2948000000000004, 1.62, -0.7799999999999999],
+      "scale": [0.99, 0.99, 0.99],
+      "rotation": [0.0, 0.0, 0.28401534470392265, 0.958819734868193]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-bell-veil",
+    "name": "stone-bell-veil",
+    "transform_3d": {
+      "position": [2.45, 2, 0.03500000000000003],
+      "scale": [1.32, 1.8200274723201295, 1],
+      "rotation": [0.4447547181457259, 0.0, 0.0, 0.8956524106410454]
+    },
+    "components": {
+      "sindri.sprite": {
+        "texture": "valley/falloff.png",
+        "layer": 1,
+        "shader": "valley/cascade.wgsl",
+        "shader_params": [1, 1.0, 0, 2.45],
+        "unlit": true
+      },
+      "sindri.tags": {
+        "tags": ["brook"]
+      }
+    }
+  },
+  {
+    "id": "stone-bell-pool",
+    "name": "stone-bell-pool",
+    "transform_3d": {
+      "position": [2.45, 1.45, -0.6499999999999999],
+      "scale": [2.508, 1.62, 1],
+      "rotation": [0.0, 0.0, 0.0, 1.0]
+    },
+    "components": {
+      "sindri.sprite": {
+        "texture": "valley/falloff.png",
+        "layer": 1,
+        "shader": "valley/cascade.wgsl",
+        "shader_params": [1, 1.0, 1, 2.45],
+        "unlit": true
+      },
+      "sindri.tags": {
+        "tags": ["brook"]
+      }
+    }
+  },
+  {
+    "id": "stone-willow-lip",
+    "name": "stone-willow-lip",
+    "transform_3d": {
+      "position": [16, 2.79, -0.69],
+      "scale": [2.1875, 2.1875, 3.1130000000000004],
+      "rotation": [0.0, 0.0, 0.0, 1.0]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/shelf.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-willow-cheek-1",
+    "name": "stone-willow-cheek-1",
+    "transform_3d": {
+      "position": [14.74, 2.52, -0.69],
+      "scale": [1.1330000000000002, 1.1330000000000002, 1.1330000000000002],
+      "rotation": [0.0, -0.0, -0.14780941112961063, 0.9890158633619168]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-willow-foot-1",
+    "name": "stone-willow-foot-1",
+    "transform_3d": {
+      "position": [14.879999999999999, 1.62, -0.7799999999999999],
+      "scale": [1.3125, 1.3125, 1.3125],
+      "rotation": [0.0, -0.0, -0.28401534470392265, 0.958819734868193]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-willow-cheek1",
+    "name": "stone-willow-cheek1",
+    "transform_3d": {
+      "position": [17.26, 2.52, -0.69],
+      "scale": [1.4629999999999999, 1.4629999999999999, 1.4629999999999999],
+      "rotation": [0.0, 0.0, 0.14780941112961063, 0.9890158633619168]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/spire.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-willow-foot1",
+    "name": "stone-willow-foot1",
+    "transform_3d": {
+      "position": [17.12, 1.62, -0.7799999999999999],
+      "scale": [1.3125, 1.3125, 1.3125],
+      "rotation": [0.0, 0.0, 0.28401534470392265, 0.958819734868193]
+    },
+    "components": {
+      "sindri.model": {
+        "asset": "valley/skerry.glb"
+      }
+    }
+  },
+  {
+    "id": "stone-willow-veil",
+    "name": "stone-willow-veil",
+    "transform_3d": {
+      "position": [16, 2, -0.1399999999999999],
+      "scale": [1.75, 1.5556349186104046, 1],
+      "rotation": [0.3826834323650898, 0.0, 0.0, 0.9238795325112867]
+    },
+    "components": {
+      "sindri.sprite": {
+        "texture": "valley/falloff.png",
+        "layer": 1,
+        "shader": "valley/cascade.wgsl",
+        "shader_params": [1, 0.83, 0, 16],
+        "unlit": true
+      },
+      "sindri.tags": {
+        "tags": ["brook"]
+      }
+    }
+  },
+  {
+    "id": "stone-willow-pool",
+    "name": "stone-willow-pool",
+    "transform_3d": {
+      "position": [16, 1.45, -0.6499999999999999],
+      "scale": [3.3249999999999997, 1.62, 1],
+      "rotation": [0.0, 0.0, 0.0, 1.0]
+    },
+    "components": {
+      "sindri.sprite": {
+        "texture": "valley/falloff.png",
+        "layer": 1,
+        "shader": "valley/cascade.wgsl",
+        "shader_params": [1, 0.83, 1, 16],
+        "unlit": true
+      },
+      "sindri.tags": {
+        "tags": ["brook"]
+      }
+    }
+  },
   {"id": "banks", "name": "banks", "transform_3d": {"position": [0, 0, 0], "rotation": [0.70710678, 0, 0, 0.70710678], "scale": [1, 0.7, 1]}, "components": {"sindri.voxel_world": {"generator": {"kind": "built"}, "view": "blocks", "blocks": "valley/banks.tileset", "render_radius": 2, "vertical_radius": 1, "edits": [
       {"at": [-31, 5, 18], "block": "grass"},
       {"at": [-31, 5, 17], "block": "grass"},
@@ -3453,8 +4089,8 @@
   {"id": "shade-51", "name": "shade-51", "transform_3d": {"position": [-4, 5, 0.02], "rotation": [0, 0, 0, 1], "scale": [4.7, 1.8, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 1, "tint": [0.02, 0.01, 0.045, 0.69]}}},
   {"id": "oak-52", "name": "oak-52", "transform_3d": {"position": [15, -10.5, 2.12], "rotation": [0, 0, 0, 1], "scale": [4, 3, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#oak", "offset": [0, -0.035], "layer": 5, "billboard": true}}},
   {"id": "shade-53", "name": "shade-53", "transform_3d": {"position": [15, -10.5, 2.12], "rotation": [0, 0, 0, 1], "scale": [4, 3, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 1, "tint": [0.02, 0.01, 0.045, 0.69]}}},
-  {"id": "aspen-54", "name": "aspen-54", "transform_3d": {"position": [-13, -10, 0.02], "rotation": [0, 0, 0, 1], "scale": [6, 6, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#aspen", "offset": [0, -0.06], "layer": 5, "billboard": true}}},
-  {"id": "shade-55", "name": "shade-55", "transform_3d": {"position": [-13, -10, 0.02], "rotation": [0, 0, 0, 1], "scale": [5.64, 2.16, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 1, "tint": [0.02, 0.01, 0.045, 0.69]}}},
+  {"id": "aspen-54", "name": "aspen-54", "transform_3d": {"position": [-16.1, -10, 0.02], "rotation": [0, 0, 0, 1], "scale": [6, 6, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#aspen", "offset": [0, -0.06], "layer": 5, "billboard": true}}},
+  {"id": "shade-55", "name": "shade-55", "transform_3d": {"position": [-16.1, -10, 0.02], "rotation": [0, 0, 0, 1], "scale": [5.64, 2.16, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 1, "tint": [0.02, 0.01, 0.045, 0.69]}}},
   {"id": "cedar-56", "name": "cedar-56", "transform_3d": {"position": [7, -11, 0.02], "rotation": [0, 0, 0, 1], "scale": [6, 6, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "offset": [0, -0.064], "layer": 5, "billboard": true}}},
   {"id": "shade-57", "name": "shade-57", "transform_3d": {"position": [7, -11, 0.02], "rotation": [0, 0, 0, 1], "scale": [5.64, 2.16, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 1, "tint": [0.02, 0.01, 0.045, 0.69]}}},
   {"id": "cedar-58", "name": "cedar-58", "transform_3d": {"position": [-26, 9.94, 4.22], "rotation": [0, 0, 0, 1], "scale": [6.84, 8, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#cedar", "offset": [0, -0.064], "layer": 5, "billboard": true, "tint": [0.52, 0.66, 0.86, 1]}}},
@@ -4028,25 +4664,9 @@
   {"id": "shade-626", "name": "shade-626", "transform_3d": {"position": [4.5, 3.12, 0.02], "rotation": [0, 0, 0, 1], "scale": [1.071, 0.408, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 1, "tint": [0.02, 0.01, 0.045, 0.69]}}},
   {"id": "bush-627", "name": "bush-627", "transform_3d": {"position": [6.5, 3.12, 0.02], "rotation": [0, 0, 0, 1], "scale": [1.139, 1.139, 1]}, "components": {"sindri.sprite": {"texture": "valley/grove.png#bush", "offset": [0, -0.18], "layer": 5, "billboard": true}}},
   {"id": "shade-628", "name": "shade-628", "transform_3d": {"position": [6.5, 3.12, 0.02], "rotation": [0, 0, 0, 1], "scale": [1.071, 0.408, 1]}, "components": {"sindri.sprite": {"texture": "valley/falloff.png", "layer": 1, "tint": [0.02, 0.01, 0.045, 0.69]}}},
-  {"id": "shelf-629", "name": "shelf-629", "transform_3d": {"position": [-14, 2.87, 0], "rotation": [0, 0, 0, 1], "scale": [5, 3.5, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#shelf", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "slab-630", "name": "slab-630", "transform_3d": {"position": [-11.95, 4.22, 0], "rotation": [0, 0, 0, 1], "scale": [2.5, 3.7, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "spire-631", "name": "spire-631", "transform_3d": {"position": [-13, 5.72, 0], "rotation": [0, 0, 0, 1], "scale": [4.1, 5.5, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#spire", "layer": 5, "billboard": true, "offset": [0, -0.1]}}},
-  {"id": "ledge-632", "name": "ledge-632", "transform_3d": {"position": [-2.25, 4.49, 0], "rotation": [0, 0, 0, 1], "scale": [4.5, 2.5, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "ivy-633", "name": "ivy-633", "transform_3d": {"position": [0.6, 3.67, 0], "rotation": [0, 0, 0, 1], "scale": [2.75, 2.8, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ivy", "layer": 5, "billboard": true, "offset": [0, -0.1]}}},
-  {"id": "shelf-634", "name": "shelf-634", "transform_3d": {"position": [3, 5.05, 0.02], "rotation": [0, 0, 0, 1], "scale": [4.8, 4.4, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#shelf", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "slab-635", "name": "slab-635", "transform_3d": {"position": [7, 5.05, 0.02], "rotation": [0, 0, 0, 1], "scale": [5.3, 3.3, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "spire-636", "name": "spire-636", "transform_3d": {"position": [11, 5.05, 0.02], "rotation": [0, 0, 0, 1], "scale": [4, 5.5, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#spire", "layer": 5, "billboard": true, "offset": [0, -0.1]}}},
-  {"id": "ledge-637", "name": "ledge-637", "transform_3d": {"position": [14, 5.05, 0.02], "rotation": [0, 0, 0, 1], "scale": [5.6, 3.6, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
-  {"id": "slab-638", "name": "slab-638", "transform_3d": {"position": [-14, -5, 0], "rotation": [0, 0, 0, 1], "scale": [4, 3.3, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.16]}}},
   {"id": "ivy-639", "name": "ivy-639", "transform_3d": {"position": [24.5, -2, 0.72], "rotation": [0, 0, 0, 1], "scale": [3.6, 3.2, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ivy", "layer": 5, "billboard": true, "offset": [0, -0.1]}}},
-  {"id": "ledge-640", "name": "ledge-640", "transform_3d": {"position": [-13, 1.69, -0.7], "rotation": [0, 0, 0, 1], "scale": [4, 2.16, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.15]}}},
-  {"id": "slab-641", "name": "slab-641", "transform_3d": {"position": [-6.1, 1.72, -0.7], "rotation": [0, 0, 0, 1], "scale": [3.95, 2.11, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.15]}}},
-  {"id": "stones-642", "name": "stones-642", "transform_3d": {"position": [-3.4, 1.67, -0.7], "rotation": [0, 0, 0, 1], "scale": [2, 1.99, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#stones", "layer": 5, "billboard": true, "offset": [0, -0.15]}}},
-  {"id": "shelf-643", "name": "shelf-643", "transform_3d": {"position": [-0.7, 1.62, -0.7], "rotation": [0, 0, 0, 1], "scale": [3.4, 1.87, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#shelf", "layer": 5, "billboard": true, "offset": [0, -0.15]}}},
-  {"id": "falls-644", "name": "falls-644", "transform_3d": {"position": [2.45, 0.93, -0.7], "rotation": [0, 0, 0, 1], "scale": [3.3, 2.6, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#falls", "layer": 5, "billboard": true, "offset": [0, -0.15], "shader": "valley/cascade.wgsl"}}},
-  {"id": "ledge-645", "name": "ledge-645", "transform_3d": {"position": [5.6, 1.67, -0.7], "rotation": [0, 0, 0, 1], "scale": [4.1, 1.8, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ledge", "layer": 5, "billboard": true, "offset": [0, -0.15]}}},
   {"id": "ivy-646", "name": "ivy-646", "transform_3d": {"position": [8.5, 1.72, -0.7], "rotation": [0, 0, 0, 1], "scale": [2.55, 1.8, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#ivy", "layer": 5, "billboard": true, "offset": [0, -0.15]}}},
-  {"id": "slab-647", "name": "slab-647", "transform_3d": {"position": [11.5, 1.72, -0.7], "rotation": [0, 0, 0, 1], "scale": [4.2, 1.8, 1]}, "components": {"sindri.sprite": {"texture": "valley/slate.png#slab", "layer": 5, "billboard": true, "offset": [0, -0.15]}}},
   {"id": "willow-648", "name": "willow-648", "transform_3d": {"position": [-12.5, 3, 0.02], "rotation": [0, 0, 0, 1], "scale": [5, 5.9, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#willow", "layer": 5, "billboard": true, "offset": [0, -0.07]}}},
   {"id": "birch-649", "name": "birch-649", "transform_3d": {"position": [-5, 6.5, 0.02], "rotation": [0, 0, 0, 1], "scale": [4, 5.2, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#birch", "layer": 5, "billboard": true, "offset": [0, -0.07]}}},
   {"id": "maple-650", "name": "maple-650", "transform_3d": {"position": [5.8, 6, 0.02], "rotation": [0, 0, 0, 1], "scale": [5, 5, 1]}, "components": {"sindri.sprite": {"texture": "valley/trees.png#maple", "layer": 5, "billboard": true, "offset": [0, -0.07]}}},

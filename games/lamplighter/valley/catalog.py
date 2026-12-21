@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import scene_text
+import terrain
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets"
@@ -14,7 +15,7 @@ SCENE = ASSETS / "valley.scene"
 SCRIPT = VALLEY / "decor.decay"
 PREFIX = "build-"
 REQUIRED = {"id": str, "name": str, "where": str, "size": (int, float), "width": int}
-OPTIONAL = {"texture": str, "offset": (int, float), "turn": str, "solid": bool, "light": bool}
+OPTIONAL = {"texture": str, "offset": (int, float), "turn": str, "solid": bool, "light": bool, "model": str, "cascade": bool}
 CHOICES = {"where": ("garden", "cabin", "both"), "turn": ("mirror", "ground", "fence"), "width": (1, 2)}
 
 
@@ -51,6 +52,11 @@ def validate(entries):
         seen.add(item["id"])
         if not (math.isfinite(item["size"]) and item["size"] > 0):
             raise ValueError(f"{label}: size must be a positive number")
+        if item.get("cascade") or "model" in item:
+            if item.get("turn") != "ground" or (item.get("cascade") and "model" in item):
+                raise ValueError(f"{label}: use ground turns and one 3D source")
+            if "model" in item and not (ASSETS / item["model"]).is_file():
+                raise ValueError(f"{label}: missing model {item['model']}")
         texture = item.get("texture", "valley/home.png#" + item["id"])
         image, _, frame = texture.partition("#")
         if not (ASSETS / image).is_file():
@@ -79,11 +85,23 @@ def prefab(item):
                   offset=[0, item.get("offset", 0)], billboard=turn == "mirror",
                   layer=2 if turn == "ground" else 5, tint=[1, 1, 1, 1])
     components = {"sindri.sprite": sprite}
+    if "model" in item:
+        components = {"sindri.model": {"asset": item["model"]}}
     if item.get("light"):
         components["sindri.light2d"] = dict(enabled=True, color=[1, .54, .19, 1],
             intensity=2.1, radius=3.4, height=1, falloff=1.5, shadows=False)
     root = entity("decor-" + key, components, item["size"])
     entities = [root]
+    if "model" in item or item.get("cascade"):
+        root["transform_3d"]["scale"][2] = item["size"]
+    if item.get("cascade"):
+        root["components"] = {}
+        for part in terrain.cascade(key, 0, 1.35, 1.25, .88):
+            part["parent"] = root["id"]
+            pos = part["transform_3d"]["position"]
+            pos[1] -= 2.0
+            pos[2] += .69
+            entities.append(part)
     if turn == "fence":
         # Turn the upright plane around its post, keeping its feet grounded.
         board = entity("rail", components)

@@ -122,7 +122,10 @@ script Keeper {
             }
         }
         // Keep the doorway and fireplace in view on wide displays.
-        var focus = Vec3(x, y, 0.05);
+        // Ease the framing toward the path at the rim, leaving room on narrow screens.
+        let margin = clamp((Viewport.aspect - 1.0) * 3.5, 0.0, 4.0);
+        var focus = Vec3(clamp(x, VALLEY_WEST + margin, VALLEY_EAST - margin),
+                         clamp(y, -3.7, VALLEY_NORTH), 0.05);
         if this.indoors {
             let pan = clamp(1.75 - Viewport.aspect, 0.15, 1.0);
             focus = Vec3(100.0 + (x - 100.0) * pan, -1.1 + y * 0.06, 0.05);

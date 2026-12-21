@@ -14,6 +14,11 @@ for the session.
 appending one entry to `routes.json` or `catalog.json` in
 `games/lamplighter/valley/` and running its generator.
 
+The brook and bridges sit in the voxel world. Textured 3D rocks form the
+banks and frame the two falls. Edit their shapes and waterfall settings in
+[terrain.json](../games/lamplighter/valley/terrain.json). Players can place
+smaller versions outdoors with the hammer, including an animated spring.
+
 For the cottage, follow the dirt path west, cross the wooden bridge north and approach the bell by the cottage
 to light it. Keep walking north from the bridge through the cottage door.
 
