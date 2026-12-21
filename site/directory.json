@@ -128,7 +128,8 @@
     "category": "games",
     "title": "Platformer",
     "path": "examples/platformer/",
-    "source": "games/platformer",
+    "url": "https://sindri-games.github.io/platformer/",
+    "source": "https://github.com/sindri-games/platformer",
     "description": "The platformer showcase: run, jump and collect coins on the way to the flag.",
     "tags": [
       "2d",

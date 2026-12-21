@@ -41,7 +41,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Orthogonal an
 
 **Tested by:** [`crates/sindri-grid/src/geometry/tests.rs`](../../crates/sindri-grid/src/geometry/tests.rs), [`crates/sindri-decay/tests/grid_position.rs`](../../crates/sindri-decay/tests/grid_position.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/grid.md`](../../docs/grid.md)
 

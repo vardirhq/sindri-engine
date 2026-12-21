@@ -13,7 +13,6 @@ class ScopeTests(unittest.TestCase):
     def test_each_game_and_changelog(self):
         for path, game, package in [
             ('game/assets/main.scene', 'causeway', 'sindri-causeway'),
-            ('games/platformer/assets/level-1.scene', 'platformer', 'platformer'),
             ('games/weave-poc/assets/main.scene', 'weave-poc', 'weave-poc'),
         ]:
             with self.subTest(game=game):
@@ -23,17 +22,18 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(classify(['tools/level.py', 'game/tests/run.rs']), ('causeway', 'sindri-causeway'))
 
     def test_shared_and_ambiguous_always_full(self):
-        for paths in [[], ['CHANGELOG.md'], ['games/platformer/assets/x', 'games/orbital-baked/assets/x'],
-                      ['games/platformer/assets/x', 'crates/sindri-render/src/lib.rs'],
-                      ['games/platformer/Cargo.toml'], ['games/platformer/build.rs'],
-                      ['games/platformer/assets/x', 'docs/parity.md'], ['games/unknown/assets/x'],
+        for paths in [[], ['CHANGELOG.md'], ['games/weave-poc/assets/x', 'game/assets/x'],
+                      ['games/weave-poc/assets/x', 'crates/sindri-render/src/lib.rs'],
+                      ['games/weave-poc/Cargo.toml'], ['games/weave-poc/build.rs'],
+                      ['games/weave-poc/assets/x', 'docs/parity.md'], ['games/unknown/assets/x'],
                       ['games/shapes-lab/assets/x'], ['games/voxel-lab/src/lib.rs'],
-                      ['fixtures/lamplighter/assets/world.scene']]:
+                      ['fixtures/lamplighter/assets/world.scene'],
+                      ['fixtures/platformer/assets/level-1.scene']]:
             with self.subTest(paths=paths):
                 self.assertIsNone(classify(paths))
 
     def test_rename_across_boundaries_is_full(self):
-        self.assertIsNone(classify(['games/platformer/assets/a', 'games/weave-poc/assets/b']))
+        self.assertIsNone(classify(['game/assets/a', 'games/weave-poc/assets/b']))
 
     def test_git_diff_rename_and_failed_base_are_conservative(self):
         script = Path(__file__).with_name('ci_game_scope.py').resolve()
@@ -42,7 +42,7 @@ class ScopeTests(unittest.TestCase):
             subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
             subprocess.run(['git', 'config', 'user.email', 'ci@example.invalid'], cwd=root, check=True)
             subprocess.run(['git', 'config', 'user.name', 'CI test'], cwd=root, check=True)
-            old = root / 'games/platformer/assets/old.scene'
+            old = root / 'game/assets/old.scene'
             old.parent.mkdir(parents=True)
             old.write_text('scene')
             subprocess.run(['git', 'add', '.'], cwd=root, check=True)

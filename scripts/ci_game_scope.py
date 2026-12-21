@@ -7,7 +7,6 @@ import sys
 # Only games with their own Rust test package and project export are scoped.
 GAMES = {
     'causeway': ('game/', 'sindri-causeway'),
-    'platformer': ('games/platformer/', 'platformer'),
     'weave-poc': ('games/weave-poc/', 'weave-poc'),
 }
 CAUSEWAY_TOOLS = {'tools/causeway_art.py', 'tools/level.py', 'tools/check_causeway_art.py'}

@@ -112,9 +112,9 @@ The first genre showcase: a painted, solid tilemap level, a controller-driven he
 
 Engine — · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`games/platformer/tests/a_run_reaches_the_flag.rs`](../../games/platformer/tests/a_run_reaches_the_flag.rs), [`games/platformer/tests/painted_ground.rs`](../../games/platformer/tests/painted_ground.rs), [`games/platformer/tests/character_gameplay.rs`](../../games/platformer/tests/character_gameplay.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs)
+**Tested by:** [`sindri-games/platformer/tests/a_run_reaches_the_flag.rs`](https://github.com/sindri-games/platformer/blob/main/tests/a_run_reaches_the_flag.rs), [`sindri-games/platformer/tests/painted_ground.rs`](https://github.com/sindri-games/platformer/blob/main/tests/painted_ground.rs), [`sindri-games/platformer/tests/character_gameplay.rs`](https://github.com/sindri-games/platformer/blob/main/tests/character_gameplay.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 **Limits:**
 

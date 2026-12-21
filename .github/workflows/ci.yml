@@ -315,17 +315,6 @@ jobs:
           python3 tools/level.py
           python3 tools/check_causeway_art.py
 
-      # The platformer's tiles, backdrop, props and scenes are drawn by one script,
-      # and Wick is baked from a recipe it writes. Running it again must change
-      # nothing, or the checked-in art has drifted from its source.
-      - name: Check the platformer's art is still what its scripts make
-        if: ${{ needs.scope.outputs.light != 'true' || needs.scope.outputs.game == 'platformer' }}
-        run: |
-          python3 -m pip install --disable-pip-version-check 'pillow==12.3.0'
-          python3 games/platformer/art/dusk/build.py
-          git status --porcelain --untracked-files=all -- games/platformer | tee drift.txt
-          test ! -s drift.txt
-
   clippy:
     name: Clippy
     needs: [reuse, scope]

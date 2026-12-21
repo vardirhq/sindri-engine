@@ -157,7 +157,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-authoring/src/scene_file.rs`](../../crates/sindri-authoring/src/scene_file.rs), [`editor/src/native/tests/scene.rs`](../../editor/src/native/tests/scene.rs), [`editor/src/native/tests/shortcuts.rs`](../../editor/src/native/tests/shortcuts.rs), [`editor/tests/fixture_scene.rs`](../../editor/tests/fixture_scene.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -540,7 +540,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *`@export` pro
 
 **Tested by:** [`editor/src/scripts/tests.rs`](../../editor/src/scripts/tests.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -765,7 +765,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/tests/play_matches_the_build.rs`](../../editor/tests/play_matches_the_build.rs), [`editor/src/native/tests/runtime.rs`](../../editor/src/native/tests/runtime.rs), [`crates/sindri-platform/tests/game_loop.rs`](../../crates/sindri-platform/tests/game_loop.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -1100,7 +1100,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅ — parity row *Project brows
 
 **Tested by:** [`editor/src/native/tests/project_browser.rs`](../../editor/src/native/tests/project_browser.rs), [`editor/src/project/ops/tests.rs`](../../editor/src/project/ops/tests.rs), [`editor/src/preview/tests.rs`](../../editor/src/preview/tests.rs), [`editor/src/audition.rs`](../../editor/src/audition.rs)
 
-**Exercised in:** [`games/platformer`](../../games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>

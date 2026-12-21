@@ -92,7 +92,8 @@ version it replaced. Engine tests that need a dense real project use the
 frozen copy in `fixtures/orbital-baked`.
 
 **The platformer is the first genre showcase.** A side-view game in
-`games/platformer`: Wick lights lanterns along Dusk Road, with a title, level
+[sindri-games/platformer](https://github.com/sindri-games/platformer) (engine
+tests use its frozen copy in `fixtures/platformer`): Wick lights lanterns along Dusk Road, with a title, level
 select, settings, pause and saved progress around it. It started as the game
 Lamplighter was going to be, before that became a different game, and it
 stays as the proof of the plain 2D platformer path: tilemap collision, scene

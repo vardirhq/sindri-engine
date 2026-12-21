@@ -55,7 +55,7 @@ for p in examples/tween examples/camera examples/spatial \
 done
 $C examples/sequence site/screenshots/sequence.png 1440 900 wait:2.2
 $C examples/daynight site/screenshots/daynight.png 1440 900 wait:6.3
-$C games/platformer site/screenshots/platformer.png 1440 900 \
+$C ../platformer site/screenshots/platformer.png 1440 900 \
   hold:ArrowRight wait:1.4 release:ArrowRight wait:0.4
 convert site/screenshots/voxel-lab.png -resize 1200x750 -quality 82 site/screenshots/voxel-lab.jpg
 ```
