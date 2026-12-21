@@ -367,8 +367,7 @@ jobs:
             "games/shapes-lab:shapes-lab" \
             "games/weave-poc:weave-poc" \
             "games/platformer:platformer" \
-            "games/low-tide:low-tide" \
-            "games/drift:drift"; do
+            "games/low-tide:low-tide"; do
             src="${project%%:*}"
             route="${project##*:}"
             cargo run --quiet --package sindri-export --bin sindri-export -- \
@@ -469,7 +468,7 @@ jobs:
           CHECK
           test -f target/pages/docs/scripting/index.html
           test -f target/pages/docs/language/index.html
-          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight causeway orbital-baked shapes-lab weave-poc platformer low-tide drift; do
+          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight causeway orbital-baked shapes-lab weave-poc platformer low-tide; do
             test -f "target/pages/examples/$route/index.html"
             test -f "target/pages/examples/$route/assets/sindri.manifest"
             test -f "target/pages/examples/$route/pkg/sindri_player.js"

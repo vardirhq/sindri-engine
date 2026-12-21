@@ -2,6 +2,8 @@
 
 # Changelog
 
+- DRIFT moved to its own repository, [sindri-games/drift](https://github.com/sindri-games/drift), with its history, tests, art scripts, plan and deployment; its play page embeds that deployment. The export test for a model named only by a block set now builds its own small project, and the editor-versus-build check plays the 3D character example in DRIFT's place.
+
 - Scorchball moved to its own repository, [sindri-games/scorchball](https://github.com/sindri-games/scorchball), with its history, tests and deployment; its play page embeds that deployment. The editor-versus-build check now plays the UI and one-button examples in its place.
 
 - Lamplighter moved to its own repository, [sindri-games/lamplighter](https://github.com/sindri-games/lamplighter), with its history, tests, valley generators, plan and deployment; its play page embeds that deployment. Sindri Mobile, the `sindri` command tests and the visual Decay tests keep a frozen copy of its project at `fixtures/lamplighter`. Capability evidence can now name a test or proof project in a `sindri-games` repository, and the MCP style tools are tested against `examples/ui`.

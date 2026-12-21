@@ -747,10 +747,10 @@ status = { engine = "partial", editor = "n/a", decay = "n/a", proof = "yes" }
 parity = "3D view culling"
 tests = [
   "crates/sindri-scene/tests/extraction/culling.rs",
-  "games/drift/tests/culling.rs",
+  "sindri-games/drift/tests/culling.rs",
 ]
-proof = ["games/drift"]
-docs = ["docs/drift-plan.md"]
+proof = ["sindri-games/drift"]
+docs = ["sindri-games/drift/docs/plan.md"]
 limits = ["Frustum culling only: geometry hidden behind walls is still drawn. Surface meshes are not culled."]
 detail = """
 At extraction, each cube mesh (the unit box) and each imported model (its
@@ -795,7 +795,7 @@ title = "glTF / model import"
 summary = "Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and textures, and draws natively and in the browser."
 status = { engine = "partial", editor = "no", decay = "no", proof = "yes" }
 parity = "glTF / model import"
-tests = ["game/tests/the_game_holds_together.rs", "crates/sindri-assets/src/decode/model/tests.rs", "crates/sindri-render/src/model/tests.rs", "crates/sindri-gpu/tests/imported_models.rs", "crates/sindri-gpu/tests/imported_models/maps.rs", "games/drift/tests/culling.rs", "crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-export/tests/imported_models.rs", "crates/sindri/tests/imported_model.rs"]
+tests = ["game/tests/the_game_holds_together.rs", "crates/sindri-assets/src/decode/model/tests.rs", "crates/sindri-render/src/model/tests.rs", "crates/sindri-gpu/tests/imported_models.rs", "crates/sindri-gpu/tests/imported_models/maps.rs", "sindri-games/drift/tests/culling.rs", "crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-export/tests/imported_models.rs", "crates/sindri/tests/imported_model.rs"]
 docs = ["docs/imported-models.md"]
 limits = ["Full model authoring, animation and skinning remain deferred.", "Causeway draws only static, generated models; no flagship imports artist-authored animated GLB yet."]
 detail = '''
@@ -835,7 +835,7 @@ emissive materials, lit by the sun and point lights.
 DRIFT exercises mapped materials through all eight shuttle block GLBs.
 See [imported models](../imported-models.md).
 '''
-proof = ["game", "examples/model-collision", "games/drift"]
+proof = ["game", "examples/model-collision", "sindri-games/drift"]
 
 [[capability]]
 id = "font-fallback"
@@ -989,8 +989,8 @@ title = "3D point and spot lights"
 summary = "Strongest-eight active points/spots, world-unit range/falloff, feathered half-angle cones and composed parent positions/directions share Lambert/GGX across meshes, voxels and imported models"
 status = { engine = "partial", editor = "partial", decay = "partial", proof = "partial" }
 parity = "3D point and spot lights"
-tests = ["crates/sindri-gpu/tests/standard_materials/points.rs", "crates/sindri-gpu/tests/standard_materials/spots.rs", "games/drift/tests/lighting.rs"]
-proof = ["examples/lighting3d", "games/drift"]
+tests = ["crates/sindri-gpu/tests/standard_materials/points.rs", "crates/sindri-gpu/tests/standard_materials/spots.rs", "sindri-games/drift/tests/lighting.rs"]
+proof = ["examples/lighting3d", "sindri-games/drift"]
 docs = ["docs/3d-lights.md"]
 detail = '''
 `sindri.light` now supports point lights with world-unit range. The strongest

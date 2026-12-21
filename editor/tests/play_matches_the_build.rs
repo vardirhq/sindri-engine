@@ -273,8 +273,8 @@ fn the_one_button_example_plays_the_same_in_the_editor_and_the_build() {
 }
 
 #[test]
-fn drift_plays_the_same_in_the_editor_and_the_build() {
-    plays_the_same("games/drift");
+fn the_3d_character_example_plays_the_same_in_the_editor_and_the_build() {
+    plays_the_same("examples/character3d");
 }
 
 #[test]

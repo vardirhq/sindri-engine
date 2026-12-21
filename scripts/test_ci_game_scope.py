@@ -17,7 +17,6 @@ class ScopeTests(unittest.TestCase):
             ('games/low-tide/assets/main.scene', 'low-tide', 'low-tide'),
             ('games/orbital-baked/assets/main.scene', 'orbital-baked', 'orbital-baked'),
             ('games/weave-poc/assets/main.scene', 'weave-poc', 'weave-poc'),
-            ('games/drift/assets/hold.scene', 'drift', 'drift'),
         ]:
             with self.subTest(game=game):
                 self.assertEqual(classify([path, 'CHANGELOG.md']), (game, package))

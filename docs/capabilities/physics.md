@@ -893,11 +893,11 @@ A scene-authored 3D rope between body-local anchors, owned by its own entity, tu
 
 Engine 🟡 · Editor ❌ · Decay 🟡 · Proof ✅ — parity row *3D joints*
 
-**Tested by:** [`crates/sindri-physics/tests/distance_joint3d.rs`](../../crates/sindri-physics/tests/distance_joint3d.rs), [`crates/sindri-scene/src/physics_joints3d/tests.rs`](../../crates/sindri-scene/src/physics_joints3d/tests.rs), [`games/drift/tests/tether.rs`](../../games/drift/tests/tether.rs)
+**Tested by:** [`crates/sindri-physics/tests/distance_joint3d.rs`](../../crates/sindri-physics/tests/distance_joint3d.rs), [`crates/sindri-scene/src/physics_joints3d/tests.rs`](../../crates/sindri-scene/src/physics_joints3d/tests.rs), [`sindri-games/drift/tests/tether.rs`](https://github.com/sindri-games/drift/blob/main/tests/tether.rs)
 
-**Exercised in:** [`games/drift`](../../games/drift)
+**Exercised in:** [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
-**See:** [`docs/physics.md`](../../docs/physics.md), [`docs/drift-plan.md`](../../docs/drift-plan.md)
+**See:** [`docs/physics.md`](../../docs/physics.md), [`sindri-games/drift/docs/plan.md`](https://github.com/sindri-games/drift/blob/main/docs/plan.md)
 
 **Limits:**
 

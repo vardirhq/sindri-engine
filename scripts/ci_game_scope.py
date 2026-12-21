@@ -11,7 +11,6 @@ GAMES = {
     'low-tide': ('games/low-tide/', 'low-tide'),
     'orbital-baked': ('games/orbital-baked/', 'orbital-baked'),
     'weave-poc': ('games/weave-poc/', 'weave-poc'),
-    'drift': ('games/drift/', 'drift'),
 }
 CAUSEWAY_TOOLS = {'tools/causeway_art.py', 'tools/level.py', 'tools/check_causeway_art.py'}
 

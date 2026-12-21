@@ -4,6 +4,7 @@ use sindri_export::ProjectExport;
 use std::path::{Path, PathBuf};
 
 const GLB: &[u8] = include_bytes!("../../sindri-assets/tests/fixtures/models/static-model.glb");
+const PNG: &[u8] = include_bytes!("../../sindri-assets/tests/fixtures/decode/rgba8.png");
 struct Scratch(PathBuf);
 impl Drop for Scratch {
     fn drop(&mut self) {
@@ -112,4 +113,51 @@ fn missing_and_malformed_collision_only_models_name_the_asset() {
     std::fs::remove_file(scratch.0.join("assets/models/collision.glb")).unwrap();
     let error = ProjectExport::gather(&scratch.0).unwrap_err().to_string();
     assert!(error.contains("models/collision.glb"), "{error}");
+}
+
+/// A voxel block can name a model that nothing else does: the export has to
+/// find it through the block set the scene's voxel world uses.
+#[test]
+fn a_model_named_only_by_a_block_set_is_exported() {
+    let root =
+        std::env::temp_dir().join(format!("sindri-model-export-blocks-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let scratch = Scratch(root.clone());
+    write(
+        &root,
+        "sindri.toml",
+        b"format_version = 1\n[project]\nname = \"Blocks\"\nmain_scene = \"assets/hold.scene\"\n",
+    );
+    write(
+        &root,
+        "assets/hold.scene",
+        br#"{
+      "format_version": 10, "entities": [
+        {"id":"hold", "components":{"sindri.voxel_world":{"generator":{"kind":"built"},
+          "blocks":"blocks.tileset", "edits":[{"at":[0,0,0],"block":"vent"}],
+          "focus":[0,0,0], "render_radius":2, "vertical_radius":1, "layer":0}}}
+      ]}"#,
+    );
+    write(
+        &root,
+        "assets/blocks.tileset",
+        br#"{"format_version": 1, "tiles": {"vent": {
+          "faces": {"top": {"sprite": "textures/vent.png", "size": [1.0, 1.0]}},
+          "model": "models/vent-block.glb"}}}"#,
+    );
+    write(&root, "assets/textures/vent.png", PNG);
+    write(&root, "assets/models/vent-block.glb", GLB);
+    let export = ProjectExport::gather(&scratch.0).expect("the project gathers");
+    assert!(
+        export
+            .assets
+            .iter()
+            .any(|asset| asset.id == "models/vent-block.glb" && asset.kind == AssetKind::Model),
+        "{:?}",
+        export
+            .assets
+            .iter()
+            .map(|asset| &asset.id)
+            .collect::<Vec<_>>()
+    );
 }

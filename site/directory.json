@@ -342,7 +342,8 @@
     "category": "games",
     "title": "DRIFT",
     "path": "examples/drift/",
-    "source": "games/drift",
+    "url": "https://sindri-games.github.io/drift/",
+    "source": "https://github.com/sindri-games/drift",
     "description": "Float through a damaged ship adrift in the dark, on a tether, salvaging what you can.",
     "tags": [
       "3d",

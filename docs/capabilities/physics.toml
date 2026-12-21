@@ -625,10 +625,10 @@ parity = "3D joints"
 tests = [
   "crates/sindri-physics/tests/distance_joint3d.rs",
   "crates/sindri-scene/src/physics_joints3d/tests.rs",
-  "games/drift/tests/tether.rs",
+  "sindri-games/drift/tests/tether.rs",
 ]
-proof = ["games/drift"]
-docs = ["docs/physics.md", "docs/drift-plan.md"]
+proof = ["sindri-games/drift"]
+docs = ["docs/physics.md", "sindri-games/drift/docs/plan.md"]
 limits = ["Only the maximum-distance joint exists in 3D: hinges, sliders, springs and spherical joints, typed creation, retargeting and removal, and editor gizmos and review remain absent."]
 detail = """
 `sindri.physics3d.distance_joint` is the 3D counterpart of the 2D distance
