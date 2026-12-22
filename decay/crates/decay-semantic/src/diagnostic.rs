@@ -120,7 +120,7 @@ pub type ConstantUses = HashMap<Span, crate::constant::ConstValue>;
 ///
 /// For a tool that has to say what a name is at a place in the source — an
 /// editor completing `card.` — without analysing again. `scope` is the
-/// container or function it is visible in, and `declared` where it starts
+/// container, function or block it is visible in, and `declared` where it starts
 /// being visible; the nearest one before a place, in a scope around it, is
 /// the one a name there means.
 #[derive(Debug, Clone, PartialEq)]

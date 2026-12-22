@@ -291,6 +291,22 @@ impl Pattern {
     }
 }
 
+impl Item {
+    /// Where the declaration is, whichever kind it is.
+    #[must_use]
+    pub const fn span(&self) -> Span {
+        match self {
+            Self::Script(declared) | Self::Component(declared) => declared.span,
+            Self::Event(declared) => declared.span,
+            Self::State(declared) => declared.span,
+            Self::Enum(declared) => declared.span,
+            Self::Struct(declared) => declared.span,
+            Self::Function(declared) => declared.span,
+            Self::Const(declared) => declared.span,
+        }
+    }
+}
+
 impl Stmt {
     /// Where the statement is, whichever form it takes.
     #[must_use]

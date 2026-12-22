@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use decay_semantic::{Environment, ExternalSymbol, FunctionType, Type};
-use decay_syntax::{Item, Member, Span, parse};
+use decay_syntax::{ContainerDecl, FunctionDecl, Item, Member, Span, parse};
 use serde_json::{Value, json};
 
 /// Decay's reserved words, read from the parser's own table so completion and
@@ -22,17 +22,27 @@ pub(crate) fn type_members<'a>(
     }
 }
 
-pub(crate) fn container_members(source: &str) -> Vec<(String, ExternalSymbol)> {
-    let parsed = parse(source);
-    let Some(container) = parsed.program.items.iter().find_map(|item| match item {
+/// The script or component `offset` is in. Its end is not trusted: a file
+/// being typed into may have lost it, so it is the last item begun by then.
+fn container_at(source: &str, offset: usize) -> Option<ContainerDecl> {
+    let last = parse(source)
+        .program
+        .items
+        .into_iter()
+        .rfind(|item| item.span().start <= offset)?;
+    match last {
         Item::Script(container) | Item::Component(container) => Some(container),
-        Item::Event(_)
-        | Item::State(_)
-        | Item::Function(_)
-        | Item::Enum(_)
-        | Item::Struct(_)
-        | Item::Const(_) => None,
-    }) else {
+        _ => None,
+    }
+}
+
+pub(crate) fn container_span(source: &str, offset: usize) -> Option<Span> {
+    container_at(source, offset).map(|container| container.span)
+}
+
+/// The fields and functions of the script around `offset`.
+pub(crate) fn container_members(source: &str, offset: usize) -> Vec<(String, ExternalSymbol)> {
+    let Some(container) = container_at(source, offset) else {
         return Vec::new();
     };
     container
@@ -48,20 +58,35 @@ pub(crate) fn container_members(source: &str) -> Vec<(String, ExternalSymbol)> {
                 field.name.clone(),
                 ExternalSymbol::Value(field.ty.as_ref().map_or(Type::Unknown, Type::from_ref)),
             ),
-            Member::Function(function) => (
-                function.name.clone(),
-                ExternalSymbol::Function(FunctionType {
-                    params: function
-                        .params
-                        .iter()
-                        .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
-                        .collect(),
-                    return_type: function
-                        .return_type
-                        .as_ref()
-                        .map_or(Type::Unit, Type::from_ref),
-                }),
-            ),
+            Member::Function(function) => (function.name.clone(), function_symbol(function)),
+        })
+        .collect()
+}
+
+fn function_symbol(function: &FunctionDecl) -> ExternalSymbol {
+    ExternalSymbol::Function(FunctionType {
+        params: function
+            .params
+            .iter()
+            .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
+            .collect(),
+        return_type: function
+            .return_type
+            .as_ref()
+            .map_or(Type::Unit, Type::from_ref),
+    })
+}
+
+/// The functions the file declares outside any script, which the project's
+/// environment only knows once they are saved.
+pub(crate) fn shared_functions(source: &str) -> Vec<(String, ExternalSymbol)> {
+    parse(source)
+        .program
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Function(function) => Some((function.name.clone(), function_symbol(function))),
+            _ => None,
         })
         .collect()
 }
@@ -83,13 +108,6 @@ pub(crate) fn completion_chain(before: &str) -> (Option<Vec<String>>, String) {
     let mut parts = tail.split('.').map(str::to_owned).collect::<Vec<_>>();
     let prefix = parts.pop().unwrap_or_default();
     (Some(parts), prefix)
-}
-
-pub(crate) fn string_argument(before: &str, call: &str) -> Option<String> {
-    let marker = format!("{call}(\"");
-    let start = before.rfind(&marker)? + marker.len();
-    let tail = &before[start..];
-    (!tail.contains('"')).then(|| tail.to_owned())
 }
 
 /// Every event the file may emit: the project's, and its own.

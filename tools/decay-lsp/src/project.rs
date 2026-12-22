@@ -10,6 +10,10 @@ use serde_json::Value;
 pub(crate) struct ProjectIndex {
     pub(crate) entity_names: BTreeSet<String>,
     pub(crate) audio_assets: BTreeSet<String>,
+    /// Every scene, by the name `Scene.go` takes.
+    pub(crate) scenes: BTreeSet<String>,
+    pub(crate) tags: BTreeSet<String>,
+    pub(crate) actions: BTreeSet<String>,
 }
 
 impl ProjectIndex {
@@ -58,6 +62,9 @@ impl ProjectIndex {
             if !matches!(extension.as_deref(), Some("scene" | "prefab")) {
                 continue;
             }
+            if extension.as_deref() == Some("scene") {
+                self.scenes.insert(relative);
+            }
             let Ok(text) = fs::read_to_string(&path) else {
                 continue;
             };
@@ -65,8 +72,35 @@ impl ProjectIndex {
                 continue;
             };
             collect_entity_names(&value, &mut self.entity_names);
+            self.collect_components(&value);
         }
     }
+
+    /// The tags and input actions its entities' components declare.
+    fn collect_components(&mut self, scene: &Value) {
+        for entity in scene
+            .get("entities")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let component =
+                |name: &str, field: &str| entity.get("components")?.get(name)?.get(field);
+            self.tags
+                .extend(texts(component("sindri.tags", "tags"), "name"));
+            self.actions
+                .extend(texts(component("sindri.input.actions", "actions"), "name"));
+        }
+    }
+}
+
+/// The text in each entry of a list, or in each entry's `field`.
+fn texts<'a>(list: Option<&'a Value>, field: &'a str) -> impl Iterator<Item = String> + 'a {
+    list.and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(move |entry| entry.as_str().or_else(|| entry.get(field)?.as_str()))
+        .map(str::to_owned)
 }
 
 /// Where a project's assets live, by the rule the runtime and export use:

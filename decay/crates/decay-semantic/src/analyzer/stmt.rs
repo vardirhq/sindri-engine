@@ -14,8 +14,10 @@ use super::{Analyzer, Symbol};
 
 impl Analyzer<'_, '_> {
     pub(super) fn analyze_block(&mut self, block: &Block, create_scope: bool) {
+        let outer = self.binding_scope;
         if create_scope {
             self.scopes.push(HashMap::new());
+            self.binding_scope = block.span;
         }
 
         // Scopes that narrow an optional for the rest of the block, after an
@@ -34,6 +36,7 @@ impl Analyzer<'_, '_> {
         if create_scope {
             self.scopes.pop();
         }
+        self.binding_scope = outer;
     }
 
     /// `let name: T = value;` and `var`: the value checked against the written
@@ -205,6 +208,10 @@ impl Analyzer<'_, '_> {
         // declare a local of the same name in a nested block without
         // colliding with it, and the name is gone after the loop.
         self.scopes.push(HashMap::new());
+        let outer = std::mem::replace(
+            &mut self.binding_scope,
+            Span::new(name_span.start, body.span.end),
+        );
         self.define_local(
             name,
             Symbol {
@@ -222,6 +229,7 @@ impl Analyzer<'_, '_> {
         self.analyze_block(body, true);
         self.loop_depth -= 1;
         self.scopes.pop();
+        self.binding_scope = outer;
     }
 
     pub(super) fn define_local(&mut self, name: &str, symbol: Symbol, span: Span) {

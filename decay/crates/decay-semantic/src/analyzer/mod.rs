@@ -63,7 +63,7 @@ pub(super) struct Analyzer<'a, 'd> {
     ///
     value_members: &'d mut ValueMembers,
     scopes: Vec<HashMap<String, Symbol>>,
-    /// The container or function whatever is bound now is visible in.
+    /// The container, function or block whatever is bound now is visible in.
     binding_scope: Span,
     /// Every name bound so far, for a tool; see [`crate::Binding`].
     pub(crate) bindings: Vec<crate::diagnostic::Binding>,

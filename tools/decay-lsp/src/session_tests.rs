@@ -357,6 +357,124 @@ fn members_complete_after_this_a_host_chain_and_a_file_s_own() {
     assert!(!labels(&messages, position).contains(&"World".to_owned()));
 }
 
+/// Names, each offered once, are those that mean something at the cursor.
+#[test]
+fn a_name_completes_only_where_it_is_in_scope() {
+    let project = Project::new("scope", &[]);
+    let text = "script Lamp {
+    var glow: number = 1.0;
+    fn update(dt: number) {
+        let place = this.transform.position;
+        let sin = \"shadows the host\";
+        for step in 0..3 {
+            let inner = true;
+            a
+        }
+        if dt > 1.0 { let place = 2.0; b }
+        c
+    }
+}
+script Door {
+    var shut: bool = true;
+    fn swing(by: number) { d }
+}
+fn shared(other: number) { e }";
+    let mut session = Session::new(&project);
+    session.open("lamp.decay", text);
+    let [looped, nested, after, second, outside] =
+        ["            a", "= 2.0; b", "        c", "{ d", "{ e"]
+            .map(|at| session.ask_at("textDocument/completion", "lamp.decay", text, at));
+    let messages = session.run();
+    let detail = |id: i64, name: &str| -> Option<String> {
+        let items = reply(&messages, id)["result"].as_array().unwrap();
+        let found: Vec<_> = items.iter().filter(|item| item["label"] == name).collect();
+        assert!(found.len() < 2, "{name} is offered twice: {found:?}");
+        found
+            .first()
+            .map(|item| item["detail"].as_str().unwrap().to_owned())
+    };
+    for (id, here, elsewhere) in [
+        (
+            looped,
+            &["place", "dt", "step", "inner", "glow"][..],
+            &["shut", "other"][..],
+        ),
+        (nested, &["place", "dt", "glow"], &["step", "inner"]),
+        (after, &["place", "dt", "glow"], &["step", "inner", "by"]),
+        (
+            second,
+            &["by", "shut", "swing"],
+            &["glow", "dt", "place", "update"],
+        ),
+        (outside, &["other", "shared"], &["glow", "shut", "by"]),
+    ] {
+        for name in here {
+            assert!(detail(id, name).is_some(), "{name} is in scope");
+        }
+        for name in elsewhere {
+            assert_eq!(detail(id, name), None, "{name} is not in scope");
+        }
+    }
+    assert_eq!(detail(looped, "place").unwrap(), "Vec3");
+    assert_eq!(detail(nested, "place").unwrap(), "number");
+    assert_eq!(detail(after, "sin").unwrap(), "String");
+    assert_ne!(detail(second, "sin").unwrap(), "String");
+    // The nearest come first.
+    assert_eq!(labels(&messages, second)[..3], ["by", "shut", "swing"]);
+}
+
+#[test]
+fn text_completes_only_with_what_its_call_names() {
+    let scene = r#"{"entities":[{"name":"Lantern","components":{
+        "sindri.tags":{"tags":["lit"]},
+        "sindri.input.actions":{"actions":[{"name":"jump","kind":"button","bindings":[]}]}
+    }}]}"#;
+    let project = Project::new(
+        "text",
+        &[
+            ("sindri.toml", ""),
+            ("assets/main.scene", scene),
+            ("assets/valley/night.scene", "{}"),
+            ("assets/audio/bell.wav", ""),
+        ],
+    );
+    let text = "script Bell { fn update(dt: number) {
+    Scene.go(\"
+    World.with_tag(\"
+    World.has_tag(this.entity, \"
+    Action.pressed(\"
+    Audio.play_on(\"music\", \"
+    Audio.stop_all(\"
+    let name = \"
+    // wor
+} }";
+    let mut session = Session::new(&project);
+    session.open("assets/bell.decay", text);
+    let asked = [
+        ("Scene.go(\"", &["main.scene", "valley/night.scene"][..]),
+        ("with_tag(\"", &["lit"]),
+        ("this.entity, \"", &["lit"]),
+        ("pressed(\"", &["jump"]),
+        ("play_on(\"", &[]),
+        ("\"music\", \"", &["audio/bell.wav"]),
+        ("stop_all(\"", &[]),
+        ("name = \"", &[]),
+        ("// wor", &[]),
+    ]
+    .map(|(at, expected)| {
+        let method = "textDocument/completion";
+        (
+            session.ask_at(method, "assets/bell.decay", text, at),
+            at,
+            expected,
+        )
+    });
+    let messages = session.run();
+    for (id, at, expected) in asked {
+        assert_eq!(labels(&messages, id), expected, "{at}");
+    }
+}
+
 #[test]
 fn hover_describes_locals_the_host_and_the_file_s_own() {
     let project = Project::new("hover", &[]);
@@ -366,17 +484,21 @@ fn hover_describes_locals_the_host_and_the_file_s_own() {
         let place = this.transform.position;
         let found = World.find(\"Lantern\");
         let dimmed = dim(2.0);
+        unsaved(1.0);
     }
-}";
+}
+fn unsaved(by: number) { }";
     let mut session = Session::new(&project);
     session.open("lamp.decay", text);
     let mut at = |marker| session.ask_at("textDocument/hover", "lamp.decay", text, marker);
     let (local, host, own) = (at("let pla"), at("World.fi"), at("= di"));
+    let unsaved = at("        unsa");
     let nothing = at("return by >");
     let messages = session.run();
     assert!(hover(&messages, local).contains("place: Vec3"));
     assert!(hover(&messages, host).contains("find("));
     assert!(hover(&messages, own).contains("dim("));
+    assert!(hover(&messages, unsaved).contains("unsaved("));
     assert_eq!(reply(&messages, nothing)["result"], Value::Null);
 }
 

@@ -75,12 +75,12 @@ These are defects or sources of actively misleading tooling.
 - [x] Report a type name nothing declares (`decay-semantic/unknown-type`).
       `var lamp: Lmap;` used to pass, with every member of it unchecked, so a
       misspelled script, struct or host type hid the errors behind it.
-- [ ] Bring the VS Code TextMate grammar up to the current Decay language.
+- [x] Bring the VS Code TextMate grammar up to the current Decay language.
   - [x] Highlight `for` and `in`.
   - [x] Audit every implemented keyword, literal, declaration, primitive type,
         attribute, and operator against `decay/LANGUAGE.md`.
-  - [ ] Stop hard-coding Sindri host globals in the grammar where generated
-        semantic highlighting can replace them.
+  - [x] Stop hard-coding Sindri host globals in the grammar: it names none,
+        only the language's own types, and any capitalised name is a type.
 - [x] Correct LSP document synchronization.
   - [x] Advertise explicit `TextDocumentSyncOptions` rather than numeric
         `textDocumentSync: 1`.
@@ -258,26 +258,31 @@ answers into protocol objects rather than reconstructing scope with strings.
 
 Once semantic queries exist, completion should use them.
 
-- [ ] Complete local `let`/`var` bindings.
-- [ ] Complete function parameters.
-- [ ] Complete script/component fields and functions with lexical correctness.
+- [x] Complete local `let`/`var` bindings, only inside the block they live in.
+- [x] Complete function parameters.
+- [x] Complete script/component fields and functions with lexical correctness:
+      those of the script around the cursor, not of the file's first, and none
+      in a function outside any script.
 - [ ] Complete members from the resolved expression type, not textual chains
       alone.
-- [ ] Respect shadowing and nearest scope.
-- [ ] Avoid duplicate completion entries when host/container/local names meet.
+- [x] Respect shadowing and nearest scope.
+- [x] Avoid duplicate completion entries when host/container/local names meet.
 - [ ] Provide correct completion kinds and signature details.
-- [ ] Rank/filter candidates sensibly by typed prefix and context.
+- [x] Rank/filter candidates sensibly by typed prefix and context: nearest
+      first, and nothing in a comment or in text no project name belongs in.
 - [ ] Keep completion useful on syntactically incomplete source.
 - [ ] Add snippets only when they improve insertion rather than corrupt it.
 
 ### Project-aware argument completion
 
-- [ ] Keep `World.find("...")` entity-name completion.
-- [ ] Keep `Audio.play/loop("...")` asset completion.
+- [x] Keep `World.find("...")` entity-name completion.
+- [x] Keep `Audio.play/loop("...")` asset completion, `play_on`/`loop_on` too.
+- [x] Complete tags (`World.with_tag`, `within_radius`, `has_tag`) and input
+      actions (`Action.*`) from what the scenes declare.
 - [ ] Audit the generated host API for every argument that represents a finite
       project-authored name/path.
 - [ ] Add prefab completion for spawn APIs where the host signature permits it.
-- [ ] Add scene completion for scene-transition APIs.
+- [x] Add scene completion for scene-transition APIs.
 - [ ] Add animation clip completion where the target entity/component context
       can be established honestly.
 - [ ] Add other asset-kind completion from project metadata rather than file
@@ -287,8 +292,8 @@ Once semantic queries exist, completion should use them.
 ## P1 — hover and signature help
 
 - [ ] Resolve hover through the semantic symbol at the cursor.
-- [ ] Hover locals and parameters.
-- [ ] Hover user fields/functions.
+- [x] Hover locals and parameters.
+- [x] Hover user fields/functions.
 - [ ] Hover chained host members and methods.
 - [ ] Show resolved expression/type information where useful.
 - [ ] Show host API documentation from generated/source-of-truth metadata when

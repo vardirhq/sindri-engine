@@ -1,5 +1,7 @@
 mod check;
+mod completion;
 mod constants;
+mod cursor;
 mod diagnostics;
 mod project;
 mod protocol;
@@ -27,9 +29,9 @@ use project::ProjectIndex;
 use protocol::write_message;
 use serde_json::{Value, json};
 use support::{
-    completion_chain, completion_item, container_members, emit_symbol, enum_hover, enums,
-    event_hover, events, hover_symbol, initialization_root, offset_at, state_fields, states,
-    string_argument, struct_hover, structs, symbol_completion, type_members, word_at,
+    completion_chain, container_members, emit_symbol, enum_hover, enums, event_hover, events,
+    hover_symbol, initialization_root, offset_at, state_fields, struct_hover, structs,
+    type_members, word_at,
 };
 
 #[derive(Clone)]
@@ -262,89 +264,6 @@ impl Server {
         )
     }
 
-    fn completion(&self, params: &Value) -> Value {
-        let Some((source, offset)) = self.source_and_offset(params) else {
-            return json!([]);
-        };
-        let before = &source[..offset.min(source.len())];
-
-        if string_argument(before, "World.find").is_some() {
-            return Value::Array(
-                self.project
-                    .entity_names
-                    .iter()
-                    .map(|id| completion_item(id, 12, Some("Scene entity")))
-                    .collect(),
-            );
-        }
-        if string_argument(before, "Audio.play").is_some()
-            || string_argument(before, "Audio.loop").is_some()
-        {
-            return Value::Array(
-                self.project
-                    .audio_assets
-                    .iter()
-                    .map(|asset| completion_item(asset, 17, Some("Project audio asset")))
-                    .collect(),
-            );
-        }
-
-        let (chain, prefix) = completion_chain(before);
-        if let Some(chain) = chain {
-            return Value::Array(
-                self.members_for_chain(&source, offset, &chain)
-                    .into_iter()
-                    .filter(|(name, _)| name.starts_with(&prefix))
-                    .map(|(name, symbol)| symbol_completion(&name, &symbol))
-                    .collect(),
-            );
-        }
-
-        let mut items = support::keywords()
-            .map(|keyword| completion_item(keyword, 14, Some("Decay keyword")))
-            .collect::<Vec<_>>();
-        items.extend(
-            self.environment
-                .globals()
-                .map(|(name, symbol)| symbol_completion(name, symbol)),
-        );
-        items.extend(
-            container_members(&source)
-                .into_iter()
-                .map(|(name, symbol)| symbol_completion(&name, &symbol)),
-        );
-        items.extend(
-            events(&self.environment, &source)
-                .into_iter()
-                .map(|(name, _)| completion_item(&name, 24, Some("event"))),
-        );
-        items.extend(
-            enums(&self.environment, &source)
-                .into_iter()
-                .map(|(name, _)| completion_item(&name, 13, Some("enum"))),
-        );
-        items.extend(
-            structs(&self.environment, &source)
-                .into_iter()
-                .map(|(name, _)| completion_item(&name, 22, Some("struct"))),
-        );
-        items.extend(
-            constants::constants(&self.environment, &source)
-                .into_iter()
-                .map(|(name, value)| {
-                    let detail = format!("const {}", value.ty().display_name());
-                    completion_item(&name, 21, Some(&detail))
-                }),
-        );
-        items.extend(
-            states(&self.environment, &source)
-                .into_iter()
-                .filter(|name| self.environment.globals().all(|(global, _)| global != name))
-                .map(|name| completion_item(&name, 23, Some("state"))),
-        );
-        Value::Array(items)
-    }
-
     fn hover(&self, params: &Value) -> Value {
         let Some((source, offset)) = self.source_and_offset(params) else {
             return Value::Null;
@@ -369,6 +288,12 @@ impl Server {
                 "```decay\n{word}: {}\n```",
                 ty.display_name()
             )}});
+        }
+        if let Some((_, symbol)) = support::shared_functions(&source)
+            .into_iter()
+            .find(|(name, _)| name == word)
+        {
+            return hover_symbol(word, &symbol);
         }
         if let Some((_, symbol)) = self.environment.globals().find(|(name, _)| *name == word) {
             return hover_symbol(word, symbol);
@@ -397,7 +322,7 @@ impl Server {
         {
             return constants::constant_hover(&name, &value);
         }
-        if let Some((_, symbol)) = container_members(&source)
+        if let Some((_, symbol)) = container_members(&source, offset)
             .into_iter()
             .find(|(name, _)| name == word)
         {
@@ -466,7 +391,7 @@ impl Server {
         if chain.len() == 1 && first != "this" {
             let mut members = state_fields(&self.environment, source, first);
             if let Some(host) = self
-                .root_symbol_type(source, first)
+                .root_symbol_type(source, offset, first)
                 .and_then(|ty| type_members(&self.environment, &ty))
             {
                 members.extend(
@@ -481,7 +406,7 @@ impl Server {
         let mut current = if first == "this" {
             None
         } else {
-            self.root_symbol_type(source, first)
+            self.root_symbol_type(source, offset, first)
         };
 
         if chain.len() == 1 && first == "this" {
@@ -491,7 +416,7 @@ impl Server {
                 .members()
                 .map(|(name, symbol)| (name.to_owned(), symbol.clone()))
                 .collect::<Vec<_>>();
-            members.extend(container_members(source));
+            members.extend(container_members(source, offset));
             return members;
         }
 
@@ -506,7 +431,7 @@ impl Server {
                     .member(segment)
                     .cloned()
                     .or_else(|| {
-                        container_members(source)
+                        container_members(source, offset)
                             .into_iter()
                             .find(|(name, _)| name == segment)
                             .map(|(_, symbol)| symbol)
@@ -527,13 +452,18 @@ impl Server {
         })
     }
 
-    fn root_symbol_type(&self, source: &str, name: &str) -> Option<decay_semantic::Type> {
+    fn root_symbol_type(
+        &self,
+        source: &str,
+        offset: usize,
+        name: &str,
+    ) -> Option<decay_semantic::Type> {
         self.environment
             .globals()
             .find(|(candidate, _)| *candidate == name)
             .map(|(_, symbol)| symbol_type(symbol.clone()))
             .or_else(|| {
-                container_members(source)
+                container_members(source, offset)
                     .into_iter()
                     .find(|(candidate, _)| candidate == name)
                     .map(|(_, symbol)| symbol_type(symbol))
