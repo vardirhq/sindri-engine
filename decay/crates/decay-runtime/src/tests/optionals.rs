@@ -36,6 +36,14 @@ const SOURCE: &str = r#"script Picker {
     }
     fn count(n: f32) -> f32 { return n + 1.0; }
     fn compared() -> bool { let x: f32? = null; return x == null && best != 7.0; }
+    fn far(values: List<f32>, limit: f32) -> bool {
+        let pick = first_over(values, 0.0);
+        return pick == null || pick > limit;
+    }
+    fn near(values: List<f32>, limit: f32) -> bool {
+        let pick = first_over(values, 0.0);
+        return pick != null && pick <= limit;
+    }
     fn binding() -> f32 { return (best ?? 1.0) + 2.0 * 3.0; }
 }"#;
 
@@ -73,4 +81,19 @@ fn a_checked_value_is_used_as_its_type() {
     assert_eq!(call("narrowed", vec![numbers(&[])]), Value::Number(-1.0));
     assert_eq!(call("early", vec![numbers(&[2.0])]), Value::Number(102.0));
     assert_eq!(call("early", vec![numbers(&[])]), Value::Number(0.0));
+}
+
+#[test]
+fn a_condition_uses_what_it_just_checked() {
+    let limit = || Value::Number(4.0);
+    for (values, far, near) in [
+        (&[9.0][..], true, false),
+        (&[2.0][..], false, true),
+        // With nothing found the right side is never run.
+        (&[][..], true, false),
+    ] {
+        let given = || vec![numbers(values), limit()];
+        assert_eq!(call("far", given()), Value::Bool(far), "{values:?}");
+        assert_eq!(call("near", given()), Value::Bool(near), "{values:?}");
+    }
 }

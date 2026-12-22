@@ -13,5 +13,8 @@ decay-syntax = { path = "../../decay/crates/decay-syntax" }
 sindri-decay = { path = "../../crates/sindri-decay" }
 serde_json.workspace = true
 
+[dev-dependencies]
+sindri-core = { path = "../../crates/sindri-core" }
+
 [lints]
 workspace = true

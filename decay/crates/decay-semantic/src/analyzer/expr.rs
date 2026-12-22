@@ -81,7 +81,7 @@ impl Analyzer<'_, '_> {
 
     pub(super) fn binary_type(&mut self, left: &Expr, op: BinaryOp, right: &Expr) -> Type {
         let left_type = self.expr_type(left);
-        let right_type = self.expr_type(right);
+        let right_type = self.right_operand_type(left, op, right);
 
         match op {
             BinaryOp::Add

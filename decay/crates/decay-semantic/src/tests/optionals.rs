@@ -74,3 +74,44 @@ fn every_misuse_of_an_optional_is_refused() {
         "{all}"
     );
 }
+
+#[test]
+fn a_check_narrows_the_rest_of_its_own_condition() {
+    let found = messages(
+        r"script S {
+             fn far(hit: f32?) -> bool { return hit == null || hit > 4.0; }
+             fn near(hit: f32?) -> bool { return hit != null && hit < 4.0; }
+             fn both(a: f32?, b: f32?) -> bool {
+                 return (a != null && b != null) && a + b > 1.0;
+             }
+             fn guard(a: f32?, b: f32?) -> f32 {
+                 if a == null || b == null || a > b { return 0.0; }
+                 return b - a;
+             }
+         }",
+    );
+    assert!(found.is_empty(), "{found:?}");
+}
+
+#[test]
+fn a_condition_narrows_only_where_its_check_holds() {
+    let refused = |body: &str| {
+        let found = messages(&format!(
+            "script S {{ var kept: f32? = null; fn f(x: f32?, ready: bool) -> bool {{ {body} }} }}"
+        ));
+        assert!(
+            found.iter().any(|message| message.contains("null")),
+            "{body}: {found:?}"
+        );
+    };
+    // The wrong operator: the right side runs exactly when `x` is `null`.
+    refused("return x == null && x > 1.0;");
+    refused("return x != null || x > 1.0;");
+    // The check comes after the use, or did not settle it.
+    refused("return x > 1.0 && x != null;");
+    refused("return (ready || x != null) && x > 1.0;");
+    // Nothing leaks out of the condition.
+    refused("let a = x != null && x > 1.0; return x > 1.0;");
+    // A field could be set back to `null`.
+    refused("return kept != null && kept > 1.0;");
+}
