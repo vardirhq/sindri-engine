@@ -2,7 +2,7 @@ use glam::Mat4;
 
 use super::{ModelData, ModelIndexData, ModelNodeInstance, ModelRenderError};
 
-fn invalid(message: &str) -> ModelRenderError {
+pub(super) fn invalid(message: &str) -> ModelRenderError {
     ModelRenderError::InvalidData(message.into())
 }
 

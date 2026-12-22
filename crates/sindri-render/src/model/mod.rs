@@ -3,6 +3,9 @@
 mod gpu;
 mod instance;
 mod pipeline;
+mod rig;
+#[cfg(test)]
+mod rig_tests;
 #[cfg(test)]
 mod tests;
 mod validate;
@@ -11,6 +14,8 @@ use std::sync::Arc;
 
 use glam::Mat4;
 use thiserror::Error;
+
+pub use rig::{ClipChannel, ClipKeys, ModelClip, ModelPose, ModelRig, ModelSkin, NodePlacement};
 
 pub(crate) use gpu::ModelRenderer;
 pub(crate) use gpu::{ModelDraw, ModelShadowDraw};
