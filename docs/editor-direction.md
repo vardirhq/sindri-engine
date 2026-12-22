@@ -215,7 +215,7 @@ it are done.
    is grouped by cause, one message with every entity it reaches under it.
 3. ~~**Gizmos for the shapes that have none.**~~ Done: colliders in 2D and
    3D, cameras, lights, joints, a character's footing and an effect's reach.
-   Only 2D colliders have handles; the rest are drawn.
+   Colliders have handles in 2D and 3D; the rest are drawn.
 4. ~~**Edit while playing, with a decision at Stop.**~~ Done in the editor
    update: the largest single improvement to the loop.
 5. ~~**Record and scrub a run.**~~ Done in the editor update: the last two

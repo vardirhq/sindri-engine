@@ -315,8 +315,9 @@ for this example.
   real project-backed Add Component defaults and independent widget/undo scopes;
   native save/reopen and Play proof in Model Collision Lab.
 - [ ] Inspector model node list and material overrides each node uses.
-- [ ] 3D collider handles (box extents, sphere radius, capsule height), one
-  undo step per drag. Fit to model bounds.
+- [x] 3D collider handles (box faces, sphere radius, capsule radius and ends),
+  one undo step per drag. *Fit to model* sizes a one-piece collider around
+  what the object and its children draw, in the pose they stand in.
 
 ### 5b. Terrain
 Depends on slice 3's instancing for foliage and slice 5's ray hits for

@@ -8,6 +8,7 @@
 pub(super) mod animation;
 mod clip_events;
 pub(super) mod collider;
+pub(super) mod collider3d;
 pub(super) mod grid;
 pub(crate) mod heading;
 pub(super) mod model_animation;
@@ -64,6 +65,7 @@ pub(super) fn components_sections(
         assets,
         animation_texture,
         model_clips,
+        collider_room,
         grids,
     } = *project;
 
@@ -145,6 +147,9 @@ pub(super) fn components_sections(
         }
         if name == collider::TYPE_NAME {
             fit = fit.or(collider::fit_buttons(ui, has_sprite));
+        }
+        if name == collider3d::TYPE_NAME {
+            collider3d::fit_button(ui, payload, collider_room);
         }
         if name == GRID_NAVIGATION_COMPONENT {
             grid_navigation_section(ui, payload, grid_size);

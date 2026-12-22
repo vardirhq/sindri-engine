@@ -455,6 +455,19 @@ fn unproject(inverse: Mat4, clip: Vec4) -> Option<Vec3> {
     (world.is_finite() && world.w.abs() > 0.000_001).then(|| world.truncate() / world.w)
 }
 
+/// How far along `axis` from `origin` the pointer is, by where its ray passes
+/// nearest that line. `None` when looking straight along it.
+#[must_use]
+pub fn along_axis(
+    view_projection: Mat4,
+    pointer: Vec2,
+    viewport: Vec2,
+    origin: Vec3,
+    axis: Vec3,
+) -> Option<f32> {
+    axis_parameter(ray(view_projection, pointer, viewport)?, origin, axis)
+}
+
 fn axis_parameter(ray: Ray, origin: Vec3, axis: Vec3) -> Option<f32> {
     let dot = ray.direction.dot(axis);
     let denominator = 1.0 - dot * dot;

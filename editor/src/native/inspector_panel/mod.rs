@@ -106,6 +106,8 @@ struct PanelContext {
     animation_texture: Option<String>,
     /// The clips of the model on this entity, once it has loaded.
     model_clips: Option<Vec<section::model_animation::Clip>>,
+    /// What a 3D collider on this entity would be fitted around.
+    collider_room: Option<section::collider3d::Room>,
     animation_sprites: Vec<String>,
     grids: Vec<(String, String)>,
     /// The directory a reference out of the scene resolves against.
@@ -132,6 +134,18 @@ impl PanelContext {
                 .script_container
                 .as_ref()
                 .map(|(source, script)| (source.as_str(), script.as_str())),
+        }
+    }
+
+    fn project<'a>(&'a self, scripts: &'a SceneScripts) -> InspectorProject<'a> {
+        InspectorProject {
+            scripts,
+            assets_root: self.assets_root.as_deref(),
+            assets: self.assets(),
+            animation_texture: self.animation_texture.as_deref(),
+            model_clips: self.model_clips.as_deref(),
+            collider_room: self.collider_room,
+            grids: &self.grids,
         }
     }
 
@@ -167,6 +181,7 @@ pub(super) struct InspectorProject<'a> {
     assets: FieldAssets<'a>,
     animation_texture: Option<&'a str>,
     model_clips: Option<&'a [section::model_animation::Clip]>,
+    collider_room: Option<section::collider3d::Room>,
     grids: &'a [(String, String)],
 }
 
@@ -429,6 +444,13 @@ impl EditorApp {
                 .unwrap_or_default(),
             animation_texture,
             model_clips: section::model_animation::clips(&self.scene, components),
+            collider_room: section::collider3d::room(
+                &self.scene,
+                &self.world,
+                self.model_animations(),
+                entity,
+                components,
+            ),
             grids: grid_choices(&self.world),
             layers: sindri_scene::collision_layers(&self.world),
             assets_root: self.project.assets_root().map(Path::to_path_buf),
@@ -526,14 +548,7 @@ impl EditorApp {
                             ui,
                             &mut components,
                             &context.registry,
-                            &InspectorProject {
-                                scripts,
-                                assets_root: context.assets_root.as_deref(),
-                                assets: context.assets(),
-                                animation_texture: context.animation_texture.as_deref(),
-                                model_clips: context.model_clips.as_deref(),
-                                grids: &context.grids,
-                            },
+                            &context.project(scripts),
                             &mut tools,
                             &mut held.apply,
                         );

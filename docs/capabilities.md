@@ -46,7 +46,7 @@ correct it or delete it.
 | [Grids and voxels](capabilities/grids-and-voxels.md) | 11 | 3 | 0 |
 | [Hosts and rendering](capabilities/rendering.md) | 41 | 2 | 0 |
 | [Assets](capabilities/assets.md) | 5 | 0 | 0 |
-| [The editor](capabilities/editor.md) | 39 | 6 | 1 |
+| [The editor](capabilities/editor.md) | 40 | 6 | 1 |
 | [Decay](capabilities/decay.md) | 24 | 8 | 0 |
 | [Games, labs and tooling](capabilities/projects.md) | 9 | 0 | 0 |
-| **All** | **193** | **32** | **1** |
+| **All** | **194** | **32** | **1** |

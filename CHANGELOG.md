@@ -4,6 +4,8 @@
 
 - The editor and the chiptune lab use egui 0.38.
 
+- The selected 3D collider has handles in the Scene view: a box's faces, a sphere's radius, a capsule's radius and either end. A drag is one undo step, and the opposite face or end stays where it is. The inspector's *Fit to model* sizes a one-piece 3D collider around everything the object and its children draw.
+
 - A mesh can be a `sphere`, one unit across, and the inspector offers its primitive as a choice. The create menus offer Sphere.
 
 - The Scene view shows a grid on the ground in its perspective and orthographic views, with a toolbar button to hide it. With snapping on, dropped models and new shapes land on its corners.

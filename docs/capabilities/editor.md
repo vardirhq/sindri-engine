@@ -45,6 +45,7 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | [Select, Move, Rotate and Scale tools with snapping](#transform-tools) | — | ✅ | — | — |
 | [Gizmos for what simulates without drawing](#simulation-gizmos) | — | ✅ | — | — |
 | [Colliders fitted to the picture](#collider-fit) | — | ✅ | — | ✅ |
+| [3D colliders fitted to the model](#collider-fit-3d) | — | ✅ | — | — |
 | [Handles for an object's parts](#part-handles) | — | ✅ | — | — |
 | [Scene and Game views](#scene-and-game-views) | — | ✅ | — | — |
 | **Play** | | | | |
@@ -682,14 +683,16 @@ Joints, 3D colliders, character footing, effect reach and 2D lights are drawn, a
 
 Engine — · Editor ✅ · Decay — · Proof —
 
-**Tested by:** [`editor/src/native/collider_gizmo.rs`](../../editor/src/native/collider_gizmo.rs), [`editor/src/native/light2d_gizmo.rs`](../../editor/src/native/light2d_gizmo.rs), [`editor/src/native/shape_gizmo.rs`](../../editor/src/native/shape_gizmo.rs)
+**Tested by:** [`editor/src/native/collider_gizmo.rs`](../../editor/src/native/collider_gizmo.rs), [`editor/src/native/collider3d_gizmo.rs`](../../editor/src/native/collider3d_gizmo.rs), [`editor/src/native/light2d_gizmo.rs`](../../editor/src/native/light2d_gizmo.rs), [`editor/src/native/shape_gizmo.rs`](../../editor/src/native/shape_gizmo.rs)
 
 <details markdown="1">
 <summary>Evidence</summary>
 
 A 2D joint is drawn between its anchors as physics places them, with a rope's
 reach, a hinge's allowed swing, a slider's travel and a spring's rest length,
-and a click on its line selects it; a 3D collider's pieces as wireframes; a
+and a click on its line selects it; a 3D collider's pieces as wireframes,
+with handles on the selected one for each face of a box, a sphere's radius and
+a capsule's radius and ends, the opposite face or end staying put; a
 selected character's footing, from its collider's lowest point: the steepest
 slope it walks, how high it steps and how far down it snaps; and a selected
 effect burst's reach, from its speed, spread, life and drag. Audio has no gizmo
@@ -724,6 +727,28 @@ same object takes the same outline, so what blocks also casts the shadow. Only
 the first piece of a compound collider is fitted, as one undo step;
 `sindri_authoring::fit` is shared by both editors. Lamplighter's wilds were
 fitted the same way by its art script.
+
+</details>
+
+<a id="collider-fit-3d"></a>
+
+### 3D colliders fitted to the model
+
+One press sizes a 3D collider around everything its object and its children draw.
+
+Engine — · Editor ✅ · Decay — · Proof —
+
+**Tested by:** [`editor/src/native/inspector_panel/section/collider3d.rs`](../../editor/src/native/inspector_panel/section/collider3d.rs), [`crates/sindri-scene/src/extent.rs`](../../crates/sindri-scene/src/extent.rs)
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+The inspector's 3D collider offers *Fit to model* when it has one piece and
+something it can measure: meshes, sprites, and models once they have loaded, in
+the pose they stand in. The kind of shape is kept. A box takes the room as it
+is, a capsule stands upright in it, and a sphere takes its longest side, so the
+corners of a round shape's room can stay outside. Arms held out widen a
+capsule; its side handles bring it back in.
 
 </details>
 
