@@ -455,7 +455,7 @@ placement. The roadmap's "height/mesh terrain next" is this slice.
   - [ ] Adopt shared physics profiles in Explorer and prove its game goal.
 
 ### 6b. Skeletal animation
-- [ ] Decode skins (joints, inverse bind matrices, `JOINTS_0`/`WEIGHTS_0`)
+- [x] Decode skins (joints, inverse bind matrices, `JOINTS_0`/`WEIGHTS_0`)
   and animation clips (translation, rotation, scale; step and linear
   sampling) from GLB.
 - [ ] GPU skinning in the model path, including its shadow pass.

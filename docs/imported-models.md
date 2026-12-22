@@ -169,16 +169,23 @@ picker described below.
 ## Supported subset and diagnostics
 
 Only triangle primitives and one embedded binary buffer are supported. External
-buffer/image URIs, sparse accessors, nontriangle geometry, blending, skinning,
-morph targets, authored tangent attributes, occlusion textures and emissive
+buffer/image URIs, sparse accessors, nontriangle geometry, blending,
+morph targets, more than four joints for a vertex, authored tangent attributes, occlusion textures and emissive
 textures fail with an asset-aware `AssetDecodeError`. Required extensions fail explicitly.
-Optional extensions, animations and cameras produce retained warnings and do
-not drive Sindri lighting, motion or cameras. Hosts must report these warnings.
+Optional extensions and cameras produce retained warnings and do not drive
+Sindri lighting or cameras. Hosts must report these warnings.
+
+Skins and animation clips are read, not yet drawn or played. A model with a
+skinned mesh is refused when it is prepared for drawing, because without its
+joints it would have the wrong shape; it has no collision shape either. Clips
+keep translation, rotation and scale with step or linear keys. Cubic spline
+curves, morph target weights and nodes placed by a matrix are left out of a
+clip with a warning, so an unskinned model with such a clip still loads.
 
 Buffer views and accessor ranges are checked before the library's geometry
 readers run. Attributes must have matching lengths and finite values, indices
 must form complete in-range triangles, and node cycles/multiple parents fail.
-This is a deliberately bounded static model import, not the whole glTF spec.
+This is a deliberately bounded model import, not the whole glTF spec.
 
 ## Verification
 

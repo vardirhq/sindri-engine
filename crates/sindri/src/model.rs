@@ -17,6 +17,13 @@ pub struct PreparedModel {
 
 /// Converts one decoded static asset. Share the returned resource across entities.
 pub fn prepare(asset: ModelAsset) -> Result<PreparedModel, ModelRenderError> {
+    // Drawn without its joints it would be a different shape from the one it
+    // was made as, so it is refused until they move it.
+    if asset.nodes.iter().any(|node| node.skin.is_some()) {
+        return Err(ModelRenderError::InvalidData(
+            "skinned models cannot be drawn yet".into(),
+        ));
+    }
     let mut meshes = Vec::new();
     for mesh in asset.meshes {
         let mut primitives = Vec::new();
@@ -165,6 +172,8 @@ mod tests {
             roots: vec![],
             meshes: vec![],
             textures: vec![],
+            skins: vec![],
+            animations: vec![],
             warnings: vec![],
             materials: vec![ModelMaterial {
                 emissive: [0.1, 0.4, 0.8],

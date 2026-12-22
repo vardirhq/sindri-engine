@@ -78,10 +78,13 @@ pub(super) fn primitive(
         }
         None => vec![[0.0; 2]; positions.len()],
     };
+    let (joints, weights) = super::skin::influences(bytes, blob, primitive)?;
     let value = ModelPrimitive {
         positions,
         normals,
         uvs,
+        joints,
+        weights,
         indices,
         material: primitive.material().index(),
     };
@@ -156,7 +159,11 @@ fn validate_attributes(
     for (semantic, accessor) in primitive.attributes() {
         if !matches!(
             semantic,
-            Semantic::Positions | Semantic::Normals | Semantic::TexCoords(0)
+            Semantic::Positions
+                | Semantic::Normals
+                | Semantic::TexCoords(0)
+                | Semantic::Joints(0 | 1)
+                | Semantic::Weights(0 | 1)
         ) {
             return Err(unsupported(
                 bytes,
@@ -175,7 +182,7 @@ fn validate_attributes(
                         || (matches!(accessor.data_type(), DataType::U8 | DataType::U16)
                             && accessor.normalized()))
             }
-            _ => false,
+            _ => super::skin::valid_format(&semantic, &accessor),
         };
         if !valid {
             return Err(invalid(

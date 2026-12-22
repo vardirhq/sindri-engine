@@ -28,9 +28,10 @@ pub use builtin::{
 };
 pub use decode::{
     AssetCompletionApplyError, AssetDecodeError, AssetDecoder, DecodedAssetCompletion, FontAsset,
-    FontAssetDecoder, ModelAsset, ModelAssetDecoder, ModelCollisionError, ModelCollisionLimits,
-    ModelCollisionMesh, ModelCollisionPart, ModelIndices, ModelMaterial, ModelMesh, ModelNode,
-    ModelPrimitive, ModelTexture, PrefabAssetDecoder, ProfileAssetDecoder, SceneAssetDecoder,
+    FontAssetDecoder, ModelAnimation, ModelAsset, ModelAssetDecoder, ModelChannel,
+    ModelCollisionError, ModelCollisionLimits, ModelCollisionMesh, ModelCollisionPart,
+    ModelIndices, ModelKeys, ModelMaterial, ModelMesh, ModelNode, ModelPrimitive, ModelRest,
+    ModelSkin, ModelTexture, PrefabAssetDecoder, ProfileAssetDecoder, SceneAssetDecoder,
     SpriteSheetAssetDecoder, TextAssetDecoder, TextureAsset, TextureAssetDecoder,
     TileSetAssetDecoder, decode_completion,
 };
