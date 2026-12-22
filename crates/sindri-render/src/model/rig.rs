@@ -243,6 +243,17 @@ impl ModelRig {
         &self.clips
     }
 
+    /// Each named clip and how many seconds it lasts. The first of two with one
+    /// name is the one [`Self::clip`] finds.
+    #[must_use]
+    pub fn clip_lengths(&self) -> std::collections::BTreeMap<String, f32> {
+        self.clips
+            .iter()
+            .rev()
+            .filter_map(|clip| Some((clip.name.clone()?, clip.duration)))
+            .collect()
+    }
+
     #[must_use]
     pub fn clip(&self, name: &str) -> Option<&ModelClip> {
         self.clips

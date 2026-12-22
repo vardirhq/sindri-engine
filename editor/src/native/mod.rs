@@ -62,6 +62,7 @@ mod inspector_panel;
 mod instances;
 mod light2d_gizmo;
 mod light_gizmo;
+mod model_preview;
 mod normal_studio;
 mod occlusion_view;
 mod overlay;
@@ -448,7 +449,20 @@ struct Stillness {
     effects: sindri_scene::Effects2d,
     /// The selected emitter, playing in `effects` while nothing else does.
     preview: particle_preview::ParticlePreview,
+    /// The selected model, playing its clip while nothing else does.
+    models: model_preview::ModelPreview,
     screen_ui: ScreenUi,
+}
+
+impl Stillness {
+    /// Plays what is selected: an emitter's particles, a model's clip. True
+    /// while there is anything to watch.
+    fn step(&mut self, world: &World, scene: &SceneExtractor, selection: &Selection) -> bool {
+        let emitting = self
+            .preview
+            .step(&mut self.effects, world, scene.components(), selection);
+        self.models.step(world, scene, selection) || emitting
+    }
 }
 
 /// What the textures were last asked about: the history revision, since an

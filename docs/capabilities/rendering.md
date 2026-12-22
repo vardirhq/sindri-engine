@@ -27,7 +27,7 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | [Sprite masking / stencil](#sprite-masks) | ✅ | ✅ | ✅ | ✅ |
 | [Nine-slice sprites](#nine-slice) | ✅ | ✅ | ✅ | ✅ |
 | **3D models** | | | | |
-| [Skeletal animation](#skeletal-animation) | 🟡 | 🟡 | ✅ | ❌ |
+| [Skeletal animation](#skeletal-animation) | 🟡 | ✅ | ✅ | ❌ |
 | [Imported 3D model instancing](#imported-model-instancing) | 🟡 | — | — | 🟡 |
 | [glTF / model import](#glb-models) | 🟡 | ❌ | ❌ | ✅ |
 | **Sprite animation** | | | | |
@@ -423,15 +423,14 @@ platformer's HUD frame and signboard are one 24-pixel panel.
 
 Rigged GLB models play and cross-fade their clips, chosen by the scene or a script.
 
-Engine 🟡 · Editor 🟡 · Decay ✅ · Proof ❌ — parity row *Skeletal animation*
+Engine 🟡 · Editor ✅ · Decay ✅ · Proof ❌ — parity row *Skeletal animation*
 
-**Tested by:** [`crates/sindri-assets/src/decode/model/rigged_tests.rs`](../../crates/sindri-assets/src/decode/model/rigged_tests.rs), [`crates/sindri-render/src/model/rig_tests.rs`](../../crates/sindri-render/src/model/rig_tests.rs), [`crates/sindri-gpu/tests/imported_models/skinning.rs`](../../crates/sindri-gpu/tests/imported_models/skinning.rs), [`crates/sindri-scene/src/model_animation/tests.rs`](../../crates/sindri-scene/src/model_animation/tests.rs), [`crates/sindri-scene/tests/extraction/model_animation.rs`](../../crates/sindri-scene/tests/extraction/model_animation.rs), [`crates/sindri-runtime/tests/model_animation_steps.rs`](../../crates/sindri-runtime/tests/model_animation_steps.rs)
+**Tested by:** [`crates/sindri-assets/src/decode/model/rigged_tests.rs`](../../crates/sindri-assets/src/decode/model/rigged_tests.rs), [`crates/sindri-render/src/model/rig_tests.rs`](../../crates/sindri-render/src/model/rig_tests.rs), [`crates/sindri-gpu/tests/imported_models/skinning.rs`](../../crates/sindri-gpu/tests/imported_models/skinning.rs), [`crates/sindri-scene/src/model_animation/tests.rs`](../../crates/sindri-scene/src/model_animation/tests.rs), [`crates/sindri-scene/tests/extraction/model_animation.rs`](../../crates/sindri-scene/tests/extraction/model_animation.rs), [`crates/sindri-runtime/tests/model_animation_steps.rs`](../../crates/sindri-runtime/tests/model_animation_steps.rs), [`editor/src/native/model_preview.rs`](../../editor/src/native/model_preview.rs), [`editor/src/native/inspector_panel/section/model_animation.rs`](../../editor/src/native/inspector_panel/section/model_animation.rs)
 
 **See:** [`docs/imported-models.md`](../../docs/imported-models.md)
 
 **Limits:**
 
-- No clip picker or preview in the editor.
 - No game uses it yet.
 - No blend trees, masked clips, clip events, root motion or morph targets.
 - Up to four joints move a vertex; cubic spline curves are left out with a warning.

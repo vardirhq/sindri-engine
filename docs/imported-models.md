@@ -461,7 +461,9 @@ does not change the scene. It keeps times and not poses: a host tells it how
 long each model's clips are, as it tells it about model collision, so
 `Animation.is_finished` gives the same answer in a test that draws nothing.
 The pose is worked out where the model is drawn. Outside Play a model stands
-as its clip begins.
+as its clip begins, except a selected one in the Scene view, which plays. The
+inspector lists the model's clips to choose from, with how long each lasts and
+whether it plays once.
 
 A clip the model does not have is reported on each step, with the names it does
 have, and the model rests. A clip with no name in the file cannot be played.

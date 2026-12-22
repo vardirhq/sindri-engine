@@ -104,6 +104,8 @@ struct PanelContext {
     /// The sheet an animation on this entity reads, from whichever image
     /// component the entity carries.
     animation_texture: Option<String>,
+    /// The clips of the model on this entity, once it has loaded.
+    model_clips: Option<Vec<section::model_animation::Clip>>,
     animation_sprites: Vec<String>,
     grids: Vec<(String, String)>,
     /// The directory a reference out of the scene resolves against.
@@ -164,6 +166,7 @@ pub(super) struct InspectorProject<'a> {
     /// What the project holds, for the fields that name one of its files.
     assets: FieldAssets<'a>,
     animation_texture: Option<&'a str>,
+    model_clips: Option<&'a [section::model_animation::Clip]>,
     grids: &'a [(String, String)],
 }
 
@@ -425,6 +428,7 @@ impl EditorApp {
                 .map(|texture| self.project.sprites_for_texture(texture))
                 .unwrap_or_default(),
             animation_texture,
+            model_clips: section::model_animation::clips(&self.scene, components),
             grids: grid_choices(&self.world),
             layers: sindri_scene::collision_layers(&self.world),
             assets_root: self.project.assets_root().map(Path::to_path_buf),
@@ -527,6 +531,7 @@ impl EditorApp {
                                 assets_root: context.assets_root.as_deref(),
                                 assets: context.assets(),
                                 animation_texture: context.animation_texture.as_deref(),
+                                model_clips: context.model_clips.as_deref(),
                                 grids: &context.grids,
                             },
                             &mut tools,

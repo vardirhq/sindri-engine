@@ -462,7 +462,7 @@ placement. The roadmap's "height/mesh terrain next" is this slice.
 - [x] `sindri.animation.model` (planned here as `sindri.animator`): the
   playing clip, speed and looping, with cross-fades between clips. Decay can
   play, blend and query clips.
-- [ ] The editor previews a model's clips in the inspector and plays them
+- [x] The editor previews a model's clips in the inspector and plays them
   in the Scene view.
 
 ### 7. Prove it

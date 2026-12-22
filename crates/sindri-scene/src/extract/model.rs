@@ -37,6 +37,12 @@ impl SceneExtractor {
         self.models.insert(id, model)
     }
 
+    /// The model bound to `id`.
+    #[must_use]
+    pub fn model(&self, id: &AssetId) -> Option<&Arc<RenderModel>> {
+        self.models.get(id)
+    }
+
     /// Whether `id` is bound.
     #[must_use]
     pub fn has_model(&self, id: &AssetId) -> bool {

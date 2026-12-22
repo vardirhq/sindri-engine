@@ -127,9 +127,23 @@ impl ModelAnimations {
         components: &ComponentSchemaRegistry,
         delta_seconds: f32,
     ) -> Result<Vec<String>, ComponentRegistryError> {
+        self.advance_where(world, components, delta_seconds, |_| true)
+    }
+
+    /// As [`Self::advance`], for the entities `plays` picks. The others stop.
+    pub fn advance_where(
+        &mut self,
+        world: &World,
+        components: &ComponentSchemaRegistry,
+        delta_seconds: f32,
+        plays: impl Fn(EntityId) -> bool,
+    ) -> Result<Vec<String>, ComponentRegistryError> {
         let mut problems = Vec::new();
         let mut live = BTreeMap::new();
         for (entity, animation) in self.authored.query(components, world)? {
+            if !plays(entity) {
+                continue;
+            }
             let model = self.models.get(components, world, entity)?;
             let clips = model.and_then(|model| self.clips.get(&model.asset));
             let mut playing = animation.playing.clone();

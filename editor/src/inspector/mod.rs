@@ -160,7 +160,8 @@ pub fn applies(type_name: &str, key: &str) -> bool {
         | ("sindri.grid.navigation", "walls")
         | ("sindri.grid.occupant", "grid" | "footprint")
         | ("sindri.ui.text", "text" | "font")
-        | ("sindri.animation.sprite", "clips" | "playing") => false,
+        | ("sindri.animation.sprite", "clips" | "playing")
+        | ("sindri.animation.model", "playing" | "once") => false,
         _ => true,
     }
 }
