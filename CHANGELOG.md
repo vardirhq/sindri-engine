@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Textures in imported GLB models carry mipmaps, so distant surfaces settle to their average instead of shimmering; DRIFT's shuttle hull and hazard bands show it most. The glTF filter decides, cutouts keep their coverage, and floors stay sharp at low angles.
+
 - A Decay `null` check now narrows the rest of its own condition: `if hit == null || hit.distance > 2.0 { return; }` and `hit != null && hit.distance < 2.0` compile, since `&&` and `||` run their right side only when the left did not decide. Preflight and the runtime are tested to give the same answer.
 
 - Causeway moved to its own repository, [sindri-games/causeway](https://github.com/sindri-games/causeway), with its history, tests, art and level generators, capture tool, browser rotation check and deployment; its play page embeds that deployment. `project-capture` and `project-benchmark` now ship with `sindri-capture` (`cargo run -p sindri-capture --bin project-capture`), and the tests that played the engine's example projects moved there too. Engine tests that need Causeway's fonts, models or export keep a frozen copy in `fixtures/causeway`.

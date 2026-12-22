@@ -114,9 +114,22 @@ The renderer derives the tangent frame from world-space position and UV0.
 Mirrored UVs preserve the orientation of both axes, and collapsed UVs fall
 back to the imported vertex normal. This works for section-batched voxel
 geometry, which shares the source GLB's images.
+
+A texture is uploaded with every smaller copy of itself, down to one texel, so
+a surface seen from far away settles to its average instead of shimmering. The
+glTF minification filter decides: a texture that names no filter, or one of the
+`MIPMAP` filters, gets them, and plain `NEAREST` or `LINEAR` reads the
+full-size image alone. Color is averaged as light, normal and
+metallic/roughness maps as plain numbers. A material with an alpha cutoff keeps
+the same share of its texels at every size, so leaves and grates do not
+dissolve with distance. Fully linear textures are also sampled along the slant
+of the surface (8x anisotropy, where the device has it), which keeps floors
+sharp at low angles. The copies are made on the CPU when a model is first
+drawn and take a third more texture memory: about 0.4 ms for a 128-pixel
+image and 0.1 to 0.2 s for a 2048-pixel one.
 Ambient plus the existing directional world light uses metallic/roughness
-factors in a direct GGX lighting approximation. Environment-map lighting,
-texture mipmaps remain deferred. Models now cast into and receive the
+factors in a direct GGX lighting approximation. Environment-map lighting
+remains deferred. Models now cast into and receive the
 same directional shadow map as textured world geometry and use its shared WGSL
 fog calculation. Shadowing attenuates direct diffuse/specular light, preserving
 ambient fill. Fog supports distance, exponential density and low-altitude terms.

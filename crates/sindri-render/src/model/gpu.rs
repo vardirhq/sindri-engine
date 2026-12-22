@@ -1,4 +1,5 @@
 mod images;
+mod mips;
 mod shadow;
 pub(crate) use shadow::ModelShadowDraw;
 

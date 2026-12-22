@@ -1071,6 +1071,9 @@ walker renders on the goal pad.
 Causeway draws every island, figure and building as a generated GLB with
 emissive materials, lit by the sun and point lights.
 DRIFT exercises mapped materials through all eight shuttle block GLBs.
+Textures carry mipmaps by their glTF filter, averaged as light for color, with
+cutout coverage kept and 8x anisotropy; a GPU readback draws one-texel checks
+small and expects their average (`crates/sindri-gpu/tests/imported_models/mips.rs`).
 See [imported models](../imported-models.md).
 
 </details>

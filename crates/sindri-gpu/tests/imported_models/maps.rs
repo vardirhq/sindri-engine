@@ -13,6 +13,7 @@ fn mapped_image(pixel: [u8; 4]) -> ModelImage {
         wrap_t: wgpu::AddressMode::ClampToEdge,
         mag_filter: wgpu::FilterMode::Nearest,
         min_filter: wgpu::FilterMode::Nearest,
+        mip_filter: None,
     }
 }
 

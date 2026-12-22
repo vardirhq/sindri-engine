@@ -99,6 +99,7 @@ fn resource_rejects_bad_indices_materials_and_images() {
         wrap_t: wgpu::AddressMode::Repeat,
         mag_filter: wgpu::FilterMode::Linear,
         min_filter: wgpu::FilterMode::Linear,
+        mip_filter: None,
     });
     assert!(RenderModel::new(data.clone()).is_err());
     data.images[0].rgba.push(255);

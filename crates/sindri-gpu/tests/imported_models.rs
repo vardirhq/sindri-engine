@@ -6,6 +6,8 @@ mod casting;
 mod effects;
 #[path = "imported_models/maps.rs"]
 mod maps;
+#[path = "imported_models/mips.rs"]
+mod mips;
 #[path = "imported_models/occlusion.rs"]
 mod occlusion;
 #[path = "imported_models/sidedness.rs"]
@@ -73,6 +75,7 @@ fn resource() -> Arc<RenderModel> {
                 wrap_t: wgpu::AddressMode::ClampToEdge,
                 mag_filter: wgpu::FilterMode::Nearest,
                 min_filter: wgpu::FilterMode::Linear,
+                mip_filter: None,
             }],
         })
         .unwrap(),
