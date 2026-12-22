@@ -50,7 +50,7 @@ honest form of what was already true.
 ### MSRV
 
 The minimum supported Rust version is declared in `rust-toolchain.toml` and
-`[workspace.package]`, and is currently 1.95 because `wgpu` 30 and `egui` 0.36
+`[workspace.package]`, and is currently 1.95 because `wgpu` 30 and `egui` 0.38
 require it. Raising it is a deliberate change with a changelog entry, not a side
 effect of adding a dependency. Before 1.0, an MSRV increase accompanies a minor
 version bump; after 1.0 it needs its own decision, because by then someone is
