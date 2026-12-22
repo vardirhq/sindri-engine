@@ -24,7 +24,7 @@ pub(crate) fn type_members<'a>(
 
 /// The script or component `offset` is in. Its end is not trusted: a file
 /// being typed into may have lost it, so it is the last item begun by then.
-fn container_at(source: &str, offset: usize) -> Option<ContainerDecl> {
+pub(crate) fn container_at(source: &str, offset: usize) -> Option<ContainerDecl> {
     let last = parse(source)
         .program
         .items
@@ -302,26 +302,6 @@ pub(crate) fn symbol_completion(name: &str, symbol: &ExternalSymbol) -> Value {
             "insertTextFormat":2
         }),
     }
-}
-
-pub(crate) fn hover_symbol(name: &str, symbol: &ExternalSymbol) -> Value {
-    let value = match symbol {
-        ExternalSymbol::Value(ty) | ExternalSymbol::ReadOnlyValue(ty) => {
-            format!(
-                "```decay\n{name}: {}\n```{}",
-                ty.display_name(),
-                if matches!(symbol, ExternalSymbol::ReadOnlyValue(_)) {
-                    "\nRead-only."
-                } else {
-                    ""
-                }
-            )
-        }
-        ExternalSymbol::Function(function) => {
-            format!("```decay\n{}\n```", signature(name, function))
-        }
-    };
-    json!({"contents":{"kind":"markdown","value":value}})
 }
 
 fn function_snippet(name: &str, function: &FunctionType) -> String {

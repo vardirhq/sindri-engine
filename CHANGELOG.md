@@ -4,6 +4,8 @@
 
 - Decay refuses a type nothing declares: `var lamp: Lmap;` is an `unknown-type` error, where it used to turn off every check on `lamp`.
 
+- The Decay language server shows what a call takes while its arguments are written, and hovering an engine name shows its parameter names and what it is for.
+
 - The Decay language server completes locals, parameters and loop variables in scope, only the surrounding script's fields, and scene names, tags and input actions where a call takes one. It no longer offers names inside comments or other text, or the same name twice.
 
 - The Decay language server checks open scripts again when another project file changes, applies every edit in a batch, completes a vector's members after `this.transform.position.` and host values, and completes sounds by the name a script uses (`audio/bell.wav`).

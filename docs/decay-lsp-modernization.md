@@ -294,13 +294,15 @@ Once semantic queries exist, completion should use them.
 - [ ] Resolve hover through the semantic symbol at the cursor.
 - [x] Hover locals and parameters.
 - [x] Hover user fields/functions.
-- [ ] Hover chained host members and methods.
+- [x] Hover chained host members and methods.
 - [ ] Show resolved expression/type information where useful.
-- [ ] Show host API documentation from generated/source-of-truth metadata when
+- [x] Show host API documentation from generated/source-of-truth metadata when
       available.
-- [ ] Implement `textDocument/signatureHelp`.
-- [ ] Show parameter names/types and active parameter for host and user calls.
-- [ ] Test nested calls and incomplete argument lists.
+- [x] Implement `textDocument/signatureHelp`.
+- [x] Show parameter names/types and active parameter for host and user calls.
+      The language's own members (`text.starts_with`) and functions shared
+      from another file show types only: neither records names yet.
+- [x] Test nested calls and incomplete argument lists.
 
 ## P2 — navigation and refactoring
 

@@ -496,8 +496,11 @@ fn unsaved(by: number) { }";
     let nothing = at("return by >");
     let messages = session.run();
     assert!(hover(&messages, local).contains("place: Vec3"));
-    assert!(hover(&messages, host).contains("find("));
-    assert!(hover(&messages, own).contains("dim("));
+    // The host's with the name of what it takes, and what it is for.
+    assert!(hover(&messages, host).contains("fn find(name: String) -> Entity"));
+    let words = sindri_decay::reference::member_entry("World", "find").unwrap();
+    assert!(hover(&messages, host).ends_with(words.text));
+    assert!(hover(&messages, own).contains("fn dim(by: number) -> bool"));
     assert!(hover(&messages, unsaved).contains("unsaved("));
     assert_eq!(reply(&messages, nothing)["result"], Value::Null);
 }

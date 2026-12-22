@@ -2,7 +2,9 @@ mod check;
 mod completion;
 mod constants;
 mod cursor;
+mod described;
 mod diagnostics;
+mod hover;
 mod project;
 mod protocol;
 mod rpc;
@@ -16,6 +18,8 @@ mod lifecycle_tests;
 mod runtime_agreement_tests;
 #[cfg(test)]
 mod session_tests;
+#[cfg(test)]
+mod signature_tests;
 
 use std::{
     collections::HashMap,
@@ -29,9 +33,8 @@ use project::ProjectIndex;
 use protocol::write_message;
 use serde_json::{Value, json};
 use support::{
-    completion_chain, container_members, emit_symbol, enum_hover, enums, event_hover, events,
-    hover_symbol, initialization_root, offset_at, state_fields, struct_hover, structs,
-    type_members, word_at,
+    container_members, emit_symbol, enums, events, initialization_root, offset_at, state_fields,
+    type_members,
 };
 
 #[derive(Clone)]
@@ -98,6 +101,9 @@ impl Server {
             "textDocument/hover" => {
                 Self::respond(id, self.hover(&params), output)?;
             }
+            "textDocument/signatureHelp" => {
+                Self::respond(id, self.signature_help(&params), output)?;
+            }
             "textDocument/documentSymbol" => {
                 Self::respond(id, self.document_symbols(&params), output)?;
             }
@@ -133,6 +139,7 @@ impl Server {
                     },
                     "completionProvider": { "triggerCharacters": [".", "\""] },
                     "hoverProvider": true,
+                    "signatureHelpProvider": { "triggerCharacters": ["(", ","] },
                     "documentSymbolProvider": true
                 }
             }),
@@ -264,78 +271,6 @@ impl Server {
         )
     }
 
-    fn hover(&self, params: &Value) -> Value {
-        let Some((source, offset)) = self.source_and_offset(params) else {
-            return Value::Null;
-        };
-        let Some(word) = word_at(&source, offset) else {
-            return Value::Null;
-        };
-        if let (Some(chain), _) = completion_chain(&source[..offset])
-            && let Some((_, symbol)) = self
-                .members_for_chain(&source, offset, &chain)
-                .into_iter()
-                .find(|(name, _)| name == word)
-        {
-            return hover_symbol(word, &symbol);
-        }
-        if let Some(ty) = values::local_type(
-            &decay_semantic::analyze_with_environment(&source, &self.environment),
-            word,
-            offset,
-        ) {
-            return json!({"contents":{"kind":"markdown","value":format!(
-                "```decay\n{word}: {}\n```",
-                ty.display_name()
-            )}});
-        }
-        if let Some((_, symbol)) = support::shared_functions(&source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return hover_symbol(word, &symbol);
-        }
-        if let Some((_, symbol)) = self.environment.globals().find(|(name, _)| *name == word) {
-            return hover_symbol(word, symbol);
-        }
-        if let Some((name, variants)) = enums(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return enum_hover(&name, &variants);
-        }
-        if let Some((name, fields)) = structs(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return struct_hover(&name, &fields);
-        }
-        if let Some((name, params)) = events(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return event_hover(&name, &params);
-        }
-        if let Some((name, value)) = constants::constants(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return constants::constant_hover(&name, &value);
-        }
-        if let Some((_, symbol)) = container_members(&source, offset)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return hover_symbol(word, &symbol);
-        }
-        if support::keywords().any(|keyword| keyword == word) {
-            return json!({
-                "contents":{"kind":"markdown","value":format!("`{word}` · Decay keyword")}
-            });
-        }
-        Value::Null
-    }
-
     fn document_symbols(&self, params: &Value) -> Value {
         let Some(uri) = params.pointer("/textDocument/uri").and_then(Value::as_str) else {
             return json!([]);
@@ -452,7 +387,7 @@ impl Server {
         })
     }
 
-    fn root_symbol_type(
+    pub(crate) fn root_symbol_type(
         &self,
         source: &str,
         offset: usize,
@@ -471,7 +406,7 @@ impl Server {
     }
 }
 
-fn symbol_type(symbol: ExternalSymbol) -> decay_semantic::Type {
+pub(crate) fn symbol_type(symbol: ExternalSymbol) -> decay_semantic::Type {
     match symbol {
         ExternalSymbol::Value(ty) | ExternalSymbol::ReadOnlyValue(ty) => ty,
         ExternalSymbol::Function(function) => function.return_type,

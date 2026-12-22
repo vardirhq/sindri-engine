@@ -119,7 +119,7 @@ fn character3d_calls_complete_hover_and_check_typed_results() {
     let hover = server.hover(&params);
     let text = hover["contents"]["value"].as_str().unwrap();
     assert!(
-        text.contains("Entity, Vec3, bool") && text.contains("unit"),
+        text.contains("(entity: Entity, displacement: Vec3, snap: bool)\n"),
         "{text}"
     );
     assert!(sindri_decay::check_source(source).diagnostics.is_empty());
@@ -247,7 +247,7 @@ fn text_saves_complete_hover_and_check_against_the_real_host() {
         server.hover(&params)["contents"]["value"]
             .as_str()
             .unwrap()
-            .contains("fn text(String, String) -> String")
+            .contains("fn text(key: String, fallback: String) -> String")
     );
     assert!(sindri_decay::check_source(source).diagnostics.is_empty());
     for invalid in [
