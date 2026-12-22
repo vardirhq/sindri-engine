@@ -464,6 +464,8 @@ placement. The roadmap's "height/mesh terrain next" is this slice.
   play, blend and query clips.
 - [x] The editor previews a model's clips in the inspector and plays them
   in the Scene view.
+- [x] Feature proof: the [Model Animation Lab](../examples/model-animation/README.md)
+  is played to its goal natively and in Chromium.
 
 ### 7. Prove it
 - [ ] A new genre showcase, `games/explorer`: a third-person 3D game built

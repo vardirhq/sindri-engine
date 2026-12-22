@@ -358,6 +358,7 @@ jobs:
             "examples/orbit:orbit" \
             "examples/character3d:character3d" \
             "examples/model-collision:model-collision" \
+            "examples/model-animation:model-animation" \
             "examples/lighting3d:lighting3d" \
             "examples/daynight:daynight" \
             "games/shapes-lab:shapes-lab" \
@@ -462,7 +463,7 @@ jobs:
           CHECK
           test -f target/pages/docs/scripting/index.html
           test -f target/pages/docs/language/index.html
-          for route in physics ui spatial camera tween transform orbit character3d model-collision lighting3d daynight shapes-lab weave-poc; do
+          for route in physics ui spatial camera tween transform orbit character3d model-collision model-animation lighting3d daynight shapes-lab weave-poc; do
             test -f "target/pages/examples/$route/index.html"
             test -f "target/pages/examples/$route/assets/sindri.manifest"
             test -f "target/pages/examples/$route/pkg/sindri_player.js"

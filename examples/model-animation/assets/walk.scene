@@ -1,0 +1,321 @@
+{
+  "format_version": 10,
+  "metadata": {
+    "name": "Model Animation Lab"
+  },
+  "entities": [
+    {
+      "id": "camera",
+      "name": "Camera",
+      "transform_3d": {
+        "position": [
+          0,
+          3,
+          6
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.camera": {
+          "projection": "perspective",
+          "vertical_fov_degrees": 45,
+          "near": 0.1,
+          "far": 100
+        },
+        "sindri.script": {
+          "source": "walk.decay",
+          "script": "CameraRig"
+        }
+      }
+    },
+    {
+      "id": "hiker",
+      "name": "Hiker",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.physics3d.collider": {
+          "pieces": [
+            {
+              "shape": {
+                "shape": "capsule",
+                "half_height": 0.5,
+                "radius": 0.28
+              },
+              "offset": [
+                0,
+                0.78,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "sensor": false,
+              "layers": {
+                "memberships": 1,
+                "filter": 4294967295
+              },
+              "friction": 0.5,
+              "restitution": 0
+            }
+          ]
+        },
+        "sindri.physics3d.character": {
+          "snap_distance": 0.15
+        },
+        "sindri.script": {
+          "source": "walk.decay",
+          "script": "Hiker"
+        }
+      }
+    },
+    {
+      "id": "hiker-body",
+      "name": "Hiker Body",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/hiker.glb"
+        },
+        "sindri.animation.model": {
+          "playing": "idle",
+          "fade": 0.18,
+          "once": [
+            "jump",
+            "wave"
+          ]
+        }
+      },
+      "parent": "hiker"
+    },
+    {
+      "id": "friend",
+      "name": "Friend",
+      "transform_3d": {
+        "position": [
+          7,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          -0.7071068,
+          0,
+          0.7071068
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/hiker.glb"
+        },
+        "sindri.animation.model": {
+          "playing": "idle",
+          "fade": 0.18,
+          "once": [
+            "jump",
+            "wave"
+          ]
+        },
+        "sindri.script": {
+          "source": "walk.decay",
+          "script": "Friend"
+        }
+      }
+    },
+    {
+      "id": "log",
+      "name": "Log",
+      "transform_3d": {
+        "position": [
+          3.5,
+          0.2,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          3
+        ]
+      },
+      "components": {
+        "sindri.mesh": {
+          "primitive": "cube",
+          "texture": "textures/goal.png"
+        },
+        "sindri.physics3d.collider": {
+          "pieces": [
+            {
+              "shape": {
+                "shape": "box",
+                "half_extents": [
+                  0.5,
+                  0.5,
+                  0.5
+                ]
+              },
+              "offset": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "sensor": false,
+              "layers": {
+                "memberships": 1,
+                "filter": 4294967295
+              },
+              "friction": 0.5,
+              "restitution": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "transform_3d": {
+        "position": [
+          3.5,
+          -0.25,
+          0
+        ],
+        "scale": [
+          16,
+          0.5,
+          8
+        ]
+      },
+      "components": {
+        "sindri.mesh": {
+          "primitive": "cube",
+          "texture": "textures/floor.png"
+        },
+        "sindri.physics3d.collider": {
+          "pieces": [
+            {
+              "shape": {
+                "shape": "box",
+                "half_extents": [
+                  0.5,
+                  0.5,
+                  0.5
+                ]
+              },
+              "offset": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "sensor": false,
+              "layers": {
+                "memberships": 1,
+                "filter": 4294967295
+              },
+              "friction": 0.5,
+              "restitution": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          -0.42,
+          0.28,
+          0.14,
+          0.85
+        ]
+      },
+      "components": {
+        "sindri.light": {
+          "kind": "directional",
+          "color": [
+            1,
+            0.95,
+            0.85
+          ],
+          "intensity": 1.6
+        }
+      }
+    },
+    {
+      "id": "environment",
+      "name": "Environment",
+      "components": {
+        "sindri.environment": {
+          "background": [
+            0.32,
+            0.5,
+            0.62,
+            1
+          ],
+          "ambient_intensity": 0.35,
+          "shadows": {
+            "enabled": true,
+            "distance": 16,
+            "map_size": 1024,
+            "bias": 0.002
+          }
+        }
+      }
+    }
+  ]
+}

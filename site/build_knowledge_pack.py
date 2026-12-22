@@ -185,13 +185,15 @@ EXAMPLE_FILES = [
         "13-examples-3d.md",
         "Feature examples: 3D",
         "Complete, working 3D example projects: transforms, orbit camera, "
-        "character movement, lighting, model collision, day/night.",
+        "character movement, lighting, model collision, model animation, "
+        "day/night.",
         [
             "examples/transform",
             "examples/orbit",
             "examples/character3d",
             "examples/lighting3d",
             "examples/model-collision",
+            "examples/model-animation",
             "examples/daynight",
         ],
     ),

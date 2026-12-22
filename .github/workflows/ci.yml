@@ -993,6 +993,9 @@ jobs:
           cargo run --quiet --package sindri-export --bin sindri-export -- \
             examples/model-collision target/dist/model-collision --base /examples/model-collision/
           cp -R crates/sindri-player/pkg/. target/dist/model-collision/pkg/
+          cargo run --quiet --package sindri-export --bin sindri-export -- \
+            examples/model-animation target/dist/model-animation --base /examples/model-animation/
+          cp -R crates/sindri-player/pkg/. target/dist/model-animation/pkg/
           python3 scripts/browser/prepare-platformer.py target/browser-platformer
           cargo run --quiet --package sindri-export --bin sindri-export -- \
             target/browser-platformer target/dist/platformer-goal --base /examples/platformer/
@@ -1135,6 +1138,8 @@ jobs:
             node scripts/browser/character3d.mjs target/dist/character3d target/render-artifacts/browser-character3d.png
           SINDRI_BASE_PATH=/examples/model-collision/ \
             node scripts/browser/model-collision.mjs target/dist/model-collision target/render-artifacts/browser-model-collision.png
+          SINDRI_BASE_PATH=/examples/model-animation/ \
+            node scripts/browser/model-animation.mjs target/dist/model-animation target/render-artifacts/browser-model-animation.png
           SINDRI_EXPECT_ASSETS=1 SINDRI_VOXEL_LANDING=1 SINDRI_BASE_PATH=/sindri-engine/ \
             node scripts/browser/smoke.mjs target/dist/voxel-landing target/render-artifacts/browser-voxel-landing.png
           SINDRI_EXPECT_ASSETS=1 \
@@ -1173,6 +1178,7 @@ jobs:
             target/render-artifacts/browser-orbit-pointer-lock-scale-wide.png
             target/render-artifacts/browser-character3d.png
             target/render-artifacts/browser-model-collision.png
+            target/render-artifacts/browser-model-animation.png
             target/render-artifacts/browser-transform.png
             target/render-artifacts/browser-benchmark3d.png
             target/render-artifacts/browser-model-receiver.png

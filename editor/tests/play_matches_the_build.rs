@@ -278,6 +278,11 @@ fn the_3d_character_example_plays_the_same_in_the_editor_and_the_build() {
 }
 
 #[test]
+fn the_model_animation_example_plays_the_same_in_the_editor_and_the_build() {
+    plays_the_same("examples/model-animation");
+}
+
+#[test]
 fn the_spatial_example_plays_the_same_in_the_editor_and_the_build() {
     plays_the_same("examples/spatial");
 }

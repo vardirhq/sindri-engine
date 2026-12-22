@@ -54,6 +54,8 @@ for p in examples/tween examples/camera examples/spatial \
   games/voxel-lab; do
   $C $p site/screenshots/$(basename $p).png 1440 900 wait:3
 done
+$C examples/model-animation site/screenshots/model-animation.png 1440 900 \
+  hold:ShiftLeft hold:D wait:0.55 hold:Space wait:0.3
 $C examples/sequence site/screenshots/sequence.png 1440 900 wait:2.2
 $C examples/daynight site/screenshots/daynight.png 1440 900 wait:6.3
 $C ../platformer site/screenshots/platformer.png 1440 900 \
