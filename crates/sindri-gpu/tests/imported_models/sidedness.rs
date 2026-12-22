@@ -60,6 +60,7 @@ fn sidedness_controls_reflected_mesh_and_model_shadows_without_reuploads() {
                     _ => FrameCommand::Model {
                         model,
                         asset: Arc::clone(&asset),
+                        pose: None,
                     },
                 };
             });

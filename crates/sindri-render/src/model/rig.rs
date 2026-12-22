@@ -99,6 +99,15 @@ pub struct ModelClip {
     pub channels: Vec<ClipChannel>,
 }
 
+/// The four joints that move a vertex, as places in a skin's list, and their
+/// shares, which add to one.
+#[derive(Clone, Copy, Debug, PartialEq, bytemuck::Pod, bytemuck::Zeroable)]
+#[repr(C)]
+pub struct ModelInfluence {
+    pub joints: [u16; 4],
+    pub weights: [f32; 4],
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModelSkin {
     /// Node indices.
@@ -128,12 +137,32 @@ impl ModelPose {
     }
 }
 
+/// What a rig is made from, before it is checked against its model.
+#[derive(Clone, Debug, Default)]
+pub struct ModelRigParts {
+    /// For each node, its placement, or `None` if a matrix placed it.
+    pub rest: Vec<Option<NodePlacement>>,
+    /// For each node, the skin that moves its mesh.
+    pub node_skins: Vec<Option<usize>>,
+    /// For each mesh and primitive, one for each vertex. A primitive no skin
+    /// moves has none.
+    pub influences: Vec<Vec<Vec<ModelInfluence>>>,
+    pub skins: Vec<ModelSkin>,
+    pub clips: Vec<ModelClip>,
+}
+
+type Bounds = (Vec3, Vec3);
+
 /// Everything about a model that moves, checked against its nodes.
 #[derive(Clone, Debug)]
 pub struct ModelRig {
     rest: ModelPose,
+    node_skins: Vec<Option<usize>>,
+    influences: Vec<Vec<Vec<ModelInfluence>>>,
     skins: Vec<ModelSkin>,
     clips: Vec<ModelClip>,
+    /// For each mesh, a box around what each of its joints moves.
+    reach: Vec<Vec<Option<Bounds>>>,
     /// Every node after its parent, with that parent.
     order: Vec<(usize, Option<usize>)>,
     /// Each node's authored matrix, for those a pose has no parts for.
@@ -141,18 +170,20 @@ pub struct ModelRig {
 }
 
 impl ModelRig {
-    /// `rest` has one entry for each of `data`'s nodes, `None` for a node
-    /// placed by a matrix.
-    pub fn new(
-        data: &ModelData,
-        rest: Vec<Option<NodePlacement>>,
-        skins: Vec<ModelSkin>,
-        clips: Vec<ModelClip>,
-    ) -> Result<Self, ModelRenderError> {
+    pub fn new(data: &ModelData, parts: ModelRigParts) -> Result<Self, ModelRenderError> {
+        let ModelRigParts {
+            rest,
+            node_skins,
+            mut influences,
+            skins,
+            clips,
+        } = parts;
         // Settles that children exist and that nothing is its own ancestor.
         super::validate::hierarchy(data)?;
-        if rest.len() != data.nodes.len() {
-            return Err(invalid("a rig needs a rest placement entry for each node"));
+        if rest.len() != data.nodes.len() || node_skins.len() != data.nodes.len() {
+            return Err(invalid(
+                "a rig needs a placement and skin entry for each node",
+            ));
         }
         for skin in &skins {
             if skin.joints.is_empty()
@@ -178,6 +209,7 @@ impl ModelRig {
                 return Err(invalid("clip keys must be usable, at increasing times"));
             }
         }
+        check_influences(data, &node_skins, &skins, &mut influences)?;
         let mut child = vec![false; data.nodes.len()];
         for node in &data.nodes {
             for &index in &node.children {
@@ -195,7 +227,10 @@ impl ModelRig {
             pending.extend(children.iter().map(|&child| (child, Some(node))));
         }
         Ok(Self {
+            reach: reach(data, &influences),
             rest: ModelPose(rest),
+            node_skins,
+            influences,
             skins,
             clips,
             order,
@@ -256,4 +291,122 @@ impl ModelRig {
             .map(|(&joint, bind)| Some(*nodes.get(joint)? * *bind))
             .collect()
     }
+
+    pub(super) fn node_skin(&self, node: usize) -> Option<usize> {
+        self.node_skins.get(node).copied().flatten()
+    }
+
+    pub(super) fn influences(&self, mesh: usize, primitive: usize) -> &[ModelInfluence] {
+        &self.influences[mesh][primitive]
+    }
+
+    /// A box around a skinned mesh as its joints place it. A vertex lies
+    /// between where each of its joints alone would put it, so the box around
+    /// all of those has it inside.
+    pub(super) fn skinned_bounds(&self, mesh: usize, joints: &[Mat4]) -> Option<Bounds> {
+        self.reach[mesh]
+            .iter()
+            .zip(joints)
+            .filter_map(|(reach, joint)| Some(moved(*joint, (*reach)?)))
+            .reduce(joined)
+    }
+}
+
+pub(super) fn joined(a: Bounds, b: Bounds) -> Bounds {
+    (a.0.min(b.0), a.1.max(b.1))
+}
+
+/// The box around a box that `matrix` has moved.
+fn moved(matrix: Mat4, (min, max): Bounds) -> Bounds {
+    let corner = |index: u8| {
+        let pick = |bit: u8, low: f32, high: f32| if index & bit == 0 { low } else { high };
+        matrix.transform_point3(Vec3::new(
+            pick(1, min.x, max.x),
+            pick(2, min.y, max.y),
+            pick(4, min.z, max.z),
+        ))
+    };
+    (1..8).fold((corner(0), corner(0)), |bounds, index| {
+        joined(bounds, (corner(index), corner(index)))
+    })
+}
+
+fn reach(data: &ModelData, influences: &[Vec<Vec<ModelInfluence>>]) -> Vec<Vec<Option<Bounds>>> {
+    let mut meshes = Vec::with_capacity(data.meshes.len());
+    for (mesh, influences) in data.meshes.iter().zip(influences) {
+        let mut joints: Vec<Option<Bounds>> = Vec::new();
+        for (primitive, influences) in mesh.iter().zip(influences) {
+            for (vertex, influence) in primitive.vertices.iter().zip(influences) {
+                let at = Vec3::from_array(vertex.position);
+                for (&joint, &weight) in influence.joints.iter().zip(&influence.weights) {
+                    if weight == 0.0 {
+                        continue;
+                    }
+                    let joint = usize::from(joint);
+                    if joints.len() <= joint {
+                        joints.resize(joint + 1, None);
+                    }
+                    let bounds = joints[joint].map_or((at, at), |bounds| joined(bounds, (at, at)));
+                    joints[joint] = Some(bounds);
+                }
+            }
+        }
+        meshes.push(joints);
+    }
+    meshes
+}
+
+fn check_influences(
+    data: &ModelData,
+    node_skins: &[Option<usize>],
+    skins: &[ModelSkin],
+    influences: &mut [Vec<Vec<ModelInfluence>>],
+) -> Result<(), ModelRenderError> {
+    let shaped = influences.len() == data.meshes.len()
+        && data.meshes.iter().zip(&*influences).all(|(mesh, own)| {
+            mesh.len() == own.len()
+                && mesh
+                    .iter()
+                    .zip(own)
+                    .all(|(primitive, own)| own.is_empty() || own.len() == primitive.vertices.len())
+        });
+    if !shaped {
+        return Err(invalid("joint influences do not match the model's meshes"));
+    }
+    for influence in influences.iter_mut().flatten().flatten() {
+        let total: f32 = influence.weights.iter().sum();
+        if influence
+            .weights
+            .iter()
+            .any(|weight| !(0.0..=1.0).contains(weight))
+            || (total - 1.0).abs() > 1e-3
+        {
+            return Err(invalid("a vertex's joint shares must add to one"));
+        }
+        // An unused slot may name anything; the GPU still reads it.
+        for (joint, weight) in influence.joints.iter_mut().zip(influence.weights) {
+            if weight == 0.0 {
+                *joint = 0;
+            }
+        }
+    }
+    for (node, skin) in data.nodes.iter().zip(node_skins) {
+        let (Some(mesh), Some(skin)) = (node.mesh, *skin) else {
+            continue;
+        };
+        let Some(skin) = skins.get(skin) else {
+            return Err(invalid("a node names a skin the model does not have"));
+        };
+        let held = influences[mesh].iter().all(|primitive| {
+            !primitive.is_empty()
+                && primitive
+                    .iter()
+                    .flat_map(|influence| influence.joints)
+                    .all(|joint| usize::from(joint) < skin.joints.len())
+        });
+        if !held {
+            return Err(invalid("a skinned mesh needs joints its skin has"));
+        }
+    }
+    Ok(())
 }

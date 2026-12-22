@@ -12,6 +12,8 @@ mod mips;
 mod occlusion;
 #[path = "imported_models/sidedness.rs"]
 mod sidedness;
+#[path = "imported_models/skinning.rs"]
+mod skinning;
 
 use std::sync::Arc;
 

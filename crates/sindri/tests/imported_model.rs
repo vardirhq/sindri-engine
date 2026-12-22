@@ -56,3 +56,43 @@ fn bridge_reports_bad_attributes_and_preserves_import_warnings() {
         ["unsupported optional feature"]
     );
 }
+
+#[test]
+fn a_rigged_model_brings_its_joints_and_clips() {
+    let arm = ModelAssetDecoder
+        .decode(AssetBytes::new(
+            AssetId::new("models/arm.glb").unwrap(),
+            include_bytes!("../../sindri-assets/tests/fixtures/models/rigged-arm.glb").to_vec(),
+        ))
+        .unwrap();
+    let model = sindri::model::prepare(arm).unwrap().resource;
+    let rig = model.rig().expect("a rig");
+    let bend = rig.clip("bend").unwrap();
+    assert!((bend.duration - 2.0).abs() < f32::EPSILON);
+
+    // Bent a quarter turn about an elbow one up, the tip lies one to the left.
+    let pose = rig.sample(bend, 1.0);
+    let joints = rig.joint_matrices(0, &rig.node_matrices(&pose)).unwrap();
+    let tip = joints[1].transform_point3(glam::Vec3::Y * 2.0);
+    assert!(
+        tip.abs_diff_eq(glam::Vec3::new(-1.0, 1.0, 0.0), 1e-5),
+        "{tip}"
+    );
+
+    // What culling tests has to hold the arm wherever it is bent to.
+    let (min, max) = model.posed_bounds(Some(&pose)).unwrap();
+    for vertex in &model.data().meshes[0][0].vertices {
+        let at = glam::Vec3::from_array(vertex.position);
+        let share = at.y / 2.0;
+        let moved =
+            joints[0].transform_point3(at) * (1.0 - share) + joints[1].transform_point3(at) * share;
+        assert!(moved.cmpge(min - 1e-5).all() && moved.cmple(max + 1e-5).all());
+    }
+    assert!(min.x < -0.9 && model.bounds().unwrap().0.x > -0.3);
+}
+
+#[test]
+fn scenery_has_no_rig_to_pose() {
+    let model = sindri::model::prepare(asset()).unwrap().resource;
+    assert!(model.rig().is_none());
+}

@@ -94,6 +94,7 @@ impl SceneExtractor {
                 FrameCommand::Model {
                     model,
                     asset: Arc::clone(asset),
+                    pose: None,
                 },
             );
             if !self.apply_material(world, entity, &mut pass)? {

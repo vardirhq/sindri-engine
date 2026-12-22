@@ -1,5 +1,7 @@
 //! Asset-to-render conversion at the public facade, outside both foundations.
 
+mod rig;
+
 use std::sync::Arc;
 
 use sindri_assets::{ModelAsset, ModelIndices};
@@ -15,15 +17,9 @@ pub struct PreparedModel {
     pub warnings: Vec<String>,
 }
 
-/// Converts one decoded static asset. Share the returned resource across entities.
+/// Converts one decoded asset. Share the returned resource across entities.
 pub fn prepare(asset: ModelAsset) -> Result<PreparedModel, ModelRenderError> {
-    // Drawn without its joints it would be a different shape from the one it
-    // was made as, so it is refused until they move it.
-    if asset.nodes.iter().any(|node| node.skin.is_some()) {
-        return Err(ModelRenderError::InvalidData(
-            "skinned models cannot be drawn yet".into(),
-        ));
-    }
+    let rig = rig::parts(&asset);
     let mut meshes = Vec::new();
     for mesh in asset.meshes {
         let mut primitives = Vec::new();
@@ -99,14 +95,18 @@ pub fn prepare(asset: ModelAsset) -> Result<PreparedModel, ModelRenderError> {
             })
         })
         .collect::<Result<Vec<_>, ModelRenderError>>()?;
+    let data = ModelData {
+        nodes,
+        roots: asset.roots,
+        meshes,
+        surfaces,
+        images,
+    };
     Ok(PreparedModel {
-        resource: Arc::new(RenderModel::new(ModelData {
-            nodes,
-            roots: asset.roots,
-            meshes,
-            surfaces,
-            images,
-        })?),
+        resource: Arc::new(match rig {
+            Some(parts) => RenderModel::rigged(data, parts)?,
+            None => RenderModel::new(data)?,
+        }),
         warnings: asset.warnings,
     })
 }

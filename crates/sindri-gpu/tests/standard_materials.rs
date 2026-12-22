@@ -100,6 +100,7 @@ impl Scene {
                 FrameCommand::Model {
                     model: Mat4::from_translation(Vec3::new(0.6, 0.0, 0.25)),
                     asset: Arc::clone(&asset),
+                    pose: None,
                 },
             ] {
                 frame.push(FramePass::new(

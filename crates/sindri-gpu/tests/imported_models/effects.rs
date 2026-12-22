@@ -74,6 +74,7 @@ impl Scene {
             FrameCommand::Model {
                 model: Mat4::from_translation(Vec3::Z * 0.2),
                 asset,
+                pose: None,
             },
             FrameCommand::TexturedCube {
                 model: Mat4::from_scale_rotation_translation(
@@ -116,8 +117,33 @@ impl Scene {
                 pass.command = FrameCommand::Model {
                     asset: Arc::clone(asset),
                     model,
+                    pose: None,
                 };
             }
+            frame.push(pass);
+        }
+        self.frame = frame.prepare().unwrap();
+    }
+
+    /// Every model in the scene becomes `asset`, side by side, each posed.
+    pub(super) fn pose_all(
+        &mut self,
+        asset: &Arc<RenderModel>,
+        poses: &[Option<Arc<sindri_render::ModelPose>>],
+    ) {
+        let mut frame = ExtractedFrame::new(self.frame.viewport(), self.frame.clear());
+        for (mut pass, (pose, x)) in self
+            .frame
+            .passes()
+            .iter()
+            .cloned()
+            .zip(poses.iter().zip([-0.5, 0.5]))
+        {
+            pass.command = FrameCommand::Model {
+                asset: Arc::clone(asset),
+                model: Mat4::from_translation(Vec3::X * x),
+                pose: pose.clone(),
+            };
             frame.push(pass);
         }
         self.frame = frame.prepare().unwrap();

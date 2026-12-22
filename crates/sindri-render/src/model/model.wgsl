@@ -41,6 +41,16 @@ struct ModelInstance {
 }
 @vertex fn vs_main(@location(0) position: vec3<f32>, @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>, instance: ModelInstance) -> Vertex {
+    return place(position, normal, uv, instance);
+}
+@vertex fn vs_skinned(@location(0) position: vec3<f32>, @location(1) normal: vec3<f32>,
+    @location(2) uv: vec2<f32>, instance: ModelInstance, influence: Influence) -> Vertex {
+    let skin = skin_matrix(influence);
+    var v = place((skin * vec4(position, 1.0)).xyz, skin_normal(skin, normal), uv, instance);
+    v.facing_sign *= skin_facing(skin);
+    return v;
+}
+fn place(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>, instance: ModelInstance) -> Vertex {
     var v: Vertex;
     let world = mat4x4(instance.w0, instance.w1, instance.w2, instance.w3);
     let normal_matrix = mat4x4(instance.n0, instance.n1, instance.n2, instance.n3);

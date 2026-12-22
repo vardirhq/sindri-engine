@@ -175,9 +175,10 @@ textures fail with an asset-aware `AssetDecodeError`. Required extensions fail e
 Optional extensions and cameras produce retained warnings and do not drive
 Sindri lighting or cameras. Hosts must report these warnings.
 
-Skins and animation clips are read, not yet drawn or played. A model with a
-skinned mesh is refused when it is prepared for drawing, because without its
-joints it would have the wrong shape; it has no collision shape either. Clips
+A skinned model is drawn at rest, or in a pose sampled from its clips and mixed
+between them, with its shadow and culling box following the joints. The
+renderer takes a pose for each model it draws; no component plays one in a
+scene yet. A skinned mesh has no collision shape, since it has no fixed one. Clips
 keep translation, rotation and scale with step or linear keys. Cubic spline
 curves, morph target weights and nodes placed by a matrix are left out of a
 clip with a warning, so an unskinned model with such a clip still loads.

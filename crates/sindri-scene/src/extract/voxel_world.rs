@@ -178,6 +178,7 @@ impl ResidentVoxelWorld {
                     commands.extend(models.iter().map(|asset| FrameCommand::Model {
                         model,
                         asset: Arc::clone(asset),
+                        pose: None,
                     }));
                 }
             }

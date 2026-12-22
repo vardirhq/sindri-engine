@@ -130,7 +130,7 @@ fn modeled_blocks_batch_per_section_and_follow_edits_and_reloads() {
             .passes()
             .iter()
             .filter_map(|pass| match &pass.command {
-                FrameCommand::Model { model, asset } => Some((*model, Arc::clone(asset))),
+                FrameCommand::Model { model, asset, .. } => Some((*model, Arc::clone(asset))),
                 _ => None,
             })
             .collect::<Vec<_>>()

@@ -15,7 +15,7 @@ use crate::{
     PostProcessSettings, PreparedFrame, RenderStage, ShapeDrawError, ShapeRenderer,
     SpriteBatchDraw, SpriteBatchError, SpriteBatchRenderer, SpriteBatchStats, SpriteBatchTarget,
     TextError, TextRenderer, TextureRegistry, TexturedCubeRenderer, encode_clear,
-    encode_model_batches::batches, textured_cube::CachedMeshRequest,
+    encode_model_batches::batches, model::PosedModel, textured_cube::CachedMeshRequest,
 };
 use thiserror::Error;
 
@@ -255,8 +255,12 @@ fn encode_directional_shadows(
             cube.set_material(pass.material)?;
             cube.set_sidedness(pass.sidedness);
             match &pass.command {
-                FrameCommand::Model { asset, .. } => {
-                    cube.encode_shadow_models(device, queue, encoder, asset, &batch.worlds)?;
+                FrameCommand::Model { asset, pose, .. } => {
+                    let model = PosedModel {
+                        asset,
+                        pose: pose.as_deref(),
+                    };
+                    cube.encode_shadow_models(device, queue, encoder, model, &batch.worlds)?;
                 }
                 FrameCommand::TexturedCube { model, .. } => {
                     cube.encode_shadow_cube(device, queue, encoder, *model);
@@ -368,13 +372,17 @@ fn encode_passes<'p>(
         cube_renderer.set_material(pass.material)?;
         cube_renderer.set_sidedness(pass.sidedness);
         match &pass.command {
-            FrameCommand::Model { asset, .. } => {
+            FrameCommand::Model { asset, pose, .. } => {
+                let model = PosedModel {
+                    asset,
+                    pose: pose.as_deref(),
+                };
                 cube_renderer.encode_model_instances(
                     device,
                     queue,
                     encoder,
                     target,
-                    asset,
+                    model,
                     (&batch.worlds, pass.camera, pass.occluded_color),
                 )?;
             }

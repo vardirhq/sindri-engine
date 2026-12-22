@@ -70,8 +70,9 @@ pub use mesh::{ColoredVertex, MeshBuffers, TexturedVertex};
 pub use mesh_stats::MeshDrawStats;
 pub use model::{
     ClipChannel, ClipKeys, ModelCacheStats, ModelClip, ModelData, ModelGeometry,
-    ModelHierarchyNode, ModelImage, ModelIndexData, ModelNodeInstance, ModelPose, ModelRenderError,
-    ModelRig, ModelSkin, ModelSurface, ModelVertex, NodePlacement, RenderModel,
+    ModelHierarchyNode, ModelImage, ModelIndexData, ModelInfluence, ModelNodeInstance, ModelPose,
+    ModelRenderError, ModelRig, ModelRigParts, ModelSkin, ModelSurface, ModelVertex, NodePlacement,
+    RenderModel,
 };
 pub use offscreen::{OffscreenError, OffscreenReadback, OffscreenTarget};
 pub use retained_mesh::{MeshGeometryError, RenderMesh};
