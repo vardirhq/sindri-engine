@@ -17,6 +17,7 @@ mod collider_scale3d;
 mod collision_outline;
 mod components;
 pub(crate) mod effects;
+mod extent;
 mod extract;
 mod generation;
 mod input_actions;
@@ -100,6 +101,7 @@ pub use effects::{
     EffectBurstComponent, Effects2d, EmissionShape, Fleck, ParticleSpace, ParticlesComponent,
     ParticlesError,
 };
+pub use extent::WorldExtent;
 pub use extract::{
     CameraView, ExtractProblem, GraphicsQuality, LightingQuality, OverlayPlacement, OverlayView,
     QUALITY_BOARD, QUALITY_REQUEST_BOARD, SceneExtractError, SceneExtractor, SceneRuntime,

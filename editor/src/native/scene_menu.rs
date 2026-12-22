@@ -11,11 +11,9 @@ use eframe::egui::{self, Rect, Response};
 use glam::Vec3;
 use sindri_core::Transform3D;
 
-use crate::space::{EntitySpace, space_of};
 use crate::ui::widgets::menu;
 
 use super::EditorApp;
-use super::camera::pan_to_centre;
 
 const SCENE_MENU_POINT: &str = "sindri-scene-menu-point";
 
@@ -94,28 +92,5 @@ impl EditorApp {
             ),
             Some(SceneAsk::PasteHere([x, y])) => self.paste(None, Some(Vec3::new(x, y, 0.0))),
         }
-    }
-
-    /// Centres the Scene view on the middle of everything in the world, as
-    /// Frame selected centres it on the selection.
-    fn frame_everything(&mut self) {
-        let placed: Vec<Vec3> = self
-            .world
-            .entities()
-            .filter(|(entity, _)| space_of(&self.world, *entity) == EntitySpace::World)
-            .filter_map(|(entity, _)| self.world.world_transform(entity))
-            .map(|transform| Vec3::from_array(transform.position))
-            .collect();
-        if placed.is_empty() {
-            return;
-        }
-        let (low, high) = placed.iter().fold(
-            (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN)),
-            |(low, high), point| (low.min(*point), high.max(*point)),
-        );
-        let Ok(Some(camera)) = self.scene.world_camera(&self.world, self.scene_camera()) else {
-            return;
-        };
-        self.viewport_pan = pan_to_centre(camera, self.viewport_pan, (low + high) / 2.0);
     }
 }

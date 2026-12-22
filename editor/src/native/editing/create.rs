@@ -2,6 +2,7 @@
 use super::super::inspector_panel::draft::{ProjectDefaults, component_default};
 use super::{EditorApp, next_game_object_id};
 use sindri_core::{CommandBuffer, EntityData, SceneComponent, Transform3D, WorldCommand};
+use sindri_scene::{CameraComponent, MeshComponent};
 
 impl EditorApp {
     /// Creates an entity carrying one component at its registered blank, and
@@ -75,5 +76,81 @@ impl EditorApp {
             },
             serde_json::to_value(light).expect("a light serializes"),
         );
+    }
+
+    /// A unit cube standing on what the Scene view looks at.
+    pub(super) fn create_cube(&mut self) {
+        let [x, y, z] = self.looked_at().to_array();
+        let place = Transform3D {
+            position: [x, y + 0.5, z],
+            ..Transform3D::default()
+        };
+        self.create_carrying(MeshComponent::TYPE_NAME, "Cube", place);
+    }
+
+    /// A flat square on the ground facing up, ten units across: a floor to
+    /// start from.
+    pub(super) fn create_plane(&mut self) {
+        let place = Transform3D {
+            position: self.ground_looked_at().to_array(),
+            scale: [10.0, 1.0, 10.0],
+            ..Transform3D::default()
+        };
+        self.create_component_object(MeshComponent::TYPE_NAME, "Plane", place, plane());
+    }
+
+    /// A camera seeing what the Scene view sees. A scene has one at most.
+    pub(super) fn create_camera(&mut self) {
+        if self.has_camera() {
+            return;
+        }
+        let Ok(Some(view)) = self.scene.world_camera(&self.world, self.scene_camera()) else {
+            return;
+        };
+        let (_, rotation, position) = view.view.inverse().to_scale_rotation_translation();
+        let place = Transform3D {
+            position: position.to_array(),
+            rotation: rotation.to_array(),
+            ..Transform3D::default()
+        };
+        self.create_carrying(CameraComponent::TYPE_NAME, "Camera", place);
+    }
+
+    pub(in crate::native) fn has_camera(&self) -> bool {
+        self.world
+            .entities()
+            .any(|(_, data)| data.components.contains_key(CameraComponent::TYPE_NAME))
+    }
+}
+
+fn plane() -> serde_json::Value {
+    serde_json::json!({
+        "primitive": "surface",
+        "texture": "procedural:checkerboard",
+        "surface": {
+            "vertices": [[-0.5, 0.0, 0.5], [0.5, 0.0, 0.5], [0.5, 0.0, -0.5], [-0.5, 0.0, -0.5]],
+            "uvs": [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
+            "indices": [0, 1, 2, 0, 2, 3]
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use glam::Vec3;
+
+    use super::*;
+
+    #[test]
+    fn a_new_plane_is_a_surface_that_faces_up() {
+        let mesh: MeshComponent = serde_json::from_value(plane()).unwrap();
+        let surface = mesh.surface.unwrap();
+        for triangle in surface.indices.chunks_exact(3) {
+            let corner = |at: usize| {
+                Vec3::from_array(surface.vertices[usize::try_from(triangle[at]).unwrap()])
+            };
+            let facing = (corner(1) - corner(0)).cross(corner(2) - corner(0));
+            assert_eq!(facing, Vec3::Y);
+        }
     }
 }

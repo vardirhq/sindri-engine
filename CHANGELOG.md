@@ -4,6 +4,8 @@
 
 - The editor and the chiptune lab use egui 0.38.
 
+- Focus selected and Frame everything in the Scene view zoom to fit what they frame, instead of only centring it. The create menus offer Cube, Plane and Camera.
+
 - Clicking an imported model or an inline surface in the Scene view selects it, and a GLB dragged from the project panel into the Scene view is placed on whatever is under the pointer, or on the ground.
 
 - A new feature example, the Model Animation Lab (`examples/model-animation`), walks, runs and jumps a rigged figure to a friend who waves back, from one GLB and a short Decay script.
