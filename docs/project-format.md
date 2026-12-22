@@ -162,7 +162,7 @@ game/                       <- the project root: sindri.toml, Cargo.toml, src/
 
 `assets/textures/orb.png` is that file's path from the project root and is not a
 reference to it. Writing it into a texture field names a file the loader will
-look for at `game/assets/assets/textures/orb.png`, which is nothing, and the
+look for at `assets/assets/textures/orb.png`, which is nothing, and the
 sprite draws the missing checker.
 
 So the browser knows both. `ProjectEntry::relative` is the path below the root,
