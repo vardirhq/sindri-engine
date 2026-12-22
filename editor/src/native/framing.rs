@@ -6,7 +6,7 @@ use sindri_scene::WorldExtent;
 use crate::space::{EntitySpace, space_of};
 
 use super::EditorApp;
-use super::camera::{pan_to_centre, zoom_to_frame};
+use super::camera::zoom_to_frame;
 
 impl EditorApp {
     /// Frames the selection and everything under it, so a parent that draws
@@ -45,12 +45,8 @@ impl EditorApp {
         let Some(extent) = extent else {
             return;
         };
-        self.viewport_zoom = zoom_for(extent, self.viewport_zoom);
-        // The pan is measured in what the view frames, so after the zoom.
-        let Ok(Some(camera)) = self.scene.world_camera(&self.world, self.scene_camera()) else {
-            return;
-        };
-        self.viewport_pan = pan_to_centre(camera, self.viewport_pan, extent.centre());
+        self.viewer.zoom = zoom_for(extent, self.viewer.zoom);
+        self.viewer.focus = extent.centre();
     }
 }
 

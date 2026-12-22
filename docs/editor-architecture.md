@@ -291,9 +291,13 @@ with no explanation is worse than a view with a message on it.
 
 ## Moving the view without moving the scene
 
-Primary drag orbits when no editing handle owns it, secondary drag always
-orbits, middle drag or shift-drag pans, and the wheel zooms. All four go through
-`CameraView`, so the authored camera stays exactly where the scene put it and
+Primary drag orbits when no editing handle owns it, middle drag or shift-drag
+pans, and the wheel zooms. In perspective the held right button flies: the drag
+looks around from where the camera stands, W, A, S and D move it, E and Q raise
+and lower it, and Shift goes faster. Those keys choose no tool and reach no
+running game meanwhile. In the orthographic view a right drag orbits, and in 2D
+it pans. The view turns around a focus point in the world, which panning,
+flying and framing move. All of it goes through `CameraView`, so the authored camera stays exactly where the scene put it and
 only the editor's view of it moves — which is why a save after looking around
 writes nothing. Panning can carry the subject off screen, so there is a reset
 control rather than an expectation that the viewer finds their way back.

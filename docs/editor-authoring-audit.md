@@ -393,7 +393,7 @@ Where a right-click is expected and does nothing today:
 Two things worth knowing before this is built, both found while checking it:
 
 **The viewport's right button is already taken — but only its drag.** Secondary
-drag orbits the scene camera (`editor/src/native/camera.rs:452`). A secondary
+drag moves the scene camera (`editor/src/native/camera/moving.rs`). A secondary
 *click* does nothing at all, and egui distinguishes the two, so a viewport
 context menu and the orbit can coexist. Whoever adds it should keep that
 distinction deliberate rather than discovering it.

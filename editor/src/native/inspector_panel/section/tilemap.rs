@@ -49,7 +49,7 @@ pub(super) fn tilemap_section(
     section::caption(
         ui,
         if tool.enabled {
-            "Primary drag paints. Middle or Shift-drag pans; secondary drag orbits."
+            "Primary drag paints. Middle or Shift-drag pans; right-drag looks around."
         } else {
             "Enable painting, then choose a sprite or the eraser."
         },

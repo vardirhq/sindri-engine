@@ -296,9 +296,13 @@ for this example.
 - [x] Triangle picking for surface meshes and models, in the pose they are
   drawn in. A box around each model is tested first; a per-mesh BVH waits
   until a click is slow enough to need one.
-- [ ] The Scene view:
-  - adopts `SceneCamera`;
-  - has fly mode (right-drag look plus WASD) and a ground grid with snapping.
+- [x] The Scene view orbits, pans and flies around a focus point
+  (`CameraView::focus`), so orbiting after F stays on what was framed. The
+  unused `SceneCamera` did the same with a second copy of the camera maths
+  and is gone.
+- [x] Fly mode in perspective: hold the right button to look, W, A, S and D to
+  move, E and Q for up and down, Shift for faster.
+- [ ] The Scene view has a ground grid with snapping.
 - [x] F frames the selection, and what is under it, by its bounds.
 - [x] Create menu: Cube, Plane, Camera, Point Light, Spot Light. A new shape
   stands where the view looks; a new camera sees what the view sees.

@@ -41,6 +41,9 @@ pub struct CameraView {
     /// units, so dragging moves the picture the same distance whether the
     /// subject is a metre away or a kilometre, and the two projections agree.
     pub pan: Vec2,
+    /// The place in the world an editor's own camera looks at and turns
+    /// around, before `pan`. An authored camera looks where the scene says.
+    pub focus: Vec3,
     pub projection: WorldProjection,
 }
 
@@ -50,6 +53,7 @@ impl Default for CameraView {
             orbit: Vec2::ZERO,
             distance_scale: 1.0,
             pan: Vec2::ZERO,
+            focus: Vec3::ZERO,
             projection: WorldProjection::Authored,
         }
     }

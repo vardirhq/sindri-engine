@@ -4,7 +4,6 @@
 //! Its own file because the constructor is the one part of the app that runs
 //! once, and it had grown to a third of the module that defines the app.
 
-use glam::Vec2 as GlamVec2;
 use sindri_core::{CommandHistory, World};
 use sindri_scene::SceneExtractor;
 
@@ -167,10 +166,7 @@ impl EditorApp {
             assistant: assistant_view::AssistantState::default(),
             preferences,
             lifecycle: initialized_lifecycle(),
-            viewport_yaw: 0.0,
-            viewport_pitch: 0.0,
-            viewport_zoom: 1.0,
-            viewport_pan: GlamVec2::ZERO,
+            viewer: super::camera::EditorCamera::default(),
             gizmo_mode: GizmoMode::Select,
             gizmo_space: GizmoSpace::Local,
             gizmo_drag: None,

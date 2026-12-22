@@ -9,7 +9,6 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use eframe::egui;
-use glam::Vec2 as GlamVec2;
 use sindri_core::{CommandHistory, EngineLifecycle, EntityId, SceneComponent, Transform3D, World};
 use sindri_decay::ScriptComponent;
 use sindri_scene::{
@@ -289,10 +288,7 @@ struct EditorApp {
     assistant: assistant_view::AssistantState,
     preferences: Preferences,
     lifecycle: EngineLifecycle,
-    viewport_yaw: f32,
-    viewport_pitch: f32,
-    viewport_zoom: f32,
-    viewport_pan: GlamVec2,
+    viewer: camera::EditorCamera,
     gizmo_mode: GizmoMode,
     gizmo_space: GizmoSpace,
     gizmo_drag: Option<GizmoDrag>,

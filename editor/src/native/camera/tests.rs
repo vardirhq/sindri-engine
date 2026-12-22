@@ -16,7 +16,7 @@ fn moved_camera() -> EditorCamera {
     EditorCamera {
         orbit: GlamVec2::new(0.7, -0.3),
         zoom: 1.4,
-        pan: GlamVec2::new(0.25, 0.5),
+        focus: Vec3::new(0.25, 0.5, 2.0),
         projection: CameraProjection::Orthographic,
     }
 }
@@ -34,7 +34,7 @@ fn the_game_view_ignores_wherever_the_editor_has_moved_its_camera() {
 fn the_scene_view_carries_every_editor_adjustment() {
     let camera = camera_for(WorkspaceTab::Scene, moved_camera());
     assert_eq!(camera.orbit, GlamVec2::new(0.7, -0.3));
-    assert_eq!(camera.pan, GlamVec2::new(0.25, 0.5));
+    assert_eq!(camera.focus, Vec3::new(0.25, 0.5, 2.0));
     assert!((camera.distance_scale - 1.0 / 1.4).abs() < 1.0e-6);
     assert_eq!(camera.projection, WorldProjection::Orthographic);
 }
@@ -44,7 +44,7 @@ fn an_unmoved_scene_view_starts_on_its_independent_camera() {
     let scene = camera_for(WorkspaceTab::Scene, EditorCamera::default());
     let game = camera_for(WorkspaceTab::Game, EditorCamera::default());
     assert_eq!(scene.orbit, GlamVec2::ZERO);
-    assert_eq!(scene.pan, GlamVec2::ZERO);
+    assert_eq!(scene.focus, Vec3::ZERO);
     assert_eq!(scene.distance_scale.to_bits(), 1.0_f32.to_bits());
     assert_eq!(scene.projection, WorldProjection::Perspective);
     assert_eq!(game, CameraView::default());
@@ -336,7 +336,7 @@ fn the_flat_view_frames_what_the_camera_frames() {
         EditorCamera {
             orbit: GlamVec2::ZERO,
             zoom,
-            pan: GlamVec2::ZERO,
+            focus: Vec3::ZERO,
             projection: CameraProjection::Flat,
         },
     );

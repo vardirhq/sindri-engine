@@ -240,7 +240,7 @@ impl SceneExtractor {
         if !view.distance_scale.is_finite() || view.distance_scale <= 0.0 {
             return Err(SceneExtractError::InvalidCameraDistanceScale);
         }
-        if !view.pan.is_finite() {
+        if !view.pan.is_finite() || !view.focus.is_finite() {
             return Err(SceneExtractError::InvalidCameraPan);
         }
 
@@ -269,7 +269,7 @@ impl SceneExtractor {
         let far = 1_000.0;
         let half_height = offset.length() * (vertical_fov_radians * 0.5).tan();
         let shift = panned_shift(offset, up, view.pan * half_height);
-        let target = shift;
+        let target = view.focus + shift;
         let eye = target + offset;
         let camera = PerspectiveCamera {
             eye,

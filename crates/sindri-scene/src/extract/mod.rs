@@ -172,7 +172,7 @@ pub enum SceneExtractError {
     MultipleWorldCameras,
     #[error("camera distance scale must be finite and greater than zero")]
     InvalidCameraDistanceScale,
-    #[error("camera pan must be finite")]
+    #[error("camera pan and focus must be finite")]
     InvalidCameraPan,
     #[error("a sprite's color transform must be finite")]
     InvalidColorTransform,
