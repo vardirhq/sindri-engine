@@ -194,10 +194,14 @@ pub(crate) fn asset_row(
             editing,
         },
     );
-    // A prefab can be dragged into the Scene view to place it there.
+    // A prefab or a model can be dragged into the Scene view to place it there.
     let response = if entry.kind == AssetKind::Prefab {
         let response = row.response.interact(egui::Sense::click_and_drag());
         response.dnd_set_drag_payload(crate::native::prefab_drop::PrefabDrag(entry.path.clone()));
+        response
+    } else if let Some(model) = crate::native::model_drop::ModelDrag::of(entry) {
+        let response = row.response.interact(egui::Sense::click_and_drag());
+        response.dnd_set_drag_payload(model);
         response
     } else {
         row.response

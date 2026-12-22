@@ -138,7 +138,7 @@ impl SceneExtractor {
     /// How an entity's model stands: where its clip has got to, or as that
     /// clip begins when nothing is playing it, as in an editor. `None` for a
     /// model at rest.
-    fn model_pose(
+    pub(crate) fn model_pose(
         &self,
         world: &World,
         entity: sindri_core::EntityId,

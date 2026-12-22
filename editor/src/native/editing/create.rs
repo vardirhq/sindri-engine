@@ -23,7 +23,7 @@ impl EditorApp {
         self.create_component_object(type_name, name, transform, payload);
     }
 
-    fn create_component_object(
+    pub(in crate::native) fn create_component_object(
         &mut self,
         type_name: &str,
         name: &str,

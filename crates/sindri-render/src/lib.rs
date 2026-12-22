@@ -72,7 +72,7 @@ pub use model::{
     ClipChannel, ClipKeys, ModelCacheStats, ModelClip, ModelData, ModelGeometry,
     ModelHierarchyNode, ModelImage, ModelIndexData, ModelInfluence, ModelNodeInstance, ModelPose,
     ModelRenderError, ModelRig, ModelRigParts, ModelSkin, ModelSurface, ModelVertex, NodePlacement,
-    RenderModel,
+    RenderModel, TriangleCrossing, segment_triangle,
 };
 pub use offscreen::{OffscreenError, OffscreenReadback, OffscreenTarget};
 pub use retained_mesh::{MeshGeometryError, RenderMesh};

@@ -2,6 +2,10 @@
 
 # Changelog
 
+- The editor and the chiptune lab use egui 0.38.
+
+- Clicking an imported model or an inline surface in the Scene view selects it, and a GLB dragged from the project panel into the Scene view is placed on whatever is under the pointer, or on the ground.
+
 - A new feature example, the Model Animation Lab (`examples/model-animation`), walks, runs and jumps a rigged figure to a friend who waves back, from one GLB and a short Decay script.
 
 - 3D models can be animated characters: a GLB's skeleton and clips are read, drawn on the GPU with matching shadows, and played by the new `sindri.animation.model` component, which names the clip, its speed, how long changing clip takes and which clips play once. Scripts use the same `Animation` calls as for sprites, with `Animation.fade_to` and `Animation.time` added. In the editor, the inspector picks from the model's own clips and a selected model plays in the Scene view.

@@ -291,10 +291,11 @@ for this example.
 - [x] The editor loads models through the same asset queue as the player,
   with hot reload and decode warnings in the console.
 - [ ] Offscreen-rendered thumbnails for `.glb` files.
-- [ ] Drag a model into the Scene view. It lands on the surface under the
+- [x] Drag a model into the Scene view. It lands on the surface under the
   pointer (ray hit), else on the ground grid. Each drop is one undo step.
-- [ ] Triangle picking for surface meshes and models (per-mesh BVH, built
-  once per resource).
+- [x] Triangle picking for surface meshes and models, in the pose they are
+  drawn in. A box around each model is tested first; a per-mesh BVH waits
+  until a click is slow enough to need one.
 - [ ] The Scene view:
   - adopts `SceneCamera`;
   - has fly mode (right-drag look plus WASD), F to frame by bounds, and a
