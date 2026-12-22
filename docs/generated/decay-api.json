@@ -3828,6 +3828,11 @@
       "name": "Pointer"
     },
     {
+      "description": "A saved object to make copies of. Declare a field as `@export var bolt: Prefab;`, choose the prefab file in the editor, and pass it to `World.spawn`.",
+      "members": [],
+      "name": "Prefab"
+    },
+    {
       "description": "A profile: a data file of settings shared across a project. Chosen in the editor for a script's `@export` field and read with `Profiles`.",
       "members": [],
       "name": "Profile"

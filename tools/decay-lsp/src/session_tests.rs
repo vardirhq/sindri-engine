@@ -264,8 +264,11 @@ fn an_open_file_is_checked_again_when_another_changes() {
             "script Lamp { var glow: number = 1.0; }",
         );
     });
+    session.on_disk(|project| project.remove("assets/lamp.decay"));
     let codes = published(&session.run(), &project.uri("assets/door.decay"));
-    assert_eq!(codes.len(), 4, "{codes:?}");
+    assert_eq!(codes.len(), 5, "{codes:?}");
+    assert_eq!(codes[0], ["decay-semantic/unknown-type"], "no Lamp yet");
+    assert_eq!(codes[4], codes[0], "it was deleted");
     assert!(codes[1].is_empty(), "{codes:?}");
     assert!(!codes[2].is_empty(), "its field was renamed");
     assert!(codes[3].is_empty(), "and named back");

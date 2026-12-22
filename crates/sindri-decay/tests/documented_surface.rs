@@ -203,3 +203,51 @@ fn the_document_lists_exactly_the_maths_a_script_can_do() {
         "docs/scripting.md and the host disagree about the standard library"
     );
 }
+
+/// Every type the host's own signatures name, wherever in one it appears.
+fn named(ty: &Type, into: &mut std::collections::BTreeSet<String>) {
+    match ty {
+        Type::Named(name) => {
+            into.insert(name.clone());
+        }
+        Type::Array(inner) | Type::Optional(inner) => named(inner, into),
+        Type::Map(key, value) => {
+            named(key, into);
+            named(value, into);
+        }
+        _ => {}
+    }
+}
+
+/// A script is refused a type nothing declares, so a type the host hands out
+/// or takes has to be described, or no script could write it down.
+#[test]
+fn every_type_the_host_names_can_be_written() {
+    let environment = sindri_decay::environment();
+    let mut names = std::collections::BTreeSet::new();
+    let symbols = environment
+        .types()
+        .map(|(_, ty)| ty)
+        .chain([environment.this()])
+        .flat_map(decay_semantic::HostType::members)
+        .chain(environment.globals());
+    for (_, symbol) in symbols {
+        match symbol {
+            ExternalSymbol::Value(ty) | ExternalSymbol::ReadOnlyValue(ty) => named(ty, &mut names),
+            ExternalSymbol::Function(function) => {
+                for ty in function.params.iter().chain([&function.return_type]) {
+                    named(ty, &mut names);
+                }
+            }
+        }
+    }
+    assert!(
+        names.contains("Prefab") && names.contains("Entity"),
+        "{names:?}"
+    );
+    let missing: Vec<_> = names
+        .iter()
+        .filter(|name| !environment.may_be_type(name))
+        .collect();
+    assert!(missing.is_empty(), "{missing:?}");
+}

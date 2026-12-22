@@ -545,6 +545,12 @@ The mouse, or a finger on a touch screen, handled the same way so one game works
 - `x`: `number` — The pointer's distance from the left edge of the game's view, in pixels.
 - `y`: `number` — The pointer's distance from the top edge of the game's view, in pixels.
 
+### `Prefab`
+
+A saved object to make copies of. Declare a field as `@export var bolt: Prefab;`, choose the prefab file in the editor, and pass it to `World.spawn`.
+
+The host names this type but has not described its members.
+
 ### `Profile`
 
 A profile: a data file of settings shared across a project. Chosen in the editor for a script's `@export` field and read with `Profiles`.

@@ -72,9 +72,9 @@ These are defects or sources of actively misleading tooling.
       check narrows the right side of its own `&&` or `||`, which runs only
       when the left did not decide. `runtime_agreement_tests.rs` runs each
       snippet through both.
-- [ ] Report a type name nothing declares. `var lamp: Lmap;` passes with no
-      diagnostic and every member of it goes unchecked, so a misspelled script,
-      struct or host type hides the errors behind it.
+- [x] Report a type name nothing declares (`decay-semantic/unknown-type`).
+      `var lamp: Lmap;` used to pass, with every member of it unchecked, so a
+      misspelled script, struct or host type hid the errors behind it.
 - [ ] Bring the VS Code TextMate grammar up to the current Decay language.
   - [x] Highlight `for` and `in`.
   - [x] Audit every implemented keyword, literal, declaration, primitive type,

@@ -72,6 +72,8 @@ pub(super) fn add_world_surface(environment: &mut Environment) {
             },
         );
     }
+    // Handed to `spawn` whole: a script can hold one, not look inside it.
+    environment.add_type(PREFAB, HostType::new());
     environment.add_type(WORLD, world);
     environment.add_value(WORLD, Type::Named(WORLD.to_owned()));
 }

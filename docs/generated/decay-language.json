@@ -173,6 +173,12 @@
       "summary": "A name nothing in scope declares: not a local, a field, a script, an event, a state, an enum, a struct or anything the engine offers."
     },
     {
+      "code": "decay-semantic/unknown-type",
+      "id": "unknown-type",
+      "phase": "decay-semantic",
+      "summary": "A type nothing declares: not one of the language's own, a script, an enum, a struct or a type the engine offers."
+    },
+    {
       "code": "decay-semantic/unknown-member",
       "id": "unknown-member",
       "phase": "decay-semantic",

@@ -9,6 +9,7 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Code {
     UnknownName,
+    UnknownType,
     UnknownMember,
     NotCallable,
     NoMethods,
@@ -51,11 +52,16 @@ pub enum Code {
 
 impl Code {
     /// Every code, its stable name, and what it means.
-    pub const ALL: [(Self, &'static str, &'static str); 39] = [
+    pub const ALL: [(Self, &'static str, &'static str); 40] = [
         (
             Self::UnknownName,
             "unknown-name",
             "A name nothing in scope declares: not a local, a field, a script, an event, a state, an enum, a struct or anything the engine offers.",
+        ),
+        (
+            Self::UnknownType,
+            "unknown-type",
+            "A type nothing declares: not one of the language's own, a script, an enum, a struct or a type the engine offers.",
         ),
         (
             Self::UnknownMember,
