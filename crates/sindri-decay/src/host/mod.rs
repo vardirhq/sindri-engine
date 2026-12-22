@@ -180,6 +180,8 @@ pub struct WorldHost<'a> {
     /// Where each playing sequence has got to, when the host advances any.
     /// Mutable for `Sequence.restart`; everything else here is read.
     pub(crate) sequences: Option<&'a mut sindri_scene::Sequences>,
+    /// Where each animated model has got to, when the host advances any.
+    pub(crate) model_animations: Option<&'a mut sindri_scene::ModelAnimations>,
     /// Which scene is being played, and where a script asked to go.
     ///
     /// Mutable because asking is a write: `Scene.go` records an intention the

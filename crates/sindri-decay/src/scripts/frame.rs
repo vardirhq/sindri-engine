@@ -95,6 +95,9 @@ pub struct ScriptFrame<'a> {
     /// `None` for a host that advances none, and then `Sequence.time` is zero
     /// and no cue is ever reached. Naming a sequence still writes the world.
     pub sequences: Option<&'a mut sindri_scene::Sequences>,
+    /// Where each animated model has got to, when the host advances any.
+    /// `None` answers as `animations` does.
+    pub model_animations: Option<&'a mut sindri_scene::ModelAnimations>,
     /// The tile sets a stacked volume's cells name, when the host has loaded
     /// any.
     ///
@@ -137,6 +140,7 @@ impl<'a> ScriptFrame<'a> {
             effects: None,
             animations: None,
             sequences: None,
+            model_animations: None,
             tile_sets: None,
             lighting: None,
             delta_seconds,
@@ -274,6 +278,16 @@ impl<'a> ScriptFrame<'a> {
     #[must_use]
     pub fn with_animations(mut self, animations: &'a mut sindri_scene::SpriteAnimations) -> Self {
         self.animations = Some(animations);
+        self
+    }
+
+    /// The same frame, with the model animations a script may read and restart.
+    #[must_use]
+    pub fn with_model_animations(
+        mut self,
+        animations: &'a mut sindri_scene::ModelAnimations,
+    ) -> Self {
+        self.model_animations = Some(animations);
         self
     }
 

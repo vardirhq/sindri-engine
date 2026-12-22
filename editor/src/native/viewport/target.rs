@@ -141,13 +141,16 @@ impl RuntimeViewport {
                 Viewport::new(self.target.width(), self.target.height()),
                 camera,
                 source.textures.bindings(),
-                SceneRuntime::default()
-                    .with_animations(source.animations)
-                    .with_effects(source.effects)
-                    .with_tile_sets(source.textures.tile_sets())
-                    .with_seconds(super::super::animated::seconds())
-                    .with_canvas(canvas)
-                    .with_text_sizes(&text_sizes),
+                SceneRuntime {
+                    model_animations: source.model_animations,
+                    ..SceneRuntime::default()
+                        .with_animations(source.animations)
+                        .with_effects(source.effects)
+                        .with_tile_sets(source.textures.tile_sets())
+                        .with_seconds(super::super::animated::seconds())
+                        .with_canvas(canvas)
+                        .with_text_sizes(&text_sizes)
+                },
             )
             .map_err(|error| error.to_string())?;
         profiler.add(Phase::Extraction, began.elapsed());

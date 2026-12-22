@@ -147,13 +147,15 @@ Which block in a 3D block world the mouse or finger is pointing at, for building
 Playing an object's animations, such as walk or jump, set up for it in the scene.
 
 - `clip(entity: Entity)` → `String` — The name of the animation an object is playing.
-- `fired(entity: Entity, event: String)` → `bool` — Whether an object's animation reached a moment named in it, such as `"step"` as a foot lands or `"strike"` as a blade hits, since the last frame. True for that one frame.
-- `frame(entity: Entity)` → `number` — Which picture of its animation an object is showing, counting from the start of the animation.
+- `fade_to(entity: Entity, clip: String, seconds: number)` → `unit` — Plays one of a 3D model's animations, taking this many seconds to move smoothly into it. `play` takes the time set on the object instead.
+- `fired(entity: Entity, event: String)` → `bool` — Whether an object's animation reached a moment named in it, such as `"step"` as a foot lands or `"strike"` as a blade hits, since the last frame. True for that one frame. A 3D model's animations name no moments; use `time`.
+- `frame(entity: Entity)` → `number` — Which picture of its animation an object is showing, counting from the start of the animation. Always 0 for a 3D model, which has no pictures; use `time`.
 - `is_finished(entity: Entity)` → `bool` — Whether an animation that plays once, such as an attack, has finished.
 - `play(entity: Entity, clip: String)` → `unit` — Plays one of an object's animations by name, such as `"walk"`. Calling it again with the animation already playing does nothing, so it is safe to call every frame.
 - `restart(entity: Entity)` → `unit` — Starts an object's current animation again from the beginning.
 - `set_speed(entity: Entity, speed: number)` → `unit` — How fast an object's animations play: 1 is normal speed, 2 is twice as fast.
 - `stop(entity: Entity)` → `unit` — Stops an object's animation.
+- `time(entity: Entity)` → `number` — How many seconds into its animation an object is.
 
 ### `Audio`
 

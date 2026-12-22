@@ -405,6 +405,11 @@ const KNOWN: &[Known] = &[
         icon: icons::ANIMATION,
     },
     Known {
+        type_name: "sindri.animation.model",
+        family: Family::Behaviour,
+        icon: icons::ANIMATION,
+    },
+    Known {
         type_name: "sindri.sequence",
         family: Family::Behaviour,
         icon: icons::TIMELINE,

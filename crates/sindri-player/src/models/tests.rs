@@ -141,6 +141,7 @@ fn only_authored_collision_assets_need_valid_physics_geometry() {
             sindri_runtime::model_assets::ModelCollisionUse {
                 triangles: true,
                 convex: false,
+                ..Default::default()
             },
         )]
         .into_iter()
@@ -164,6 +165,7 @@ fn missing_collision_asset_fails_installation_with_its_id() {
             sindri_runtime::model_assets::ModelCollisionUse {
                 triangles: true,
                 convex: false,
+                ..Default::default()
             },
         )]
         .into_iter()

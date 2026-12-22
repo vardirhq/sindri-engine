@@ -39,7 +39,8 @@ fn unsaved_and_later_scene_uses_merge_without_losing_either_representation() {
         *wanted.values().next().unwrap(),
         ModelCollisionUse {
             triangles: true,
-            convex: true
+            convex: true,
+            ..Default::default()
         }
     );
 }
@@ -64,6 +65,7 @@ fn invalid_convex_reload_retains_both_old_bindings() {
     let usage = ModelCollisionUse {
         triangles: true,
         convex: true,
+        ..Default::default()
     };
     let cube = ModelAssetDecoder
         .decode(AssetBytes::new(

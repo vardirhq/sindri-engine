@@ -2,7 +2,8 @@ use std::{collections::BTreeSet, sync::Arc};
 
 use sindri_core::{AssetId, SceneComponent, World};
 use sindri_render::{
-    ExtractedFrame, FrameCamera, FrameCommand, FramePass, RenderLayer, RenderModel, RenderStage,
+    ExtractedFrame, FrameCamera, FrameCommand, FramePass, ModelPose, RenderLayer, RenderModel,
+    RenderStage,
 };
 
 use super::{SceneExtractError, SceneExtractor, camera::ResolvedCameras, transform_matrix};
@@ -52,6 +53,7 @@ impl SceneExtractor {
         world: &World,
         cameras: &ResolvedCameras,
         culling: Option<&super::frustum::Culling>,
+        animations: Option<&crate::ModelAnimations>,
         frame: &mut ExtractedFrame,
     ) -> Result<(), SceneExtractError> {
         for (entity, component) in self.components.query::<ModelComponent>(world)? {
@@ -75,9 +77,14 @@ impl SceneExtractor {
                 }
                 return Err(error.into());
             }
+            let pose = self.model_pose(world, entity, asset, animations)?;
+            let bounds = match &pose {
+                Some(pose) => asset.posed_bounds(Some(pose)),
+                None => asset.bounds(),
+            };
             // A model wholly out of view, and out of the light's while shadows
             // are on, is not drawn. Its silhouette goes with it.
-            let culled = match (culling, asset.bounds()) {
+            let culled = match (culling, bounds) {
                 (Some(culling), Some((min, max))) => culling.decide(model, min, max),
                 _ => super::frustum::Culled::Seen,
             };
@@ -94,7 +101,7 @@ impl SceneExtractor {
                 FrameCommand::Model {
                     model,
                     asset: Arc::clone(asset),
-                    pose: None,
+                    pose: pose.map(Arc::new),
                 },
             );
             if !self.apply_material(world, entity, &mut pass)? {
@@ -122,6 +129,31 @@ impl SceneExtractor {
 }
 
 impl SceneExtractor {
+    /// How an entity's model stands: where its clip has got to, or as that
+    /// clip begins when nothing is playing it, as in an editor. `None` for a
+    /// model at rest.
+    fn model_pose(
+        &self,
+        world: &World,
+        entity: sindri_core::EntityId,
+        asset: &RenderModel,
+        animations: Option<&crate::ModelAnimations>,
+    ) -> Result<Option<ModelPose>, SceneExtractError> {
+        let Some(rig) = asset.rig() else {
+            return Ok(None);
+        };
+        if let Some(pose) = animations.and_then(|animations| animations.pose(entity, rig)) {
+            return Ok(Some(pose));
+        }
+        let animation = self
+            .components
+            .get::<crate::ModelAnimationComponent>(world, entity)?;
+        Ok(animation
+            .and_then(|animation| animation.playing)
+            .and_then(|name| rig.clip(&name))
+            .map(|clip| rig.sample(clip, 0.0)))
+    }
+
     /// What this frame's cubes and models are culled against, or `None` to
     /// draw them all: with no world camera, or an environment or light the
     /// frame cannot read, nothing is dropped and the draws report the error.

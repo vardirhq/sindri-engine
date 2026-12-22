@@ -105,6 +105,7 @@ impl StudioStage {
                 scene: &self.scene.extractor,
                 world: &self.scene.world,
                 animations: &self.still.0,
+                model_animations: None,
                 effects: &self.still.1,
                 textures: &self.textures,
                 studio_lighting: false,

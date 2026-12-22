@@ -373,3 +373,32 @@ fn a_script_hears_a_foot_land() {
     // has heard all but the last, which it reads on the next step.
     assert!((steps - 4.0).abs() < 1e-6, "{steps}");
 }
+
+/// How far into the clip it is, in seconds, and that a sprite cannot fade.
+#[test]
+fn a_script_asks_the_time_and_a_sprite_cannot_fade() {
+    let script = "script Hero {
+        fn update(dt: number) {
+            this.transform.position.x = Animation.time(this.entity);
+            if this.transform.position.x > 0.0 {
+                Animation.fade_to(this.entity, \"die\", 0.5);
+            }
+        }
+    }";
+    let mut world = World::default();
+    let hero = animated(&mut world, "Hero", &json!("walk"));
+    let sources = sources(script);
+    let mut scripts = Scripts::new();
+    let mut animations = SpriteAnimations::new();
+    let first = step(&mut scripts, &mut world, &sources, &mut animations);
+    assert!(first.failures.is_empty(), "{:?}", first.failures);
+    let second = step(&mut scripts, &mut world, &sources, &mut animations);
+    let at = world.get(hero).unwrap().transform_3d.unwrap().position[0];
+    assert!((at - STEP).abs() < 1e-6, "{at}");
+    let failure = second.failures[0].to_string();
+    assert!(
+        failure.contains("needs a sindri.animation.model"),
+        "{failure}"
+    );
+    assert_eq!(playing(&world, hero).as_deref(), Some("walk"));
+}

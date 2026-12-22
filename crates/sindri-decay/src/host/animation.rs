@@ -15,15 +15,18 @@
 use decay_ir::Path;
 use decay_runtime::{RuntimeError, Value};
 use sindri_core::{EntityId, SceneComponent};
-use sindri_scene::SpriteAnimationComponent;
+use sindri_scene::{ModelAnimationComponent, SpriteAnimationComponent};
 
 use crate::surface::AnimationCall;
 
 use super::WorldHost;
 use super::convert::number;
 
-/// The component the clips are authored in.
-const COMPONENT: &str = SpriteAnimationComponent::TYPE_NAME;
+/// The component a sprite's clips are authored in.
+const SPRITE: &str = SpriteAnimationComponent::TYPE_NAME;
+
+/// The component that says which of a model's clips plays.
+const MODEL: &str = ModelAnimationComponent::TYPE_NAME;
 
 /// The field naming the clip that plays, or nothing.
 const PLAYING: &str = "playing";
@@ -39,33 +42,45 @@ impl WorldHost<'_> {
         args: &[Value],
     ) -> Result<Value, RuntimeError> {
         let target = self.entity_argument(path, args, 0, "the animation")?;
+        let model = self.animates_model(target);
         match call {
-            AnimationCall::Play => {
-                let Some(Value::String(clip)) = args.get(1) else {
+            AnimationCall::Play => self.play_clip(target, path, args),
+            AnimationCall::FadeTo => {
+                let seconds = numbered(path, args, 2)?;
+                if !model {
                     return Err(RuntimeError::Host(format!(
-                        "{} names its clip with text",
+                        "{} needs a {MODEL} on that entity, and it has none",
                         path.dotted()
                     )));
-                };
-                self.write_playing(target, serde_json::Value::String(clip.clone()), path)
+                }
+                if seconds < 0.0 {
+                    return Err(RuntimeError::Host(format!(
+                        "{} cannot take {seconds} seconds",
+                        path.dotted()
+                    )));
+                }
+                self.play_clip(target, path, args)?;
+                if let Some(animations) = self.model_animations.as_mut() {
+                    #[allow(clippy::cast_possible_truncation)]
+                    animations.fade_next(target, seconds as f32);
+                }
+                Ok(Value::Unit)
             }
             AnimationCall::Restart => {
                 if let Some(animations) = self.animations.as_mut() {
+                    animations.restart(target);
+                }
+                if let Some(animations) = self.model_animations.as_mut() {
                     animations.restart(target);
                 }
                 Ok(Value::Unit)
             }
             AnimationCall::Stop => self.write_playing(target, serde_json::Value::Null, path),
             AnimationCall::Speed => {
-                let speed = number(
-                    path,
-                    args.get(1).ok_or_else(|| {
-                        RuntimeError::Host(format!("{} wants more arguments", path.dotted()))
-                    })?,
-                )?;
+                let speed = numbered(path, args, 1)?;
                 self.write_field(
                     target,
-                    COMPONENT,
+                    component_of(model),
                     SPEED,
                     serde_json::Value::from(speed),
                     path,
@@ -87,8 +102,23 @@ impl WorldHost<'_> {
             AnimationCall::Finished => Ok(Value::Bool(
                 self.animations
                     .as_ref()
-                    .is_some_and(|animations| animations.is_finished(target)),
+                    .is_some_and(|animations| animations.is_finished(target))
+                    || self
+                        .model_animations
+                        .as_ref()
+                        .is_some_and(|animations| animations.is_finished(target)),
             )),
+            AnimationCall::Time => {
+                let sprite = self
+                    .animations
+                    .as_ref()
+                    .and_then(|animations| animations.time(target));
+                let model = self
+                    .model_animations
+                    .as_ref()
+                    .and_then(|animations| animations.time(target));
+                Ok(Value::Number(f64::from(model.or(sprite).unwrap_or(0.0))))
+            }
             // Zero for an entity playing nothing, which is the frame anything
             // that is playing starts on: a script asking where a stopped clip
             // has got to is asking about its beginning.
@@ -108,6 +138,28 @@ impl WorldHost<'_> {
         }
     }
 
+    /// Whether an entity's clips are its model's rather than its sprite's.
+    fn animates_model(&self, target: EntityId) -> bool {
+        self.world
+            .get(target)
+            .is_some_and(|data| data.components.contains_key(MODEL))
+    }
+
+    fn play_clip(
+        &mut self,
+        target: EntityId,
+        path: &Path,
+        args: &[Value],
+    ) -> Result<Value, RuntimeError> {
+        let Some(Value::String(clip)) = args.get(1) else {
+            return Err(RuntimeError::Host(format!(
+                "{} names its clip with text",
+                path.dotted()
+            )));
+        };
+        self.write_playing(target, serde_json::Value::String(clip.clone()), path)
+    }
+
     /// The clip an entity's component says is playing, or an empty string.
     ///
     /// Read from the world rather than from the cursor beside it, so a clip
@@ -115,7 +167,10 @@ impl WorldHost<'_> {
     fn playing_clip(&self, target: EntityId) -> String {
         self.world
             .get(target)
-            .and_then(|data| data.components.get(COMPONENT))
+            .and_then(|data| {
+                data.components
+                    .get(component_of(self.animates_model(target)))
+            })
             .and_then(|payload| payload.get(PLAYING))
             .and_then(serde_json::Value::as_str)
             .unwrap_or_default()
@@ -128,7 +183,8 @@ impl WorldHost<'_> {
         clip: serde_json::Value,
         path: &Path,
     ) -> Result<Value, RuntimeError> {
-        self.write_field(target, COMPONENT, PLAYING, clip, path)
+        let component = component_of(self.animates_model(target));
+        self.write_field(target, component, PLAYING, clip, path)
     }
 
     /// Writes one field of the animation component, or says why it could not.
@@ -169,4 +225,15 @@ impl WorldHost<'_> {
         fields.insert(field.to_owned(), value);
         Ok(Value::Unit)
     }
+}
+
+const fn component_of(model: bool) -> &'static str {
+    if model { MODEL } else { SPRITE }
+}
+
+fn numbered(path: &Path, args: &[Value], index: usize) -> Result<f64, RuntimeError> {
+    let value = args
+        .get(index)
+        .ok_or_else(|| RuntimeError::Host(format!("{} wants more arguments", path.dotted())))?;
+    number(path, value)
 }

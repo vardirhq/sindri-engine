@@ -358,6 +358,7 @@ impl SceneExtractor {
     ) -> Result<PreparedFrame, SceneExtractError> {
         let SceneRuntime {
             animations,
+            model_animations,
             effects,
             canvas,
             tile_sets,
@@ -382,7 +383,13 @@ impl SceneExtractor {
         });
         let culling = self.culling(world, &cameras);
         self.push_meshes(world, &cameras, textures, culling.as_ref(), &mut frame)?;
-        self.push_models(world, &cameras, culling.as_ref(), &mut frame)?;
+        self.push_models(
+            world,
+            &cameras,
+            culling.as_ref(),
+            model_animations,
+            &mut frame,
+        )?;
         self.push_voxel_worlds(world, &cameras, textures, tile_sets, seconds, &mut frame)?;
         let resting = SpriteAnimations::new();
         let animations = animations.unwrap_or(&resting);
@@ -427,6 +434,7 @@ impl SceneExtractor {
     ) -> Result<PreparedFrame, SceneExtractError> {
         let SceneRuntime {
             animations,
+            model_animations,
             effects,
             canvas,
             tile_sets,
@@ -457,7 +465,13 @@ impl SceneExtractor {
         });
         let culling = self.culling(world, &cameras);
         self.push_meshes(world, &cameras, textures, culling.as_ref(), &mut frame)?;
-        self.push_models(world, &cameras, culling.as_ref(), &mut frame)?;
+        self.push_models(
+            world,
+            &cameras,
+            culling.as_ref(),
+            model_animations,
+            &mut frame,
+        )?;
         self.push_voxel_worlds(world, &cameras, textures, tile_sets, seconds, &mut frame)?;
         let resting = SpriteAnimations::new();
         let animations = animations.unwrap_or(&resting);
@@ -498,6 +512,9 @@ impl SceneExtractor {
 pub struct SceneRuntime<'a> {
     /// Where each animated sprite has got to.
     pub animations: Option<&'a SpriteAnimations>,
+    /// Where each animated model has got to. Without it, one stands as its
+    /// clip begins.
+    pub model_animations: Option<&'a crate::ModelAnimations>,
     /// The live flecks, when a host is running any.
     pub effects: Option<&'a Effects2d>,
     /// Reusable semantic tiles used by stackable volumes.
@@ -531,6 +548,12 @@ impl<'a> SceneRuntime<'a> {
     }
 
     /// The runtime with animations playing.
+    #[must_use]
+    pub const fn with_model_animations(mut self, animations: &'a crate::ModelAnimations) -> Self {
+        self.model_animations = Some(animations);
+        self
+    }
+
     #[must_use]
     pub const fn with_animations(mut self, animations: &'a SpriteAnimations) -> Self {
         self.animations = Some(animations);

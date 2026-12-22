@@ -171,6 +171,14 @@ impl<'a> WorldHost<'a> {
         self
     }
 
+    pub(crate) fn with_model_animations(
+        mut self,
+        animations: Option<&'a mut sindri_scene::ModelAnimations>,
+    ) -> Self {
+        self.inner.model_animations = animations;
+        self
+    }
+
     /// Runs this host as the script attached as `part` of its entity.
     pub(crate) fn with_script_part(mut self, part: Option<String>) -> Self {
         self.inner = self.inner.with_script_part(part);

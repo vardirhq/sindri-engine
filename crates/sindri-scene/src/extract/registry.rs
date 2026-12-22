@@ -272,6 +272,10 @@ fn register_drawables(components: &mut ComponentSchemaRegistry) -> Result<(), Sc
         "Sprite Animation",
         serde_json::json!({ "clips": {}, "playing": null, "speed": 1.0 }),
     )?;
+    components.register_with_default::<crate::ModelAnimationComponent>(
+        "Model Animation",
+        serde_json::json!({ "playing": null, "speed": 1.0, "fade": 0.2, "once": [] }),
+    )?;
     // One short sequence that moves nothing yet: something to add tracks
     // and cues to, rather than an empty map with nowhere to begin.
     components.register_with_default::<crate::SequenceComponent>(

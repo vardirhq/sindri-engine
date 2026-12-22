@@ -459,8 +459,9 @@ placement. The roadmap's "height/mesh terrain next" is this slice.
   and animation clips (translation, rotation, scale; step and linear
   sampling) from GLB.
 - [x] GPU skinning in the model path, including its shadow pass.
-- [ ] `sindri.animator`: the playing clip, speed and looping, with
-  cross-fades between clips. Decay can play, blend and query clips.
+- [x] `sindri.animation.model` (planned here as `sindri.animator`): the
+  playing clip, speed and looping, with cross-fades between clips. Decay can
+  play, blend and query clips.
 - [ ] The editor previews a model's clips in the inspector and plays them
   in the Scene view.
 

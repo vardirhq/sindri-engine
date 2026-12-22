@@ -199,6 +199,7 @@ impl ProjectRenderer {
                     &self.bindings,
                     SceneRuntime::default()
                         .with_animations(player.session.animations())
+                        .with_model_animations(player.session.model_animations())
                         .with_effects(player.session.effects())
                         .with_text_sizes(&sizes)
                         .with_tile_sets(&player.tile_sets)

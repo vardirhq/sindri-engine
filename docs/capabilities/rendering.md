@@ -26,6 +26,10 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | [Custom shaders / materials](#sprite-shaders) | 🟡 | ✅ | ✅ | 🟡 |
 | [Sprite masking / stencil](#sprite-masks) | ✅ | ✅ | ✅ | ✅ |
 | [Nine-slice sprites](#nine-slice) | ✅ | ✅ | ✅ | ✅ |
+| **3D models** | | | | |
+| [Skeletal animation](#skeletal-animation) | 🟡 | 🟡 | ✅ | ❌ |
+| [Imported 3D model instancing](#imported-model-instancing) | 🟡 | — | — | 🟡 |
+| [glTF / model import](#glb-models) | 🟡 | ❌ | ❌ | ✅ |
 | **Sprite animation** | | | | |
 | [Sprite frame clips, timing, loop state](#sprite-animation) | ✅ | ✅ | ✅ | ✅ |
 | [Clip authoring and preview](#sheet-slicer) | — | ✅ | — | ✅ |
@@ -48,12 +52,8 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | [Authored fog/AO/post stack in shipped project hosts](#project-host-fog-post) | ✅ | — | ✅ | ✅ |
 | **3D** | | | | |
 | [3D view culling](#view-culling-3d) | 🟡 | — | — | ✅ |
-| **3D models** | | | | |
-| [Imported 3D model instancing](#imported-model-instancing) | 🟡 | — | — | 🟡 |
-| [glTF / model import](#glb-models) | 🟡 | ❌ | ❌ | ✅ |
 | **Not yet** | | | | |
 | [Font fallback and richer spans](#font-fallback) | ❌ | ❌ | — | — |
-| [Skeletal animation](#skeletal-animation) | ❌ | ❌ | ❌ | ❌ |
 | [Tile volume terrain tools](#tile-volume-terrain) | ❌ | ❌ | — | — |
 | **3D foundation** | | | | |
 | [3D orbit / third-person camera](#orbit-camera-3d) | 🟡 | 🟡 | 🟡 | 🟡 |
@@ -412,6 +412,128 @@ pixels by sprite name, and stretches only the middle: nine quads in the image's
 own space, sharing one draw. `border_scale` sets how big a border pixel is
 drawn. The sheet slicer drags the border's guides on the image. The
 platformer's HUD frame and signboard are one 24-pixel panel.
+
+</details>
+
+## 3D models
+
+<a id="skeletal-animation"></a>
+
+### Skeletal animation
+
+Rigged GLB models play and cross-fade their clips, chosen by the scene or a script.
+
+Engine 🟡 · Editor 🟡 · Decay ✅ · Proof ❌ — parity row *Skeletal animation*
+
+**Tested by:** [`crates/sindri-assets/src/decode/model/rigged_tests.rs`](../../crates/sindri-assets/src/decode/model/rigged_tests.rs), [`crates/sindri-render/src/model/rig_tests.rs`](../../crates/sindri-render/src/model/rig_tests.rs), [`crates/sindri-gpu/tests/imported_models/skinning.rs`](../../crates/sindri-gpu/tests/imported_models/skinning.rs), [`crates/sindri-scene/src/model_animation/tests.rs`](../../crates/sindri-scene/src/model_animation/tests.rs), [`crates/sindri-scene/tests/extraction/model_animation.rs`](../../crates/sindri-scene/tests/extraction/model_animation.rs), [`crates/sindri-runtime/tests/model_animation_steps.rs`](../../crates/sindri-runtime/tests/model_animation_steps.rs)
+
+**See:** [`docs/imported-models.md`](../../docs/imported-models.md)
+
+**Limits:**
+
+- No clip picker or preview in the editor.
+- No game uses it yet.
+- No blend trees, masked clips, clip events, root motion or morph targets.
+- Up to four joints move a vertex; cubic spline curves are left out with a warning.
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+`sindri.animation.model` beside `sindri.model` names the clip that plays, its
+speed, how long a change of clip takes and which clips play once.
+`Animation.play`, `fade_to`, `stop`, `restart`, `is_finished`, `time`, `clip`
+and `set_speed` drive it from a script. Joints move the mesh on the GPU, in
+color and shadow alike, and culling uses the box around the pose.
+
+</details>
+
+<a id="imported-model-instancing"></a>
+
+### Imported 3D model instancing
+
+Compatible imported model draws share GPU submissions in both color and shadow passes.
+
+Engine 🟡 · Editor — · Decay — · Proof 🟡 — parity row *Imported 3D model instancing*
+
+**Tested by:** [`crates/sindri-gpu/tests/imported_models/casting.rs`](../../crates/sindri-gpu/tests/imported_models/casting.rs)
+
+**See:** [`docs/rendering-frame-pipeline.md`](../../docs/rendering-frame-pipeline.md)
+
+**Limits:**
+
+- Initial scope is opaque and visible imported models. Blended silhouettes and other mesh commands do not instance.
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+The prepared-frame encoder groups the same imported resource and compatible
+material and face visibility state within one opaque run. Each instance keeps
+its own model and normal transforms and facing sign. Culling remains per
+object. Native GPU regression compares color and shadow pixels and physical
+draw counts with the same models split by render layer.
+
+</details>
+
+<a id="glb-models"></a>
+
+### glTF / model import
+
+Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and textures, and draws natively and in the browser.
+
+Engine 🟡 · Editor ❌ · Decay ❌ · Proof ✅ — parity row *glTF / model import*
+
+**Tested by:** [`sindri-games/causeway/tests/the_game_holds_together.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
+
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway), [`examples/model-collision`](../../examples/model-collision), [`sindri-games/drift`](https://github.com/sindri-games/drift)
+
+**See:** [`docs/imported-models.md`](../../docs/imported-models.md)
+
+**Limits:**
+
+- Full model authoring remains deferred.
+- Causeway draws only static, generated models; no flagship imports artist-authored animated GLB yet.
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+`ModelAssetDecoder` parses self-contained binary GLB into reusable CPU geometry,
+node local matrices/children, materials and embedded base-color, normal and
+metallic/roughness textures. The tiny deterministic fixture exercises both
+index widths, multiple primitives,
+mesh reuse, non-indexed triangles and malformed/unsupported diagnostics.
+`AssetLoader` reuse is covered. A separate renderer resource and GPU path retain
+normal/UV geometry, hierarchy, textures and materials, composing node and entity
+matrices with inverse-transpose normals. GPU readback coverage checks colors,
+depth and upload reuse. Readback also checks UV-aligned normal maps and linear
+roughness/metalness sampling against equivalent numeric factors. Renderer
+resource tests check malformed data. Scene `ModelComponent` references validate
+asset paths and extract shared resources
+with entity world transforms. Disabled models are discovered without drawing;
+missing bindings name the asset. The public facade converts decoded models
+without cross-coupling foundational crates. The editor catalogue assigns the
+registered component an existing icon/family. Render and static-collision asset
+fields now declare model metadata, use a GLB-only project picker and complete
+Add Component with an actual model. Independent widget/component history scopes
+keep the two selections separate; native review verifies Undo/Redo, save/reopen
+and Play with an alternate wall. Broader model authoring remains deferred. Model manifests and export retain original GLB bytes and discover
+scene/prefab
+references, including inactive entities. Native project capture and the WebGPU
+project host prepare/bind models once through the existing asset queue and
+apply scene lighting. The exact Low Tide cutaway crawler was visually inspected
+in both runtimes at 1200 × 1000, correctly oriented and visibly recognizable.
+Exported bytes match the source hash. Full editor authoring,
+animation and skinning remain deferred. This external proof does not claim
+the repository's in-tree game completion surface. Model Collision Lab now also
+has native player-window visual proof on X11/software Vulkan, after editor asset
+selection and save/reopen; the imported wall blocks keyboard movement and the
+walker renders on the goal pad.
+Causeway draws every island, figure and building as a generated GLB with
+emissive materials, lit by the sun and point lights.
+DRIFT exercises mapped materials through all eight shuttle block GLBs.
+Textures carry mipmaps by their glTF filter, averaged as light for color, with
+cutout coverage kept and 8x anisotropy; a GPU readback draws one-texel checks
+small and expects their average (`crates/sindri-gpu/tests/imported_models/mips.rs`).
+See [imported models](../imported-models.md).
 
 </details>
 
@@ -986,98 +1108,6 @@ the bulkheads, which occlusion culling would answer.
 
 </details>
 
-## 3D models
-
-<a id="imported-model-instancing"></a>
-
-### Imported 3D model instancing
-
-Compatible imported model draws share GPU submissions in both color and shadow passes.
-
-Engine 🟡 · Editor — · Decay — · Proof 🟡 — parity row *Imported 3D model instancing*
-
-**Tested by:** [`crates/sindri-gpu/tests/imported_models/casting.rs`](../../crates/sindri-gpu/tests/imported_models/casting.rs)
-
-**See:** [`docs/rendering-frame-pipeline.md`](../../docs/rendering-frame-pipeline.md)
-
-**Limits:**
-
-- Initial scope is opaque and visible imported models. Blended silhouettes and other mesh commands do not instance.
-
-<details markdown="1">
-<summary>Evidence</summary>
-
-The prepared-frame encoder groups the same imported resource and compatible
-material and face visibility state within one opaque run. Each instance keeps
-its own model and normal transforms and facing sign. Culling remains per
-object. Native GPU regression compares color and shadow pixels and physical
-draw counts with the same models split by render layer.
-
-</details>
-
-<a id="glb-models"></a>
-
-### glTF / model import
-
-Self-contained binary GLB decodes to reusable geometry, hierarchy, materials and textures, and draws natively and in the browser.
-
-Engine 🟡 · Editor ❌ · Decay ❌ · Proof ✅ — parity row *glTF / model import*
-
-**Tested by:** [`sindri-games/causeway/tests/the_game_holds_together.rs`](https://github.com/sindri-games/causeway/blob/main/tests/the_game_holds_together.rs), [`crates/sindri-assets/src/decode/model/tests.rs`](../../crates/sindri-assets/src/decode/model/tests.rs), [`crates/sindri-render/src/model/tests.rs`](../../crates/sindri-render/src/model/tests.rs), [`crates/sindri-gpu/tests/imported_models.rs`](../../crates/sindri-gpu/tests/imported_models.rs), [`crates/sindri-gpu/tests/imported_models/maps.rs`](../../crates/sindri-gpu/tests/imported_models/maps.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs), [`crates/sindri-scene/tests/extraction/models.rs`](../../crates/sindri-scene/tests/extraction/models.rs), [`crates/sindri-export/tests/imported_models.rs`](../../crates/sindri-export/tests/imported_models.rs), [`crates/sindri/tests/imported_model.rs`](../../crates/sindri/tests/imported_model.rs)
-
-**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway), [`examples/model-collision`](../../examples/model-collision), [`sindri-games/drift`](https://github.com/sindri-games/drift)
-
-**See:** [`docs/imported-models.md`](../../docs/imported-models.md)
-
-**Limits:**
-
-- Full model authoring, animation and skinning remain deferred.
-- Causeway draws only static, generated models; no flagship imports artist-authored animated GLB yet.
-
-<details markdown="1">
-<summary>Evidence</summary>
-
-`ModelAssetDecoder` parses self-contained binary GLB into reusable CPU geometry,
-node local matrices/children, materials and embedded base-color, normal and
-metallic/roughness textures. The tiny deterministic fixture exercises both
-index widths, multiple primitives,
-mesh reuse, non-indexed triangles and malformed/unsupported diagnostics.
-`AssetLoader` reuse is covered. A separate renderer resource and GPU path retain
-normal/UV geometry, hierarchy, textures and materials, composing node and entity
-matrices with inverse-transpose normals. GPU readback coverage checks colors,
-depth and upload reuse. Readback also checks UV-aligned normal maps and linear
-roughness/metalness sampling against equivalent numeric factors. Renderer
-resource tests check malformed data. Scene `ModelComponent` references validate
-asset paths and extract shared resources
-with entity world transforms. Disabled models are discovered without drawing;
-missing bindings name the asset. The public facade converts decoded models
-without cross-coupling foundational crates. The editor catalogue assigns the
-registered component an existing icon/family. Render and static-collision asset
-fields now declare model metadata, use a GLB-only project picker and complete
-Add Component with an actual model. Independent widget/component history scopes
-keep the two selections separate; native review verifies Undo/Redo, save/reopen
-and Play with an alternate wall. Broader model authoring remains deferred. Model manifests and export retain original GLB bytes and discover
-scene/prefab
-references, including inactive entities. Native project capture and the WebGPU
-project host prepare/bind models once through the existing asset queue and
-apply scene lighting. The exact Low Tide cutaway crawler was visually inspected
-in both runtimes at 1200 × 1000, correctly oriented and visibly recognizable.
-Exported bytes match the source hash. Full editor authoring,
-animation and skinning remain deferred. This external proof does not claim
-the repository's in-tree game completion surface. Model Collision Lab now also
-has native player-window visual proof on X11/software Vulkan, after editor asset
-selection and save/reopen; the imported wall blocks keyboard movement and the
-walker renders on the goal pad.
-Causeway draws every island, figure and building as a generated GLB with
-emissive materials, lit by the sun and point lights.
-DRIFT exercises mapped materials through all eight shuttle block GLBs.
-Textures carry mipmaps by their glTF filter, averaged as light for color, with
-cutout coverage kept and 8x anisotropy; a GPU readback draws one-texel checks
-small and expects their average (`crates/sindri-gpu/tests/imported_models/mips.rs`).
-See [imported models](../imported-models.md).
-
-</details>
-
 ## Not yet
 
 <a id="font-fallback"></a>
@@ -1087,14 +1117,6 @@ See [imported models](../imported-models.md).
 There is no font fallback, and rich text has colour, bold and italic spans only.
 
 Engine ❌ · Editor ❌ · Decay — · Proof —
-
-<a id="skeletal-animation"></a>
-
-### Skeletal animation
-
-Imported models are static: glTF animation and skinning, and further generated primitives, are open.
-
-Engine ❌ · Editor ❌ · Decay ❌ · Proof ❌ — parity row *Skeletal animation*
 
 <a id="tile-volume-terrain"></a>
 

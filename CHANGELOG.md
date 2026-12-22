@@ -2,6 +2,8 @@
 
 # Changelog
 
+- 3D models can be animated characters: a GLB's skeleton and clips are read, drawn on the GPU with matching shadows, and played by the new `sindri.animation.model` component, which names the clip, its speed, how long changing clip takes and which clips play once. Scripts use the same `Animation` calls as for sprites, with `Animation.fade_to` and `Animation.time` added.
+
 - Decay refuses a type nothing declares: `var lamp: Lmap;` is an `unknown-type` error, where it used to turn off every check on `lamp`.
 
 - The Decay language server shows what a call takes while its arguments are written, and hovering an engine name shows its parameter names and what it is for.

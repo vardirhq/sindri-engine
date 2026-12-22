@@ -220,16 +220,18 @@ pub(super) fn add_animation_surface(environment: &mut Environment) {
                 params: match call {
                     AnimationCall::Play | AnimationCall::Fired => vec![entity(), Type::String],
                     AnimationCall::Speed => vec![entity(), Type::Number],
+                    AnimationCall::FadeTo => vec![entity(), Type::String, Type::Number],
                     _ => vec![entity()],
                 },
                 return_type: match call {
                     AnimationCall::Finished | AnimationCall::Fired => Type::Bool,
-                    AnimationCall::Frame => Type::Number,
+                    AnimationCall::Frame | AnimationCall::Time => Type::Number,
                     AnimationCall::Clip => Type::String,
                     AnimationCall::Play
                     | AnimationCall::Restart
                     | AnimationCall::Stop
-                    | AnimationCall::Speed => Type::Unit,
+                    | AnimationCall::Speed
+                    | AnimationCall::FadeTo => Type::Unit,
                 },
             },
         );

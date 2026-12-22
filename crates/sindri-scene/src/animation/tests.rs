@@ -41,6 +41,7 @@ fn cursor() -> Playback {
         clip: "walk".to_owned(),
         frame: 0,
         elapsed: 0.0,
+        seconds_per_frame: 0.1,
         finished: false,
         sprite: "0".to_owned(),
         entered: Vec::new(),

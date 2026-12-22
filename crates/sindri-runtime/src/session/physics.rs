@@ -46,6 +46,8 @@ impl Session {
         Ok(())
     }
 
+    /// Prepares everything gameplay needs from a model besides drawing it:
+    /// collision, and how long its clips are.
     /// Prepares every authored representation before replacing any binding.
     /// Shared triangle/convex references load once and fail atomically on reload.
     ///
@@ -57,6 +59,16 @@ impl Session {
         asset: &sindri_assets::ModelAsset,
         usage: crate::model_assets::ModelCollisionUse,
     ) -> Result<(), crate::ModelCollisionBindingError> {
+        if usage.clips {
+            // The first of two clips with one name is the one a rig finds.
+            let clips = asset.animations.iter().rev();
+            self.model_animations.bind(
+                id.clone(),
+                clips
+                    .filter_map(|clip| Some((clip.name.clone()?, clip.duration)))
+                    .collect(),
+            );
+        }
         if !usage.triangles && !usage.convex {
             return Ok(());
         }

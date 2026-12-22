@@ -337,7 +337,7 @@ pub(crate) const UI_CALLS: &[(&str, UiCall)] = &[
     ("is_held", UiCall::Held),
 ];
 
-/// What a script can do to an entity's sprite animation.
+/// What a script can do to an entity's sprite or model animation.
 ///
 /// Which clip plays is authored state, so [`AnimationCall::Play`] and
 /// [`AnimationCall::Stop`] write the component in the world and the cursor
@@ -375,9 +375,14 @@ pub(crate) enum AnimationCall {
     Frame,
     /// The clip playing, or an empty string when none is.
     Clip,
+    /// How many seconds into the clip playback has got.
+    Time,
     /// A multiplier on time, so one clip runs slower or faster without a second
     /// copy of it. Zero holds the current frame.
     Speed,
+    /// As [`AnimationCall::Play`], taking a given time to move from the pose a
+    /// model is in to the clip. Pictures have nothing between them to show.
+    FadeTo,
 }
 
 pub(crate) const ANIMATION_CALLS: &[(&str, AnimationCall)] = &[
@@ -388,7 +393,9 @@ pub(crate) const ANIMATION_CALLS: &[(&str, AnimationCall)] = &[
     ("fired", AnimationCall::Fired),
     ("frame", AnimationCall::Frame),
     ("clip", AnimationCall::Clip),
+    ("time", AnimationCall::Time),
     ("set_speed", AnimationCall::Speed),
+    ("fade_to", AnimationCall::FadeTo),
 ];
 
 /// Playing an authored sequence and waiting on its cues.
