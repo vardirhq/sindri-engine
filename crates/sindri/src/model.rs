@@ -88,6 +88,7 @@ pub fn prepare(asset: ModelAsset) -> Result<PreparedModel, ModelRenderError> {
                 wrap_t: wrap(texture.wrap_t)?,
                 mag_filter: filter(texture.mag_filter)?,
                 min_filter: filter(texture.min_filter)?,
+                mip_filter: mip_filter(texture.min_filter),
             })
         })
         .collect::<Result<Vec<_>, ModelRenderError>>()?;
@@ -124,10 +125,38 @@ fn filter(value: Option<u32>) -> Result<sindri_gpu::wgpu::FilterMode, ModelRende
     }
 }
 
+/// The half of a glTF minification filter that says how smaller copies are
+/// read. A texture that names no filter leaves it to the engine, which is the
+/// common case and wants the smooth answer; naming plain nearest or linear
+/// asks for the full-size image alone.
+fn mip_filter(value: Option<u32>) -> Option<sindri_gpu::wgpu::MipmapFilterMode> {
+    match value {
+        Some(9728 | 9729) => None,
+        Some(9984 | 9985) => Some(sindri_gpu::wgpu::MipmapFilterMode::Nearest),
+        _ => Some(sindri_gpu::wgpu::MipmapFilterMode::Linear),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use sindri_assets::ModelMaterial;
+
+    #[test]
+    fn a_texture_that_names_no_filter_is_drawn_smoothly_from_far_away() {
+        use sindri_gpu::wgpu::MipmapFilterMode::{Linear, Nearest};
+        for (authored, expected) in [
+            (None, Some(Linear)),
+            (Some(9987), Some(Linear)),
+            (Some(9986), Some(Linear)),
+            (Some(9985), Some(Nearest)),
+            (Some(9984), Some(Nearest)),
+            (Some(9729), None),
+            (Some(9728), None),
+        ] {
+            assert_eq!(mip_filter(authored), expected, "{authored:?}");
+        }
+    }
 
     #[test]
     fn preparing_models_preserves_authored_emission() {

@@ -1,9 +1,13 @@
 //! Each GLB image has an sRGB color view and a linear material data view.
 
-use std::sync::{Arc, Weak};
+use std::{
+    borrow::Cow,
+    sync::{Arc, Weak},
+};
 
 use wgpu::util::DeviceExt;
 
+use super::mips::{self, MipContent};
 use crate::{ModelImage, ModelRenderError, ModelSurface, RenderModel};
 
 #[derive(Debug)]
@@ -28,11 +32,12 @@ impl ModelTextures {
     ) -> Result<Self, ModelRenderError> {
         let max_side = device.limits().max_texture_dimension_2d;
         let mut images = Vec::new();
-        for image in &asset.data().images {
+        for (index, image) in asset.data().images.iter().enumerate() {
             if image.width > max_side || image.height > max_side {
                 return Err(ModelRenderError::DeviceLimit("texture dimensions".into()));
             }
-            images.push(ModelTexture::upload(device, queue, image));
+            let content = content(&asset.data().surfaces, index);
+            images.push(ModelTexture::upload(device, queue, image, content));
         }
         images.push(ModelTexture::upload(
             device,
@@ -45,7 +50,9 @@ impl ModelTextures {
                 wrap_t: wgpu::AddressMode::ClampToEdge,
                 mag_filter: wgpu::FilterMode::Nearest,
                 min_filter: wgpu::FilterMode::Nearest,
+                mip_filter: None,
             },
+            MipContent::Data,
         ));
         Ok(Self {
             owner: Arc::downgrade(asset),
@@ -68,8 +75,50 @@ impl ModelTextures {
     }
 }
 
+/// What an image holds, from the materials that draw it. One that is both a
+/// color and a map is averaged as the color, which is the one looked at.
+fn content(surfaces: &[ModelSurface], image: usize) -> MipContent {
+    let mut colored = surfaces
+        .iter()
+        .filter(|surface| surface.texture == Some(image))
+        .peekable();
+    if colored.peek().is_none() {
+        return MipContent::Data;
+    }
+    MipContent::Color {
+        // The shader tests the product, so the factor moves the texture's own
+        // threshold.
+        cutoff: colored.find_map(|surface| {
+            surface
+                .alpha_cutoff
+                .filter(|_| surface.base_color[3] > 0.0)
+                .map(|cutoff| cutoff / surface.base_color[3])
+        }),
+    }
+}
+
+/// Samples along the slant of a surface seen edge-on, so a floor stays sharp
+/// into the distance instead of blurring as soon as its smaller copies are used.
+const ANISOTROPY: u16 = 8;
+
 impl ModelTexture {
-    fn upload(device: &wgpu::Device, queue: &wgpu::Queue, image: &ModelImage) -> Self {
+    fn upload(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        image: &ModelImage,
+        content: MipContent,
+    ) -> Self {
+        let (levels, pixels) = if image.mip_filter.is_some() {
+            (
+                mips::level_count(image.width, image.height),
+                Cow::Owned(mips::chain(image.width, image.height, &image.rgba, content)),
+            )
+        } else {
+            (1, Cow::Borrowed(image.rgba.as_slice()))
+        };
+        let smooth = image.mag_filter == wgpu::FilterMode::Linear
+            && image.min_filter == wgpu::FilterMode::Linear
+            && image.mip_filter == Some(wgpu::MipmapFilterMode::Linear);
         let texture = device.create_texture_with_data(
             queue,
             &wgpu::TextureDescriptor {
@@ -79,7 +128,7 @@ impl ModelTexture {
                     height: image.height,
                     depth_or_array_layers: 1,
                 },
-                mip_level_count: 1,
+                mip_level_count: levels,
                 sample_count: 1,
                 dimension: wgpu::TextureDimension::D2,
                 format: wgpu::TextureFormat::Rgba8Unorm,
@@ -87,7 +136,7 @@ impl ModelTexture {
                 view_formats: &[wgpu::TextureFormat::Rgba8UnormSrgb],
             },
             wgpu::util::TextureDataOrder::LayerMajor,
-            &image.rgba,
+            &pixels,
         );
         Self {
             color: texture.create_view(&wgpu::TextureViewDescriptor {
@@ -101,6 +150,8 @@ impl ModelTexture {
                 address_mode_v: image.wrap_t,
                 mag_filter: image.mag_filter,
                 min_filter: image.min_filter,
+                mipmap_filter: image.mip_filter.unwrap_or_default(),
+                anisotropy_clamp: if smooth { ANISOTROPY } else { 1 },
                 ..Default::default()
             }),
         }

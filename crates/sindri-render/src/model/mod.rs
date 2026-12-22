@@ -86,6 +86,9 @@ pub struct ModelImage {
     pub wrap_t: wgpu::AddressMode,
     pub mag_filter: wgpu::FilterMode,
     pub min_filter: wgpu::FilterMode,
+    /// How the texture's smaller copies are read when it is drawn small, or
+    /// none to always read it at full size.
+    pub mip_filter: Option<wgpu::MipmapFilterMode>,
 }
 
 /// Input at the asset/renderer boundary. One mesh contains multiple primitives.

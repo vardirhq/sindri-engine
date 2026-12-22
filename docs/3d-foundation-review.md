@@ -102,7 +102,7 @@ passes; inline mesh retention, instancing and general mesh/model culling are
 unfinished. Counters measure named render scopes rather than all frame work;
 browser GPU timestamps and whole-frame upload/UI coverage remain open.
 
-The complete shared material asset/texture/alpha contract, mipmaps, transparent
+The complete shared material asset/texture/alpha contract, mipmaps beyond imported models, transparent
 sorting and improved shadow filtering/cascades remain open. Local lights do not
 cast shadows. Imported models receive renderer fog, but shipped project hosts
 still omit authored fog/AO/post; runtime fog controls remain absent.

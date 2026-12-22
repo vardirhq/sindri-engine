@@ -197,6 +197,13 @@ The yaw/pitch/roll convention remains radians, Y-up, -Z forward and YXZ order.
   - [ ] World-mesh cutout shadow silhouettes, improved PCF/cascades, shipped-host
     authored fog delivery and integrated game proof.
 - [ ] Mipmaps generated on upload for smooth-filtered textures.
+  - [x] Imported GLB textures, by their glTF filter, with 8x anisotropy, light-
+    correct color and kept cutout coverage. A GPU test draws one-texel checks
+    small; DRIFT's shuttle hull and hazard bands stop sparkling. See
+    [imported models](imported-models.md).
+  - [ ] Textures on cubes, inline meshes and voxel faces. Those share the
+    nearest-filtered sprite registry, whose sheets would bleed between frames,
+    so this waits on material texture bindings.
 - [ ] A sorted, blended transparent 3D pass.
 
 ### 4. Lights
