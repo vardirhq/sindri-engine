@@ -287,7 +287,7 @@ fn apply(style: &mut egui::Style) {
     visuals.menu_corner_radius = radius();
     visuals.extreme_bg_color = color::WELL;
     visuals.faint_bg_color = color::RAISED;
-    visuals.code_bg_color = color::WELL;
+    visuals.code.bg_color = color::WELL;
     visuals.warn_fg_color = color::WARNING;
     visuals.error_fg_color = color::DANGER_TEXT;
     visuals.hyperlink_color = color::FORGE;
@@ -302,7 +302,8 @@ fn apply(style: &mut egui::Style) {
     visuals.interact_cursor = Some(egui::CursorIcon::PointingHand);
     visuals.button_frame = true;
     visuals.indent_has_left_vline = false;
-    visuals.striped = false;
+    visuals.grid.striped = false;
+    visuals.table.striped = false;
 
     let widgets = &mut visuals.widgets;
     widgets.noninteractive.bg_fill = color::PANEL;

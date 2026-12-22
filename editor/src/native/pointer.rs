@@ -121,13 +121,14 @@ impl EditorApp {
                 return Ok(Some(entity));
             }
         }
-        picking::pick_world(
-            &self.world,
-            self.scene.components(),
-            camera.view_projection,
-            point,
-        )
-        .map_err(|error| error.to_string())
+        self.scene
+            .pick_world(
+                &self.world,
+                Some(self.model_animations()),
+                camera.view_projection,
+                point,
+            )
+            .map_err(|error| error.to_string())
     }
 
     /// Every UI string as the box it actually occupies.

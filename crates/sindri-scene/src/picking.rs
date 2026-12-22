@@ -7,12 +7,16 @@
 //! a game frame. It lives here, beside voxel block picking, because both
 //! authoring hosts need it and neither may depend on the other.
 
+use crate::components::SurfaceMesh;
 use crate::{
     MeshComponent, MeshPrimitive, OverlayPlacement, OverlayView, SpriteComponent, TilemapComponent,
     UiHierarchy, UiImageComponent,
 };
 use glam::{Mat4, Quat, Vec3};
 use sindri_core::{ComponentRegistryError, ComponentSchemaRegistry, EntityId, Transform3D, World};
+use sindri_render::segment_triangle;
+
+mod models;
 
 #[derive(Clone, Copy, Debug)]
 struct Hit {
@@ -50,21 +54,39 @@ pub fn pick_world_with_sprite_hit(
     let Some(ray) = RaySegment::through_viewport(view_projection, point) else {
         return Ok(None);
     };
+    let nearest_mesh = nearest_mesh(world, components, ray)?;
+    pick_in_front_of(world, components, ray, nearest_mesh, hit)
+}
 
-    let nearest_mesh = components
+fn nearest_mesh(
+    world: &World,
+    components: &ComponentSchemaRegistry,
+    ray: RaySegment,
+) -> Result<Option<Hit>, ComponentRegistryError> {
+    Ok(components
         .query::<MeshComponent>(world)?
         .into_iter()
         .filter_map(|(entity, mesh)| {
             let transform = transform_of(world, entity);
-            mesh_hit(ray, transform, mesh.primitive).map(|depth| Hit {
+            mesh_hit(ray, transform, &mesh).map(|depth| Hit {
                 entity,
                 depth,
                 layer: mesh.layer,
             })
         })
-        .min_by(nearer_hit);
+        .min_by(nearer_hit))
+}
 
-    let mesh_depth = nearest_mesh.map_or(f32::INFINITY, |hit| hit.depth);
+/// The topmost sprite or tilemap before `solid`, the nearest thing with depth,
+/// or that itself.
+fn pick_in_front_of(
+    world: &World,
+    components: &ComponentSchemaRegistry,
+    ray: RaySegment,
+    solid: Option<Hit>,
+    hit: impl Fn(EntityId, &SpriteComponent, [f32; 2]) -> bool,
+) -> Result<Option<EntityId>, ComponentRegistryError> {
+    let mesh_depth = solid.map_or(f32::INFINITY, |hit| hit.depth);
     let sprites = components
         .query::<SpriteComponent>(world)?
         .into_iter()
@@ -98,7 +120,7 @@ pub fn pick_world_with_sprite_hit(
         .chain(tilemaps)
         .filter(|hit| hit.depth < mesh_depth)
         .max_by(frontmost_transparent);
-    Ok(transparent.or(nearest_mesh).map(|hit| hit.entity))
+    Ok(transparent.or(solid).map(|hit| hit.entity))
 }
 
 /// Where an entity covers the viewport: left, top, right and bottom, each a
@@ -339,11 +361,27 @@ impl RaySegment {
     }
 }
 
-fn mesh_hit(ray: RaySegment, transform: Transform3D, primitive: MeshPrimitive) -> Option<f32> {
-    match primitive {
-        MeshPrimitive::Cube => cube_hit(ray.in_local_space(transform)?),
-        _ => None,
+fn mesh_hit(ray: RaySegment, transform: Transform3D, mesh: &MeshComponent) -> Option<f32> {
+    let ray = ray.in_local_space(transform)?;
+    match mesh.primitive {
+        MeshPrimitive::Cube => cube_hit(ray),
+        MeshPrimitive::Surface => surface_hit(ray, mesh.surface.as_ref()?),
     }
+}
+
+/// Intersects a surface's own triangles, from either side.
+fn surface_hit(ray: RaySegment, surface: &SurfaceMesh) -> Option<f32> {
+    let corner = |index: u32| {
+        let vertex = surface.vertices.get(usize::try_from(index).ok()?)?;
+        Some(Vec3::from_array(*vertex))
+    };
+    surface
+        .indices
+        .chunks_exact(3)
+        .filter_map(|at| Some([corner(at[0])?, corner(at[1])?, corner(at[2])?]))
+        .filter_map(|corners| segment_triangle(ray.near, ray.far, corners))
+        .map(|crossing| crossing.along)
+        .min_by(f32::total_cmp)
 }
 
 /// Intersects the renderer's unit cube, whose local vertices span `[-0.5, 0.5]`.

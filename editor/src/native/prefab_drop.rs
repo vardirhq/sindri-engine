@@ -5,7 +5,7 @@
 //! armed would, and otherwise where the pointer meets the plane a 2D scene is
 //! drawn in.
 
-use std::path::PathBuf;
+use std::{any::Any, path::PathBuf, sync::Arc};
 
 use eframe::egui::{self, Rect};
 use sindri_scene::CameraView;
@@ -18,6 +18,16 @@ use super::EditorApp;
 #[derive(Clone, Debug)]
 pub(crate) struct PrefabDrag(pub(crate) PathBuf);
 
+/// What of type `T` was let go over `response` this frame. While one is only
+/// held there, the pointer says it can be dropped.
+pub(super) fn dropped<T: Any + Send + Sync>(response: &egui::Response) -> Option<Arc<T>> {
+    // Looked at first, because taking a payload of another type loses it, and
+    // the view is asked about each kind of thing in turn.
+    response.dnd_hover_payload::<T>()?;
+    response.ctx.set_cursor_icon(egui::CursorIcon::Copy);
+    response.dnd_release_payload::<T>()
+}
+
 impl EditorApp {
     /// Places a prefab dropped on the Scene view, and says a drop would.
     pub(super) fn prefab_drop(
@@ -29,10 +39,7 @@ impl EditorApp {
         if !self.authoring_enabled() {
             return;
         }
-        if response.dnd_hover_payload::<PrefabDrag>().is_some() {
-            response.ctx.set_cursor_icon(egui::CursorIcon::Copy);
-        }
-        let Some(dropped) = response.dnd_release_payload::<PrefabDrag>() else {
+        let Some(dropped) = dropped::<PrefabDrag>(response) else {
             return;
         };
         let Some(pointer) = response.ctx.pointer_latest_pos() else {
@@ -50,5 +57,45 @@ impl EditorApp {
         ];
         let point = self.view_point(rect.width() / rect.height().max(1.0), ndc);
         self.place_prefab_at(point);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use eframe::egui::{Event, Modifiers, PointerButton, Pos2, RawInput, Sense};
+
+    use super::*;
+
+    #[test]
+    fn asking_for_one_kind_of_thing_leaves_another_to_be_dropped() {
+        let context = egui::Context::default();
+        let held = Pos2::new(50.0, 50.0);
+        let mut landed = None;
+        let mut frame = |events, start: bool| {
+            let input = RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(100.0, 100.0))),
+                events,
+                ..RawInput::default()
+            };
+            let mut output = context.run_ui(input, |ui| {
+                let response = ui.allocate_response(ui.available_size(), Sense::click_and_drag());
+                if start {
+                    egui::DragAndDrop::set_payload(ui.ctx(), 7_u32);
+                }
+                assert!(dropped::<String>(&response).is_none());
+                landed = landed.take().or(dropped::<u32>(&response));
+            });
+            output.textures_delta.clear();
+        };
+        let button = |pressed| Event::PointerButton {
+            pos: held,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        frame(vec![Event::PointerMoved(held)], false);
+        frame(vec![button(true)], true);
+        frame(vec![button(false)], false);
+        assert_eq!(landed.as_deref(), Some(&7));
     }
 }

@@ -31,7 +31,7 @@ updates:
       prefix: "Update"
     ignore:
       # Raising these is an MSRV decision, not a routine update: Rust 1.95 is
-      # set by `wgpu` 30 and `egui` 0.36.
+      # set by `wgpu` 30 and `egui` 0.38.
       - dependency-name: wgpu
         update-types: ["version-update:semver-major"]
       - dependency-name: eframe

@@ -6,7 +6,7 @@ This is the checkable engineering plan. Check an item only when its acceptance c
 
 - [x] Review the vision against the legacy `sindri-engine` implementation
 - [x] Record feasibility constraints and major risks
-- [x] Create a Rust 2024 workspace with an explicit MSRV (Rust 1.95 for `wgpu` 30 and `egui` 0.36)
+- [x] Create a Rust 2024 workspace with an explicit MSRV (Rust 1.95 for `wgpu` 30 and `egui` 0.38)
 - [x] Add formatting, Clippy, test CI, and dependency caching
 - [x] Establish `sindri-core` and the public `sindri` facade
 - [x] Add `CONTRIBUTING.md`, code of conduct, and dual-license files

@@ -3,6 +3,7 @@
 mod gpu;
 mod instance;
 mod pipeline;
+mod raycast;
 mod rig;
 #[cfg(test)]
 mod rig_tests;
@@ -15,6 +16,7 @@ use std::sync::Arc;
 use glam::Mat4;
 use thiserror::Error;
 
+pub use raycast::{TriangleCrossing, segment_triangle};
 pub use rig::{
     ClipChannel, ClipKeys, ModelClip, ModelInfluence, ModelPose, ModelRig, ModelRigParts,
     ModelSkin, NodePlacement,

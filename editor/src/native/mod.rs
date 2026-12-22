@@ -62,6 +62,7 @@ mod inspector_panel;
 mod instances;
 mod light2d_gizmo;
 mod light_gizmo;
+pub(crate) mod model_drop;
 mod model_preview;
 mod normal_studio;
 mod occlusion_view;

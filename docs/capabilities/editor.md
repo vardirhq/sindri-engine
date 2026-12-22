@@ -617,11 +617,11 @@ that camera frames.
 
 ### Everything the Scene view draws can be clicked
 
-Meshes, sprites, tile cells, cameras, UI and text are hit-tested from their own geometry through the exact rendered camera.
+Meshes, imported models, sprites, tile cells, cameras, UI and text are hit-tested from their own geometry through the exact rendered camera.
 
 Engine — · Editor ✅ · Decay — · Proof —
 
-**Tested by:** [`crates/sindri-scene/src/picking/tests.rs`](../../crates/sindri-scene/src/picking/tests.rs), [`editor/src/occlusion/tests.rs`](../../editor/src/occlusion/tests.rs)
+**Tested by:** [`crates/sindri-scene/src/picking/tests.rs`](../../crates/sindri-scene/src/picking/tests.rs), [`crates/sindri-scene/src/picking/models/tests.rs`](../../crates/sindri-scene/src/picking/models/tests.rs), [`editor/src/occlusion/tests.rs`](../../editor/src/occlusion/tests.rs), [`editor/src/native/model_drop.rs`](../../editor/src/native/model_drop.rs)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -634,6 +634,12 @@ dimensions, resolves transparent overlaps by layer and depth, honours opaque
 occlusion, and clears selection on empty space. A fully transparent element is
 skipped: a thing drawn as nothing is not a thing to click. Camera drags and
 tile painting retain the pointer when active.
+
+Imported models and inline surfaces are met by the triangles they draw, a
+rigged model in the pose it stands in. A single-sided model triangle is met
+only from its front; cut-out holes in a texture count as solid. A GLB dragged
+from the project panel lands on the solid thing under the pointer, or on the
+ground at height zero, as one undo step. Voxel worlds are not met by a drop.
 
 </details>
 
