@@ -183,9 +183,10 @@ The LSP must stop relying on manual VS Code use as proof.
 - [x] Cover watched project file creation/change/deletion.
 - [x] Cover Unicode positions.
 - [x] Cover malformed/unknown requests without crashing the server.
-- [ ] Add a VS Code extension smoke test or equivalent client integration test
+- [x] Add a VS Code extension smoke test or equivalent client integration test
       that launches the real server and proves synchronization + one language
-      feature end to end.
+      feature end to end: `editors/vscode-decay/check-vsix.js`, run on
+      each packaged extension with the server inside it.
 - [ ] Keep `decay-lsp` source files under repository size limits while adding
       tests; split server responsibilities before `main.rs` grows further.
 
@@ -361,7 +362,7 @@ Decay needs one formatter rather than editor-specific whitespace behavior.
       read or parsed instead of silently pretending the index is complete.
 - [ ] Avoid indexing build output, caches, dependencies, and unrelated trees.
 - [ ] Test Windows-style and Unix-style paths.
-- [ ] Test workspace roots containing spaces and non-ASCII characters.
+- [x] Test workspace roots containing spaces and non-ASCII characters.
 - [ ] Decide multi-root workspace behavior and implement or explicitly reject it.
 
 ## P2 — protocol robustness

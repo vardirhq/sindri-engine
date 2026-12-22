@@ -342,8 +342,16 @@ pub(crate) fn initialization_root(params: &Value) -> Option<PathBuf> {
 }
 
 fn file_uri_to_path(uri: &str) -> Option<PathBuf> {
-    let value = uri.strip_prefix("file://")?;
-    Some(PathBuf::from(percent_decode(value)))
+    let path = percent_decode(uri.strip_prefix("file://")?);
+    // `file:///C:/games` is `C:/games`: the slash before a drive is the URI's.
+    let drive = path.strip_prefix('/').filter(|rest| {
+        let mut characters = rest.chars();
+        characters
+            .next()
+            .is_some_and(|letter| letter.is_ascii_alphabetic())
+            && characters.next() == Some(':')
+    });
+    Some(PathBuf::from(drive.unwrap_or(&path)))
 }
 
 fn percent_decode(value: &str) -> String {
@@ -352,8 +360,8 @@ fn percent_decode(value: &str) -> String {
     let mut index = 0;
     while index < bytes.len() {
         if bytes[index] == b'%'
-            && index + 2 < bytes.len()
-            && let Ok(hex) = u8::from_str_radix(&value[index + 1..index + 3], 16)
+            && let Some(digits) = value.get(index + 1..index + 3)
+            && let Ok(hex) = u8::from_str_radix(digits, 16)
         {
             output.push(hex);
             index += 3;
@@ -470,6 +478,22 @@ mod tests {
         };
         assert_eq!(function_snippet("tick", &zero), "tick()");
         assert_eq!(function_snippet("mix", &three), "mix($1, $2, $3)");
+    }
+
+    #[test]
+    fn file_uris_are_paths_on_every_platform() {
+        for (uri, path) in [
+            ("file:///home/me/my%20games", "/home/me/my games"),
+            ("file:///C:/games/drift", "C:/games/drift"),
+            ("file:///c%3A/games", "c:/games"),
+            ("file:///home/spr%C3%BCche", "/home/sprüche"),
+            // Not an escape, and not a reason to stop.
+            ("file:///half%", "/half%"),
+            ("file:///100%ü", "/100%ü"),
+        ] {
+            assert_eq!(file_uri_to_path(uri), Some(path.into()), "{uri}");
+        }
+        assert_eq!(file_uri_to_path("untitled:lamp"), None);
     }
 
     #[test]
