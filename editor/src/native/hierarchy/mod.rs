@@ -434,6 +434,7 @@ fn create_choices(ui: &mut egui::Ui, has_camera: bool) -> Option<CreateGameObjec
     let groups: [&[(&str, CreateGameObject)]; 3] = [
         &[
             ("Create Cube", CreateGameObject::Cube),
+            ("Create Sphere", CreateGameObject::Sphere),
             ("Create Plane", CreateGameObject::Plane),
             ("Create Camera", CreateGameObject::Camera),
         ],

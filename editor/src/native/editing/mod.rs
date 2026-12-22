@@ -41,6 +41,7 @@ pub(super) enum CreateGameObject {
     Empty { parent: Option<EntityId> },
     UiImage,
     Cube,
+    Sphere,
     Plane,
     Camera,
     DirectionalLight,
@@ -123,7 +124,8 @@ impl EditorApp {
             CreateGameObject::UiImage => {
                 self.create_carrying(UI_IMAGE_COMPONENT, "UI Image", Transform3D::default());
             }
-            CreateGameObject::Cube => self.create_cube(),
+            CreateGameObject::Cube => self.create_standing("Cube", "cube"),
+            CreateGameObject::Sphere => self.create_standing("Sphere", "sphere"),
             CreateGameObject::Plane => self.create_plane(),
             CreateGameObject::Camera => self.create_camera(),
             CreateGameObject::PointLight => self.create_local_light(false),

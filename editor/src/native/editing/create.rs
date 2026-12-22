@@ -78,14 +78,18 @@ impl EditorApp {
         );
     }
 
-    /// A unit cube standing on what the Scene view looks at.
-    pub(super) fn create_cube(&mut self) {
+    /// A shape one unit tall, standing on what the Scene view looks at.
+    pub(super) fn create_standing(&mut self, name: &str, primitive: &str) {
         let [x, y, z] = self.looked_at().to_array();
         let place = Transform3D {
             position: [x, y + 0.5, z],
             ..Transform3D::default()
         };
-        self.create_carrying(MeshComponent::TYPE_NAME, "Cube", place);
+        let payload = serde_json::json!({
+            "primitive": primitive,
+            "texture": "procedural:checkerboard"
+        });
+        self.create_component_object(MeshComponent::TYPE_NAME, name, place, payload);
     }
 
     /// A flat square on the ground facing up, ten units across: a floor to

@@ -1034,6 +1034,14 @@
         "texture": "procedural:checkerboard"
       },
       "meanings": {
+        "primitive": {
+          "kind": "choice",
+          "options": [
+            "cube",
+            "sphere",
+            "surface"
+          ]
+        },
         "texture": {
           "asset": "texture",
           "kind": "asset"

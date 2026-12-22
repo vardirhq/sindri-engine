@@ -28,10 +28,10 @@ impl SceneExtractor {
         for (entity, mesh) in decoded.query(&self.components, world)? {
             let transform = world.world_transform(entity).unwrap_or_default();
             let model = transform_matrix(transform);
-            // A cube is the unit box about its origin; one wholly out of view,
+            // A cube and a sphere fill the unit box about their origin; one wholly out of view,
             // and out of the light's while shadows are on, is not drawn.
             let culled = match (mesh.primitive, culling) {
-                (MeshPrimitive::Cube, Some(culling)) => {
+                (MeshPrimitive::Cube | MeshPrimitive::Sphere, Some(culling)) => {
                     culling.decide(model, glam::Vec3::splat(-0.5), glam::Vec3::splat(0.5))
                 }
                 _ => super::frustum::Culled::Seen,
@@ -44,7 +44,7 @@ impl SceneExtractor {
                     model,
                     texture: textures.resolve(&mesh.texture),
                 },
-                MeshPrimitive::Surface => {
+                MeshPrimitive::Sphere | MeshPrimitive::Surface => {
                     let Some((texture, geometry)) = cache.resolve(world, entity, mesh, textures)?
                     else {
                         continue;

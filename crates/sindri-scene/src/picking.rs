@@ -176,7 +176,7 @@ pub fn anchored_bounds(
             .to_vec()
     } else if components
         .get::<MeshComponent>(world, entity)?
-        .is_some_and(|mesh| mesh.primitive == MeshPrimitive::Cube)
+        .is_some_and(|mesh| mesh.primitive != MeshPrimitive::Surface)
     {
         (0..8)
             .map(|corner| {
@@ -365,6 +365,7 @@ fn mesh_hit(ray: RaySegment, transform: Transform3D, mesh: &MeshComponent) -> Op
     let ray = ray.in_local_space(transform)?;
     match mesh.primitive {
         MeshPrimitive::Cube => cube_hit(ray),
+        MeshPrimitive::Sphere => sphere_hit(ray),
         MeshPrimitive::Surface => surface_hit(ray, mesh.surface.as_ref()?),
     }
 }
@@ -382,6 +383,21 @@ fn surface_hit(ray: RaySegment, surface: &SurfaceMesh) -> Option<f32> {
         .filter_map(|corners| segment_triangle(ray.near, ray.far, corners))
         .map(|crossing| crossing.along)
         .min_by(f32::total_cmp)
+}
+
+/// Where a segment enters the ball one unit across about the origin, or leaves
+/// it when it starts inside.
+fn sphere_hit(ray: RaySegment) -> Option<f32> {
+    let along = ray.far - ray.near;
+    let (square, toward) = (along.length_squared(), ray.near.dot(along));
+    let inside = toward * toward - square * (ray.near.length_squared() - 0.25);
+    if square <= 0.0 || inside < 0.0 {
+        return None;
+    }
+    let root = inside.sqrt();
+    [(-toward - root) / square, (-toward + root) / square]
+        .into_iter()
+        .find(|depth| (0.0..=1.0).contains(depth))
 }
 
 /// Intersects the renderer's unit cube, whose local vertices span `[-0.5, 0.5]`.
