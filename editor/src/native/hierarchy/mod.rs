@@ -57,6 +57,7 @@ impl EditorApp {
         // Spawning and despawning while a scene plays land in the run, and
         // Stop offers them back to keep or discard.
         let authoring = self.world_editable();
+        let has_camera = self.has_camera();
         ui.add_enabled_ui(authoring, |ui| {
             // Offered only with something selected, because "delete" with
             // nothing chosen has no answer and a disabled button is a
@@ -108,26 +109,7 @@ impl EditorApp {
                         ui.close();
                     }
                     ui.separator();
-                    if ui.button("Create Directional Light").clicked() {
-                        create = Some(CreateGameObject::DirectionalLight);
-                        ui.close();
-                    }
-                    if ui.button("Create Point Light").clicked() {
-                        create = Some(CreateGameObject::PointLight);
-                        ui.close();
-                    }
-                    if ui.button("Create Spot Light").clicked() {
-                        create = Some(CreateGameObject::SpotLight);
-                        ui.close();
-                    }
-                    if ui.button("Create Light 2D").clicked() {
-                        create = Some(CreateGameObject::Light2d);
-                        ui.close();
-                    }
-                    if ui.button("Create UI Image").clicked() {
-                        create = Some(CreateGameObject::UiImage);
-                        ui.close();
-                    }
+                    create = create.or(create_choices(ui, has_camera));
                 },
             )
             .response
@@ -189,6 +171,7 @@ impl EditorApp {
         let mut reparenting = None;
         let mut asked: Option<RowAction> = None;
         let authoring = self.world_editable();
+        let has_camera = self.has_camera();
         egui::ScrollArea::vertical()
             .auto_shrink([false; 2])
             .show_viewport(ui, |ui, shown| {
@@ -275,7 +258,7 @@ impl EditorApp {
                 }
                 // And right-clicking there is where something new is made:
                 // the + in the tab strip, offered where the pointer already is.
-                if let Some(chosen) = space_menu(&space, authoring, self.can_paste()) {
+                if let Some(chosen) = space_menu(&space, authoring, self.can_paste(), has_camera) {
                     asked = Some(chosen);
                 }
                 if let Some((entity, how)) = clicked {
@@ -446,30 +429,61 @@ fn end_space(ui: &mut egui::Ui) -> egui::Response {
     ui.allocate_response(room, egui::Sense::click())
 }
 
+/// The things with something on them that either menu can make.
+fn create_choices(ui: &mut egui::Ui, has_camera: bool) -> Option<CreateGameObject> {
+    let groups: [&[(&str, CreateGameObject)]; 3] = [
+        &[
+            ("Create Cube", CreateGameObject::Cube),
+            ("Create Plane", CreateGameObject::Plane),
+            ("Create Camera", CreateGameObject::Camera),
+        ],
+        &[
+            (
+                "Create Directional Light",
+                CreateGameObject::DirectionalLight,
+            ),
+            ("Create Point Light", CreateGameObject::PointLight),
+            ("Create Spot Light", CreateGameObject::SpotLight),
+            ("Create Light 2D", CreateGameObject::Light2d),
+        ],
+        &[("Create UI Image", CreateGameObject::UiImage)],
+    ];
+    let mut chosen = None;
+    for group in groups {
+        ui.separator();
+        for (label, create) in group {
+            let taken = has_camera && *create == CreateGameObject::Camera;
+            let item = ui
+                .add_enabled(!taken, menu::entry(label, ""))
+                .on_disabled_hover_text("This scene already has a camera");
+            if item.clicked() {
+                chosen = Some(*create);
+                ui.close();
+            }
+        }
+    }
+    chosen
+}
+
 /// The menu a right-click opens past the last row: what can be made at the
 /// top level, and what was copied.
-fn space_menu(space: &egui::Response, authoring: bool, can_paste: bool) -> Option<RowAction> {
+fn space_menu(
+    space: &egui::Response,
+    authoring: bool,
+    can_paste: bool,
+    has_camera: bool,
+) -> Option<RowAction> {
     let mut asked = None;
     menu::on_right_click(space, |ui| {
         menu::subject(ui, "This scene");
         ui.add_enabled_ui(authoring, |ui| {
-            let offered = [
-                ("Create Empty", CreateGameObject::Empty { parent: None }),
-                ("Create UI Image", CreateGameObject::UiImage),
-                (
-                    "Create Directional Light",
-                    CreateGameObject::DirectionalLight,
-                ),
-                ("Create Point Light", CreateGameObject::PointLight),
-                ("Create Spot Light", CreateGameObject::SpotLight),
-                ("Create Light 2D", CreateGameObject::Light2d),
-            ];
-            for (label, create) in offered {
-                if menu::item(ui, label).clicked() {
-                    asked = Some(RowAction::Create(create));
-                    ui.close();
-                }
+            if menu::item(ui, "Create Empty").clicked() {
+                asked = Some(RowAction::Create(CreateGameObject::Empty { parent: None }));
+                ui.close();
             }
+            asked = asked
+                .take()
+                .or_else(|| create_choices(ui, has_camera).map(RowAction::Create));
             ui.separator();
             if ui
                 .add_enabled(can_paste, menu::entry("Paste", "Ctrl+V"))

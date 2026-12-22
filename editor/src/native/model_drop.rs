@@ -79,6 +79,21 @@ impl EditorApp {
         );
     }
 
+    /// Where the middle of the Scene view meets the world, for something made
+    /// from a menu to stand.
+    pub(super) fn looked_at(&self) -> Vec3 {
+        // The middle is the middle whatever the view's shape.
+        self.drop_point(1.0, self.scene_camera(), [0.5, 0.5])
+    }
+
+    /// The ground there, whatever stands on it.
+    pub(super) fn ground_looked_at(&self) -> Vec3 {
+        let camera = self.scene.world_camera(&self.world, self.scene_camera());
+        camera.ok().flatten().map_or(Vec3::ZERO, |camera| {
+            ground_under(camera.view_projection, [0.5, 0.5])
+        })
+    }
+
     /// Where in the world something let go at a viewport point stands.
     fn drop_point(&self, aspect: f32, camera: CameraView, point: [f32; 2]) -> Vec3 {
         let Ok(Some(camera)) = self

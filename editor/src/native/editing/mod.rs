@@ -40,6 +40,9 @@ use super::{EditorApp, UI_IMAGE_COMPONENT};
 pub(super) enum CreateGameObject {
     Empty { parent: Option<EntityId> },
     UiImage,
+    Cube,
+    Plane,
+    Camera,
     DirectionalLight,
     PointLight,
     SpotLight,
@@ -120,6 +123,9 @@ impl EditorApp {
             CreateGameObject::UiImage => {
                 self.create_carrying(UI_IMAGE_COMPONENT, "UI Image", Transform3D::default());
             }
+            CreateGameObject::Cube => self.create_cube(),
+            CreateGameObject::Plane => self.create_plane(),
+            CreateGameObject::Camera => self.create_camera(),
             CreateGameObject::PointLight => self.create_local_light(false),
             CreateGameObject::SpotLight => self.create_local_light(true),
             CreateGameObject::DirectionalLight => self.create_carrying(

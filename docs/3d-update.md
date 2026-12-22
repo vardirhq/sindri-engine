@@ -298,10 +298,12 @@ for this example.
   until a click is slow enough to need one.
 - [ ] The Scene view:
   - adopts `SceneCamera`;
-  - has fly mode (right-drag look plus WASD), F to frame by bounds, and a
-    ground grid with snapping.
-- [ ] Create menu: Cube, Sphere, Plane, Camera, Point Light, Spot Light,
-  Model (asset picker).
+  - has fly mode (right-drag look plus WASD) and a ground grid with snapping.
+- [x] F frames the selection, and what is under it, by its bounds.
+- [x] Create menu: Cube, Plane, Camera, Point Light, Spot Light. A new shape
+  stands where the view looks; a new camera sees what the view sees.
+- [ ] Create menu: Sphere, which needs a sphere primitive, and Model (asset
+  picker).
 - [x] Render/static-collision model asset metadata and GLB-only project pickers,
   real project-backed Add Component defaults and independent widget/undo scopes;
   native save/reopen and Play proof in Model Collision Lab.

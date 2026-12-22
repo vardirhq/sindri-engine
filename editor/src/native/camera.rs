@@ -447,26 +447,6 @@ impl EditorApp {
         self.authored_camera_overlay(context, response, painting);
     }
 
-    pub(super) fn focus_selection(&mut self) {
-        // The middle of everything selected rather than of the primary, so
-        // framing a row of five pips puts the row on screen rather than
-        // whichever one was clicked last.
-        let placed: Vec<Vec3> = self
-            .selection
-            .all()
-            .iter()
-            .filter_map(|entity| self.world.world_transform(*entity))
-            .map(|transform| Vec3::from_array(transform.position))
-            .collect();
-        let Some(position) = centre_of(&placed) else {
-            return;
-        };
-        let Ok(Some(camera)) = self.scene.world_camera(&self.world, self.scene_camera()) else {
-            return;
-        };
-        self.viewport_pan = pan_to_centre(camera, self.viewport_pan, position);
-    }
-
     pub(super) fn scene_camera(&self) -> CameraView {
         camera_for(
             WorkspaceTab::Scene,
@@ -547,15 +527,4 @@ pub(super) fn flat_camera(
 pub(super) fn zoom_to_frame(vertical_size: f32) -> f32 {
     let unzoomed = Vec3::new(3.0, 2.0, 4.0).length() * 22.5_f32.to_radians().tan();
     (unzoomed / (vertical_size / 2.0).max(f32::EPSILON)).clamp(MIN_ZOOM, MAX_ZOOM)
-}
-
-/// The middle of a set of points, or `None` for no points at all.
-fn centre_of(points: &[Vec3]) -> Option<Vec3> {
-    let mut total = Vec3::ZERO;
-    let mut counted = 0.0_f32;
-    for point in points {
-        total += *point;
-        counted += 1.0;
-    }
-    (counted > 0.0).then(|| total / counted)
 }

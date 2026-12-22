@@ -594,13 +594,15 @@ Orbit, pan, zoom, focus selection, an axis indicator drawn from the real camera,
 
 Engine — · Editor ✅ · Decay — · Proof —
 
-**Tested by:** [`editor/src/native/camera/tests.rs`](../../editor/src/native/camera/tests.rs), [`editor/src/native/tests/viewport.rs`](../../editor/src/native/tests/viewport.rs)
+**Tested by:** [`editor/src/native/camera/tests.rs`](../../editor/src/native/camera/tests.rs), [`editor/src/native/tests/viewport.rs`](../../editor/src/native/tests/viewport.rs), [`editor/src/native/framing.rs`](../../editor/src/native/framing.rs), [`crates/sindri-scene/src/extent.rs`](../../crates/sindri-scene/src/extent.rs)
 
 <details markdown="1">
 <summary>Evidence</summary>
 
 A live viewport with orbit, pan, zoom, reset-to-authored-camera, and **Focus
-selection** (F), which centres the view on the selected entity; the zoom spans
+selection** (F), which fits the view to what the selection and everything
+under it draw. Tilemaps, voxel worlds and text have no measured size, so the
+view never zooms in on them. The zoom spans
 a factor of four hundred and moves proportionally, and the orbit cannot be
 driven onto the pole. An axis indicator in the scene view's corner is drawn
 from the same camera view the frame under it was drawn through, foreshortening

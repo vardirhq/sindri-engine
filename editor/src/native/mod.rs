@@ -55,6 +55,7 @@ mod dock_strip;
 mod editing;
 mod external_editor;
 mod frame;
+mod framing;
 mod gizmo_space;
 mod hierarchy;
 mod history_view;
