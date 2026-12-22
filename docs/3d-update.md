@@ -302,7 +302,11 @@ for this example.
   and is gone.
 - [x] Fly mode in perspective: hold the right button to look, W, A, S and D to
   move, E and Q for up and down, Shift for faster.
-- [ ] The Scene view has a ground grid with snapping.
+- [x] The Scene view has a ground grid at height zero, hidden by solid things
+  in front of it. Its squares are the position snapping step; with snapping on,
+  dropped models and new shapes land on its corners. A gizmo drag still snaps
+  by steps from where it started. Sprites write no depth, so they cannot hide
+  the grid.
 - [x] F frames the selection, and what is under it, by its bounds.
 - [x] Create menu: Cube, Plane, Camera, Point Light, Spot Light. A new shape
   stands where the view looks; a new camera sees what the view sees.

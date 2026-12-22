@@ -4,6 +4,8 @@
 
 - The editor and the chiptune lab use egui 0.38.
 
+- The Scene view shows a grid on the ground in its perspective and orthographic views, with a toolbar button to hide it. With snapping on, dropped models and new shapes land on its corners.
+
 - Holding the right mouse button flies the Scene view in perspective: drag to look, W, A, S and D to move, E and Q for up and down, Shift for faster. A right drag used to orbit; the left button still does.
 
 - Orbiting the Scene view turns around what was framed instead of the world's origin. `CameraView` has a new `focus` field, so code that names every field must add it.

@@ -446,7 +446,7 @@ group = "Scene view"
 title = "Viewport camera, axis indicator and 2D view"
 summary = "Orbit, pan, zoom, fly, focus selection, an axis indicator drawn from the real camera, and a 2D toggle."
 status = { engine = "n/a", editor = "yes", decay = "n/a", proof = "n/a" }
-tests = ["editor/src/native/camera/tests.rs", "editor/src/native/tests/viewport.rs", "editor/src/native/framing.rs", "editor/src/native/camera/moving.rs", "crates/sindri-scene/src/extent.rs"]
+tests = ["editor/src/native/camera/tests.rs", "editor/src/native/tests/viewport.rs", "editor/src/native/framing.rs", "editor/src/native/camera/moving.rs", "crates/sindri-gpu/tests/ground_grid.rs", "crates/sindri-scene/src/extent.rs"]
 detail = """
 A live viewport with orbit, pan, zoom, reset-to-authored-camera, and **Focus
 selection** (F), which fits the view to what the selection and everything
@@ -460,6 +460,10 @@ and reordering its arms as the camera turns.
 Holding the right button in perspective **flies**: drag to look, W, A, S and D
 to move, E and Q for up and down, Shift for faster. The view orbits a focus
 point in the world, so it stays on what was framed.
+
+A **ground grid** lies at height zero in the two 3D projections, its squares the
+size positions snap to, with a stronger line every ten and the X and Z axes
+colored. Solid things hide it; sprites, which write no depth, do not.
 
 Perspective, orthographic and **2D** toggle. 2D looks straight at the XY plane
 without perspective, and any drag that would orbit pans instead. A scene whose

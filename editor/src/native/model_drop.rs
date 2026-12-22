@@ -12,6 +12,8 @@ use sindri_scene::{CameraView, ModelAnimations, ModelComponent};
 
 use crate::project::{AssetKind, ProjectEntry};
 
+use crate::preferences::CameraProjection;
+
 use super::{EditorApp, prefab_drop::dropped};
 
 /// Ground further off than this is as good as the horizon.
@@ -64,7 +66,7 @@ impl EditorApp {
             (pointer.y - rect.min.y) / rect.height().max(1.0),
         ];
         let aspect = rect.width() / rect.height().max(1.0);
-        let position = self.drop_point(aspect, camera, point);
+        let position = self.on_grid(self.drop_point(aspect, camera, point));
         let name = Path::new(&model.0)
             .file_stem()
             .map_or_else(|| "Model".into(), |stem| stem.to_string_lossy());
@@ -83,15 +85,24 @@ impl EditorApp {
     /// from a menu to stand.
     pub(super) fn looked_at(&self) -> Vec3 {
         // The middle is the middle whatever the view's shape.
-        self.drop_point(1.0, self.scene_camera(), [0.5, 0.5])
+        self.on_grid(self.drop_point(1.0, self.scene_camera(), [0.5, 0.5]))
     }
 
     /// The ground there, whatever stands on it.
     pub(super) fn ground_looked_at(&self) -> Vec3 {
         let camera = self.scene.world_camera(&self.world, self.scene_camera());
-        camera.ok().flatten().map_or(Vec3::ZERO, |camera| {
+        let ground = camera.ok().flatten().map_or(Vec3::ZERO, |camera| {
             ground_under(camera.view_projection, [0.5, 0.5])
-        })
+        });
+        self.on_grid(ground)
+    }
+
+    /// `place`, or the grid corner nearest it. The 2D view has no ground.
+    fn on_grid(&self, place: Vec3) -> Vec3 {
+        if self.preferences.projection == CameraProjection::Flat {
+            return place;
+        }
+        self.preferences.snapping.on_ground(place)
     }
 
     /// Where in the world something let go at a viewport point stands.

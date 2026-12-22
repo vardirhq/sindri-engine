@@ -283,6 +283,15 @@ impl EditorApp {
             let (board, scene) = (&mut self.scene_board, self.file.path());
             picture(board, &mut self.profiler, viewport, scene, tab);
         }
+        if drawn.is_ok()
+            && editing
+            && let Some(cell) = self.preferences.ground_grid()
+            && let Ok(Some(seen)) =
+                self.scene
+                    .world_camera_for_viewport(&self.world, viewport.aspect(), camera)
+        {
+            viewport.draw_ground_grid(&self.renderers, seen.view_projection, cell);
+        }
         let failure = match (drawn, styling, self.session.as_mut()) {
             (Ok(sizes), Some(viewport), Some(session)) => {
                 if let Some(recording) = self.recording.as_mut() {

@@ -594,7 +594,7 @@ Orbit, pan, zoom, fly, focus selection, an axis indicator drawn from the real ca
 
 Engine — · Editor ✅ · Decay — · Proof —
 
-**Tested by:** [`editor/src/native/camera/tests.rs`](../../editor/src/native/camera/tests.rs), [`editor/src/native/tests/viewport.rs`](../../editor/src/native/tests/viewport.rs), [`editor/src/native/framing.rs`](../../editor/src/native/framing.rs), [`editor/src/native/camera/moving.rs`](../../editor/src/native/camera/moving.rs), [`crates/sindri-scene/src/extent.rs`](../../crates/sindri-scene/src/extent.rs)
+**Tested by:** [`editor/src/native/camera/tests.rs`](../../editor/src/native/camera/tests.rs), [`editor/src/native/tests/viewport.rs`](../../editor/src/native/tests/viewport.rs), [`editor/src/native/framing.rs`](../../editor/src/native/framing.rs), [`editor/src/native/camera/moving.rs`](../../editor/src/native/camera/moving.rs), [`crates/sindri-gpu/tests/ground_grid.rs`](../../crates/sindri-gpu/tests/ground_grid.rs), [`crates/sindri-scene/src/extent.rs`](../../crates/sindri-scene/src/extent.rs)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -611,6 +611,10 @@ and reordering its arms as the camera turns.
 Holding the right button in perspective **flies**: drag to look, W, A, S and D
 to move, E and Q for up and down, Shift for faster. The view orbits a focus
 point in the world, so it stays on what was framed.
+
+A **ground grid** lies at height zero in the two 3D projections, its squares the
+size positions snap to, with a stronger line every ten and the X and Z axes
+colored. Solid things hide it; sprites, which write no depth, do not.
 
 Perspective, orthographic and **2D** toggle. 2D looks straight at the XY plane
 without perspective, and any drag that would orbit pans instead. A scene whose

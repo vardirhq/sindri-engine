@@ -100,6 +100,19 @@ pub struct Snapping {
     pub scale: f32,
 }
 
+impl Snapping {
+    /// A place on the ground moved to the nearest corner of the grid, when
+    /// snapping is on. Its height is what it stands on, and stays.
+    #[must_use]
+    pub fn on_ground(self, place: Vec3) -> Vec3 {
+        Vec3::new(
+            snapped(place.x, self.translation, self),
+            place.y,
+            snapped(place.z, self.translation, self),
+        )
+    }
+}
+
 impl Default for Snapping {
     fn default() -> Self {
         Self {
