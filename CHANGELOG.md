@@ -2,6 +2,8 @@
 
 # Changelog
 
+- A Decay `null` check now narrows the rest of its own condition: `if hit == null || hit.distance > 2.0 { return; }` and `hit != null && hit.distance < 2.0` compile, since `&&` and `||` run their right side only when the left did not decide. Preflight and the runtime are tested to give the same answer.
+
 - Causeway moved to its own repository, [sindri-games/causeway](https://github.com/sindri-games/causeway), with its history, tests, art and level generators, capture tool, browser rotation check and deployment; its play page embeds that deployment. `project-capture` and `project-benchmark` now ship with `sindri-capture` (`cargo run -p sindri-capture --bin project-capture`), and the tests that played the engine's example projects moved there too. Engine tests that need Causeway's fonts, models or export keep a frozen copy in `fixtures/causeway`.
 
 - The platformer (Dusk Road) moved to its own repository, [sindri-games/platformer](https://github.com/sindri-games/platformer), with its history, tests, art scripts and deployment; CI there redraws its art and plays the first level to the goal in a browser, and its play page embeds that deployment. The engine's batch benchmark, browser goal smoke, chiptune, physics, debug-view and editor tests keep a frozen copy in `fixtures/platformer`.

@@ -343,7 +343,7 @@ Sindri's strongest domain relative to the baseline.
 | Unified pointer, bounded fingers | ✅ | ✅ | ✅ | ✅ | **Par** | Active/released touch takes priority over parked mouse; Causeway sea swipes cover hybrid input. |
 | Touch stick built from a finger | ✅ | — | ✅ | ✅ | **Ahead** | A considered solution to a problem most engines leave to the game. Low Tide steers, walks and drives with it on a phone, draws it where the thumb landed, and its tests play a whole salvage run by touch. A thumb that lands on an on-screen button is the button's, never the stick's, and every finger presses what it lands on, so the platformer jumps with either thumb down first and DRIFT plays twin-thumb with a look pad read through `Ui.drag` |
 | **Stick anchor in screen units** | ✅ | — | ✅ | ✅ | **Par** | `Stick.anchor` is where the steering thumb landed in overlay units, as `Ui.position` is, read from the stick's own press rather than the pointer's. The platformer and DRIFT draw their rings there and ask which half of the screen it is on. `anchor_x`/`anchor_y` stay physical pixels, as `Touch` is |
-| **Integer-scale pixel camera** | ❌ | — | ❌ | — | **Behind** | `pixel_perfect` snaps the camera's position to the pixel grid but not the scale: an orthographic camera with a fixed `vertical_size` draws a 16 pixel tile at whatever fraction the window gives, so a 320 by 180 pixel game is exact at 960 by 540 and 1920 by 1080 and uneven at 1366 by 768. A pixel game wants the largest whole multiple that fits, with the rest letterboxed. Found drawing Lamplighter's art (`docs/plan.md` in `sindri-games/lamplighter`); to be closed in the engine, in its own change |
+| **Integer-scale pixel camera** | ❌ | — | ❌ | — | **Behind** | Neither the camera's position nor its scale is held to the pixel grid (this row once named a `pixel_perfect` setting, which only the legacy engine had): an orthographic camera with a fixed `vertical_size` draws a 16 pixel tile at whatever fraction the window gives, so a 320 by 180 pixel game is exact at 960 by 540 and 1920 by 1080 and uneven at 1366 by 768. A pixel game wants the largest whole multiple that fits, with the rest letterboxed. Found drawing Lamplighter's pixel art, but Lamplighter now opens on the 3D valley and no game is asking; it waits for one that does |
 | **Action mapping (named actions, rebindable)** | ✅ | 🟡 | ✅ | ✅ | **Behind** | A scene declares `sindri.input.actions`; scripts read `Action.held/pressed/released/axis/vector` and rebind with `Action.rebind`/`Action.last_pressed`, written back into the component. The platformer's hero runs and jumps by actions; the Input example rebinds boost. Declared per scene rather than per project, edited in the inspector as raw JSON, no per-player maps, and no automatic binding persistence; Orbital saves and restores its burst binding through `Save.text` |
 | **Gamepad, by player slot** | ✅ | 🟡 | ✅ | ✅ | **Behind** | Pads on desktop and in the browser, read by player slot: a face button or Start joins, unplugging leaves, one join per frame. Scorchball is played by up to four pads and its tests press them. Play in the editor reads pads, not yet exercised with a real one in CI. No rumble or per-player action map |
 | **Scroll wheel** | 🟡 | — | 🟡 | ✅ | **Behind** | Scrolls UI scroll regions in every host (Orbital's pause manual, the Control Room archive); a script sees the region's offset, not the wheel itself |
@@ -612,32 +612,31 @@ This is a current proposal, ordered by impact on games and shipping. Each item
 needs a scoped design and proof in the named project before it is marked done;
 the order does not imply that every gap has been independently retested.
 
-1. **Integer-scale pixel camera.** Lamplighter's 320 by 180 art grid needs a
-   whole-number scale and letterboxing at arbitrary window sizes. Prove it on
-   different desktop and phone viewports in the game.
-2. **Decay language tooling correctness.** Follow the P0 items in
+1. **Decay language tooling correctness.** Follow the P0 items in
    [decay-lsp-modernization.md](decay-lsp-modernization.md): synchronization,
    workspace refresh, positions and protocol coverage. Incorrect diagnostics
    and completion undermine every game using Decay.
-3. **3D character animation.** Follow the skinning slice in
+2. **3D character animation.** Follow the skinning slice in
    [3d-update.md](3d-update.md): import a rigged GLB, sample and render a clip,
    expose playback and authoring, and prove it in a real game. Establish a
    small end-to-end slice before claiming general animation support.
-4. **Complete the shared 3D path where a game needs it.** Material texture
+3. **Complete the shared 3D path where a game needs it.** Material texture
    bindings and alpha, model authoring and performance remain; choose a concrete
    Causeway or 3D game need and follow the dependencies in the 3D plan.
-5. **Ship a complete game.** Use a real game's release to expose the remaining
+4. **Ship a complete game.** Use a real game's release to expose the remaining
    asset import settings, compression, native packaging and shipped-build error
    reporting needs. Browser export already uses the shared project host.
-6. **Shorten the editor feedback loop.** Prioritize multi-select/bulk editing,
+5. **Shorten the editor feedback loop.** Prioritize multi-select/bulk editing,
    live edits during Play, and export and project settings workflows against
    work in Lamplighter and Causeway.
-7. **World persistence and navigation as games demand them.** Voxel edits need
+6. **World persistence and navigation as games demand them.** Voxel edits need
    a durable save path for a game that depends on digging; off-grid navigation
    and avoidance need a game that exercises them.
-8. **Finish scoped profiling.** Native benchmark GPU intervals exist; the
+7. **Finish scoped profiling.** Native benchmark GPU intervals exist; the
    interactive profiler, browser GPU timing and full-frame accounting remain
    incomplete. Measure actual game bottlenecks before setting new targets.
+8. **Integer-scale pixel camera.** Off the top since Lamplighter moved to 3D;
+   it needs a pixel-art game to prove it at several desktop and phone sizes.
 9. **Scene serialization and input follow-ups.** A world containing multiple
    scenes does not round-trip through `to_scene`; project-level/per-player
    input and binding persistence also remain. Prioritize the specific game

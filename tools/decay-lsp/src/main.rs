@@ -10,6 +10,8 @@ mod values;
 
 #[cfg(test)]
 mod lifecycle_tests;
+#[cfg(test)]
+mod runtime_agreement_tests;
 
 use std::{
     collections::HashMap,

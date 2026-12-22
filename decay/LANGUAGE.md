@@ -469,9 +469,11 @@ if pick == null { return; }              // and after this, to the block's end
 - **A check narrows a `let` or a parameter.** Inside `if x != null { }`, and in
   the `else` of `if x == null { }`, `x` has its plain type; so does the rest of
   the block after an `if x == null { ... }` whose last statement returns,
-  breaks or continues. `a != null && b != null` narrows both. A `var` is not
-  narrowed, since something in between could set it back to `null`; copy it
-  into a `let` first.
+  breaks or continues. `a != null && b != null` narrows both. A check also
+  narrows the rest of its own condition, since `&&` and `||` run their right
+  side only when the left did not decide: `hit != null && hit.distance < 2.0`,
+  and `hit == null || hit.distance > 2.0`. A `var` is not narrowed,
+  since something in between could set it back to `null`; copy it into a `let` first.
 - `T` and `null` both fit a `T?`, so an optional field, parameter or return
   takes either. `==` and `!=` compare an optional with `null` or with a value.
 

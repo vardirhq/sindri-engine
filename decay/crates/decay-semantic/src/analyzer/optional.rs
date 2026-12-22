@@ -116,6 +116,18 @@ impl Analyzer<'_, '_> {
         }
     }
 
+    /// The type of a binary's right operand. `&&` and `||` run it only when the
+    /// left did not decide the answer, so it may use what the left settled:
+    /// `x != null && x > 1.0`, and `x == null || x > 1.0`.
+    pub(super) fn right_operand_type(&mut self, left: &Expr, op: BinaryOp, right: &Expr) -> Type {
+        let known = match op {
+            BinaryOp::And => self.narrowed(left, BinaryOp::NotEqual),
+            BinaryOp::Or => self.narrowed(left, BinaryOp::Equal),
+            _ => HashMap::new(),
+        };
+        self.with_narrowed(known, |analyzer| analyzer.expr_type(right))
+    }
+
     /// After `if x == null { return; }` — a branch that never falls through,
     /// with no `else` — the rest of the block may take `x` as not `null`.
     /// Pushes the scope that says so, answering whether it did.
@@ -140,20 +152,20 @@ impl Analyzer<'_, '_> {
         true
     }
 
-    fn with_narrowed(
+    fn with_narrowed<T>(
         &mut self,
         narrowed: HashMap<String, Symbol>,
-        analyze: impl FnOnce(&mut Self),
-    ) {
+        analyze: impl FnOnce(&mut Self) -> T,
+    ) -> T {
         if narrowed.is_empty() {
-            analyze(self);
-            return;
+            return analyze(self);
         }
         // Its own scope, outside the block's, so a `let` in the block may
         // still reuse the name.
         self.scopes.push(narrowed);
-        analyze(self);
+        let answer = analyze(self);
         self.scopes.pop();
+        answer
     }
 
     /// The immutable optionals a condition shows are not `null`, each as the
