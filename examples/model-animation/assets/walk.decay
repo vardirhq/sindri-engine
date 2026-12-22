@@ -1,0 +1,88 @@
+// The physics moves this entity; its child is the model, which only turns and
+// plays. Each step says which clip suits what the hiker is doing, and the
+// component's `fade` blends from the last one.
+script Hiker {
+    @export
+    var walk_speed: number = 1.8;
+    @export
+    var run_speed: number = 4.0;
+    @export
+    var gravity: number = 14.0;
+    @export
+    var jump_speed: number = 5.0;
+    @export
+    var turn: number = 12.0;
+    var rise: number = 0.0;
+    var airborne: bool = false;
+
+    fn update(dt: number) {
+        let body = World.find("Hiker Body");
+        let motion = Physics3d.character_motion(this.entity);
+        var grounded = false;
+        if motion != null { grounded = motion.grounded; }
+        if grounded && rise < 0.0 { rise = 0.0; }
+
+        var way = Vec3(Input.Keyboard.axis("A", "D"), 0.0, Input.Keyboard.axis("W", "S"));
+        let moving = way.x != 0.0 || way.z != 0.0;
+        let running = Input.Keyboard.is_down("ShiftLeft");
+        if moving {
+            var speed = walk_speed;
+            if running { speed = run_speed; }
+            way = way * (speed / sqrt(way.x * way.x + way.z * way.z));
+            // A glTF character faces +Z, so its yaw is measured from there.
+            let yaw = body.transform.yaw;
+            let off = atan2(way.x, way.z) - yaw;
+            body.transform.yaw = yaw + atan2(sin(off), cos(off)) * min(1.0, turn * dt);
+        }
+
+        if grounded && Input.Keyboard.just_pressed("Space") {
+            rise = jump_speed;
+            airborne = true;
+            // A jump cannot wait for the usual blend.
+            Animation.fade_to(body, "jump", 0.06);
+            print("Hiker jumped");
+        } else if grounded && rise <= 0.0 {
+            airborne = false;
+            if moving && running { Animation.play(body, "run"); }
+            else if moving { Animation.play(body, "walk"); }
+            else { Animation.play(body, "idle"); }
+        }
+
+        rise = max(-15.0, rise - gravity * dt);
+        Physics3d.move_character(this.entity, Vec3(way.x * dt, rise * dt, way.z * dt), !airborne);
+    }
+}
+
+// The same model file, playing its own clips.
+script Friend {
+    @export
+    var greets_within: number = 2.2;
+    var greeted: bool = false;
+    var waving: bool = false;
+
+    fn update(dt: number) {
+        let away = World.find("Hiker").transform.world_position - this.transform.world_position;
+        let near = sqrt(away.x * away.x + away.z * away.z) < greets_within;
+        if near && !greeted {
+            greeted = true;
+            waving = true;
+            Animation.play(this.entity, "wave");
+            print("Friend waves");
+        }
+        if !near && !waving { greeted = false; }
+        // `wave` is listed under `once`, so it ends instead of repeating.
+        if waving && Animation.clip(this.entity) == "wave" && Animation.is_finished(this.entity) {
+            waving = false;
+            Animation.play(this.entity, "idle");
+            print("Friend has waved");
+        }
+    }
+}
+
+script CameraRig {
+    fn start() {
+        Camera.orbit(this.entity, World.find("Hiker"), 0.0, 0.25, 4.6);
+        Camera.orbit_offset(this.entity, Vec3(0.0, 1.0, 0.0));
+        Camera.orbit_smoothing(this.entity, 8.0);
+    }
+}

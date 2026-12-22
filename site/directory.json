@@ -1285,6 +1285,49 @@
   },
   {
     "category": "demos",
+    "title": "Model Animation Lab",
+    "path": "examples/model-animation/",
+    "source": "examples/model-animation",
+    "description": "Walk, run and jump a rigged figure to a friend who waves back. WASD moves, Shift runs, Space jumps.",
+    "tags": [
+      "3d",
+      "glb",
+      "models",
+      "animation",
+      "decay"
+    ],
+    "play": {
+      "kind": "Feature example",
+      "shot": "model-animation.png",
+      "input": [
+        "keyboard"
+      ],
+      "about": [
+        "One GLB holds a skinned figure and its clips. A Decay script says which clip suits what the hiker is doing, and the engine blends from the last one. The friend is the same file, playing its own clips."
+      ],
+      "proves": [
+        "Skinned GLB models",
+        "Blending between clips",
+        "Clips that play once"
+      ],
+      "controls": [
+        [
+          "WASD",
+          "Move"
+        ],
+        [
+          "Shift",
+          "Run"
+        ],
+        [
+          "Space",
+          "Jump"
+        ]
+      ]
+    }
+  },
+  {
+    "category": "demos",
     "title": "3D Lighting Lab",
     "path": "examples/lighting3d/",
     "source": "examples/lighting3d",

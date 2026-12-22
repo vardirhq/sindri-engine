@@ -89,6 +89,15 @@ SINDRI_BASE_PATH=/examples/model-collision/ node scripts/browser/model-collision
   target/dist/model-collision target/browser-model-collision.png
 ```
 
+The Model Animation Lab is run, jumped and walked up to its friend. The check
+waits for the friend's wave to end, which needs the clip's length from the GLB,
+then compares two frames in which only an idle pose can differ.
+
+```sh
+SINDRI_BASE_PATH=/examples/model-animation/ node scripts/browser/model-animation.mjs \
+  target/dist/model-animation target/browser-model-animation.png
+```
+
 `transform.mjs` plays the exported Transform Lab through the real WebGPU player.
 It requires the saved/copied/restored quaternion milestones and walker arrival,
 all five scene/script/texture fetches, changed rendered pixels and no runtime or

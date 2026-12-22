@@ -310,7 +310,7 @@ id = "skeletal-animation"
 group = "3D models"
 title = "Skeletal animation"
 summary = "Rigged GLB models play and cross-fade their clips, chosen by the scene or a script."
-status = { engine = "partial", editor = "yes", decay = "yes", proof = "no" }
+status = { engine = "partial", editor = "yes", decay = "yes", proof = "partial" }
 parity = "Skeletal animation"
 tests = [
   "crates/sindri-assets/src/decode/model/rigged_tests.rs",
@@ -319,11 +319,13 @@ tests = [
   "crates/sindri-scene/src/model_animation/tests.rs",
   "crates/sindri-scene/tests/extraction/model_animation.rs",
   "crates/sindri-runtime/tests/model_animation_steps.rs",
+  "crates/sindri-runtime/tests/a_model_animation_project_plays.rs",
   "editor/src/native/model_preview.rs",
   "editor/src/native/inspector_panel/section/model_animation.rs",
 ]
+proof = ["examples/model-animation"]
 docs = ["docs/imported-models.md"]
-limits = ["No game uses it yet.", "No blend trees, masked clips, clip events, root motion or morph targets.", "Up to four joints move a vertex; cubic spline curves are left out with a warning."]
+limits = ["A feature example uses it; no game does yet.", "No blend trees, masked clips, clip events, root motion or morph targets.", "Up to four joints move a vertex; cubic spline curves are left out with a warning."]
 detail = """
 `sindri.animation.model` beside `sindri.model` names the clip that plays, its
 speed, how long a change of clip takes and which clips play once.
