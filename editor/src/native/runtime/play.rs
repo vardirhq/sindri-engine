@@ -68,6 +68,8 @@ impl EditorApp {
         // stopping releases what was held rather than leaving it down.
         let listening = self.lifecycle.state() == EngineState::Running
             && !context.egui_wants_keyboard_input()
+            // Nor while its keys are flying the Scene view.
+            && !super::super::camera::moving::is_flying(context)
             && context.input(|input| input.focused);
         // While picking, the Game view's pointer is the picker's: the game
         // sees it leave, and its press selects rather than plays.

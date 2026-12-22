@@ -150,6 +150,7 @@ pub(super) fn camera_for(studio: &NormalStudio, aspect: f32) -> CameraView {
             distance_scale: framed * 1.2 / studio.view.orbit.zoom,
             pan: GlamVec2::ZERO,
             projection: WorldProjection::Perspective,
+            focus: glam::Vec3::ZERO,
         }
     } else {
         CameraView {
@@ -157,6 +158,7 @@ pub(super) fn camera_for(studio: &NormalStudio, aspect: f32) -> CameraView {
             distance_scale: framed / studio.view.zoom,
             pan: GlamVec2::from_array(studio.view.pan),
             projection: WorldProjection::Flat,
+            focus: glam::Vec3::ZERO,
         }
     }
 }

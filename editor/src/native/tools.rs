@@ -20,7 +20,12 @@ use super::chrome::projection_choice;
 impl EditorApp {
     /// The four manipulators, and the keys that also choose them.
     fn manipulators(&mut self, ui: &mut egui::Ui) {
+        // W, E and Q steer the Scene view's camera while it flies.
+        let flying = super::camera::moving::is_flying(ui.ctx());
         let shortcut_mode = ui.input_mut(|input| {
+            if flying {
+                return None;
+            }
             [
                 (egui::Key::Q, GizmoMode::Select),
                 (egui::Key::W, GizmoMode::Translate),

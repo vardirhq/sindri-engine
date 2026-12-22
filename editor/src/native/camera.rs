@@ -4,12 +4,10 @@
 //! scene entities; this module only reconstructs editor-only markers and
 //! projection volumes for the Scene view.
 
-use std::f32::consts::TAU;
-
 use eframe::egui::{self, Color32, LayerId, Order, Painter, Pos2, Rect, Response, Shape, Stroke};
 use glam::{Mat4, Quat, Vec2 as GlamVec2, Vec3};
 use sindri_core::{EntityId, SceneComponent, Transform3D};
-use sindri_scene::{CameraComponent, CameraFit, CameraView, ViewCamera, WorldProjection};
+use sindri_scene::{CameraComponent, CameraFit, CameraView, WorldProjection};
 
 use crate::preferences::CameraProjection;
 use crate::selection::Selection;
@@ -19,6 +17,7 @@ use crate::ui::theme::color;
 use super::projection::{distance_to_segment, polygon_contains, project_point, project_segment};
 use super::{EditorApp, WorkspaceTab};
 
+pub(super) mod moving;
 mod orbit;
 
 #[cfg(test)]
@@ -29,9 +28,10 @@ const CAMERA_PICK_STATE: &str = "sindri-authored-camera-pick";
 
 #[derive(Clone, Copy)]
 pub(super) struct EditorCamera {
-    orbit: GlamVec2,
-    zoom: f32,
-    pan: GlamVec2,
+    pub(super) orbit: GlamVec2,
+    pub(super) zoom: f32,
+    /// The place in the world it looks at and turns around.
+    pub(super) focus: Vec3,
     projection: CameraProjection,
 }
 
@@ -40,7 +40,7 @@ impl Default for EditorCamera {
         Self {
             orbit: GlamVec2::ZERO,
             zoom: 1.0,
-            pan: GlamVec2::ZERO,
+            focus: Vec3::ZERO,
             projection: CameraProjection::Perspective,
         }
     }
@@ -64,14 +64,6 @@ impl AuthoredCameraVisual {
     }
 }
 
-pub(super) fn pan_to_centre(camera: ViewCamera, pan: GlamVec2, position: Vec3) -> GlamVec2 {
-    if camera.framed_half_height <= 0.0 {
-        return pan;
-    }
-    let offset = camera.view.transform_point3(position);
-    pan - GlamVec2::new(offset.x, offset.y) / camera.framed_half_height
-}
-
 pub(super) const PITCH_LIMIT: f32 = 1.5;
 pub(super) const MIN_ZOOM: f32 = 0.05;
 pub(super) const MAX_ZOOM: f32 = 20.0;
@@ -81,7 +73,13 @@ pub(super) fn camera_for(tab: WorkspaceTab, editor: EditorCamera) -> CameraView 
         WorkspaceTab::Scene => CameraView {
             orbit: editor.orbit,
             distance_scale: 1.0 / editor.zoom,
-            pan: editor.pan,
+            pan: GlamVec2::ZERO,
+            focus: match editor.projection {
+                // Seen straight down Z, depth moves nothing but what is cut
+                // off for being behind the camera.
+                CameraProjection::Flat => editor.focus.with_z(0.0),
+                _ => editor.focus,
+            },
             projection: match editor.projection {
                 CameraProjection::Perspective => WorldProjection::Perspective,
                 CameraProjection::Orthographic => WorldProjection::Orthographic,
@@ -410,60 +408,23 @@ impl EditorApp {
         orbit::paint_selected(self, &painter, response.rect);
     }
 
-    pub(super) fn move_camera(
-        &mut self,
-        context: &egui::Context,
-        response: &Response,
-        height: f32,
-        painting: bool,
-    ) {
-        if response.dragged() {
-            let delta = response.drag_motion();
-            // A flat view has nothing to orbit: every drag that would turn
-            // the view moves it instead, as a 2D editor's does.
-            let flat = self.preferences.projection == CameraProjection::Flat;
-            if response.dragged_by(egui::PointerButton::Middle)
-                || context.input(|input| input.modifiers.shift)
-                || (flat
-                    && (response.dragged_by(egui::PointerButton::Secondary)
-                        || (!painting && response.dragged_by(egui::PointerButton::Primary))))
-            {
-                let height = height.max(1.0);
-                self.viewport_pan.x += delta.x * 2.0 / height;
-                self.viewport_pan.y -= delta.y * 2.0 / height;
-            } else if response.dragged_by(egui::PointerButton::Secondary)
-                || (!painting && response.dragged_by(egui::PointerButton::Primary))
-            {
-                self.viewport_yaw = (self.viewport_yaw + delta.x * 0.008) % TAU;
-                self.viewport_pitch =
-                    (self.viewport_pitch + delta.y * 0.008).clamp(-PITCH_LIMIT, PITCH_LIMIT);
-            }
+    /// The Scene view's camera, in the projection it is set to.
+    fn viewer(&self) -> EditorCamera {
+        EditorCamera {
+            projection: self.preferences.projection,
+            ..self.viewer
         }
-        if response.hovered() {
-            let delta = context.input(|input| input.smooth_scroll_delta.y);
-            self.viewport_zoom =
-                (self.viewport_zoom * (delta * 0.002).exp()).clamp(MIN_ZOOM, MAX_ZOOM);
-        }
-        self.authored_camera_overlay(context, response, painting);
     }
 
     pub(super) fn scene_camera(&self) -> CameraView {
-        camera_for(
-            WorkspaceTab::Scene,
-            EditorCamera {
-                orbit: GlamVec2::new(self.viewport_yaw, self.viewport_pitch),
-                zoom: self.viewport_zoom,
-                pan: self.viewport_pan,
-                projection: self.preferences.projection,
-            },
-        )
+        camera_for(WorkspaceTab::Scene, self.viewer())
     }
 
     pub(super) fn view_moved(&self) -> bool {
-        self.viewport_yaw != 0.0
-            || self.viewport_pitch != 0.0
-            || self.viewport_pan != GlamVec2::ZERO
-            || (self.viewport_zoom - 1.0).abs() > f32::EPSILON
+        let EditorCamera {
+            orbit, zoom, focus, ..
+        } = self.viewer;
+        orbit != GlamVec2::ZERO || focus != Vec3::ZERO || (zoom - 1.0).abs() > f32::EPSILON
     }
 
     /// Opens a 2D scene the way it is played: flat, and framed on what its
@@ -483,18 +444,12 @@ impl EditorApp {
         };
         self.preferences.projection = CameraProjection::Flat;
         self.reset_view();
-        self.viewport_zoom = zoom_to_frame(vertical_size);
-        let Ok(Some(camera)) = self.scene.world_camera(&self.world, self.scene_camera()) else {
-            return;
-        };
-        self.viewport_pan = pan_to_centre(camera, self.viewport_pan, position);
+        self.viewer.zoom = zoom_to_frame(vertical_size);
+        self.viewer.focus = position;
     }
 
     pub(super) fn reset_view(&mut self) {
-        self.viewport_yaw = 0.0;
-        self.viewport_pitch = 0.0;
-        self.viewport_pan = GlamVec2::ZERO;
-        self.viewport_zoom = 1.0;
+        self.viewer = EditorCamera::default();
     }
 }
 

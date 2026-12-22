@@ -3,13 +3,8 @@
 use eframe::egui::Vec2;
 use glam::{Mat4, Vec3};
 use sindri_render::look_at;
-use sindri_scene::CameraView;
 
-use super::super::camera::pan_to_centre;
-use super::super::editing::find_by_source_id;
 use super::super::overlay::{AXIS_ARM, axis_arms};
-use super::super::*;
-use super::support::*;
 
 /// Where one axis ends up on screen, by name.
 fn arm(view: Mat4, axis: &str) -> Vec2 {
@@ -68,53 +63,6 @@ fn the_axis_indicator_draws_back_to_front() {
     expected.sort_by(|left, right| left.0.total_cmp(&right.0));
     let expected: Vec<&str> = expected.iter().map(|(_, label)| *label).collect();
     assert_eq!(order, expected, "the nearest arm is drawn last");
-}
-
-/// Framing a subject puts it in the middle, which is the whole claim.
-///
-/// Checked against the extractor rather than against the number the editor
-/// computed: the pan is worked out by reading the pan's own definition
-/// backwards, and the way that goes wrong is a sign, which only shows up by
-/// asking where the subject ended up.
-#[test]
-fn focusing_a_selection_puts_it_in_the_middle_of_the_view() {
-    let extractor = extractor();
-    let world = demo_world();
-    let entity = find_by_source_id(&world, "checker-cube").unwrap();
-    let position = Vec3::from_array(world.get(entity).unwrap().transform_3d.unwrap().position);
-
-    // Somewhere the subject is well off centre to begin with.
-    let mut pan = GlamVec2::new(0.8, -0.5);
-    let view = |pan| CameraView {
-        orbit: GlamVec2::new(0.4, -0.2),
-        distance_scale: 1.0,
-        pan,
-        projection: sindri_scene::WorldProjection::Perspective,
-    };
-    let camera = extractor
-        .world_camera(&world, view(pan))
-        .unwrap()
-        .expect("the demo scene has a perspective camera");
-    let before = camera.view.transform_point3(position);
-    assert!(
-        before.x.abs() + before.y.abs() > 0.5,
-        "the subject has to start off centre for this to prove anything"
-    );
-
-    pan = pan_to_centre(camera, pan, position);
-
-    let after = extractor
-        .world_camera(&world, view(pan))
-        .unwrap()
-        .unwrap()
-        .view
-        .transform_point3(position);
-    assert!(
-        after.x.abs() < 1.0e-4 && after.y.abs() < 1.0e-4,
-        "the subject should be in the middle and is at ({}, {})",
-        after.x,
-        after.y
-    );
 }
 
 /// The Scene view has to sense clicks, not only drags.

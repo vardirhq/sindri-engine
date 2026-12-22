@@ -590,11 +590,11 @@ string.
 
 ### Viewport camera, axis indicator and 2D view
 
-Orbit, pan, zoom, focus selection, an axis indicator drawn from the real camera, and a 2D toggle.
+Orbit, pan, zoom, fly, focus selection, an axis indicator drawn from the real camera, and a 2D toggle.
 
 Engine — · Editor ✅ · Decay — · Proof —
 
-**Tested by:** [`editor/src/native/camera/tests.rs`](../../editor/src/native/camera/tests.rs), [`editor/src/native/tests/viewport.rs`](../../editor/src/native/tests/viewport.rs), [`editor/src/native/framing.rs`](../../editor/src/native/framing.rs), [`crates/sindri-scene/src/extent.rs`](../../crates/sindri-scene/src/extent.rs)
+**Tested by:** [`editor/src/native/camera/tests.rs`](../../editor/src/native/camera/tests.rs), [`editor/src/native/tests/viewport.rs`](../../editor/src/native/tests/viewport.rs), [`editor/src/native/framing.rs`](../../editor/src/native/framing.rs), [`editor/src/native/camera/moving.rs`](../../editor/src/native/camera/moving.rs), [`crates/sindri-scene/src/extent.rs`](../../crates/sindri-scene/src/extent.rs)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -607,6 +607,10 @@ a factor of four hundred and moves proportionally, and the orbit cannot be
 driven onto the pole. An axis indicator in the scene view's corner is drawn
 from the same camera view the frame under it was drawn through, foreshortening
 and reordering its arms as the camera turns.
+
+Holding the right button in perspective **flies**: drag to look, W, A, S and D
+to move, E and Q for up and down, Shift for faster. The view orbits a focus
+point in the world, so it stays on what was framed.
 
 Perspective, orthographic and **2D** toggle. 2D looks straight at the XY plane
 without perspective, and any drag that would orbit pans instead. A scene whose

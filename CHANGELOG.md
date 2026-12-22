@@ -4,6 +4,10 @@
 
 - The editor and the chiptune lab use egui 0.38.
 
+- Holding the right mouse button flies the Scene view in perspective: drag to look, W, A, S and D to move, E and Q for up and down, Shift for faster. A right drag used to orbit; the left button still does.
+
+- Orbiting the Scene view turns around what was framed instead of the world's origin. `CameraView` has a new `focus` field, so code that names every field must add it.
+
 - Focus selected and Frame everything in the Scene view zoom to fit what they frame, instead of only centring it. The create menus offer Cube, Plane and Camera.
 
 - Clicking an imported model or an inline surface in the Scene view selects it, and a GLB dragged from the project panel into the Scene view is placed on whatever is under the pointer, or on the ground.
