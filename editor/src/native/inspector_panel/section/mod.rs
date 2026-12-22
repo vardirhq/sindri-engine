@@ -10,6 +10,7 @@ mod clip_events;
 pub(super) mod collider;
 pub(super) mod grid;
 pub(crate) mod heading;
+pub(super) mod model_animation;
 pub(super) mod script;
 pub(super) mod script_value;
 pub(super) mod styles;
@@ -62,6 +63,7 @@ pub(super) fn components_sections(
         assets_root,
         assets,
         animation_texture,
+        model_clips,
         grids,
     } = *project;
 
@@ -124,6 +126,9 @@ pub(super) fn components_sections(
         }
         if name == crate::animation::TYPE_NAME {
             animation_section(ui, payload, assets_root, animation_texture, tools.animation);
+        }
+        if name == model_animation::TYPE_NAME {
+            model_animation::model_animation_section(ui, payload, model_clips);
         }
         if name == crate::tilemap::TYPE_NAME {
             tilemap_section(ui, payload, assets_root, tools.tilemap);

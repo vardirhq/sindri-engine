@@ -306,6 +306,33 @@ platformer's HUD frame and signboard are one 24-pixel panel.
 """
 
 [[capability]]
+id = "skeletal-animation"
+group = "3D models"
+title = "Skeletal animation"
+summary = "Rigged GLB models play and cross-fade their clips, chosen by the scene or a script."
+status = { engine = "partial", editor = "yes", decay = "yes", proof = "no" }
+parity = "Skeletal animation"
+tests = [
+  "crates/sindri-assets/src/decode/model/rigged_tests.rs",
+  "crates/sindri-render/src/model/rig_tests.rs",
+  "crates/sindri-gpu/tests/imported_models/skinning.rs",
+  "crates/sindri-scene/src/model_animation/tests.rs",
+  "crates/sindri-scene/tests/extraction/model_animation.rs",
+  "crates/sindri-runtime/tests/model_animation_steps.rs",
+  "editor/src/native/model_preview.rs",
+  "editor/src/native/inspector_panel/section/model_animation.rs",
+]
+docs = ["docs/imported-models.md"]
+limits = ["No game uses it yet.", "No blend trees, masked clips, clip events, root motion or morph targets.", "Up to four joints move a vertex; cubic spline curves are left out with a warning."]
+detail = """
+`sindri.animation.model` beside `sindri.model` names the clip that plays, its
+speed, how long a change of clip takes and which clips play once.
+`Animation.play`, `fade_to`, `stop`, `restart`, `is_finished`, `time`, `clip`
+and `set_speed` drive it from a script. Joints move the mesh on the GPU, in
+color and shadow alike, and culling uses the box around the pose.
+"""
+
+[[capability]]
 id = "sprite-animation"
 group = "Sprite animation"
 title = "Sprite frame clips, timing, loop state"
@@ -797,7 +824,7 @@ status = { engine = "partial", editor = "no", decay = "no", proof = "yes" }
 parity = "glTF / model import"
 tests = ["sindri-games/causeway/tests/the_game_holds_together.rs", "crates/sindri-assets/src/decode/model/tests.rs", "crates/sindri-render/src/model/tests.rs", "crates/sindri-gpu/tests/imported_models.rs", "crates/sindri-gpu/tests/imported_models/maps.rs", "sindri-games/drift/tests/culling.rs", "crates/sindri-scene/tests/extraction/models.rs", "crates/sindri-export/tests/imported_models.rs", "crates/sindri/tests/imported_model.rs"]
 docs = ["docs/imported-models.md"]
-limits = ["Full model authoring, animation and skinning remain deferred.", "Causeway draws only static, generated models; no flagship imports artist-authored animated GLB yet."]
+limits = ["Full model authoring remains deferred.", "Causeway draws only static, generated models; no flagship imports artist-authored animated GLB yet."]
 detail = '''
 `ModelAssetDecoder` parses self-contained binary GLB into reusable CPU geometry,
 node local matrices/children, materials and embedded base-color, normal and
@@ -846,14 +873,6 @@ group = "Not yet"
 title = "Font fallback and richer spans"
 summary = "There is no font fallback, and rich text has colour, bold and italic spans only."
 status = { engine = "no", editor = "no", decay = "n/a", proof = "n/a" }
-
-[[capability]]
-id = "skeletal-animation"
-group = "Not yet"
-title = "Skeletal animation"
-summary = "Imported models are static: glTF animation and skinning, and further generated primitives, are open."
-status = { engine = "no", editor = "no", decay = "no", proof = "no" }
-parity = "Skeletal animation"
 
 [[capability]]
 id = "tile-volume-terrain"

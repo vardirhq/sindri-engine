@@ -1956,7 +1956,9 @@ can replace the pair later without exposing tilemap storage to gameplay code.
 | `Animation.fired(entity, event)` | `bool` |
 | `Animation.frame(entity)` | `number` |
 | `Animation.clip(entity)` | `String` |
+| `Animation.time(entity)` | `number` |
 | `Animation.set_speed(entity, speed)` | nothing |
+| `Animation.fade_to(entity, clip, seconds)` | nothing |
 
 `clip` names one of the clips the entity's `sindri.animation.sprite` already
 holds. A clip can name moments in it, `"events": [{ "frame": 1, "name":
@@ -1985,7 +1987,15 @@ Reads answer for the step that has already happened, because scripts run before
 animations advance. A clip cannot finish during the frame a script asks about
 it, which is what makes `is_finished` mean what it says.
 
-An entity with no `sindri.animation.sprite` is an error rather than a silent
+The same calls drive a 3D model whose entity has `sindri.animation.model`;
+there the clips are the ones in its GLB. `play` takes the component's `fade`
+to move into the clip, and `fade_to` a time given for that one change. A model
+has no pictures and its clips name no moments, so `frame` is always 0 and
+`fired` false; `time`, the seconds into the clip, is how a script hears a foot
+land. `fade_to` on a sprite is an error, since pictures have nothing between
+them.
+
+An entity with neither component is an error rather than a silent
 nothing: a script telling something to play a clip it cannot hold is a mistake
 worth hearing about on the frame it happens. A clip name the component does not
 hold is reported by the advance, the same way a broken clip authored by hand is.

@@ -95,6 +95,11 @@ pub(super) const TYPES: &[TypeEntry] = &[
         ],
     },
     TypeEntry {
+        name: "Prefab",
+        text: "A saved object to make copies of. Declare a field as `@export var bolt: Prefab;`, choose the prefab file in the editor, and pass it to `World.spawn`.",
+        members: &[],
+    },
+    TypeEntry {
         name: "Entity",
         text: "An object in the game, such as a player, an enemy or a button. Scripts get these from calls like `World.find` and can store them, compare them and change their transform, sprite or shape.",
         members: &[

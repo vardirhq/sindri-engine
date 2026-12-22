@@ -36,6 +36,7 @@ fn model_references_share_resources_and_apply_world_transforms() {
     let FrameCommand::Model {
         model,
         asset: first,
+        ..
     } = &frame.passes()[0].command
     else {
         panic!("model pass expected");
@@ -187,6 +188,7 @@ fn occluded_models_share_geometry_and_draw_after_terrain() {
     let FrameCommand::Model {
         model: hidden,
         asset: first,
+        ..
     } = &frame.passes()[1].command
     else {
         panic!("model");
@@ -194,6 +196,7 @@ fn occluded_models_share_geometry_and_draw_after_terrain() {
     let FrameCommand::Model {
         model: lit,
         asset: second,
+        ..
     } = &frame.passes()[2].command
     else {
         panic!("model");

@@ -35,6 +35,10 @@ impl Analyzer<'_, '_> {
                     );
                 }
                 Member::Function(function) => {
+                    let written = function.params.iter().filter_map(|param| param.ty.as_ref());
+                    for ty in written.chain(&function.return_type) {
+                        self.resolve_type(ty);
+                    }
                     let params = self.handler_params(function).unwrap_or_else(|| {
                         function
                             .params

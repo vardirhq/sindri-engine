@@ -1,4 +1,8 @@
-use std::{collections::BTreeSet, fs, path::Path};
+use std::{
+    collections::BTreeSet,
+    fs,
+    path::{Path, PathBuf},
+};
 
 use serde_json::Value;
 
@@ -6,6 +10,10 @@ use serde_json::Value;
 pub(crate) struct ProjectIndex {
     pub(crate) entity_names: BTreeSet<String>,
     pub(crate) audio_assets: BTreeSet<String>,
+    /// Every scene, by the name `Scene.go` takes.
+    pub(crate) scenes: BTreeSet<String>,
+    pub(crate) tags: BTreeSet<String>,
+    pub(crate) actions: BTreeSet<String>,
 }
 
 impl ProjectIndex {
@@ -17,7 +25,11 @@ impl ProjectIndex {
         index
     }
 
-    fn scan_dir(&mut self, root: &Path, directory: &Path) {
+    /// `asset_root` is the folder references in this directory resolve from.
+    fn scan_dir(&mut self, asset_root: &Path, directory: &Path) {
+        let project = directory.join("sindri.toml").is_file();
+        let own = project.then(|| project_asset_root(directory));
+        let asset_root = own.as_deref().unwrap_or(asset_root);
         let Ok(entries) = fs::read_dir(directory) else {
             return;
         };
@@ -28,13 +40,13 @@ impl ProjectIndex {
                     path.file_name().and_then(|name| name.to_str()),
                     Some(".git" | "target" | "node_modules")
                 ) {
-                    self.scan_dir(root, &path);
+                    self.scan_dir(asset_root, &path);
                 }
                 continue;
             }
 
             let relative = path
-                .strip_prefix(root)
+                .strip_prefix(asset_root)
                 .unwrap_or(&path)
                 .to_string_lossy()
                 .replace('\\', "/");
@@ -50,6 +62,9 @@ impl ProjectIndex {
             if !matches!(extension.as_deref(), Some("scene" | "prefab")) {
                 continue;
             }
+            if extension.as_deref() == Some("scene") {
+                self.scenes.insert(relative);
+            }
             let Ok(text) = fs::read_to_string(&path) else {
                 continue;
             };
@@ -57,7 +72,45 @@ impl ProjectIndex {
                 continue;
             };
             collect_entity_names(&value, &mut self.entity_names);
+            self.collect_components(&value);
         }
+    }
+
+    /// The tags and input actions its entities' components declare.
+    fn collect_components(&mut self, scene: &Value) {
+        for entity in scene
+            .get("entities")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let component =
+                |name: &str, field: &str| entity.get("components")?.get(name)?.get(field);
+            self.tags
+                .extend(texts(component("sindri.tags", "tags"), "name"));
+            self.actions
+                .extend(texts(component("sindri.input.actions", "actions"), "name"));
+        }
+    }
+}
+
+/// The text in each entry of a list, or in each entry's `field`.
+fn texts<'a>(list: Option<&'a Value>, field: &'a str) -> impl Iterator<Item = String> + 'a {
+    list.and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(move |entry| entry.as_str().or_else(|| entry.get(field)?.as_str()))
+        .map(str::to_owned)
+}
+
+/// Where a project's assets live, by the rule the runtime and export use:
+/// `assets/` when it has one, else beside its `sindri.toml`.
+fn project_asset_root(project: &Path) -> PathBuf {
+    let assets = project.join("assets");
+    if assets.is_dir() {
+        assets
+    } else {
+        project.to_path_buf()
     }
 }
 
@@ -91,6 +144,7 @@ mod tests {
         let root = std::env::temp_dir().join(format!("decay-lsp-index-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("assets/audio")).unwrap();
+        std::fs::write(root.join("sindri.toml"), "").unwrap();
         for name in ["zebra", "apple", "mango"] {
             std::fs::write(root.join(format!("assets/audio/{name}.wav")), b"").unwrap();
             std::fs::write(
@@ -107,11 +161,7 @@ mod tests {
         let audio: Vec<_> = first.audio_assets.iter().cloned().collect();
         assert_eq!(
             audio,
-            [
-                "assets/audio/apple.wav",
-                "assets/audio/mango.wav",
-                "assets/audio/zebra.wav"
-            ]
+            ["audio/apple.wav", "audio/mango.wav", "audio/zebra.wav"]
         );
         assert_eq!(first.entity_names, again.entity_names);
         assert_eq!(first.audio_assets, again.audio_assets);

@@ -2,6 +2,16 @@
 
 # Changelog
 
+- 3D models can be animated characters: a GLB's skeleton and clips are read, drawn on the GPU with matching shadows, and played by the new `sindri.animation.model` component, which names the clip, its speed, how long changing clip takes and which clips play once. Scripts use the same `Animation` calls as for sprites, with `Animation.fade_to` and `Animation.time` added. In the editor, the inspector picks from the model's own clips and a selected model plays in the Scene view.
+
+- Decay refuses a type nothing declares: `var lamp: Lmap;` is an `unknown-type` error, where it used to turn off every check on `lamp`.
+
+- The Decay language server shows what a call takes while its arguments are written, and hovering an engine name shows its parameter names and what it is for.
+
+- The Decay language server completes locals, parameters and loop variables in scope, only the surrounding script's fields, and scene names, tags and input actions where a call takes one. It no longer offers names inside comments or other text, or the same name twice.
+
+- The Decay language server checks open scripts again when another project file changes, applies every edit in a batch, completes a vector's members after `this.transform.position.` and host values, and completes sounds by the name a script uses (`audio/bell.wav`).
+
 - Textures in imported GLB models carry mipmaps, so distant surfaces settle to their average instead of shimmering; DRIFT's shuttle hull and hazard bands show it most. The glTF filter decides, cutouts keep their coverage, and floors stay sharp at low angles.
 
 - A Decay `null` check now narrows the rest of its own condition: `if hit == null || hit.distance > 2.0 { return; }` and `hit != null && hit.distance < 2.0` compile, since `&&` and `||` run their right side only when the left did not decide. Preflight and the runtime are tested to give the same answer.

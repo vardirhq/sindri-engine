@@ -68,6 +68,7 @@ pub(super) struct TickWorld<'a> {
     /// Where each animated sprite has got to, when the host advances any.
     pub(super) animations: Option<&'a mut sindri_scene::SpriteAnimations>,
     pub(super) sequences: Option<&'a mut sindri_scene::Sequences>,
+    pub(super) model_animations: Option<&'a mut sindri_scene::ModelAnimations>,
     /// What a stacked volume's cells mean, when the host has loaded any.
     pub(super) tile_sets: Option<&'a sindri_scene::TileSetBindings>,
     /// The lights and occluders a script may ask about.
@@ -321,6 +322,7 @@ fn host_for<'b>(
     .with_tweens(&mut *at.tweens)
     .with_actions(at.actions)
     .with_sequences(at.sequences.as_deref_mut())
+    .with_model_animations(at.model_animations.as_deref_mut())
     .with_script_part(slot.part.clone())
     .with_peers(Peers {
         running: &mut *at.running,

@@ -9,7 +9,12 @@ fn bytes(data: Vec<u8>) -> AssetBytes {
 }
 
 fn modified(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<u8> {
-    let glb = gltf::binary::Glb::from_slice(FIXTURE).unwrap();
+    modified_glb(FIXTURE, edit)
+}
+
+/// `glb` with its JSON edited, and its binary chunk as it was.
+pub(super) fn modified_glb(glb: &[u8], edit: impl FnOnce(&mut serde_json::Value)) -> Vec<u8> {
+    let glb = gltf::binary::Glb::from_slice(glb).unwrap();
     let mut json: serde_json::Value = serde_json::from_slice(&glb.json).unwrap();
     edit(&mut json);
     let mut encoded = serde_json::to_vec(&json).unwrap();

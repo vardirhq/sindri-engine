@@ -240,12 +240,7 @@ impl EditorApp {
         };
         let previewing = editing
             && self.session.is_none()
-            && self.still.preview.step(
-                &mut self.still.effects,
-                source_world,
-                self.scene.components(),
-                &self.selection,
-            );
+            && self.still.step(source_world, &self.scene, &self.selection);
         if previewing || super::animated::moves(source_world, self.textures.tile_sets()) {
             context.request_repaint_after(super::animated::FRAME);
         }
@@ -265,6 +260,10 @@ impl EditorApp {
                 },
                 world: source_world,
                 animations,
+                model_animations: match &self.session {
+                    Some(session) => Some(session.model_animations()),
+                    None => editing.then(|| self.still.models.animations()),
+                },
                 effects,
                 textures: &self.textures,
                 studio_lighting: editing && self.preferences.studio_lighting,

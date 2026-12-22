@@ -19,9 +19,9 @@ mod tests;
 
 pub use font::{FontAsset, FontAssetDecoder};
 pub use model::{
-    ModelAsset, ModelAssetDecoder, ModelCollisionError, ModelCollisionLimits, ModelCollisionMesh,
-    ModelCollisionPart, ModelIndices, ModelMaterial, ModelMesh, ModelNode, ModelPrimitive,
-    ModelTexture,
+    ModelAnimation, ModelAsset, ModelAssetDecoder, ModelChannel, ModelCollisionError,
+    ModelCollisionLimits, ModelCollisionMesh, ModelCollisionPart, ModelIndices, ModelKeys,
+    ModelMaterial, ModelMesh, ModelNode, ModelPrimitive, ModelRest, ModelSkin, ModelTexture,
 };
 pub use prefab::PrefabAssetDecoder;
 pub use profile::ProfileAssetDecoder;

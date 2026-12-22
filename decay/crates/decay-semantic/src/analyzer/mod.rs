@@ -63,7 +63,7 @@ pub(super) struct Analyzer<'a, 'd> {
     ///
     value_members: &'d mut ValueMembers,
     scopes: Vec<HashMap<String, Symbol>>,
-    /// The container or function whatever is bound now is visible in.
+    /// The container, function or block whatever is bound now is visible in.
     binding_scope: Span,
     /// Every name bound so far, for a tool; see [`crate::Binding`].
     pub(crate) bindings: Vec<crate::diagnostic::Binding>,
@@ -71,6 +71,9 @@ pub(super) struct Analyzer<'a, 'd> {
     /// Every `script` and `component` in the program, so that `this` can be
     /// told apart from a host type of the same shape.
     containers: HashSet<String>,
+    /// Every script, component, enum and struct in the program, so that a
+    /// type may be written above the declaration it names.
+    own_types: HashSet<String>,
     /// How many `while` bodies enclose the statement being analyzed, so that a
     /// `break` or `continue` with nothing to break out of is refused here
     /// rather than lowered into a jump with no target.
@@ -128,6 +131,7 @@ impl<'a, 'd> Analyzer<'a, 'd> {
             bindings: Vec::new(),
             current_return: Type::Unit,
             containers: HashSet::new(),
+            own_types: HashSet::new(),
             loop_depth: 0,
             events: HashMap::new(),
             states: HashMap::new(),
@@ -152,9 +156,16 @@ impl<'a, 'd> Analyzer<'a, 'd> {
         // Collected up front: a function body may name `this`, and `this` can
         // only be resolved once it is known which names are containers.
         for item in &program.items {
-            if let Item::Script(container) | Item::Component(container) = item {
-                self.containers.insert(container.name.clone());
-            }
+            let name = match item {
+                Item::Script(container) | Item::Component(container) => {
+                    self.containers.insert(container.name.clone());
+                    &container.name
+                }
+                Item::Enum(declared) => &declared.name,
+                Item::Struct(declared) => &declared.name,
+                Item::Event(_) | Item::State(_) | Item::Function(_) | Item::Const(_) => continue,
+            };
+            self.own_types.insert(name.clone());
         }
         // And enums and events too, since a field or a handler anywhere may
         // name one declared further down.
@@ -306,6 +317,18 @@ impl<'a, 'd> Analyzer<'a, 'd> {
             self.resolve_type(second);
         }
         let resolved = Type::from_ref(reference);
+        // Otherwise nothing done with the value would be checked: every
+        // member of a type nobody described is taken on trust.
+        if let Type::Named(name) = &resolved
+            && !self.own_types.contains(name)
+            && !self.environment.may_be_type(name)
+        {
+            self.error(
+                Code::UnknownType,
+                reference.span,
+                format!("unknown type `{name}`"),
+            );
+        }
         if let Type::Map(key, _) = &resolved
             && !key.is_key()
         {

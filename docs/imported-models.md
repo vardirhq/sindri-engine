@@ -169,16 +169,25 @@ picker described below.
 ## Supported subset and diagnostics
 
 Only triangle primitives and one embedded binary buffer are supported. External
-buffer/image URIs, sparse accessors, nontriangle geometry, blending, skinning,
-morph targets, authored tangent attributes, occlusion textures and emissive
+buffer/image URIs, sparse accessors, nontriangle geometry, blending,
+morph targets, more than four joints for a vertex, authored tangent attributes, occlusion textures and emissive
 textures fail with an asset-aware `AssetDecodeError`. Required extensions fail explicitly.
-Optional extensions, animations and cameras produce retained warnings and do
-not drive Sindri lighting, motion or cameras. Hosts must report these warnings.
+Optional extensions and cameras produce retained warnings and do not drive
+Sindri lighting or cameras. Hosts must report these warnings.
+
+A skinned model is drawn at rest, or in a pose sampled from its clips and mixed
+between them, with its shadow and culling box following the joints. Put
+`sindri.animation.model` beside `sindri.model` to play one (see below). A
+skinned mesh has no collision shape, since it has no fixed one; give a
+character a capsule. Clips
+keep translation, rotation and scale with step or linear keys. Cubic spline
+curves, morph target weights and nodes placed by a matrix are left out of a
+clip with a warning, so an unskinned model with such a clip still loads.
 
 Buffer views and accessor ranges are checked before the library's geometry
 readers run. Attributes must have matching lengths and finite values, indices
 must form complete in-range triangles, and node cycles/multiple parents fail.
-This is a deliberately bounded static model import, not the whole glTF spec.
+This is a deliberately bounded model import, not the whole glTF spec.
 
 ## Verification
 
@@ -431,3 +440,32 @@ browser GLB controls exercise the path. See [material evidence](rendering-materi
 This feature proof precedes Explorer game adoption.
 
 Optional [occlusion silhouettes](model-occlusion.md) reveal model subjects behind opaque terrain.
+
+## Playing a model's clips
+
+```json
+"sindri.model": { "asset": "models/hero.glb" },
+"sindri.animation.model": {
+  "playing": "walk", "speed": 1.0, "fade": 0.2, "once": ["jump", "attack"]
+}
+```
+
+`playing` is a clip's name in the GLB, or `null` for the pose the model was
+made in. Clips repeat, except those in `once`, which hold their end. `fade` is
+how many seconds a change of clip takes. A change made during another carries
+on from the pose the model is in, so nothing jumps. Changing `speed` scales
+the clip and not the fade.
+
+`Session` holds where each clip has got to, beside the world, so playing one
+does not change the scene. It keeps times and not poses: a host tells it how
+long each model's clips are, as it tells it about model collision, so
+`Animation.is_finished` gives the same answer in a test that draws nothing.
+The pose is worked out where the model is drawn. Outside Play a model stands
+as its clip begins, except a selected one in the Scene view, which plays. The
+inspector lists the model's clips to choose from, with how long each lasts and
+whether it plays once.
+
+A clip the model does not have is reported on each step, with the names it does
+have, and the model rests. A clip with no name in the file cannot be played.
+Models sharing a GLB share its geometry, but each animated one is drawn on its
+own.

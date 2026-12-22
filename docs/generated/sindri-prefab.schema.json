@@ -4,6 +4,13 @@
       "additionalProperties": false,
       "description": "Components keyed by type name. A second of a kind is a named part: the type, `#`, and the part's name, such as `sindri.light2d#halo`.",
       "patternProperties": {
+        "^sindri\\.animation\\.model#[A-Za-z0-9_-]+$": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "^sindri\\.animation\\.sprite#[A-Za-z0-9_-]+$": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
@@ -496,6 +503,13 @@
         }
       },
       "properties": {
+        "sindri.animation.model": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "sindri.animation.sprite": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
@@ -993,6 +1007,9 @@
       "additionalProperties": false,
       "description": "Components keyed by type name. A second of a kind is a named part: the type, `#`, and the part's name, such as `sindri.light2d#halo`.",
       "patternProperties": {
+        "^sindri\\.animation\\.model#[A-Za-z0-9_-]+$": {
+          "$ref": "#/$defs/sindri.animation.model"
+        },
         "^sindri\\.animation\\.sprite#[A-Za-z0-9_-]+$": {
           "$ref": "#/$defs/sindri.animation.sprite"
         },
@@ -1205,6 +1222,9 @@
         }
       },
       "properties": {
+        "sindri.animation.model": {
+          "$ref": "#/$defs/sindri.animation.model"
+        },
         "sindri.animation.sprite": {
           "$ref": "#/$defs/sindri.animation.sprite"
         },
@@ -1513,6 +1533,30 @@
       "required": [
         "source"
       ],
+      "type": "object"
+    },
+    "sindri.animation.model": {
+      "additionalProperties": false,
+      "properties": {
+        "fade": {
+          "default": 0.2,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "once": {
+          "default": [],
+          "type": "array"
+        },
+        "playing": {},
+        "speed": {
+          "default": 1.0,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "title": "Model Animation",
       "type": "object"
     },
     "sindri.animation.sprite": {

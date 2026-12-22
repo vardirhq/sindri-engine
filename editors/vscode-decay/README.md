@@ -62,11 +62,12 @@ Double-click a `.decay` asset in Sindri's Project panel, or right-click it and c
 ## Current language features
 
 - live syntax and semantic diagnostics
-- completion for Decay keywords, script members, Sindri globals, and typed host members
-- hover signatures/types (for the symbols the current server resolves)
+- completion for locals and parameters in scope, script members, Sindri globals, typed host members, and Decay keywords
+- hover signatures/types (for the symbols the current server resolves), with what an engine name is for
+- signature help while a call's arguments are written
 - document symbols for scripts, components, fields, and functions
 - scene-aware entity-name completion inside `World.find("...")`
-- project-aware audio asset completion inside `Audio.play("...")` and `Audio.loop("...")`
+- project-aware completion of audio assets, scenes, tags and input actions inside the calls that take them, such as `Audio.play("...")` and `Scene.go("...")`
 - project script types, events, and shared state across files
 - TextMate syntax highlighting and bracket/comment/indentation behavior
 

@@ -48,6 +48,7 @@ pub struct Session {
     /// Whether each step is timed, phase by phase and script by script.
     measuring: bool,
     animations: SpriteAnimations,
+    model_animations: sindri_scene::ModelAnimations,
     /// Where each playing sequence has got to.
     sequences: sindri_scene::Sequences,
     /// The physics the scripts may drive.
@@ -140,6 +141,7 @@ impl Session {
             components,
             measuring: false,
             animations: SpriteAnimations::new(),
+            model_animations: sindri_scene::ModelAnimations::default(),
             sequences: sindri_scene::Sequences::new(),
             physics: ScenePhysics2d::top_down().expect("zero gravity is finite"),
             physics3d: ScenePhysics3d::new([0.0; 3]).expect("zero gravity is finite"),
@@ -401,6 +403,7 @@ impl Session {
                 motions: motions3d,
             })
             .with_animations(&mut self.animations)
+            .with_model_animations(&mut self.model_animations)
             .with_sequences(&mut self.sequences);
         frame = frame.with_gestures(&self.gestures).with_camera_pan(pan);
         if let Some(aim) = aim {
@@ -483,17 +486,6 @@ impl Session {
     #[must_use]
     pub const fn screen_ui(&self) -> &ScreenUi {
         &self.screen_ui
-    }
-
-    #[must_use]
-    pub const fn animations(&self) -> &SpriteAnimations {
-        &self.animations
-    }
-
-    /// Where each playing sequence has got to.
-    #[must_use]
-    pub const fn sequences(&self) -> &sindri_scene::Sequences {
-        &self.sequences
     }
 
     /// The live flecks, for whatever draws the frame.

@@ -89,7 +89,7 @@ impl ModelAsset {
             .roots
             .iter()
             .rev()
-            .map(|&node| (node, matrix::IDENTITY))
+            .map(|&node| (node, super::IDENTITY))
             .collect();
         while let Some((index, parent)) = pending.pop() {
             let node = self
@@ -116,6 +116,14 @@ impl ModelAsset {
                     primitive: 0,
                     reason: "missing mesh",
                 })?;
+                if node.skin.is_some() {
+                    return Err(ModelCollisionError::Geometry {
+                        node: index,
+                        mesh,
+                        primitive: 0,
+                        reason: "a skinned mesh has no fixed shape to collide with",
+                    });
+                }
                 for (primitive, source) in source.primitives.iter().enumerate() {
                     append(
                         &mut result,

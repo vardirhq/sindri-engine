@@ -13,6 +13,7 @@ mod culling;
 mod lights_2d;
 mod material;
 mod material_profiles;
+mod model_animation;
 mod models;
 mod nine_slice;
 mod normals;

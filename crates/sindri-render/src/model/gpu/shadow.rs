@@ -1,9 +1,16 @@
 //! Imported casters reuse color geometry, hierarchy, images and sampler policy.
 
 use super::{CachedModel, InstanceBuffers, ModelInstance, ModelRenderer, drawable_worlds};
-use crate::{ModelRenderError, ModelSurface, ModelVertex, RenderModel, shadow::ShadowMap};
+use crate::{
+    ModelRenderError, ModelSurface,
+    model::{
+        PosedModel,
+        pipeline::{vertex_buffers, vertex_entry},
+    },
+    shadow::ShadowMap,
+};
 use glam::Mat4;
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 
 #[derive(Debug)]
 pub(super) struct ShadowRenderer {
@@ -37,7 +44,68 @@ pub(crate) struct ModelShadowDraw<'a> {
     pub sidedness: crate::MaterialSidedness,
 }
 
+fn pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::BindGroupLayout,
+    joints: Option<&wgpu::BindGroupLayout>,
+) -> wgpu::RenderPipeline {
+    let groups = [Some(layout), joints];
+    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("Imported model shadow shader"),
+        source: wgpu::ShaderSource::Wgsl(
+            concat!(include_str!("../skin.wgsl"), include_str!("shadow.wgsl")).into(),
+        ),
+    });
+    let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("Imported model shadow pipeline layout"),
+        bind_group_layouts: &groups[..=usize::from(joints.is_some())],
+        immediate_size: 0,
+    });
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("Imported model shadow pipeline"),
+        layout: Some(&pipeline_layout),
+        vertex: wgpu::VertexState {
+            module: &shader,
+            entry_point: Some(vertex_entry(joints.is_some())),
+            buffers: vertex_buffers(joints.is_some()),
+            compilation_options: wgpu::PipelineCompilationOptions::default(),
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: &shader,
+            entry_point: Some("fs_main"),
+            targets: &[],
+            compilation_options: wgpu::PipelineCompilationOptions::default(),
+        }),
+        primitive: wgpu::PrimitiveState {
+            cull_mode: None,
+            ..Default::default()
+        },
+        depth_stencil: Some(wgpu::DepthStencilState {
+            format: ShadowMap::FORMAT,
+            depth_write_enabled: Some(true),
+            depth_compare: Some(wgpu::CompareFunction::Less),
+            stencil: wgpu::StencilState::default(),
+            bias: wgpu::DepthBiasState {
+                constant: 2,
+                slope_scale: 2.0,
+                clamp: 0.0,
+            },
+        }),
+        multisample: wgpu::MultisampleState::default(),
+        multiview_mask: None,
+        cache: None,
+    })
+}
+
 impl ShadowRenderer {
+    pub(super) fn skinned_pipeline(
+        &self,
+        device: &wgpu::Device,
+        joints: &wgpu::BindGroupLayout,
+    ) -> wgpu::RenderPipeline {
+        pipeline(device, &self.layout, Some(joints))
+    }
+
     pub(super) fn new(device: &wgpu::Device) -> Self {
         // The depth-only shader uses color/alpha bindings, never the map it
         // writes. Sharing the receiving layout would create a read/write hazard.
@@ -45,38 +113,7 @@ impl ShadowRenderer {
             label: Some("Imported model shadow layout"),
             entries: &super::super::pipeline::layout_entries()[..3],
         });
-        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Imported model shadow shader"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("shadow.wgsl").into()),
-        });
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Imported model shadow pipeline layout"),
-            bind_group_layouts: &[Some(&layout)],
-            immediate_size: 0,
-        });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("Imported model shadow pipeline"), layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader, entry_point: Some("vs_main"),
-                buffers: &[Some(wgpu::VertexBufferLayout {
-                    array_stride: std::mem::size_of::<ModelVertex>() as u64,
-                    step_mode: wgpu::VertexStepMode::Vertex,
-                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2],
-                }), Some(ModelInstance::layout())], compilation_options: wgpu::PipelineCompilationOptions::default(),
-            },
-            fragment: Some(wgpu::FragmentState {
-                module: &shader, entry_point: Some("fs_main"), targets: &[],
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-            }),
-            primitive: wgpu::PrimitiveState { cull_mode: None, ..Default::default() },
-            depth_stencil: Some(wgpu::DepthStencilState {
-                format: ShadowMap::FORMAT, depth_write_enabled: Some(true),
-                depth_compare: Some(wgpu::CompareFunction::Less),
-                stencil: wgpu::StencilState::default(),
-                bias: wgpu::DepthBiasState { constant: 2, slope_scale: 2.0, clamp: 0.0 },
-            }),
-            multisample: wgpu::MultisampleState::default(), multiview_mask: None, cache: None,
-        });
+        let pipeline = pipeline(device, &layout, None);
         Self {
             pipeline,
             layout,
@@ -124,24 +161,26 @@ impl ModelRenderer {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
-        asset: &Arc<RenderModel>,
+        model: PosedModel<'_>,
         draw: ModelShadowDraw<'_>,
     ) -> Result<(), ModelRenderError> {
         let worlds = drawable_worlds(draw.worlds)?;
         if worlds.is_empty() {
             return Ok(());
         }
+        let asset = model.asset;
         let key = self.ensure_cached(device, queue, asset)?;
-        let cached = &self.cache[&key];
         let fallback = ModelSurface::default();
-        for instance in asset.instances() {
-            let instances = ModelInstance::collect(&worlds, instance.transform)?;
+        for placed in asset.placed(model.pose) {
+            let instances = ModelInstance::collect(&worlds, placed.transform)?;
             if instances.is_empty() {
                 continue;
             }
             let (instance_buffer, count) =
                 self.shadow.instances.write(device, queue, &instances)?;
-            for (index, primitive) in asset.data().meshes[instance.mesh].iter().enumerate() {
+            let joints = self.joint_group(device, queue, placed.joints.as_deref())?;
+            let cached = &self.cache[&key];
+            for (index, primitive) in asset.data().meshes[placed.mesh].iter().enumerate() {
                 let surface = primitive
                     .material
                     .map_or(&fallback, |i| &asset.data().surfaces[i]);
@@ -177,7 +216,7 @@ impl ModelRenderer {
                         binding(device, layout, &slot.uniform, cached, texture),
                     ));
                 }
-                let geometry = &cached.meshes[instance.mesh][index];
+                let geometry = &cached.meshes[placed.mesh][index];
                 let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                     label: Some("Imported model shadow"),
                     color_attachments: &[],
@@ -191,7 +230,9 @@ impl ModelRenderer {
                     }),
                     ..Default::default()
                 });
-                pass.set_pipeline(&self.shadow.pipeline);
+                let skinned = self.skinned.as_ref().filter(|_| joints.is_some());
+                pass.set_pipeline(skinned.map_or(&self.shadow.pipeline, |skinned| &skinned.shadow));
+                geometry.bind_joints(&mut pass, joints.as_ref());
                 if let Some((_, group)) = &slot.binding {
                     pass.set_bind_group(0, group, &[]);
                 }

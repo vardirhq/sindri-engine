@@ -1,8 +1,12 @@
-//! Static, self-contained binary glTF models. No filesystem or GPU ownership.
+//! Self-contained binary glTF models. No filesystem or GPU ownership.
 
+mod animation;
 mod collision;
 mod geometry;
 mod parse;
+#[cfg(test)]
+mod rigged_tests;
+mod skin;
 #[cfg(test)]
 mod tests;
 
@@ -19,7 +23,9 @@ pub struct ModelAsset {
     pub meshes: Vec<ModelMesh>,
     pub materials: Vec<ModelMaterial>,
     pub textures: Vec<ModelTexture>,
-    /// Features intentionally ignored while importing a static model.
+    pub skins: Vec<ModelSkin>,
+    pub animations: Vec<ModelAnimation>,
+    /// Features intentionally ignored while importing.
     pub warnings: Vec<String>,
 }
 
@@ -28,9 +34,68 @@ pub struct ModelNode {
     pub name: Option<String>,
     /// Column-major glTF local matrix, already Y-up.
     pub local_transform: [[f32; 4]; 4],
+    /// The same placement in parts, which is what a clip moves. `None` for a
+    /// node placed by a matrix, which no clip may move.
+    pub rest: Option<ModelRest>,
     pub children: Vec<usize>,
     pub mesh: Option<usize>,
+    /// The skin that moves its mesh. The node's own placement then counts for
+    /// nothing: the joints say where every vertex goes.
+    pub skin: Option<usize>,
 }
+
+/// A node's placement when nothing animates it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ModelRest {
+    pub translation: [f32; 3],
+    /// A quaternion, `x, y, z, w`.
+    pub rotation: [f32; 4],
+    pub scale: [f32; 3],
+}
+
+/// The nodes that move a mesh, and where each was when it was bound to it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModelSkin {
+    pub name: Option<String>,
+    /// Node indices. A vertex names a joint by its place in this list.
+    pub joints: Vec<usize>,
+    /// For each joint, the matrix from the mesh's space into its own.
+    pub inverse_bind: Vec<[[f32; 4]; 4]>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModelAnimation {
+    pub name: Option<String>,
+    /// When its last key is, in seconds.
+    pub duration: f32,
+    pub channels: Vec<ModelChannel>,
+}
+
+/// One part of one node's placement over time.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModelChannel {
+    pub node: usize,
+    /// Increasing, in seconds, with one key each.
+    pub times: Vec<f32>,
+    pub keys: ModelKeys,
+    /// Hold each key until the next, instead of moving between them.
+    pub step: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ModelKeys {
+    Translation(Vec<[f32; 3]>),
+    /// Quaternions, `x, y, z, w`.
+    Rotation(Vec<[f32; 4]>),
+    Scale(Vec<[f32; 3]>),
+}
+
+const IDENTITY: [[f32; 4]; 4] = [
+    [1.0, 0.0, 0.0, 0.0],
+    [0.0, 1.0, 0.0, 0.0],
+    [0.0, 0.0, 1.0, 0.0],
+    [0.0, 0.0, 0.0, 1.0],
+];
 
 #[derive(Clone, Debug)]
 pub struct ModelMesh {
@@ -43,6 +108,10 @@ pub struct ModelPrimitive {
     pub positions: Vec<[f32; 3]>,
     pub normals: Vec<[f32; 3]>,
     pub uvs: Vec<[f32; 2]>,
+    /// The four joints that move each vertex, as places in the skin's list,
+    /// and their shares, which add to one. Both empty when no skin moves it.
+    pub joints: Vec<[u16; 4]>,
+    pub weights: Vec<[f32; 4]>,
     pub indices: ModelIndices,
     /// None means the glTF default material.
     pub material: Option<usize>,

@@ -2,7 +2,7 @@ use gltf::{Gltf, material::AlphaMode};
 use sindri_core::AssetLoadErrorKind;
 
 use super::super::AssetDecodeError;
-use super::{ModelAsset, ModelMaterial, ModelMesh, ModelNode, ModelTexture};
+use super::{ModelAsset, ModelMaterial, ModelMesh, ModelNode, ModelRest, ModelTexture};
 use crate::{AssetBytes, AssetDecoder, TextureAssetDecoder};
 
 pub(super) fn error(
@@ -36,9 +36,6 @@ pub(super) fn decode(bytes: &AssetBytes) -> Result<ModelAsset, AssetDecodeError>
         .as_deref()
         .ok_or_else(|| invalid(bytes, "GLB has no BIN chunk"))?;
     validate_buffers(bytes, &gltf, blob)?;
-    if gltf.skins().next().is_some() {
-        return Err(unsupported(bytes, "skinning is not supported"));
-    }
     if let Some(extension) = gltf.extensions_required().next() {
         return Err(unsupported(
             bytes,
@@ -49,9 +46,6 @@ pub(super) fn decode(bytes: &AssetBytes) -> Result<ModelAsset, AssetDecodeError>
         .extensions_used()
         .map(|name| format!("optional extension '{name}' is ignored"))
         .collect();
-    if gltf.animations().next().is_some() {
-        warnings.push("animations are ignored; the authored static pose is imported".into());
-    }
     if gltf.cameras().next().is_some() {
         warnings.push("glTF cameras are ignored; use a Sindri scene camera".into());
     }
@@ -74,14 +68,27 @@ pub(super) fn decode(bytes: &AssetBytes) -> Result<ModelAsset, AssetDecodeError>
                     .collect::<Result<_, _>>()?,
             })
         })
-        .collect::<Result<_, AssetDecodeError>>()?;
+        .collect::<Result<Vec<_>, AssetDecodeError>>()?;
     let nodes: Vec<_> = gltf
         .nodes()
         .map(|node| ModelNode {
             name: node.name().map(str::to_owned),
             local_transform: node.transform().matrix(),
+            rest: match node.transform() {
+                gltf::scene::Transform::Matrix { .. } => None,
+                gltf::scene::Transform::Decomposed {
+                    translation,
+                    rotation,
+                    scale,
+                } => Some(ModelRest {
+                    translation,
+                    rotation,
+                    scale,
+                }),
+            },
             children: node.children().map(|child| child.index()).collect(),
             mesh: node.mesh().map(|mesh| mesh.index()),
+            skin: node.skin().map(|skin| skin.index()),
         })
         .collect();
     let scene = gltf
@@ -90,12 +97,23 @@ pub(super) fn decode(bytes: &AssetBytes) -> Result<ModelAsset, AssetDecodeError>
         .ok_or_else(|| invalid(bytes, "model has no scene"))?;
     let roots = scene.nodes().map(|node| node.index()).collect();
     validate_nodes(bytes, &nodes)?;
+    let skins = gltf
+        .skins()
+        .map(|skin| super::skin::skin(bytes, blob, &skin))
+        .collect::<Result<Vec<_>, _>>()?;
+    super::skin::validate(bytes, &nodes, &meshes, &skins)?;
+    let animations = gltf
+        .animations()
+        .map(|clip| super::animation::animation(bytes, blob, &clip, &nodes, &mut warnings))
+        .collect::<Result<_, _>>()?;
     Ok(ModelAsset {
         nodes,
         roots,
         meshes,
         materials,
         textures,
+        skins,
+        animations,
         warnings,
     })
 }

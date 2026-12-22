@@ -1,4 +1,5 @@
 mod images;
+mod joints;
 mod mips;
 mod shadow;
 pub(crate) use shadow::ModelShadowDraw;
@@ -10,10 +11,11 @@ use std::{
 
 use glam::{Mat4, Vec3};
 use images::{ModelTexture, ModelTextures};
+pub(super) use joints::influence_layout;
 use wgpu::util::DeviceExt;
 
 use super::{
-    ModelCacheStats, ModelIndexData, ModelRenderError, ModelSurface, RenderModel,
+    ModelCacheStats, ModelIndexData, ModelRenderError, ModelSurface, PosedModel, RenderModel,
     instance::{InstanceBuffers, ModelInstance},
     pipeline, validate,
 };
@@ -41,6 +43,8 @@ pub(crate) struct ModelRenderer {
     shadow: shadow::ShadowRenderer,
     pipeline: wgpu::RenderPipeline,
     occluded: wgpu::RenderPipeline,
+    skinned: Option<Skinned>,
+    format: wgpu::TextureFormat,
     layout: wgpu::BindGroupLayout,
     cache: HashMap<usize, CachedModel>,
     image_cache: HashMap<usize, Arc<ModelTextures>>,
@@ -49,6 +53,15 @@ pub(crate) struct ModelRenderer {
     next: usize,
     stats: ModelCacheStats,
     draw_stats: crate::MeshDrawStats,
+}
+
+/// What only a skinned mesh needs, made when the first one is drawn.
+#[derive(Debug)]
+struct Skinned {
+    joints: joints::JointBuffers,
+    pipeline: wgpu::RenderPipeline,
+    occluded: wgpu::RenderPipeline,
+    shadow: wgpu::RenderPipeline,
 }
 
 #[derive(Debug)]
@@ -61,6 +74,8 @@ struct CachedModel {
 #[derive(Debug)]
 struct Geometry {
     vertex: wgpu::Buffer,
+    /// Which joints move each vertex, for a mesh a skin can move.
+    influences: Option<wgpu::Buffer>,
     index: wgpu::Buffer,
     count: u32,
     format: wgpu::IndexFormat,
@@ -96,12 +111,14 @@ struct Uniform {
 impl ModelRenderer {
     pub(crate) fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
         let layout = pipeline::layout(device);
-        let pipeline = pipeline::create(device, format, &layout, false);
-        let occluded = pipeline::create(device, format, &layout, true);
+        let pipeline = pipeline::create(device, format, &layout, false, None);
+        let occluded = pipeline::create(device, format, &layout, true, None);
         Self {
             shadow: shadow::ShadowRenderer::new(device),
             pipeline,
             occluded,
+            skinned: None,
+            format,
             layout,
             cache: HashMap::new(),
             image_cache: HashMap::new(),
@@ -122,6 +139,9 @@ impl ModelRenderer {
     pub(crate) fn begin_submission(&mut self) {
         self.next = 0;
         self.instances.begin_submission();
+        if let Some(skinned) = &mut self.skinned {
+            skinned.joints.begin_submission();
+        }
         self.cache.retain(|_, entry| entry.owner.strong_count() > 0);
         self.image_cache.retain(|_, images| images.source_is_live());
         for slot in &mut self.slots {
@@ -174,13 +194,47 @@ impl ModelRenderer {
         Ok(key)
     }
 
+    /// Hands the joints to the GPU, if there are any.
+    fn joint_group(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        joints: Option<&[Mat4]>,
+    ) -> Result<Option<wgpu::BindGroup>, ModelRenderError> {
+        let Some(matrices) = joints else {
+            return Ok(None);
+        };
+        let skinned = self.skinned.get_or_insert_with(|| {
+            let joints = joints::JointBuffers::new(device);
+            let color = |occluded| {
+                let group = Some(joints.layout());
+                pipeline::create(device, self.format, &self.layout, occluded, group)
+            };
+            Skinned {
+                pipeline: color(false),
+                occluded: color(true),
+                shadow: self.shadow.skinned_pipeline(device, joints.layout()),
+                joints,
+            }
+        });
+        skinned.joints.write(device, queue, matrices).map(Some)
+    }
+
+    fn color_pipeline(&self, skinned: bool, occluded: bool) -> wgpu::RenderPipeline {
+        let (normal, hidden) = match &self.skinned {
+            Some(own) if skinned => (&own.pipeline, &own.occluded),
+            _ => (&self.pipeline, &self.occluded),
+        };
+        if occluded { hidden } else { normal }.clone()
+    }
+
     pub(crate) fn encode(
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         target: FrameTarget<'_>,
-        asset: &Arc<RenderModel>,
+        model: PosedModel<'_>,
         draw: &ModelDraw<'_>,
     ) -> Result<(), ModelRenderError> {
         let worlds = drawable_worlds(draw.worlds)?;
@@ -188,16 +242,19 @@ impl ModelRenderer {
             return Ok(());
         }
         validate::silhouette(draw.occluded_color)?;
+        let asset = model.asset;
         let key = self.ensure_cached(device, queue, asset)?;
-        let cached = &self.cache[&key];
         let fallback = ModelSurface::default();
-        for instance in asset.instances() {
-            let instances = ModelInstance::collect(&worlds, instance.transform)?;
+        for placed in asset.placed(model.pose) {
+            let instances = ModelInstance::collect(&worlds, placed.transform)?;
             if instances.is_empty() {
                 continue;
             }
             let (instance_buffer, count) = self.instances.write(device, queue, &instances)?;
-            for (index, primitive) in asset.data().meshes[instance.mesh].iter().enumerate() {
+            let joints = self.joint_group(device, queue, placed.joints.as_deref())?;
+            let pipeline = self.color_pipeline(joints.is_some(), draw.occluded_color.is_some());
+            let cached = &self.cache[&key];
+            for (index, primitive) in asset.data().meshes[placed.mesh].iter().enumerate() {
                 let surface = primitive
                     .material
                     .map_or(&fallback, |i| &asset.data().surfaces[i]);
@@ -237,7 +294,7 @@ impl ModelRenderer {
                         ),
                     ));
                 }
-                let geometry = &cached.meshes[instance.mesh][index];
+                let geometry = &cached.meshes[placed.mesh][index];
                 let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                     label: Some("Imported model"),
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -259,11 +316,8 @@ impl ModelRenderer {
                     }),
                     ..Default::default()
                 });
-                pass.set_pipeline(if draw.occluded_color.is_some() {
-                    &self.occluded
-                } else {
-                    &self.pipeline
-                });
+                pass.set_pipeline(&pipeline);
+                geometry.bind_joints(&mut pass, joints.as_ref());
                 if let Some((_, group)) = &slot.binding {
                     pass.set_bind_group(0, group, &[]);
                 }
@@ -276,6 +330,15 @@ impl ModelRenderer {
             }
         }
         Ok(())
+    }
+}
+
+impl Geometry {
+    fn bind_joints(&self, pass: &mut wgpu::RenderPass<'_>, joints: Option<&wgpu::BindGroup>) {
+        if let (Some(joints), Some(influences)) = (joints, &self.influences) {
+            pass.set_bind_group(1, joints, &[]);
+            pass.set_vertex_buffer(2, influences.slice(..));
+        }
     }
 }
 
@@ -426,9 +489,12 @@ fn upload_geometry(
 ) -> Result<Vec<Vec<Geometry>>, ModelRenderError> {
     let limit = device.limits();
     let mut meshes = Vec::new();
-    for mesh in &asset.data().meshes {
+    for (mesh_index, mesh) in asset.data().meshes.iter().enumerate() {
         let mut primitives = Vec::new();
-        for primitive in mesh {
+        for (index, primitive) in mesh.iter().enumerate() {
+            let influences: &[u8] = asset.rig().map_or(&[], |rig| {
+                bytemuck::cast_slice(rig.influences(mesh_index, index))
+            });
             let vertices = bytemuck::cast_slice(&primitive.vertices);
             let (indices, format): (&[u8], _) = match &primitive.indices {
                 ModelIndexData::U16(v) => (bytemuck::cast_slice(v), wgpu::IndexFormat::Uint16),
@@ -436,6 +502,7 @@ fn upload_geometry(
             };
             if vertices.len() as u64 > limit.max_buffer_size
                 || indices.len() as u64 > limit.max_buffer_size
+                || influences.len() as u64 > limit.max_buffer_size
             {
                 return Err(ModelRenderError::DeviceLimit("geometry buffer size".into()));
             }
@@ -453,6 +520,13 @@ fn upload_geometry(
                     label: Some("Imported vertices"),
                     contents: vertices,
                     usage: wgpu::BufferUsages::VERTEX,
+                }),
+                influences: (!influences.is_empty()).then(|| {
+                    device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                        label: Some("Imported joint influences"),
+                        contents: influences,
+                        usage: wgpu::BufferUsages::VERTEX,
+                    })
                 }),
                 index: device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                     label: Some("Imported indices"),

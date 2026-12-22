@@ -662,7 +662,23 @@
           "returns": "String"
         },
         {
-          "description": "Whether an object's animation reached a moment named in it, such as `\"step\"` as a foot lands or `\"strike\"` as a blade hits, since the last frame. True for that one frame.",
+          "description": "Plays one of a 3D model's animations, taking this many seconds to move smoothly into it. `play` takes the time set on the object instead.",
+          "kind": "function",
+          "name": "fade_to",
+          "parameter_names": [
+            "entity",
+            "clip",
+            "seconds"
+          ],
+          "parameters": [
+            "Entity",
+            "String",
+            "number"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "Whether an object's animation reached a moment named in it, such as `\"step\"` as a foot lands or `\"strike\"` as a blade hits, since the last frame. True for that one frame. A 3D model's animations name no moments; use `time`.",
           "kind": "function",
           "name": "fired",
           "parameter_names": [
@@ -676,7 +692,7 @@
           "returns": "bool"
         },
         {
-          "description": "Which picture of its animation an object is showing, counting from the start of the animation.",
+          "description": "Which picture of its animation an object is showing, counting from the start of the animation. Always 0 for a 3D model, which has no pictures; use `time`.",
           "kind": "function",
           "name": "frame",
           "parameter_names": [
@@ -750,6 +766,18 @@
             "Entity"
           ],
           "returns": "unit"
+        },
+        {
+          "description": "How many seconds into its animation an object is.",
+          "kind": "function",
+          "name": "time",
+          "parameter_names": [
+            "entity"
+          ],
+          "parameters": [
+            "Entity"
+          ],
+          "returns": "number"
         }
       ],
       "name": "Animation"
@@ -3826,6 +3854,11 @@
         }
       ],
       "name": "Pointer"
+    },
+    {
+      "description": "A saved object to make copies of. Declare a field as `@export var bolt: Prefab;`, choose the prefab file in the editor, and pass it to `World.spawn`.",
+      "members": [],
+      "name": "Prefab"
     },
     {
       "description": "A profile: a data file of settings shared across a project. Chosen in the editor for a script's `@export` field and read with `Profiles`.",

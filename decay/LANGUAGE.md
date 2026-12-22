@@ -271,6 +271,12 @@ parts it has not reached. Describing `Transform` while leaving `RigidBody`
 undescribed means `this.transform.positon` is caught and
 `this.rigidbody.anything.at.all` is not.
 
+**Writing** a type is stricter. Once a host describes any type, a name written
+as one must be the language's, the host's, or a script, enum or struct the
+project declares: `var lamp: Lmap;` is an `unknown-type` error, not a field
+nothing about which is checked. A host that describes no types at all cannot say
+one is missing, so there any name is accepted.
+
 `this` follows the same rule. Once the host describes anything on `this`, a
 member of `this` it did not describe is a compile error — so against Sindri,
 which offers only `transform`, `this.sprite` is refused. What Sindri describes

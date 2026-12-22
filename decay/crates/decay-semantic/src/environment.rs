@@ -311,6 +311,20 @@ impl Environment {
         false
     }
 
+    /// Whether a script may write `name` as a type: the host describes it, or
+    /// describes no types at all and so cannot say it is missing. One declared
+    /// more than once is a type too; that is reported where it is declared.
+    #[must_use]
+    pub fn may_be_type(&self, name: &str) -> bool {
+        self.types.is_empty()
+            || self.types.contains_key(name)
+            || self.enums.contains_key(name)
+            || self.structs.contains_key(name)
+            || self.supertypes.contains_key(name)
+            || self.ambiguous_enums.contains(name)
+            || self.ambiguous_structs.contains(name)
+    }
+
     #[must_use]
     pub fn get_type(&self, name: &str) -> Option<&HostType> {
         self.types.get(name)

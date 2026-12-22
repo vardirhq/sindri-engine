@@ -24,6 +24,8 @@ pub(super) struct SceneSource<'a> {
     pub(super) scene: &'a SceneExtractor,
     pub(super) world: &'a World,
     pub(super) animations: &'a SpriteAnimations,
+    /// Where each animated model has got to, during Play.
+    pub(super) model_animations: Option<&'a sindri_scene::ModelAnimations>,
     pub(super) effects: &'a sindri_scene::Effects2d,
     pub(super) textures: &'a SceneTextures,
     /// Whether the view is lit by the editor rather than by the scene: the

@@ -455,13 +455,14 @@ placement. The roadmap's "height/mesh terrain next" is this slice.
   - [ ] Adopt shared physics profiles in Explorer and prove its game goal.
 
 ### 6b. Skeletal animation
-- [ ] Decode skins (joints, inverse bind matrices, `JOINTS_0`/`WEIGHTS_0`)
+- [x] Decode skins (joints, inverse bind matrices, `JOINTS_0`/`WEIGHTS_0`)
   and animation clips (translation, rotation, scale; step and linear
   sampling) from GLB.
-- [ ] GPU skinning in the model path, including its shadow pass.
-- [ ] `sindri.animator`: the playing clip, speed and looping, with
-  cross-fades between clips. Decay can play, blend and query clips.
-- [ ] The editor previews a model's clips in the inspector and plays them
+- [x] GPU skinning in the model path, including its shadow pass.
+- [x] `sindri.animation.model` (planned here as `sindri.animator`): the
+  playing clip, speed and looping, with cross-fades between clips. Decay can
+  play, blend and query clips.
+- [x] The editor previews a model's clips in the inspector and plays them
   in the Scene view.
 
 ### 7. Prove it

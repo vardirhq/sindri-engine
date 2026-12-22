@@ -1,11 +1,5 @@
 //! Column-major affine math without a new asset-crate dependency.
 pub(super) type Matrix = [[f32; 4]; 4];
-pub(super) const IDENTITY: Matrix = [
-    [1.0, 0.0, 0.0, 0.0],
-    [0.0, 1.0, 0.0, 0.0],
-    [0.0, 0.0, 1.0, 0.0],
-    [0.0, 0.0, 0.0, 1.0],
-];
 
 fn valid(matrix: Matrix) -> bool {
     matrix.iter().flatten().all(|v| v.is_finite())

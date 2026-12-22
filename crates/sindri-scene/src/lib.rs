@@ -21,6 +21,7 @@ mod extract;
 mod generation;
 mod input_actions;
 mod light_field;
+mod model_animation;
 mod model_collision3d;
 mod model_convex_collision3d;
 mod navigation;
@@ -106,6 +107,7 @@ pub use extract::{
     overlay_in_scene, pan_for_drag, referenced_models, voxel_space, world_camera_of,
 };
 pub use input_actions::InputActionsComponent;
+pub use model_animation::{ModelAnimationComponent, ModelAnimations};
 
 /// The component kinds an entity may hold several of as named parts
 /// (`sindri.light2d#halo`), because the scene draws and steps every part of

@@ -56,7 +56,7 @@ fn reflections_reverse_winding_and_unselected_nodes_stay_out() {
     let mut source = fixture();
     source.roots = vec![2];
     source.nodes[2].children.clear();
-    source.nodes[2].local_transform = matrix::IDENTITY;
+    source.nodes[2].local_transform = crate::decode::model::IDENTITY;
     source.nodes[2].local_transform[0][0] = -2.0;
     let mesh = source
         .collision_mesh(ModelCollisionLimits::default())

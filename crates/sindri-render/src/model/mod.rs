@@ -3,6 +3,9 @@
 mod gpu;
 mod instance;
 mod pipeline;
+mod rig;
+#[cfg(test)]
+mod rig_tests;
 #[cfg(test)]
 mod tests;
 mod validate;
@@ -11,6 +14,11 @@ use std::sync::Arc;
 
 use glam::Mat4;
 use thiserror::Error;
+
+pub use rig::{
+    ClipChannel, ClipKeys, ModelClip, ModelInfluence, ModelPose, ModelRig, ModelRigParts,
+    ModelSkin, NodePlacement,
+};
 
 pub(crate) use gpu::ModelRenderer;
 pub(crate) use gpu::{ModelDraw, ModelShadowDraw};
@@ -107,8 +115,25 @@ pub struct RenderModel {
     data: ModelData,
     image_owner: Option<Arc<Self>>,
     instances: Vec<ModelNodeInstance>,
+    rig: Option<ModelRig>,
     /// Model-space box around every drawn vertex, in each node's placement.
     bounds: Option<(glam::Vec3, glam::Vec3)>,
+}
+
+/// A mesh ready to draw, in the model's space.
+#[derive(Debug)]
+pub(crate) struct PlacedMesh {
+    pub mesh: usize,
+    pub transform: Mat4,
+    /// What moves its vertices, if a skin does.
+    pub joints: Option<Vec<Mat4>>,
+}
+
+/// A model, and how it stands if not at rest.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct PosedModel<'a> {
+    pub asset: &'a Arc<RenderModel>,
+    pub pose: Option<&'a ModelPose>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -121,7 +146,14 @@ pub struct ModelNodeInstance {
 
 impl RenderModel {
     pub fn new(data: ModelData) -> Result<Self, ModelRenderError> {
-        Self::build(data, None)
+        Self::build(data, None, None)
+    }
+
+    /// A model whose nodes and joints can be posed. Without a pose it is
+    /// drawn at rest.
+    pub fn rigged(data: ModelData, parts: ModelRigParts) -> Result<Self, ModelRenderError> {
+        let rig = ModelRig::new(&data, parts)?;
+        Self::build(data, None, Some(rig))
     }
 
     /// Builds new geometry that uses the original model's images and samplers.
@@ -135,22 +167,28 @@ impl RenderModel {
                 "a shared-image model cannot supply its own images".into(),
             ));
         }
-        Self::build(data, Some(Arc::clone(Self::image_owner(source))))
+        Self::build(data, Some(Arc::clone(Self::image_owner(source))), None)
     }
 
-    fn build(data: ModelData, image_owner: Option<Arc<Self>>) -> Result<Self, ModelRenderError> {
+    fn build(
+        data: ModelData,
+        image_owner: Option<Arc<Self>>,
+        rig: Option<ModelRig>,
+    ) -> Result<Self, ModelRenderError> {
         let image_count = image_owner
             .as_ref()
             .map_or(data.images.len(), |source| source.data.images.len());
         validate::data(&data, image_count)?;
         let instances = validate::hierarchy(&data)?;
-        let bounds = model_bounds(&data, &instances);
-        Ok(Self {
+        let mut model = Self {
             data,
             image_owner,
             instances,
-            bounds,
-        })
+            rig,
+            bounds: None,
+        };
+        model.bounds = model.posed_bounds(None);
+        Ok(model)
     }
 
     fn image_owner(model: &Arc<Self>) -> &Arc<Self> {
@@ -164,6 +202,55 @@ impl RenderModel {
     #[must_use]
     pub const fn bounds(&self) -> Option<(glam::Vec3, glam::Vec3)> {
         self.bounds
+    }
+
+    /// The same box with the model in `pose`: a joint can carry a mesh well
+    /// outside where it rests. It may be somewhat larger than what is drawn.
+    #[must_use]
+    pub fn posed_bounds(&self, pose: Option<&ModelPose>) -> Option<(glam::Vec3, glam::Vec3)> {
+        self.placed(pose)
+            .iter()
+            .filter_map(|placed| match (&self.rig, &placed.joints) {
+                (Some(rig), Some(joints)) => rig.skinned_bounds(placed.mesh, joints),
+                _ => mesh_bounds(&self.data.meshes[placed.mesh], placed.transform),
+            })
+            .reduce(rig::joined)
+    }
+
+    #[must_use]
+    pub const fn rig(&self) -> Option<&ModelRig> {
+        self.rig.as_ref()
+    }
+
+    /// Every mesh the scene draws, where `pose` puts it, or at rest.
+    pub(crate) fn placed(&self, pose: Option<&ModelPose>) -> Vec<PlacedMesh> {
+        let Some(rig) = &self.rig else {
+            let still = |instance: &ModelNodeInstance| PlacedMesh {
+                mesh: instance.mesh,
+                transform: instance.transform,
+                joints: None,
+            };
+            return self.instances.iter().map(still).collect();
+        };
+        let nodes = rig.node_matrices(pose.unwrap_or_else(|| rig.rest()));
+        self.instances
+            .iter()
+            .map(|instance| {
+                let joints = rig
+                    .node_skin(instance.node)
+                    .and_then(|skin| rig.joint_matrices(skin, &nodes));
+                PlacedMesh {
+                    mesh: instance.mesh,
+                    // Joints already place a skinned mesh in the model.
+                    transform: if joints.is_some() {
+                        Mat4::IDENTITY
+                    } else {
+                        nodes[instance.node]
+                    },
+                    joints,
+                }
+            })
+            .collect()
     }
 
     pub const fn data(&self) -> &ModelData {
@@ -192,22 +279,10 @@ pub struct ModelCacheStats {
     pub draws: u64,
 }
 
-fn model_bounds(
-    data: &ModelData,
-    instances: &[ModelNodeInstance],
-) -> Option<(glam::Vec3, glam::Vec3)> {
-    let mut bounds: Option<(glam::Vec3, glam::Vec3)> = None;
-    for instance in instances {
-        for primitive in &data.meshes[instance.mesh] {
-            for vertex in &primitive.vertices {
-                let point = instance
-                    .transform
-                    .transform_point3(glam::Vec3::from_array(vertex.position));
-                bounds = Some(bounds.map_or((point, point), |(min, max)| {
-                    (min.min(point), max.max(point))
-                }));
-            }
-        }
-    }
-    bounds
+fn mesh_bounds(mesh: &[ModelGeometry], transform: Mat4) -> Option<(glam::Vec3, glam::Vec3)> {
+    mesh.iter()
+        .flat_map(|primitive| &primitive.vertices)
+        .map(|vertex| transform.transform_point3(glam::Vec3::from_array(vertex.position)))
+        .map(|point| (point, point))
+        .reduce(rig::joined)
 }

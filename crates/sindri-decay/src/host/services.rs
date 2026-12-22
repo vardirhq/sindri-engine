@@ -95,6 +95,7 @@ impl<'a> WorldHost<'a> {
             characters3d: None,
             walkable: None,
             sequences: None,
+            model_animations: None,
             printed: Vec::new(),
             pointer_lock_request: None,
             peers: None,

@@ -221,6 +221,7 @@ impl Scripts {
             effects,
             animations,
             sequences,
+            model_animations,
             tile_sets,
             lighting,
             delta_seconds,
@@ -276,6 +277,7 @@ impl Scripts {
             effects,
             animations,
             sequences,
+            model_animations,
             tile_sets,
             lighting,
             started: BTreeSet::new(),
@@ -286,16 +288,13 @@ impl Scripts {
         let mut live = BTreeSet::new();
 
         for (slot, component) in scripted {
-            if !component.enabled {
-                continue;
-            }
             // The pass walks the entities that were scripted when it began, and
             // a script may despawn another before its turn comes. Running one
             // on an entity that has since gone would mean every write it made
             // reported a dead handle — a game clearing its enemies at the end
             // of a run would produce one failure per enemy, none of them a
             // mistake in the game. What a removed entity does is nothing.
-            if Self::lost(&at, slot.entity) {
+            if !component.enabled || Self::lost(&at, slot.entity) {
                 continue;
             }
             live.insert(slot.clone());

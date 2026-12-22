@@ -164,6 +164,7 @@ struct Playback {
     /// Time accumulated towards the next frame, always less than one frame's
     /// worth once a step has been taken.
     elapsed: f32,
+    seconds_per_frame: f32,
     finished: bool,
     sprite: String,
     /// The frames shown for the first time since the last advance, in order:
@@ -210,12 +211,14 @@ impl SpriteAnimations {
                     clip: name.to_owned(),
                     frame: 0,
                     elapsed: 0.0,
+                    seconds_per_frame: clip.seconds_per_frame,
                     finished: false,
                     sprite: SpriteAnimationComponent::frame_sprite(clip, 0)?.to_owned(),
                     entered: vec![0],
                     fired: Vec::new(),
                 },
             };
+            playback.seconds_per_frame = clip.seconds_per_frame;
             step(&mut playback, clip, delta_seconds * animation.speed);
             playback.fired = clip
                 .events
@@ -248,6 +251,15 @@ impl SpriteAnimations {
     /// than as a sprite of the sheet.
     pub fn frame(&self, entity: EntityId) -> Option<usize> {
         self.playback.get(&entity).map(|playback| playback.frame)
+    }
+
+    /// How many seconds into its clip an entity is, not counting speed.
+    #[must_use]
+    #[allow(clippy::cast_precision_loss)]
+    pub fn time(&self, entity: EntityId) -> Option<f32> {
+        self.playback.get(&entity).map(|playback| {
+            (playback.frame as f32).mul_add(playback.seconds_per_frame, playback.elapsed)
+        })
     }
 
     /// Whether a non-looping clip has reached its end and is holding there.

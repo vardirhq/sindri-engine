@@ -15,15 +15,15 @@ fn frame_raw(body: &str) -> Vec<u8> {
     format!("Content-Length: {}\r\n\r\n{body}", body.len()).into_bytes()
 }
 
-fn request(id: i64, method: &str, params: &Value) -> Vec<u8> {
+pub(super) fn request(id: i64, method: &str, params: &Value) -> Vec<u8> {
     frame(&json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}))
 }
 
-fn notification(method: &str, params: &Value) -> Vec<u8> {
+pub(super) fn notification(method: &str, params: &Value) -> Vec<u8> {
     frame(&json!({"jsonrpc":"2.0","method":method,"params":params}))
 }
 
-fn initialize() -> Vec<u8> {
+pub(super) fn initialize() -> Vec<u8> {
     let mut stream = request(1, "initialize", &json!({"capabilities":{}}));
     stream.extend(notification("initialized", &json!({})));
     stream
@@ -45,7 +45,7 @@ fn run(stream: &[Vec<u8>]) -> (i32, Vec<Value>) {
     (code, messages)
 }
 
-fn reply(messages: &[Value], id: i64) -> &Value {
+pub(super) fn reply(messages: &[Value], id: i64) -> &Value {
     messages
         .iter()
         .find(|message| message["id"] == id)

@@ -72,13 +72,16 @@ These are defects or sources of actively misleading tooling.
       check narrows the right side of its own `&&` or `||`, which runs only
       when the left did not decide. `runtime_agreement_tests.rs` runs each
       snippet through both.
-- [ ] Bring the VS Code TextMate grammar up to the current Decay language.
+- [x] Report a type name nothing declares (`decay-semantic/unknown-type`).
+      `var lamp: Lmap;` used to pass, with every member of it unchecked, so a
+      misspelled script, struct or host type hid the errors behind it.
+- [x] Bring the VS Code TextMate grammar up to the current Decay language.
   - [x] Highlight `for` and `in`.
   - [x] Audit every implemented keyword, literal, declaration, primitive type,
         attribute, and operator against `decay/LANGUAGE.md`.
-  - [ ] Stop hard-coding Sindri host globals in the grammar where generated
-        semantic highlighting can replace them.
-- [ ] Correct LSP document synchronization.
+  - [x] Stop hard-coding Sindri host globals in the grammar: it names none,
+        only the language's own types, and any capitalised name is a type.
+- [x] Correct LSP document synchronization.
   - [x] Advertise explicit `TextDocumentSyncOptions` rather than numeric
         `textDocumentSync: 1`.
   - [x] Request save notifications if save remains part of refresh behavior.
@@ -86,7 +89,7 @@ These are defects or sources of actively misleading tooling.
   - [x] Remove closed documents from memory.
   - [x] Clear diagnostics when a document closes where the client requires it.
   - [x] Track document versions and reject/ignore stale changes.
-- [ ] Make workspace/project refresh real.
+- [x] Make workspace/project refresh real.
   - [x] Implement `workspace/didChangeWatchedFiles` or remove the VS Code
         watcher until the server consumes it.
   - [x] Refresh scene/entity/audio data when relevant files change, not only
@@ -162,19 +165,28 @@ The LSP must stop relying on manual VS Code use as proof.
       responses/notifications (`tools/decay-lsp/src/lifecycle_tests.rs`, which
       drives the same framed loop as stdin/stdout).
 - [x] Cover initialize capabilities.
-- [ ] Cover open/change/save/close document lifecycle.
-- [ ] Cover syntax and semantic diagnostic publication and clearing.
-- [ ] Cover completion at root, after `this.`, through typed host chains, and
-      for user container members.
-- [ ] Cover hover.
-- [ ] Cover document symbols.
-- [ ] Cover project-aware string completion.
-- [ ] Cover watched project file creation/change/deletion.
+- [x] Cover open/change/save/close document lifecycle
+      (`tools/decay-lsp/src/session_tests.rs`, whose sessions change a real
+      project on disk between messages). It found that only the first of
+      several changes in one notification was applied; the last is now.
+- [x] Cover syntax and semantic diagnostic publication and clearing, including
+      open files, which are checked again when another project file changes
+      rather than keeping errors that no longer hold.
+- [x] Cover completion at root, after `this.`, through typed host chains, and
+      for user container members. Chains from `this` and host namespaces now
+      reach the language's own members: `this.transform.position.` offers `x`.
+- [x] Cover hover.
+- [x] Cover document symbols.
+- [x] Cover project-aware string completion. Sounds are now offered by the name
+      a script uses, from the asset root (`audio/bell.wav`), not from the
+      project folder.
+- [x] Cover watched project file creation/change/deletion.
 - [x] Cover Unicode positions.
 - [x] Cover malformed/unknown requests without crashing the server.
-- [ ] Add a VS Code extension smoke test or equivalent client integration test
+- [x] Add a VS Code extension smoke test or equivalent client integration test
       that launches the real server and proves synchronization + one language
-      feature end to end.
+      feature end to end: `editors/vscode-decay/check-vsix.js`, run on
+      each packaged extension with the server inside it.
 - [ ] Keep `decay-lsp` source files under repository size limits while adding
       tests; split server responsibilities before `main.rs` grows further.
 
@@ -247,26 +259,31 @@ answers into protocol objects rather than reconstructing scope with strings.
 
 Once semantic queries exist, completion should use them.
 
-- [ ] Complete local `let`/`var` bindings.
-- [ ] Complete function parameters.
-- [ ] Complete script/component fields and functions with lexical correctness.
+- [x] Complete local `let`/`var` bindings, only inside the block they live in.
+- [x] Complete function parameters.
+- [x] Complete script/component fields and functions with lexical correctness:
+      those of the script around the cursor, not of the file's first, and none
+      in a function outside any script.
 - [ ] Complete members from the resolved expression type, not textual chains
       alone.
-- [ ] Respect shadowing and nearest scope.
-- [ ] Avoid duplicate completion entries when host/container/local names meet.
+- [x] Respect shadowing and nearest scope.
+- [x] Avoid duplicate completion entries when host/container/local names meet.
 - [ ] Provide correct completion kinds and signature details.
-- [ ] Rank/filter candidates sensibly by typed prefix and context.
+- [x] Rank/filter candidates sensibly by typed prefix and context: nearest
+      first, and nothing in a comment or in text no project name belongs in.
 - [ ] Keep completion useful on syntactically incomplete source.
 - [ ] Add snippets only when they improve insertion rather than corrupt it.
 
 ### Project-aware argument completion
 
-- [ ] Keep `World.find("...")` entity-name completion.
-- [ ] Keep `Audio.play/loop("...")` asset completion.
+- [x] Keep `World.find("...")` entity-name completion.
+- [x] Keep `Audio.play/loop("...")` asset completion, `play_on`/`loop_on` too.
+- [x] Complete tags (`World.with_tag`, `within_radius`, `has_tag`) and input
+      actions (`Action.*`) from what the scenes declare.
 - [ ] Audit the generated host API for every argument that represents a finite
       project-authored name/path.
 - [ ] Add prefab completion for spawn APIs where the host signature permits it.
-- [ ] Add scene completion for scene-transition APIs.
+- [x] Add scene completion for scene-transition APIs.
 - [ ] Add animation clip completion where the target entity/component context
       can be established honestly.
 - [ ] Add other asset-kind completion from project metadata rather than file
@@ -276,15 +293,17 @@ Once semantic queries exist, completion should use them.
 ## P1 — hover and signature help
 
 - [ ] Resolve hover through the semantic symbol at the cursor.
-- [ ] Hover locals and parameters.
-- [ ] Hover user fields/functions.
-- [ ] Hover chained host members and methods.
+- [x] Hover locals and parameters.
+- [x] Hover user fields/functions.
+- [x] Hover chained host members and methods.
 - [ ] Show resolved expression/type information where useful.
-- [ ] Show host API documentation from generated/source-of-truth metadata when
+- [x] Show host API documentation from generated/source-of-truth metadata when
       available.
-- [ ] Implement `textDocument/signatureHelp`.
-- [ ] Show parameter names/types and active parameter for host and user calls.
-- [ ] Test nested calls and incomplete argument lists.
+- [x] Implement `textDocument/signatureHelp`.
+- [x] Show parameter names/types and active parameter for host and user calls.
+      The language's own members (`text.starts_with`) and functions shared
+      from another file show types only: neither records names yet.
+- [x] Test nested calls and incomplete argument lists.
 
 ## P2 — navigation and refactoring
 
@@ -343,7 +362,7 @@ Decay needs one formatter rather than editor-specific whitespace behavior.
       read or parsed instead of silently pretending the index is complete.
 - [ ] Avoid indexing build output, caches, dependencies, and unrelated trees.
 - [ ] Test Windows-style and Unix-style paths.
-- [ ] Test workspace roots containing spaces and non-ASCII characters.
+- [x] Test workspace roots containing spaces and non-ASCII characters.
 - [ ] Decide multi-root workspace behavior and implement or explicitly reject it.
 
 ## P2 — protocol robustness

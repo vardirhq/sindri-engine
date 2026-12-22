@@ -161,14 +161,19 @@ pub(super) const TYPES: &[TypeEntry] = &[
                 "The name of the animation an object is playing.",
             ),
             call(
+                "fade_to",
+                &["entity", "clip", "seconds"],
+                "Plays one of a 3D model's animations, taking this many seconds to move smoothly into it. `play` takes the time set on the object instead.",
+            ),
+            call(
                 "fired",
                 &["entity", "event"],
-                "Whether an object's animation reached a moment named in it, such as `\"step\"` as a foot lands or `\"strike\"` as a blade hits, since the last frame. True for that one frame.",
+                "Whether an object's animation reached a moment named in it, such as `\"step\"` as a foot lands or `\"strike\"` as a blade hits, since the last frame. True for that one frame. A 3D model's animations name no moments; use `time`.",
             ),
             call(
                 "frame",
                 &["entity"],
-                "Which picture of its animation an object is showing, counting from the start of the animation.",
+                "Which picture of its animation an object is showing, counting from the start of the animation. Always 0 for a 3D model, which has no pictures; use `time`.",
             ),
             call(
                 "is_finished",
@@ -191,6 +196,11 @@ pub(super) const TYPES: &[TypeEntry] = &[
                 "How fast an object's animations play: 1 is normal speed, 2 is twice as fast.",
             ),
             call("stop", &["entity"], "Stops an object's animation."),
+            call(
+                "time",
+                &["entity"],
+                "How many seconds into its animation an object is.",
+            ),
         ],
     },
     TypeEntry {

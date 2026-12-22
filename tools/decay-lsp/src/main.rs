@@ -1,6 +1,10 @@
 mod check;
+mod completion;
 mod constants;
+mod cursor;
+mod described;
 mod diagnostics;
+mod hover;
 mod project;
 mod protocol;
 mod rpc;
@@ -12,6 +16,10 @@ mod values;
 mod lifecycle_tests;
 #[cfg(test)]
 mod runtime_agreement_tests;
+#[cfg(test)]
+mod session_tests;
+#[cfg(test)]
+mod signature_tests;
 
 use std::{
     collections::HashMap,
@@ -25,9 +33,8 @@ use project::ProjectIndex;
 use protocol::write_message;
 use serde_json::{Value, json};
 use support::{
-    completion_chain, completion_item, container_members, emit_symbol, enum_hover, enums,
-    event_hover, events, hover_symbol, initialization_root, offset_at, state_fields, states,
-    string_argument, struct_hover, structs, symbol_completion, type_members, word_at,
+    container_members, emit_symbol, enums, events, initialization_root, offset_at, state_fields,
+    type_members,
 };
 
 #[derive(Clone)]
@@ -87,12 +94,15 @@ impl Server {
             "textDocument/didChange" => self.did_change(&params, output)?,
             "textDocument/didSave" => self.did_save(&params, output)?,
             "textDocument/didClose" => self.did_close(&params, output)?,
-            "workspace/didChangeWatchedFiles" => self.did_change_watched_files(),
+            "workspace/didChangeWatchedFiles" => self.did_change_watched_files(output)?,
             "textDocument/completion" => {
                 Self::respond(id, self.completion(&params), output)?;
             }
             "textDocument/hover" => {
                 Self::respond(id, self.hover(&params), output)?;
+            }
+            "textDocument/signatureHelp" => {
+                Self::respond(id, self.signature_help(&params), output)?;
             }
             "textDocument/documentSymbol" => {
                 Self::respond(id, self.document_symbols(&params), output)?;
@@ -129,6 +139,7 @@ impl Server {
                     },
                     "completionProvider": { "triggerCharacters": [".", "\""] },
                     "hoverProvider": true,
+                    "signatureHelpProvider": { "triggerCharacters": ["(", ","] },
                     "documentSymbolProvider": true
                 }
             }),
@@ -170,9 +181,11 @@ impl Server {
 
     fn did_change(&mut self, params: &Value, output: &mut impl Write) -> io::Result<()> {
         if let Some(uri) = params.pointer("/textDocument/uri").and_then(Value::as_str)
+            // Each change is the whole document, and they apply in order.
             && let Some(text) = params
-                .pointer("/contentChanges/0/text")
-                .and_then(Value::as_str)
+                .get("contentChanges")
+                .and_then(Value::as_array)
+                .and_then(|changes| changes.last()?.get("text")?.as_str())
         {
             let version = params
                 .pointer("/textDocument/version")
@@ -220,11 +233,19 @@ impl Server {
         Ok(())
     }
 
-    fn did_change_watched_files(&mut self) {
+    fn did_change_watched_files(&mut self, output: &mut impl Write) -> io::Result<()> {
         self.project = ProjectIndex::scan(self.root.as_deref());
         // A script added, renamed or given a new field changes what every
         // other script may say about it.
         self.environment = check::environment_for(self.root.as_deref());
+        // That includes the ones already open, whose errors may now be fixed
+        // or only just have begun.
+        let mut open = self.documents.iter().collect::<Vec<_>>();
+        open.sort_unstable_by_key(|(uri, _)| *uri);
+        for (uri, document) in open {
+            self.publish_diagnostics(uri, &document.text, output)?;
+        }
+        Ok(())
     }
 
     fn publish_diagnostics(
@@ -248,155 +269,6 @@ impl Server {
                 "params":{"uri":uri,"diagnostics":diagnostics}
             }),
         )
-    }
-
-    fn completion(&self, params: &Value) -> Value {
-        let Some((source, offset)) = self.source_and_offset(params) else {
-            return json!([]);
-        };
-        let before = &source[..offset.min(source.len())];
-
-        if string_argument(before, "World.find").is_some() {
-            return Value::Array(
-                self.project
-                    .entity_names
-                    .iter()
-                    .map(|id| completion_item(id, 12, Some("Scene entity")))
-                    .collect(),
-            );
-        }
-        if string_argument(before, "Audio.play").is_some()
-            || string_argument(before, "Audio.loop").is_some()
-        {
-            return Value::Array(
-                self.project
-                    .audio_assets
-                    .iter()
-                    .map(|asset| completion_item(asset, 17, Some("Project audio asset")))
-                    .collect(),
-            );
-        }
-
-        let (chain, prefix) = completion_chain(before);
-        if let Some(chain) = chain {
-            return Value::Array(
-                self.members_for_chain(&source, offset, &chain)
-                    .into_iter()
-                    .filter(|(name, _)| name.starts_with(&prefix))
-                    .map(|(name, symbol)| symbol_completion(&name, &symbol))
-                    .collect(),
-            );
-        }
-
-        let mut items = support::keywords()
-            .map(|keyword| completion_item(keyword, 14, Some("Decay keyword")))
-            .collect::<Vec<_>>();
-        items.extend(
-            self.environment
-                .globals()
-                .map(|(name, symbol)| symbol_completion(name, symbol)),
-        );
-        items.extend(
-            container_members(&source)
-                .into_iter()
-                .map(|(name, symbol)| symbol_completion(&name, &symbol)),
-        );
-        items.extend(
-            events(&self.environment, &source)
-                .into_iter()
-                .map(|(name, _)| completion_item(&name, 24, Some("event"))),
-        );
-        items.extend(
-            enums(&self.environment, &source)
-                .into_iter()
-                .map(|(name, _)| completion_item(&name, 13, Some("enum"))),
-        );
-        items.extend(
-            structs(&self.environment, &source)
-                .into_iter()
-                .map(|(name, _)| completion_item(&name, 22, Some("struct"))),
-        );
-        items.extend(
-            constants::constants(&self.environment, &source)
-                .into_iter()
-                .map(|(name, value)| {
-                    let detail = format!("const {}", value.ty().display_name());
-                    completion_item(&name, 21, Some(&detail))
-                }),
-        );
-        items.extend(
-            states(&self.environment, &source)
-                .into_iter()
-                .filter(|name| self.environment.globals().all(|(global, _)| global != name))
-                .map(|name| completion_item(&name, 23, Some("state"))),
-        );
-        Value::Array(items)
-    }
-
-    fn hover(&self, params: &Value) -> Value {
-        let Some((source, offset)) = self.source_and_offset(params) else {
-            return Value::Null;
-        };
-        let Some(word) = word_at(&source, offset) else {
-            return Value::Null;
-        };
-        if let (Some(chain), _) = completion_chain(&source[..offset])
-            && let Some((_, symbol)) = self
-                .members_for_chain(&source, offset, &chain)
-                .into_iter()
-                .find(|(name, _)| name == word)
-        {
-            return hover_symbol(word, &symbol);
-        }
-        if let Some(ty) = values::local_type(
-            &decay_semantic::analyze_with_environment(&source, &self.environment),
-            word,
-            offset,
-        ) {
-            return json!({"contents":{"kind":"markdown","value":format!(
-                "```decay\n{word}: {}\n```",
-                ty.display_name()
-            )}});
-        }
-        if let Some((_, symbol)) = self.environment.globals().find(|(name, _)| *name == word) {
-            return hover_symbol(word, symbol);
-        }
-        if let Some((name, variants)) = enums(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return enum_hover(&name, &variants);
-        }
-        if let Some((name, fields)) = structs(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return struct_hover(&name, &fields);
-        }
-        if let Some((name, params)) = events(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return event_hover(&name, &params);
-        }
-        if let Some((name, value)) = constants::constants(&self.environment, &source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return constants::constant_hover(&name, &value);
-        }
-        if let Some((_, symbol)) = container_members(&source)
-            .into_iter()
-            .find(|(name, _)| name == word)
-        {
-            return hover_symbol(word, &symbol);
-        }
-        if support::keywords().any(|keyword| keyword == word) {
-            return json!({
-                "contents":{"kind":"markdown","value":format!("`{word}` · Decay keyword")}
-            });
-        }
-        Value::Null
     }
 
     fn document_symbols(&self, params: &Value) -> Value {
@@ -454,7 +326,7 @@ impl Server {
         if chain.len() == 1 && first != "this" {
             let mut members = state_fields(&self.environment, source, first);
             if let Some(host) = self
-                .root_symbol_type(source, first)
+                .root_symbol_type(source, offset, first)
                 .and_then(|ty| type_members(&self.environment, &ty))
             {
                 members.extend(
@@ -469,7 +341,7 @@ impl Server {
         let mut current = if first == "this" {
             None
         } else {
-            self.root_symbol_type(source, first)
+            self.root_symbol_type(source, offset, first)
         };
 
         if chain.len() == 1 && first == "this" {
@@ -479,51 +351,54 @@ impl Server {
                 .members()
                 .map(|(name, symbol)| (name.to_owned(), symbol.clone()))
                 .collect::<Vec<_>>();
-            members.extend(container_members(source));
+            members.extend(container_members(source, offset));
             return members;
         }
 
-        // The root is already resolved; walk only its members.
+        // The root is already resolved; walk only its members, the language's
+        // as well as the host's: a position is the host's, its `x` is not.
+        let analysis = decay_semantic::analyze_with_environment(source, &self.environment);
+        let declared = values::Declared::of(&analysis);
         for segment in &chain[1..] {
-            let symbol = if first == "this" && current.is_none() {
+            current = if first == "this" && current.is_none() {
                 self.environment
                     .this()
                     .member(segment)
                     .cloned()
                     .or_else(|| {
-                        container_members(source)
+                        container_members(source, offset)
                             .into_iter()
                             .find(|(name, _)| name == segment)
                             .map(|(_, symbol)| symbol)
                     })
+                    .map(symbol_type)
             } else {
-                current.as_ref().and_then(|ty| {
-                    type_members(&self.environment, ty)
-                        .and_then(|host| host.member(segment).cloned())
-                })
+                current
+                    .as_ref()
+                    .and_then(|ty| values::member_type(&self.environment, ty, segment, &declared))
             };
-            current = symbol.map(symbol_type);
             if current.is_none() {
                 return Vec::new();
             }
         }
 
-        current
-            .and_then(|ty| type_members(&self.environment, &ty))
-            .map_or_else(Vec::new, |host| {
-                host.members()
-                    .map(|(name, symbol)| (name.to_owned(), symbol.clone()))
-                    .collect()
-            })
+        current.map_or_else(Vec::new, |ty| {
+            values::members(&self.environment, &ty, &declared)
+        })
     }
 
-    fn root_symbol_type(&self, source: &str, name: &str) -> Option<decay_semantic::Type> {
+    pub(crate) fn root_symbol_type(
+        &self,
+        source: &str,
+        offset: usize,
+        name: &str,
+    ) -> Option<decay_semantic::Type> {
         self.environment
             .globals()
             .find(|(candidate, _)| *candidate == name)
             .map(|(_, symbol)| symbol_type(symbol.clone()))
             .or_else(|| {
-                container_members(source)
+                container_members(source, offset)
                     .into_iter()
                     .find(|(candidate, _)| candidate == name)
                     .map(|(_, symbol)| symbol_type(symbol))
@@ -531,7 +406,7 @@ impl Server {
     }
 }
 
-fn symbol_type(symbol: ExternalSymbol) -> decay_semantic::Type {
+pub(crate) fn symbol_type(symbol: ExternalSymbol) -> decay_semantic::Type {
     match symbol {
         ExternalSymbol::Value(ty) | ExternalSymbol::ReadOnlyValue(ty) => ty,
         ExternalSymbol::Function(function) => function.return_type,

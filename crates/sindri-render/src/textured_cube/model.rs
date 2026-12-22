@@ -3,7 +3,8 @@ use std::sync::Arc;
 use glam::Mat4;
 
 use crate::{
-    FrameCamera, FrameTarget, ModelCacheStats, ModelRenderError, RenderModel, model::ModelDraw,
+    FrameCamera, FrameTarget, ModelCacheStats, ModelRenderError, RenderModel,
+    model::{ModelDraw, PosedModel},
 };
 
 use super::TexturedCubeRenderer;
@@ -19,14 +20,14 @@ impl TexturedCubeRenderer {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
-        asset: &Arc<RenderModel>,
+        model: PosedModel<'_>,
         worlds: &[Mat4],
     ) -> Result<(), ModelRenderError> {
         self.models.encode_shadow(
             device,
             queue,
             encoder,
-            asset,
+            model,
             crate::model::ModelShadowDraw {
                 worlds,
                 projection: self.shadow_view_projection,
@@ -76,7 +77,7 @@ impl TexturedCubeRenderer {
             queue,
             encoder,
             target,
-            asset,
+            PosedModel { asset, pose: None },
             (std::slice::from_ref(&matrices.0), matrices.1, matrices.2),
         )
     }
@@ -87,7 +88,7 @@ impl TexturedCubeRenderer {
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         target: FrameTarget<'_>,
-        asset: &Arc<RenderModel>,
+        model: PosedModel<'_>,
         matrices: (&[Mat4], FrameCamera, Option<[f32; 4]>),
     ) -> Result<(), ModelRenderError> {
         self.models.encode(
@@ -95,7 +96,7 @@ impl TexturedCubeRenderer {
             queue,
             encoder,
             target,
-            asset,
+            model,
             &ModelDraw {
                 worlds: matrices.0,
                 camera: matrices.1,

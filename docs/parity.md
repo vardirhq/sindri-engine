@@ -237,7 +237,7 @@ are ordered in [3d-update.md](3d-update.md).
 | Runtime ambient and background controls | 🟡 | 🟡 | 🟡 | 🟡 | **Behind** | Typed entity environment access shares authored defaults and validates full candidates atomically. Lighting Lab compiles and plays through cool/warm ambient and clear-color phases, then restores its goal state. Session extraction, native/browser phase captures and editor Play exercise it. Fog/post controls and in-tree game proof remain open; Day/Night Lab now exercises a configurable project clock; see `runtime-environment.md`. |
 | Scripted day/night cycle | 🟡 | 🟡 | 🟡 | 🟡 | **Behind** | Day/Night Lab opens, compiles and plays two Decay clock configurations through sunrise/midday/sunset/night and a continuing goal. A moving imported prop carries night lights while the sun is disabled; frozen-hour native/browser shadow pairs isolate changed sun direction on imported ground. Native editor Play exercises the same project. This is feature proof; in-tree game adoption, fog/post controls and atmospheric rendering remain open. See `daynight.md`. |
 | Authored fog/AO/post stack in shipped project hosts | ✅ | — | ✅ | ✅ | **Par** | `SceneExtractor::world_settings` gathers an environment's light, shadows, fog, occlusion strength and grade, and `TexturedCubeRenderer::configure` applies them, so the shared native/browser player and the offscreen project renderer light a frame as the editor does; a frame with post-processing goes through `encode_lit_frame` and its bloom. Causeway ships tone mapping, grade, vignette and bloom on lanterns and beacon this way. Decay reads and writes fog, the grade and bloom while a game runs through `this.environment.fog`, `.post_process` and `.bloom`, checked as authored values are; Causeway eases a mood per island and flashes them for lightning |
-| **Skeletal animation** | ❌ | ❌ | ❌ | ❌ | **Absent** | — |
+| **Skeletal animation** | 🟡 | ✅ | ✅ | ❌ | **Behind** | Skinned GLB models play their clips through `sindri.animation.model`, with cross-fades, one-shot clips, matching shadows and pose-aware culling; Decay plays, fades and times them, the same with or without a window. The inspector picks from the model's clips and marks the ones that play once, and a selected model plays in the Scene view. No game uses it yet. Blend trees, layered or masked clips, clip events, root motion, inverse kinematics, retargeting and morph targets are absent. [Contract](imported-models.md#playing-a-models-clips) |
 | **3D physics** | ✅ | ✅ | ✅ | ✅ | **Behind** | `PhysicsWorld3d` exercises fixed steps, all body kinds, box/sphere/capsule compounds, quaternion/local offsets, compound mass, collision/sensor events, masks, controls, keyed static groups and atomic validation. `ScenePhysics3d` owns authored bodies, colliders and voxel colliders, validates each batch before committing it and writes back parent-space poses. Shared native/browser sessions and editor Play step it before scripts. Typed `Physics3d` controls, ordered spawn queues and copied collision/sensor events are exercised in bridge/session tests and Chromium. The Voxel Lab landing fixture drops a dynamic body onto a voxel world. [The native review](physics-voxel-editor-review.md) authors Rigid Body 3D/Collider 3D in the inspector and lands the body on voxels in Play, with Stop and replay. Behind because CCD and one-way support remain 2D-only and 3D joints are only distance joints (see **3D joints**); 3D profiles and characters still await their game proof, and the 3D scene/controller foundation is tracked below |
 
 ## Animation
@@ -246,8 +246,8 @@ Still the weakest major system relative to the baseline, but no longer the one
 where nothing connects. Sprite clips exist, play, and are now *chosen by
 gameplay*: a script plays, stops, restarts and times a clip, and is told when a
 one-shot has ended. Sequences now animate any numeric field and tweens move
-values from scripts; what remains absent is frame events, blending and
-skeletal animation.
+values from scripts. 3D models play and cross-fade skeletal clips; what remains
+absent is their proof in a game, and blend trees.
 
 | Feature | Engine | Editor | Decay | Proof | vs. baseline | Gap that matters |
 | --- | :-: | :-: | :-: | :-: | --- | --- |
@@ -617,9 +617,9 @@ the order does not imply that every gap has been independently retested.
    workspace refresh, positions and protocol coverage. Incorrect diagnostics
    and completion undermine every game using Decay.
 2. **3D character animation.** Follow the skinning slice in
-   [3d-update.md](3d-update.md): import a rigged GLB, sample and render a clip,
-   expose playback and authoring, and prove it in a real game. Establish a
-   small end-to-end slice before claiming general animation support.
+   [3d-update.md](3d-update.md). A rigged GLB now imports, plays and draws
+   through the scene, Decay and the editor; what is left is proving it in a
+   real game.
 3. **Complete the shared 3D path where a game needs it.** Material texture
    bindings and alpha, model authoring and performance remain; choose a concrete
    Causeway or 3D game need and follow the dependencies in the 3D plan.

@@ -81,6 +81,8 @@ pub enum FrameCommand {
     Model {
         model: Mat4,
         asset: std::sync::Arc<crate::RenderModel>,
+        /// How a rigged model stands. `None` is at rest.
+        pose: Option<std::sync::Arc<crate::ModelPose>>,
     },
     TexturedCube {
         model: Mat4,

@@ -53,6 +53,7 @@ pub(super) fn authored(scene: &mut Scene, normals: [[f32; 3]; 4], transform: Mat
                 FrameCommand::Model {
                     model,
                     asset: bound,
+                    ..
                 } => {
                     *bound = Arc::clone(&asset);
                     *model = Mat4::from_translation(Vec3::new(0.6, 0.0, 0.25)) * transform;

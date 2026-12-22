@@ -436,6 +436,7 @@ impl DesktopApp for Player {
                     &self.bindings,
                     SceneRuntime::default()
                         .with_animations(engine.game().animations())
+                        .with_model_animations(engine.game().model_animations())
                         .with_effects(engine.game().effects())
                         .with_tile_sets(&self.tile_sets)
                         .with_text_sizes(&sizes)

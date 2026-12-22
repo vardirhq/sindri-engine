@@ -267,6 +267,14 @@ fn describe_audio(components: &mut ComponentSchemaRegistry) -> Result<(), SceneE
         ("clip", FieldMeaning::Asset(AssetKind::Audio)),
         ("volume", FieldMeaning::Range { min: 0.0, max: 1.0 }),
     ])?;
+    let from_zero = FieldMeaning::Range {
+        min: 0.0,
+        max: f64::INFINITY,
+    };
+    components.describe::<crate::ModelAnimationComponent>([
+        ("speed", from_zero.clone()),
+        ("fade", from_zero),
+    ])?;
     components.describe::<SpriteAnimationComponent>([(
         "speed",
         FieldMeaning::Range {

@@ -28,7 +28,7 @@ impl Session {
 
     /// Puts this session back as it was when `checkpoint` was taken, keeping
     /// where its saves go, whether it is measuring, and the sources, prefabs,
-    /// profiles and model collision bindings its host has delivered since.
+    /// profiles, model clips and collision bindings its host has delivered since.
     /// The world must be put back to the copy taken with it.
     pub fn restore(&mut self, checkpoint: &Checkpoint) {
         let mut restored = checkpoint.0.copied();
@@ -40,6 +40,9 @@ impl Session {
             restored.physics3d.model_collision_bindings_mut(),
             self.physics3d.model_collision_bindings_mut(),
         );
+        restored
+            .model_animations
+            .take_clips(&mut self.model_animations);
         restored.measuring = self.measuring;
         restored.scripts.set_measuring(self.measuring);
         *self = restored;
@@ -55,6 +58,7 @@ impl Session {
             components: self.components.clone(),
             measuring: self.measuring,
             animations: self.animations.clone(),
+            model_animations: self.model_animations.clone(),
             sequences: self.sequences.clone(),
             physics: self.physics.clone(),
             physics3d: self.physics3d.clone(),

@@ -1,4 +1,4 @@
-//! Authored model collision references and host asset loading.
+//! What gameplay needs from models, drawn or not, and loading it.
 
 use std::collections::BTreeMap;
 
@@ -6,14 +6,19 @@ use sindri_core::{
     AssetId, ComponentSchemaRegistry, SceneComponent, SceneDocument, SceneEntity, World,
 };
 use sindri_decay::PrefabSources;
-use sindri_scene::{ModelCollider3dComponent, ModelConvexCollider3dComponent};
+use sindri_scene::{
+    ModelAnimationComponent, ModelCollider3dComponent, ModelComponent,
+    ModelConvexCollider3dComponent,
+};
 
-/// Collision geometry requested for a logical asset. A project may need both
-/// representations on different entities, but loads the original bytes once.
+/// What gameplay needs from a model: collision geometry, or the clips its
+/// rules may wait on. A project may need several of these on different
+/// entities, but loads the original bytes once.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct ModelCollisionUse {
     pub triangles: bool,
     pub convex: bool,
+    pub clips: bool,
 }
 /// Deduplicated logical assets and all collision representations they need.
 pub type ModelCollisionReferences = BTreeMap<AssetId, ModelCollisionUse>;
@@ -24,6 +29,7 @@ pub fn merge_references(target: &mut ModelCollisionReferences, source: ModelColl
         let entry = target.entry(id).or_default();
         entry.triangles |= usage.triangles;
         entry.convex |= usage.convex;
+        entry.clips |= usage.clips;
     }
 }
 
@@ -71,21 +77,7 @@ pub fn collision_world_references(
 ) -> Result<ModelCollisionReferences, String> {
     let mut wanted = ModelCollisionReferences::new();
     for (_, entity) in world.entities() {
-        if let Some(payload) = entity.components.get(ModelCollider3dComponent::TYPE_NAME) {
-            let value = components
-                .decode::<ModelCollider3dComponent>(payload)
-                .map_err(|error| error.to_string())?;
-            wanted.entry(value.asset).or_default().triangles = true;
-        }
-        if let Some(payload) = entity
-            .components
-            .get(ModelConvexCollider3dComponent::TYPE_NAME)
-        {
-            let value = components
-                .decode::<ModelConvexCollider3dComponent>(payload)
-                .map_err(|error| error.to_string())?;
-            wanted.entry(value.0.asset).or_default().convex = true;
-        }
+        collect_from(&entity.components, components, &mut wanted)?;
     }
     Ok(wanted)
 }
@@ -95,22 +87,35 @@ fn collect(
     components: &ComponentSchemaRegistry,
     wanted: &mut ModelCollisionReferences,
 ) -> Result<(), String> {
-    for entity in entities {
-        if let Some(payload) = entity.components.get(ModelCollider3dComponent::TYPE_NAME) {
-            let value = components
-                .decode::<ModelCollider3dComponent>(payload)
-                .map_err(|error| error.to_string())?;
-            wanted.entry(value.asset).or_default().triangles = true;
-        }
-        if let Some(payload) = entity
-            .components
-            .get(ModelConvexCollider3dComponent::TYPE_NAME)
-        {
-            let value = components
-                .decode::<ModelConvexCollider3dComponent>(payload)
-                .map_err(|error| error.to_string())?;
-            wanted.entry(value.0.asset).or_default().convex = true;
-        }
+    entities
+        .iter()
+        .try_for_each(|entity| collect_from(&entity.components, components, wanted))
+}
+
+fn collect_from(
+    held: &BTreeMap<String, serde_json::Value>,
+    components: &ComponentSchemaRegistry,
+    wanted: &mut ModelCollisionReferences,
+) -> Result<(), String> {
+    if let Some(payload) = held.get(ModelCollider3dComponent::TYPE_NAME) {
+        let value = components
+            .decode::<ModelCollider3dComponent>(payload)
+            .map_err(|error| error.to_string())?;
+        wanted.entry(value.asset).or_default().triangles = true;
+    }
+    if let Some(payload) = held.get(ModelConvexCollider3dComponent::TYPE_NAME) {
+        let value = components
+            .decode::<ModelConvexCollider3dComponent>(payload)
+            .map_err(|error| error.to_string())?;
+        wanted.entry(value.0.asset).or_default().convex = true;
+    }
+    if held.contains_key(ModelAnimationComponent::TYPE_NAME)
+        && let Some(payload) = held.get(ModelComponent::TYPE_NAME)
+    {
+        let value = components
+            .decode::<ModelComponent>(payload)
+            .map_err(|error| error.to_string())?;
+        wanted.entry(value.asset).or_default().clips = true;
     }
     Ok(())
 }

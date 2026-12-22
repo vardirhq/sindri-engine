@@ -383,3 +383,44 @@ fn a_member_without_parts_is_not_called() {
         called.diagnostics
     );
 }
+
+/// A misspelled type would otherwise turn off every check on the value.
+#[test]
+fn a_type_nothing_declares_is_refused_wherever_it_is_written() {
+    let mut environment = Environment::new();
+    environment.add_type("Entity", HostType::new());
+    environment.add_enum("Mood", vec!["Calm".to_owned()]);
+    environment.add_supertype("Bolt", "Entity");
+    let unknown = |source: &str| -> Vec<String> {
+        analyze_with_environment(source, &environment)
+            .diagnostics
+            .into_iter()
+            .filter(|diagnostic| diagnostic.code == "unknown-type")
+            .map(|diagnostic| diagnostic.message)
+            .collect()
+    };
+    for source in [
+        "script A { var it: Entitty; }",
+        "script A { fn update(dt: number) { let it: Entitty? = null; } }",
+        "script A { fn take(it: Entitty) { } }",
+        "script A { fn give() -> List<Entitty> { return []; } }",
+        "script A { var all: Map<String, Entitty> = [:]; }",
+        "event Hit(it: Entitty);",
+        "struct Pair { it: Entitty }",
+        "struct Pair { size: number fn take(it: Entitty) { } }",
+        "fn shared(it: Entitty) { }",
+    ] {
+        assert_eq!(unknown(source), ["unknown type `Entitty`"], "{source}");
+    }
+    let bare_list = analyze_with_environment("script A { fn f(all: List) { } }", &environment);
+    assert_eq!(bare_list.diagnostics[0].code, "missing-type");
+    // The host's, the project's, and the file's own, in any order.
+    let fine = "script A { var a: Entity; var b: Bolt; var c: Mood; var d: Pair; var e: A; }
+struct Pair { next: Later }
+struct Later { mood: Own }
+enum Own { One }";
+    assert!(unknown(fine).is_empty(), "{:?}", unknown(fine));
+    // A host that describes no types cannot say one is missing.
+    let bare = crate::analyze("script A { var it: Entitty; }");
+    assert!(bare.diagnostics.is_empty(), "{:?}", bare.diagnostics);
+}
