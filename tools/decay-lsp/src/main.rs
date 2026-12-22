@@ -12,6 +12,8 @@ mod values;
 mod lifecycle_tests;
 #[cfg(test)]
 mod runtime_agreement_tests;
+#[cfg(test)]
+mod session_tests;
 
 use std::{
     collections::HashMap,
@@ -87,7 +89,7 @@ impl Server {
             "textDocument/didChange" => self.did_change(&params, output)?,
             "textDocument/didSave" => self.did_save(&params, output)?,
             "textDocument/didClose" => self.did_close(&params, output)?,
-            "workspace/didChangeWatchedFiles" => self.did_change_watched_files(),
+            "workspace/didChangeWatchedFiles" => self.did_change_watched_files(output)?,
             "textDocument/completion" => {
                 Self::respond(id, self.completion(&params), output)?;
             }
@@ -170,9 +172,11 @@ impl Server {
 
     fn did_change(&mut self, params: &Value, output: &mut impl Write) -> io::Result<()> {
         if let Some(uri) = params.pointer("/textDocument/uri").and_then(Value::as_str)
+            // Each change is the whole document, and they apply in order.
             && let Some(text) = params
-                .pointer("/contentChanges/0/text")
-                .and_then(Value::as_str)
+                .get("contentChanges")
+                .and_then(Value::as_array)
+                .and_then(|changes| changes.last()?.get("text")?.as_str())
         {
             let version = params
                 .pointer("/textDocument/version")
@@ -220,11 +224,19 @@ impl Server {
         Ok(())
     }
 
-    fn did_change_watched_files(&mut self) {
+    fn did_change_watched_files(&mut self, output: &mut impl Write) -> io::Result<()> {
         self.project = ProjectIndex::scan(self.root.as_deref());
         // A script added, renamed or given a new field changes what every
         // other script may say about it.
         self.environment = check::environment_for(self.root.as_deref());
+        // That includes the ones already open, whose errors may now be fixed
+        // or only just have begun.
+        let mut open = self.documents.iter().collect::<Vec<_>>();
+        open.sort_unstable_by_key(|(uri, _)| *uri);
+        for (uri, document) in open {
+            self.publish_diagnostics(uri, &document.text, output)?;
+        }
+        Ok(())
     }
 
     fn publish_diagnostics(
@@ -483,9 +495,12 @@ impl Server {
             return members;
         }
 
-        // The root is already resolved; walk only its members.
+        // The root is already resolved; walk only its members, the language's
+        // as well as the host's: a position is the host's, its `x` is not.
+        let analysis = decay_semantic::analyze_with_environment(source, &self.environment);
+        let declared = values::Declared::of(&analysis);
         for segment in &chain[1..] {
-            let symbol = if first == "this" && current.is_none() {
+            current = if first == "this" && current.is_none() {
                 self.environment
                     .this()
                     .member(segment)
@@ -496,25 +511,20 @@ impl Server {
                             .find(|(name, _)| name == segment)
                             .map(|(_, symbol)| symbol)
                     })
+                    .map(symbol_type)
             } else {
-                current.as_ref().and_then(|ty| {
-                    type_members(&self.environment, ty)
-                        .and_then(|host| host.member(segment).cloned())
-                })
+                current
+                    .as_ref()
+                    .and_then(|ty| values::member_type(&self.environment, ty, segment, &declared))
             };
-            current = symbol.map(symbol_type);
             if current.is_none() {
                 return Vec::new();
             }
         }
 
-        current
-            .and_then(|ty| type_members(&self.environment, &ty))
-            .map_or_else(Vec::new, |host| {
-                host.members()
-                    .map(|(name, symbol)| (name.to_owned(), symbol.clone()))
-                    .collect()
-            })
+        current.map_or_else(Vec::new, |ty| {
+            values::members(&self.environment, &ty, &declared)
+        })
     }
 
     fn root_symbol_type(&self, source: &str, name: &str) -> Option<decay_semantic::Type> {

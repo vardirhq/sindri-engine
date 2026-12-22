@@ -2,6 +2,8 @@
 
 # Changelog
 
+- The Decay language server checks open scripts again when another project file changes, applies every edit in a batch, completes a vector's members after `this.transform.position.` and host values, and completes sounds by the name a script uses (`audio/bell.wav`).
+
 - Textures in imported GLB models carry mipmaps, so distant surfaces settle to their average instead of shimmering; DRIFT's shuttle hull and hazard bands show it most. The glTF filter decides, cutouts keep their coverage, and floors stay sharp at low angles.
 
 - A Decay `null` check now narrows the rest of its own condition: `if hit == null || hit.distance > 2.0 { return; }` and `hit != null && hit.distance < 2.0` compile, since `&&` and `||` run their right side only when the left did not decide. Preflight and the runtime are tested to give the same answer.

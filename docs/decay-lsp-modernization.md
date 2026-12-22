@@ -72,13 +72,16 @@ These are defects or sources of actively misleading tooling.
       check narrows the right side of its own `&&` or `||`, which runs only
       when the left did not decide. `runtime_agreement_tests.rs` runs each
       snippet through both.
+- [ ] Report a type name nothing declares. `var lamp: Lmap;` passes with no
+      diagnostic and every member of it goes unchecked, so a misspelled script,
+      struct or host type hides the errors behind it.
 - [ ] Bring the VS Code TextMate grammar up to the current Decay language.
   - [x] Highlight `for` and `in`.
   - [x] Audit every implemented keyword, literal, declaration, primitive type,
         attribute, and operator against `decay/LANGUAGE.md`.
   - [ ] Stop hard-coding Sindri host globals in the grammar where generated
         semantic highlighting can replace them.
-- [ ] Correct LSP document synchronization.
+- [x] Correct LSP document synchronization.
   - [x] Advertise explicit `TextDocumentSyncOptions` rather than numeric
         `textDocumentSync: 1`.
   - [x] Request save notifications if save remains part of refresh behavior.
@@ -86,7 +89,7 @@ These are defects or sources of actively misleading tooling.
   - [x] Remove closed documents from memory.
   - [x] Clear diagnostics when a document closes where the client requires it.
   - [x] Track document versions and reject/ignore stale changes.
-- [ ] Make workspace/project refresh real.
+- [x] Make workspace/project refresh real.
   - [x] Implement `workspace/didChangeWatchedFiles` or remove the VS Code
         watcher until the server consumes it.
   - [x] Refresh scene/entity/audio data when relevant files change, not only
@@ -162,14 +165,22 @@ The LSP must stop relying on manual VS Code use as proof.
       responses/notifications (`tools/decay-lsp/src/lifecycle_tests.rs`, which
       drives the same framed loop as stdin/stdout).
 - [x] Cover initialize capabilities.
-- [ ] Cover open/change/save/close document lifecycle.
-- [ ] Cover syntax and semantic diagnostic publication and clearing.
-- [ ] Cover completion at root, after `this.`, through typed host chains, and
-      for user container members.
-- [ ] Cover hover.
-- [ ] Cover document symbols.
-- [ ] Cover project-aware string completion.
-- [ ] Cover watched project file creation/change/deletion.
+- [x] Cover open/change/save/close document lifecycle
+      (`tools/decay-lsp/src/session_tests.rs`, whose sessions change a real
+      project on disk between messages). It found that only the first of
+      several changes in one notification was applied; the last is now.
+- [x] Cover syntax and semantic diagnostic publication and clearing, including
+      open files, which are checked again when another project file changes
+      rather than keeping errors that no longer hold.
+- [x] Cover completion at root, after `this.`, through typed host chains, and
+      for user container members. Chains from `this` and host namespaces now
+      reach the language's own members: `this.transform.position.` offers `x`.
+- [x] Cover hover.
+- [x] Cover document symbols.
+- [x] Cover project-aware string completion. Sounds are now offered by the name
+      a script uses, from the asset root (`audio/bell.wav`), not from the
+      project folder.
+- [x] Cover watched project file creation/change/deletion.
 - [x] Cover Unicode positions.
 - [x] Cover malformed/unknown requests without crashing the server.
 - [ ] Add a VS Code extension smoke test or equivalent client integration test
