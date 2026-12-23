@@ -172,6 +172,17 @@ impl EditorApp {
             {
                 self.preferences.studio_lighting = scene_lit;
             }
+            let grid = !self.preferences.ground_grid_hidden;
+            if button::icon(
+                ui,
+                icons::GROUND_GRID,
+                grid,
+                "Ground grid: its squares are what positions snap to",
+            )
+            .clicked()
+            {
+                self.preferences.ground_grid_hidden = grid;
+            }
         });
     }
 

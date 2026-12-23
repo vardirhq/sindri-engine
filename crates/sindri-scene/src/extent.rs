@@ -63,6 +63,37 @@ impl SceneExtractor {
         animations: Option<&ModelAnimations>,
         chosen: impl Fn(EntityId) -> bool,
     ) -> Result<Option<WorldExtent>, SceneExtractError> {
+        self.measure(world, animations, Mat4::IDENTITY, true, chosen)
+    }
+
+    /// The box around what `entity` and everything under it draws, in the
+    /// entity's own space: before its position, rotation and scale. `None`
+    /// when they draw nothing that can be measured, as while a model loads.
+    pub fn drawn_around(
+        &self,
+        world: &World,
+        animations: Option<&ModelAnimations>,
+        entity: EntityId,
+    ) -> Result<Option<WorldExtent>, SceneExtractError> {
+        let own = place(world, entity).inverse();
+        self.measure(world, animations, own, false, |other| {
+            let mut at = Some(other);
+            while let Some(candidate) = at.filter(|candidate| *candidate != entity) {
+                at = world.get(candidate).and_then(|data| data.parent);
+            }
+            at.is_some()
+        })
+    }
+
+    /// The box around what is `chosen`, seen from the space `into` leads to.
+    fn measure(
+        &self,
+        world: &World,
+        animations: Option<&ModelAnimations>,
+        into: Mat4,
+        bare_points: bool,
+        chosen: impl Fn(EntityId) -> bool,
+    ) -> Result<Option<WorldExtent>, SceneExtractError> {
         const UNMEASURED: [&str; 4] = [
             TilemapComponent::TYPE_NAME,
             TileVolumeComponent::TYPE_NAME,
@@ -74,14 +105,7 @@ impl SceneExtractor {
             high: Vec3::NEG_INFINITY,
             whole: true,
         };
-        let place = |entity| {
-            let at = world.world_transform(entity).unwrap_or_default();
-            Mat4::from_scale_rotation_translation(
-                Vec3::from_array(at.scale),
-                Quat::from_array(at.rotation),
-                Vec3::from_array(at.position),
-            )
-        };
+        let place = |entity| into * place(world, entity);
         let mut drawn = std::collections::BTreeSet::new();
 
         for (entity, mesh) in self.components().query::<MeshComponent>(world)? {
@@ -124,14 +148,24 @@ impl SceneExtractor {
             extent.whole &= !UNMEASURED
                 .iter()
                 .any(|kind| data.components.contains_key(*kind));
-            if !drawn.contains(&entity)
+            if bare_points
+                && !drawn.contains(&entity)
                 && let Some(at) = world.world_transform(entity)
             {
-                extent.take(Vec3::from_array(at.position));
+                extent.take(into.transform_point3(Vec3::from_array(at.position)));
             }
         }
         Ok((extent.low.cmple(extent.high).all()).then_some(extent))
     }
+}
+
+fn place(world: &World, entity: EntityId) -> Mat4 {
+    let at = world.world_transform(entity).unwrap_or_default();
+    Mat4::from_scale_rotation_translation(
+        Vec3::from_array(at.scale),
+        Quat::from_array(at.rotation),
+        Vec3::from_array(at.position),
+    )
 }
 
 #[cfg(test)]
@@ -185,5 +219,24 @@ mod tests {
 
         let text = spawn(&mut world, 0.0, TextComponent::TYPE_NAME, json!({}));
         assert!(!extent(&world, Some(text)).unwrap().whole);
+
+        let own = |entity| scene.drawn_around(&world, None, entity).unwrap();
+        let around = own(cube).unwrap();
+        assert!(around.low.abs_diff_eq(Vec3::splat(-0.5), 1e-5), "unscaled");
+        assert!(around.high.abs_diff_eq(Vec3::splat(0.5), 1e-5));
+        assert_eq!(own(loading), None, "a bare point is nothing to measure");
+    }
+
+    #[test]
+    fn a_parent_is_measured_by_its_children() {
+        let scene = SceneExtractor::new().unwrap();
+        let mut world = World::default();
+        let body = spawn(&mut world, 5.0, "note", json!({}));
+        let cube = json!({ "primitive": "cube", "texture": "procedural:checkerboard" });
+        let cube = spawn(&mut world, 3.0, "sindri.mesh", cube.clone());
+        world.get_mut(cube).unwrap().parent = Some(body);
+        let around = scene.drawn_around(&world, None, body).unwrap().unwrap();
+        assert!(around.low.abs_diff_eq(Vec3::new(2.0, -0.5, -0.5), 1e-5));
+        assert!(around.high.abs_diff_eq(Vec3::new(4.0, 0.5, 0.5), 1e-5));
     }
 }

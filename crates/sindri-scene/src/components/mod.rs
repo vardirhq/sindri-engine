@@ -27,6 +27,7 @@ mod scatter;
 mod scatter_sites;
 mod shadow2d;
 mod sight2d;
+mod sphere;
 mod sprite;
 mod sprite_mask;
 mod tile_volume;

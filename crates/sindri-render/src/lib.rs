@@ -11,6 +11,7 @@ mod encode_model_batches;
 mod fog;
 mod frame;
 mod glyph;
+mod ground_grid;
 mod light2d;
 mod lighting;
 mod material;
@@ -57,6 +58,7 @@ pub use glyph::{
     EDGE, FIELD_PER_RASTER_PIXEL, GlyphAtlas, GlyphDrawError, GlyphInstance, GlyphRenderer,
     GlyphSlot, RASTER_EM,
 };
+pub use ground_grid::GroundGridRenderer;
 pub use light2d::{
     Clouds2d, Light2d, Light2dShadow, LightCone2d, Lighting2d, MAX_LIGHTS_2D,
     SHADOW_INTERVAL_FLOATS_2D, SHADOW_INTERVALS_2D, SHADOW_MAP_LEN_2D, SHADOW_SAMPLES_2D, Sight2d,

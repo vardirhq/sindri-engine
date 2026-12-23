@@ -700,6 +700,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # The tests' Android runtime alone is a large download, and Maven
+          # Central turns runners away when they ask for it every time.
+          cache: gradle
+          cache-dependency-path: |
+            mobile/android/**/*.gradle*
+            mobile/android/**/gradle-wrapper.properties
       # The runner image carries the Android SDK; the NDK is the version the
       # app's build pins, so the library links the same way everywhere.
       - name: Install the pinned NDK

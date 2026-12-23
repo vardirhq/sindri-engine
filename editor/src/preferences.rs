@@ -129,6 +129,8 @@ pub struct Preferences {
     /// is for working in a scene that is dark on purpose; the Game view is lit
     /// by the scene either way.
     pub studio_lighting: bool,
+    /// Whether the Scene view leaves out the grid on the ground.
+    pub ground_grid_hidden: bool,
     /// The scene file the editor last had open, reopened on the next launch.
     ///
     /// A path rather than anything richer, and one the editor is free to fail
@@ -156,6 +158,15 @@ pub struct Preferences {
 }
 
 impl Preferences {
+    /// The size of the ground grid's squares, which is what positions snap to,
+    /// or `None` where there is no grid. The 2D view looks along the ground.
+    #[must_use]
+    pub fn ground_grid(&self) -> Option<f32> {
+        let step = self.snapping.translation;
+        (!self.ground_grid_hidden && self.projection != CameraProjection::Flat)
+            .then_some(if step > 0.0 { step } else { 1.0 })
+    }
+
     /// Reads settings back, falling back to the defaults.
     ///
     /// Unreadable or outdated stored settings are replaced rather than
@@ -218,6 +229,7 @@ mod tests {
             },
             projection: CameraProjection::Orthographic,
             studio_lighting: true,
+            ground_grid_hidden: true,
             last_scene: Some("projects/level.scene".to_owned()),
             collapsed_hierarchy: BTreeSet::from(["projects/level.scene::player".to_owned()]),
             recent_projects: crate::project::RecentProjects::default(),
@@ -290,6 +302,7 @@ mod tests {
             },
             projection: CameraProjection::Orthographic,
             studio_lighting: true,
+            ground_grid_hidden: true,
             last_scene: Some("projects/level.scene".to_owned()),
             collapsed_hierarchy: BTreeSet::new(),
             recent_projects: crate::project::RecentProjects::default(),

@@ -207,6 +207,10 @@ fn register_drawables(components: &mut ComponentSchemaRegistry) -> Result<(), Sc
             "surface": null
         }),
     )?;
+    components.describe::<MeshComponent>([(
+        "primitive",
+        sindri_core::FieldMeaning::choice(crate::MeshPrimitive::NAMES),
+    )])?;
     two_d::register_sprite(components)?;
     // The UI half of the same picture: anchored to the middle of the
     // viewport, because an element that appears off the edge of the screen

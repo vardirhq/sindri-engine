@@ -160,11 +160,11 @@ pub use sequence::{
     SequenceError, SequenceStep, Sequences, Step, TRANSFORM_PROPERTIES, Track, easing, pose,
     referenced_sounds, resolve, top_level,
 };
-pub use shape_gizmos::{GizmoKind, GizmoStroke, ShapeGizmo, shape_gizmos};
+pub use shape_gizmos::{GizmoKind, GizmoStroke, ShapeGizmo, placed_collider3d, shape_gizmos};
 pub use sindri_physics::ConvexHullError3d as ModelConvexGeometryError3d;
 pub use sindri_physics::TriangleMeshError3d as ModelCollisionGeometryError3d;
 /// The shapes a collider is made of, which the editor draws and resizes.
-pub use sindri_physics::{Collider2d, ColliderShape2d};
+pub use sindri_physics::{Collider2d, Collider3d, ColliderShape2d, ColliderShape3d, PhysicsPose3d};
 pub use sprite_shaders::{
     SHADER_NAMING_COMPONENTS, SpriteShaderBindings, referenced_sprite_shaders,
     unresolved_sprite_shaders,

@@ -446,7 +446,7 @@ group = "Scene view"
 title = "Viewport camera, axis indicator and 2D view"
 summary = "Orbit, pan, zoom, fly, focus selection, an axis indicator drawn from the real camera, and a 2D toggle."
 status = { engine = "n/a", editor = "yes", decay = "n/a", proof = "n/a" }
-tests = ["editor/src/native/camera/tests.rs", "editor/src/native/tests/viewport.rs", "editor/src/native/framing.rs", "editor/src/native/camera/moving.rs", "crates/sindri-scene/src/extent.rs"]
+tests = ["editor/src/native/camera/tests.rs", "editor/src/native/tests/viewport.rs", "editor/src/native/framing.rs", "editor/src/native/camera/moving.rs", "crates/sindri-gpu/tests/ground_grid.rs", "crates/sindri-scene/src/extent.rs"]
 detail = """
 A live viewport with orbit, pan, zoom, reset-to-authored-camera, and **Focus
 selection** (F), which fits the view to what the selection and everything
@@ -460,6 +460,10 @@ and reordering its arms as the camera turns.
 Holding the right button in perspective **flies**: drag to look, W, A, S and D
 to move, E and Q for up and down, Shift for faster. The view orbits a focus
 point in the world, so it stays on what was framed.
+
+A **ground grid** lies at height zero in the two 3D projections, its squares the
+size positions snap to, with a stronger line every ten and the X and Z axes
+colored. Solid things hide it; sprites, which write no depth, do not.
 
 Perspective, orthographic and **2D** toggle. 2D looks straight at the XY plane
 without perspective, and any drag that would orbit pans instead. A scene whose
@@ -514,13 +518,16 @@ summary = "Joints, 3D colliders, character footing, effect reach and 2D lights a
 status = { engine = "n/a", editor = "yes", decay = "n/a", proof = "n/a" }
 tests = [
   "editor/src/native/collider_gizmo.rs",
+  "editor/src/native/collider3d_gizmo.rs",
   "editor/src/native/light2d_gizmo.rs",
   "editor/src/native/shape_gizmo.rs",
 ]
 detail = """
 A 2D joint is drawn between its anchors as physics places them, with a rope's
 reach, a hinge's allowed swing, a slider's travel and a spring's rest length,
-and a click on its line selects it; a 3D collider's pieces as wireframes; a
+and a click on its line selects it; a 3D collider's pieces as wireframes,
+with handles on the selected one for each face of a box, a sphere's radius and
+a capsule's radius and ends, the opposite face or end staying put; a
 selected character's footing, from its collider's lowest point: the steepest
 slope it walks, how high it steps and how far down it snaps; and a selected
 effect burst's reach, from its speed, spread, life and drag. Audio has no gizmo
@@ -551,6 +558,25 @@ same object takes the same outline, so what blocks also casts the shadow. Only
 the first piece of a compound collider is fitted, as one undo step;
 `sindri_authoring::fit` is shared by both editors. Lamplighter's wilds were
 fitted the same way by its art script.
+"""
+
+[[capability]]
+id = "collider-fit-3d"
+group = "Scene view"
+title = "3D colliders fitted to the model"
+summary = "One press sizes a 3D collider around everything its object and its children draw."
+status = { engine = "n/a", editor = "yes", decay = "n/a", proof = "n/a" }
+tests = [
+  "editor/src/native/inspector_panel/section/collider3d.rs",
+  "crates/sindri-scene/src/extent.rs",
+]
+detail = """
+The inspector's 3D collider offers *Fit to model* when it has one piece and
+something it can measure: meshes, sprites, and models once they have loaded, in
+the pose they stand in. The kind of shape is kept. A box takes the room as it
+is, a capsule stands upright in it, and a sphere takes its longest side, so the
+corners of a round shape's room can stay outside. Arms held out widen a
+capsule; its side handles bring it back in.
 """
 
 [[capability]]

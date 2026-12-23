@@ -3,7 +3,7 @@
 //! capsule's two end rings, its sides and its rounded ends.
 
 use glam::{Quat, Vec3};
-use sindri_core::{ComponentSchemaRegistry, World};
+use sindri_core::{ComponentSchemaRegistry, EntityId, World};
 use sindri_physics::{Collider3d, ColliderShape3d, PhysicsPose3d};
 
 use super::{GizmoKind, GizmoStroke, ShapeGizmo, arc, circle};
@@ -16,14 +16,7 @@ pub(super) fn colliders(world: &World, components: &ComponentSchemaRegistry) -> 
         .unwrap_or_default()
         .into_iter()
         .filter_map(|(entity, collider)| {
-            let scale = world.world_transform(entity).unwrap_or_default().scale;
-            let pieces = collider.scaled(scale).ok()?;
-            let body = components
-                .get::<RigidBody3dComponent>(world, entity)
-                .ok()
-                .flatten()
-                .map(|authored| authored.0);
-            let pose = pose_of(world, entity, body);
+            let (pose, pieces) = placed(world, components, entity, &collider)?;
             Some(ShapeGizmo {
                 entity,
                 kind: GizmoKind::Collider3d,
@@ -35,6 +28,37 @@ pub(super) fn colliders(world: &World, components: &ComponentSchemaRegistry) -> 
             })
         })
         .collect()
+}
+
+/// Where an entity's 3D collider is, and its pieces at the size the entity's
+/// scale makes them: what the physics world is given. `None` without one, or
+/// for a scale its shapes cannot take.
+#[must_use]
+pub fn placed_collider3d(
+    world: &World,
+    components: &ComponentSchemaRegistry,
+    entity: EntityId,
+) -> Option<(PhysicsPose3d, Vec<Collider3d>)> {
+    let collider = components
+        .get::<Collider3dComponent>(world, entity)
+        .ok()??;
+    placed(world, components, entity, &collider)
+}
+
+fn placed(
+    world: &World,
+    components: &ComponentSchemaRegistry,
+    entity: EntityId,
+    collider: &Collider3dComponent,
+) -> Option<(PhysicsPose3d, Vec<Collider3d>)> {
+    let scale = world.world_transform(entity).unwrap_or_default().scale;
+    let pieces = collider.scaled(scale).ok()?;
+    let body = components
+        .get::<RigidBody3dComponent>(world, entity)
+        .ok()
+        .flatten()
+        .map(|authored| authored.0);
+    Some((pose_of(world, entity, body), pieces))
 }
 
 /// One piece's lines, in the world.

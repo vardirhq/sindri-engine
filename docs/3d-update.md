@@ -302,18 +302,22 @@ for this example.
   and is gone.
 - [x] Fly mode in perspective: hold the right button to look, W, A, S and D to
   move, E and Q for up and down, Shift for faster.
-- [ ] The Scene view has a ground grid with snapping.
+- [x] The Scene view has a ground grid at height zero, hidden by solid things
+  in front of it. Its squares are the position snapping step; with snapping on,
+  dropped models and new shapes land on its corners. A gizmo drag still snaps
+  by steps from where it started. Sprites write no depth, so they cannot hide
+  the grid.
 - [x] F frames the selection, and what is under it, by its bounds.
-- [x] Create menu: Cube, Plane, Camera, Point Light, Spot Light. A new shape
+- [x] Create menu: Cube, Sphere, Plane, Camera, Point Light, Spot Light. A new shape
   stands where the view looks; a new camera sees what the view sees.
-- [ ] Create menu: Sphere, which needs a sphere primitive, and Model (asset
-  picker).
+- [ ] Create menu: Model (asset picker).
 - [x] Render/static-collision model asset metadata and GLB-only project pickers,
   real project-backed Add Component defaults and independent widget/undo scopes;
   native save/reopen and Play proof in Model Collision Lab.
 - [ ] Inspector model node list and material overrides each node uses.
-- [ ] 3D collider handles (box extents, sphere radius, capsule height), one
-  undo step per drag. Fit to model bounds.
+- [x] 3D collider handles (box faces, sphere radius, capsule radius and ends),
+  one undo step per drag. *Fit to model* sizes a one-piece collider around
+  what the object and its children draw, in the pose they stand in.
 
 ### 5b. Terrain
 Depends on slice 3's instancing for foliage and slice 5's ray hits for

@@ -115,6 +115,7 @@ pub const SCALE: MaterialIcon = icons::ICON_SCALE;
 pub const SNAP: MaterialIcon = icons::ICON_GRID_4X4;
 pub const RESET_VIEW: MaterialIcon = icons::ICON_CAMERA_ALT;
 pub const FOCUS: MaterialIcon = icons::ICON_CENTER_FOCUS_STRONG;
+pub const GROUND_GRID: MaterialIcon = icons::ICON_GRID_ON;
 pub const SCENE_LIGHTING: MaterialIcon = icons::ICON_LIGHTBULB;
 
 // The local assistant and its setup.

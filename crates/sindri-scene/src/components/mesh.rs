@@ -10,7 +10,14 @@ pub enum MeshPrimitive {
     /// A unit cube, one unit across and centred on the entity: the size of a
     /// default Collider 3D box, so the two match at any scale.
     Cube,
+    /// A ball one unit across, the size of a default Collider 3D sphere.
+    Sphere,
+    /// The triangles in [`MeshComponent::surface`].
     Surface,
+}
+
+impl MeshPrimitive {
+    pub(crate) const NAMES: [&'static str; 3] = ["cube", "sphere", "surface"];
 }
 
 /// Explicit textured geometry.
@@ -40,6 +47,18 @@ pub struct MeshComponent {
     pub layer: i32,
     #[serde(default)]
     pub surface: Option<SurfaceMesh>,
+}
+
+impl MeshComponent {
+    /// The triangles this is drawn with, unless it is a cube, which the
+    /// renderer has its own of.
+    pub(crate) fn triangles(&self) -> Option<&SurfaceMesh> {
+        match self.primitive {
+            MeshPrimitive::Cube => None,
+            MeshPrimitive::Sphere => Some(&super::sphere::SPHERE),
+            MeshPrimitive::Surface => self.surface.as_ref(),
+        }
+    }
 }
 
 impl SceneComponent for MeshComponent {

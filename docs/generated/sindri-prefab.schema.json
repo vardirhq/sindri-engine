@@ -2790,6 +2790,12 @@
         },
         "primitive": {
           "default": "cube",
+          "description": "One of the listed spellings.",
+          "enum": [
+            "cube",
+            "sphere",
+            "surface"
+          ],
           "type": "string"
         },
         "surface": {},

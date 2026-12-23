@@ -18,6 +18,8 @@ mod joints;
 mod reach;
 mod solids;
 
+pub use solids::placed_collider3d;
+
 #[cfg(test)]
 mod tests;
 

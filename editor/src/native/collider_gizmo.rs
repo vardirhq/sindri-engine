@@ -23,7 +23,7 @@ const COLLIDER_LAYER: &str = "sindri-collider-overlay";
 const COLLIDER_DRAG: &str = "sindri-collider-drag";
 
 /// Unity's collider green, so the color means what an author expects.
-const COLLIDER_GREEN: Color32 = Color32::from_rgb(140, 250, 140);
+pub(super) const COLLIDER_GREEN: Color32 = Color32::from_rgb(140, 250, 140);
 
 /// How near a press has to land to take a handle, in points.
 const HANDLE_REACH: f32 = 8.0;

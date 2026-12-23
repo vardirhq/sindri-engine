@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use eframe::{egui, wgpu};
 use sindri_render::{
-    Bloom, FrameRenderers, FrameTarget, GlyphRenderer, Lighting, ShapeRenderer,
+    Bloom, FrameRenderers, FrameTarget, GlyphRenderer, GroundGridRenderer, Lighting, ShapeRenderer,
     SpriteBatchRenderer, TextRenderer, TexturedCubeRenderer, Viewport, ViewportTarget,
     encode_lit_frame, encode_prepared_frame,
 };
@@ -28,6 +28,7 @@ pub(in crate::native) struct SceneRenderers {
     pub(in crate::native) text: TextRenderer,
     pub(in crate::native) glyphs: GlyphRenderer,
     pub(in crate::native) shapes: ShapeRenderer,
+    ground_grid: GroundGridRenderer,
 }
 
 impl SceneRenderers {
@@ -44,6 +45,7 @@ impl SceneRenderers {
             text: TextRenderer::new(),
             glyphs: GlyphRenderer::new(&render_state.device, ViewportTarget::FORMAT),
             shapes: ShapeRenderer::new(&render_state.device, ViewportTarget::FORMAT),
+            ground_grid: GroundGridRenderer::new(&render_state.device, ViewportTarget::FORMAT),
         }
     }
 }
@@ -188,6 +190,28 @@ impl RuntimeViewport {
         profiler.add(Phase::Encoding, extracted.elapsed());
         self.complete_timing(profiler)?;
         Ok(text_sizes)
+    }
+
+    /// Draws the ground grid over what [`Self::render`] last drew.
+    pub(super) fn draw_ground_grid(
+        &self,
+        renderers: &SceneRenderers,
+        view_projection: glam::Mat4,
+        cell: f32,
+    ) {
+        let device = &self.render_state.device;
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("Sindri editor ground grid encoder"),
+        });
+        renderers.ground_grid.encode(
+            device,
+            &mut encoder,
+            self.target.attachment(),
+            self.target.depth(),
+            view_projection,
+            cell,
+        );
+        self.render_state.queue.submit([encoder.finish()]);
     }
 
     fn encode(

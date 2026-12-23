@@ -283,6 +283,15 @@ impl EditorApp {
             let (board, scene) = (&mut self.scene_board, self.file.path());
             picture(board, &mut self.profiler, viewport, scene, tab);
         }
+        if drawn.is_ok()
+            && editing
+            && let Some(cell) = self.preferences.ground_grid()
+            && let Ok(Some(seen)) =
+                self.scene
+                    .world_camera_for_viewport(&self.world, viewport.aspect(), camera)
+        {
+            viewport.draw_ground_grid(&self.renderers, seen.view_projection, cell);
+        }
         let failure = match (drawn, styling, self.session.as_mut()) {
             (Ok(sizes), Some(viewport), Some(session)) => {
                 if let Some(recording) = self.recording.as_mut() {
@@ -340,6 +349,9 @@ impl EditorApp {
         let painting = volume_painting || (editing && self.tilemap_tool.brush().is_some());
         let camera_before_input = self.scene_camera();
         let collider_owned = editing && self.collider_overlay(context, response, painting);
+        let collider_owned = (editing
+            && self.collider3d_overlay(context, response, painting || collider_owned))
+            || collider_owned;
         // Drawn whatever else holds the pointer, so the lights do not vanish
         // while a collider is being sized.
         let light_owned =

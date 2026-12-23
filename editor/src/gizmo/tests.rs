@@ -358,3 +358,18 @@ fn a_follower_keeps_its_own_layer_lock() {
 
     assert!(!Change::between(from, to).applied_to(free).z_locked);
 }
+
+#[test]
+fn a_place_on_the_ground_snaps_across_it_but_keeps_its_height() {
+    let on = Snapping {
+        enabled: true,
+        translation: 0.5,
+        ..Snapping::default()
+    };
+    let place = Vec3::new(1.3, 0.2, -0.8);
+    assert!(
+        on.on_ground(place)
+            .abs_diff_eq(Vec3::new(1.5, 0.2, -1.0), 1e-6)
+    );
+    assert_eq!(Snapping::default().on_ground(place), place);
+}

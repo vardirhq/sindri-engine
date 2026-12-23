@@ -122,3 +122,17 @@ fn the_surface_under_a_point_is_the_nearest_solid_thing() {
     let beside = under(&scene, &world, [0.4, 0.4]).unwrap();
     assert!(beside.abs_diff_eq(Vec3::new(-0.2, 0.2, 0.6), 1e-5));
 }
+
+#[test]
+fn a_sphere_is_round_to_a_click() {
+    let scene = SceneExtractor::new().unwrap();
+    let mut world = World::default();
+    let sphere = json!({ "primitive": "sphere", "texture": "procedural:checkerboard" });
+    let ball = spawn(&mut world, 0.5, "sindri.mesh", sphere);
+    let pick = |point| scene.pick_world(&world, None, VIEW, point).unwrap();
+    assert_eq!(pick(MIDDLE), Some(ball));
+    assert_eq!(pick([0.7, 0.5]), Some(ball));
+    assert_eq!(pick([0.7, 0.7]), None, "past the round, inside the box");
+    let front = scene.surface_under(&world, None, VIEW, MIDDLE).unwrap();
+    assert!(front.unwrap().abs_diff_eq(Vec3::ZERO, 1e-5));
+}

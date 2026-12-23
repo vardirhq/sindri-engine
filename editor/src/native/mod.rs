@@ -47,6 +47,7 @@ mod block_pointer;
 mod block_set_view;
 mod camera;
 mod chrome;
+mod collider3d_gizmo;
 mod collider_gizmo;
 mod console_view;
 mod device;

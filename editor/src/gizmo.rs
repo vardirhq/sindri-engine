@@ -100,6 +100,19 @@ pub struct Snapping {
     pub scale: f32,
 }
 
+impl Snapping {
+    /// A place on the ground moved to the nearest corner of the grid, when
+    /// snapping is on. Its height is what it stands on, and stays.
+    #[must_use]
+    pub fn on_ground(self, place: Vec3) -> Vec3 {
+        Vec3::new(
+            snapped(place.x, self.translation, self),
+            place.y,
+            snapped(place.z, self.translation, self),
+        )
+    }
+}
+
 impl Default for Snapping {
     fn default() -> Self {
         Self {
@@ -440,6 +453,19 @@ fn ray(view_projection: Mat4, pointer: Vec2, viewport: Vec2) -> Option<Ray> {
 fn unproject(inverse: Mat4, clip: Vec4) -> Option<Vec3> {
     let world = inverse * clip;
     (world.is_finite() && world.w.abs() > 0.000_001).then(|| world.truncate() / world.w)
+}
+
+/// How far along `axis` from `origin` the pointer is, by where its ray passes
+/// nearest that line. `None` when looking straight along it.
+#[must_use]
+pub fn along_axis(
+    view_projection: Mat4,
+    pointer: Vec2,
+    viewport: Vec2,
+    origin: Vec3,
+    axis: Vec3,
+) -> Option<f32> {
+    axis_parameter(ray(view_projection, pointer, viewport)?, origin, axis)
 }
 
 fn axis_parameter(ray: Ray, origin: Vec3, axis: Vec3) -> Option<f32> {
