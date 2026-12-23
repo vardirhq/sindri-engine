@@ -3,6 +3,7 @@
 //! This crate deliberately has no dependency on a window, GPU, browser, editor,
 //! physics engine, scripting runtime, or async executor.
 
+mod android_settings;
 mod asset;
 mod command;
 mod component;
@@ -28,6 +29,7 @@ mod transform;
 mod variant;
 mod world;
 
+pub use android_settings::{AndroidSettings, Orientation};
 pub use asset::{
     AssetHandle, AssetId, AssetIdError, AssetLoadError, AssetLoadErrorKind, AssetStatus,
     AssetStore, AssetStoreError, SpriteRef, SpriteRefError, WeakAssetHandle,

@@ -17,10 +17,16 @@ wgpu.workspace = true
 winit.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+pollster.workspace = true
+
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
 # The system clipboard for copy and paste in text fields. Already in the tree
 # through the editor's egui; text only, so no image codecs come with it.
 arboard = { version = "3", default-features = false }
-pollster.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+# The activity a game with no Java in it runs in.
+winit = { workspace = true, features = ["android-native-activity"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys.workspace = true

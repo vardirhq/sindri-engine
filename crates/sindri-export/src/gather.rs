@@ -22,6 +22,8 @@ struct ProjectFile {
     web: WebSection,
     #[serde(default)]
     desktop: sindri_core::DesktopSettings,
+    #[serde(default)]
+    android: sindri_core::AndroidSettings,
 }
 
 /// How a browser build presents itself.
@@ -110,6 +112,8 @@ pub struct ProjectExport {
     pub stylesheets: Vec<String>,
     /// How it presents itself as a desktop program.
     pub desktop: sindri_core::DesktopSettings,
+    /// How it presents itself as an Android app.
+    pub android: sindri_core::AndroidSettings,
     /// The icon the desktop settings name, read.
     pub icon: Option<Vec<u8>>,
 }
@@ -184,6 +188,7 @@ impl ProjectExport {
         let file: ProjectFile =
             toml::from_str(&text).map_err(|error| ExportError::Project(error.to_string()))?;
         file.desktop.check().map_err(ExportError::Project)?;
+        file.android.check().map_err(ExportError::Project)?;
 
         let extractor = SceneExtractor::new().map_err(|error| {
             ExportError::Project(format!("the components do not register: {error}"))
@@ -444,6 +449,7 @@ impl ProjectExport {
                 .filter(|id| id.ends_with(".weave"))
                 .collect(),
             desktop: file.desktop,
+            android: file.android,
             icon,
         })
     }

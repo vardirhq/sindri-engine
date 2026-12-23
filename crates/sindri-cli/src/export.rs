@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use serde::Serialize;
-use sindri_export::{PackageTarget, Packaged, package, package_beside};
+use sindri_export::{Instead, PackageTarget, Packaged, package, package_beside};
 
 /// What an export made.
 #[derive(Debug, Serialize)]
@@ -23,7 +23,10 @@ impl Exported {
             "{} for {}: {} files",
             made.name, made.target, made.assets
         );
-        let _ = writeln!(text, "  play it    {}", made.start.display());
+        // An app is the file to hand out, so it is named once.
+        if made.start != made.archive {
+            let _ = writeln!(text, "  play it    {}", made.start.display());
+        }
         #[allow(clippy::cast_precision_loss)]
         let size = made.archive_bytes as f64 / 1_000_000.0;
         let _ = writeln!(
@@ -31,6 +34,14 @@ impl Exported {
             "  hand out   {} ({size:.1} MB)",
             made.archive.display()
         );
+        if let Some(key) = &made.new_key {
+            let _ = writeln!(
+                text,
+                "  keep       {}: the key made to sign your apps. A phone takes an update \
+                 only if the same key signed it.",
+                key.display()
+            );
+        }
         text
     }
 }
@@ -40,13 +51,13 @@ pub fn export(
     project: &Path,
     target: PackageTarget,
     out: Option<&Path>,
-    player: Option<&Path>,
+    instead: Instead<'_>,
 ) -> Result<Exported, String> {
     let out = match out {
         Some(out) => out.to_path_buf(),
         None => package_beside(project)?,
     };
-    let made = package(project, target, &out, player)?;
+    let made = package(project, target, &out, instead)?;
     Ok(Exported {
         schema_version: 1,
         made,

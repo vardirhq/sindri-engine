@@ -3,10 +3,10 @@
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsCast;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 use winit::event::WindowEvent;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 use sindri_platform::InputEvent;
 
 #[cfg(target_arch = "wasm32")]
@@ -48,16 +48,19 @@ impl<A: DesktopApp> Host<A> {
                 text_entry::TextEntry::copy(&text);
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
         if let Some(text) = copied
             && let Some(clipboard) = self.clipboard()
             && let Err(error) = clipboard.set_text(text)
         {
             log::warn!("could not copy to the clipboard: {error}");
         }
+        // An activity with no Java in it has no way to the clipboard.
+        #[cfg(target_os = "android")]
+        drop(copied);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
     fn clipboard(&mut self) -> Option<&mut arboard::Clipboard> {
         if self.clipboard.is_none() {
             match arboard::Clipboard::new() {
@@ -69,7 +72,7 @@ impl<A: DesktopApp> Host<A> {
     }
 
     /// Ctrl+V or Cmd+V in a text field: the clipboard's text, typed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
     pub(super) fn paste(&mut self, event: &WindowEvent) {
         let WindowEvent::KeyboardInput { event, .. } = event else {
             return;

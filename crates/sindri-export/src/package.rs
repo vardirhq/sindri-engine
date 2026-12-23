@@ -16,6 +16,17 @@ use crate::{DesktopTarget, HOST_DIRECTORY, ProjectExport, zip_folder};
 pub enum PackageTarget {
     Web,
     Desktop(DesktopTarget),
+    Android,
+}
+
+/// What to use instead of what came with this program, where it matters.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Instead<'a> {
+    /// The player.
+    pub player: Option<&'a Path>,
+    /// The file with the key that signs an Android app, made if it is not
+    /// there. Unsaid, it is [`android_key_file`]'s.
+    pub key: Option<&'a Path>,
 }
 
 impl PackageTarget {
@@ -28,7 +39,10 @@ impl PackageTarget {
             "web" => Ok(Self::Web),
             "windows" => Ok(Self::Desktop(DesktopTarget::Windows)),
             "linux" => Ok(Self::Desktop(DesktopTarget::Linux)),
-            other => Err(format!("--target takes windows, linux or web, not {other}")),
+            "android" => Ok(Self::Android),
+            other => Err(format!(
+                "--target takes windows, linux, web or android, not {other}"
+            )),
         }
     }
 
@@ -38,6 +52,7 @@ impl PackageTarget {
         match self {
             Self::Web => "web",
             Self::Desktop(target) => target.name(),
+            Self::Android => "android",
         }
     }
 }
@@ -49,13 +64,35 @@ pub struct Packaged {
     pub target: &'static str,
     /// The folder the game is in.
     pub folder: PathBuf,
-    /// What starts it: a program, or a page.
+    /// What starts it: a program, a page, or the app itself.
     pub start: PathBuf,
     /// The one file to hand out.
     pub archive: PathBuf,
     pub archive_bytes: u64,
     pub assets: usize,
     pub asset_bytes: u64,
+    /// The key that signed it, if this export made one. It has to be kept: a
+    /// phone takes an update only from whoever signed what it has.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub new_key: Option<PathBuf>,
+}
+
+/// Where the key that signs Android apps is when nobody says: with this
+/// person's own data, so every game they make here is signed by them.
+///
+/// # Errors
+/// A system that does not say where that is.
+pub fn android_key_file() -> Result<PathBuf, String> {
+    let named = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty());
+    let data = if cfg!(windows) {
+        named("LOCALAPPDATA").map(PathBuf::from)
+    } else {
+        named("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .or_else(|| named("HOME").map(|home| PathBuf::from(home).join(".local/share")))
+    };
+    data.map(|data| data.join("sindri").join("android-key.pem"))
+        .ok_or_else(|| "this system does not say where to keep a key: name a file (--key)".into())
 }
 
 /// Where an export goes when nobody says: beside the project rather than in
@@ -71,9 +108,8 @@ pub fn package_beside(project: &Path) -> Result<PathBuf, String> {
     Ok(project.with_file_name(format!("{name}-export")))
 }
 
-/// Packages the project at `project` into `out`, as a folder and a zip of it.
-///
-/// `player` is the one to use instead of the one that came with this program.
+/// Packages the project at `project` into `out`: a folder and a zip of it, or
+/// for a phone the one file it installs.
 ///
 /// # Errors
 /// No player for the target, or a project or a folder that will not do.
@@ -81,9 +117,9 @@ pub fn package(
     project: &Path,
     target: PackageTarget,
     out: &Path,
-    player: Option<&Path>,
+    instead: Instead<'_>,
 ) -> Result<Packaged, String> {
-    let player = find_player(target, player)?;
+    let player = find_player(target, instead.player)?;
     let gathered = ProjectExport::gather(project).map_err(|error| error.to_string())?;
     let name = gathered.file_name();
     std::fs::create_dir_all(out).map_err(|error| format!("{}: {error}", out.display()))?;
@@ -119,6 +155,7 @@ pub fn package(
                 inside,
             )
         }
+        PackageTarget::Android => return app(&gathered, &place, &player, instead.key),
     };
     let archive_bytes = zip_folder(&folder, &archive, inside).map_err(|error| error.to_string())?;
     Ok(Packaged {
@@ -130,11 +167,40 @@ pub fn package(
         archive_bytes,
         assets,
         asset_bytes,
+        new_key: None,
+    })
+}
+
+fn app(
+    game: &ProjectExport,
+    place: &Path,
+    players: &Path,
+    key: Option<&Path>,
+) -> Result<Packaged, String> {
+    let key = match key {
+        Some(key) => key.to_path_buf(),
+        None => android_key_file()?,
+    };
+    let kept = key.is_file();
+    let written = game
+        .write_android(place, players, &key)
+        .map_err(|error| error.to_string())?;
+    Ok(Packaged {
+        name: game.name.clone(),
+        target: PackageTarget::Android.name(),
+        folder: place.to_path_buf(),
+        start: written.package.clone(),
+        archive: written.package,
+        archive_bytes: written.package_bytes,
+        assets: written.files,
+        asset_bytes: written.bytes,
+        new_key: (!kept).then_some(key),
     })
 }
 
 /// The player to package: the one named, or the one that came with this
-/// program. For the web it is the folder `wasm-pack` made.
+/// program. For the web it is the folder `wasm-pack` made, and for Android one
+/// with a folder for each processor.
 ///
 /// # Errors
 /// There is none, or the one named is not one.
@@ -142,6 +208,7 @@ pub fn find_player(target: PackageTarget, named: Option<&Path>) -> Result<PathBu
     let holds_one = |path: &Path| match target {
         PackageTarget::Web => path.join("sindri_player_bg.wasm").is_file(),
         PackageTarget::Desktop(_) => path.is_file(),
+        PackageTarget::Android => crate::android::holds_player(path),
     };
     if let Some(named) = named {
         return if holds_one(named) {
@@ -158,7 +225,7 @@ pub fn find_player(target: PackageTarget, named: Option<&Path>) -> Result<PathBu
         .join("players")
         .join(target.name());
     let beside = match target {
-        PackageTarget::Web => beside,
+        PackageTarget::Web | PackageTarget::Android => beside,
         PackageTarget::Desktop(system) => beside.join(system.player_file()),
     };
     if holds_one(&beside) {
@@ -169,6 +236,7 @@ pub fn find_player(target: PackageTarget, named: Option<&Path>) -> Result<PathBu
             "wasm-pack build crates/sindri-player --release --target web --out-dir pkg"
         }
         PackageTarget::Desktop(_) => "cargo build --release -p sindri-player",
+        PackageTarget::Android => "python3 scripts/build-android-player.py --out players/android",
     };
     Err(format!(
         "there is no {} player at {}. A Sindri download has one there; in a \

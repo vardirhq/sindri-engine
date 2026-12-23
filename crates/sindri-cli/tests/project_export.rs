@@ -89,5 +89,5 @@ fn what_is_missing_is_said_with_how_to_get_it() {
     let output = export(&["--target", "amiga"], &[]);
     let error = String::from_utf8_lossy(&output.stderr);
     assert!(!output.status.success());
-    assert!(error.contains("windows, linux or web"), "{error}");
+    assert!(error.contains("windows, linux, web or android"), "{error}");
 }

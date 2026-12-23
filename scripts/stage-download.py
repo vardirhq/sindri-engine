@@ -5,7 +5,7 @@
         --target x86_64-unknown-linux-gnu --out dist/Sindri
 
 `players` holds a folder for each system a game can be packaged for, `windows`,
-`linux` and `web`, as `sindri project export` looks for them beside itself. Any
+`linux`, `web` and `android`, as `sindri project export` looks for them beside itself. Any
 missing file fails the run: a download without its Windows player would only be
 noticed by whoever exports for Windows."""
 
@@ -18,9 +18,14 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROGRAMS = {"sindri-editor": "sindri-editor", "sindri": "sindri-cli", "decay-lsp": "decay-lsp"}
 PLAYERS = {
-    "windows": ("x86_64-pc-windows-msvc", ("sindri-player.exe",)),
-    "linux": ("x86_64-unknown-linux-gnu", ("sindri-player",)),
-    "web": ("wasm32-unknown-unknown", ("sindri_player.js", "sindri_player_bg.wasm")),
+    "windows": ("sindri-player", "x86_64-pc-windows-msvc", ("sindri-player.exe",)),
+    "linux": ("sindri-player", "x86_64-unknown-linux-gnu", ("sindri-player",)),
+    "web": ("sindri-player", "wasm32-unknown-unknown", ("sindri_player.js", "sindri_player_bg.wasm")),
+    "android": (
+        "sindri-player-android",
+        "aarch64-linux-android",
+        tuple(f"{processor}/libsindri_player_android.so" for processor in ("arm64-v8a", "x86_64")),
+    ),
 }
 NOTICES = "THIRD-PARTY-NOTICES.txt"
 README = """Sindri {version}
@@ -31,7 +36,7 @@ An early preview: expect things to change between versions.
   sindri          the same from a terminal: sindri --help
   decay-lsp       checks Decay scripts, for editors and for `decay-lsp --check .`
   players/        what File > Export game... and `sindri project export` put in
-                  a game for Windows, Linux and the web
+                  a game for Windows, Linux, the web and Android
 
 The programs are not signed. Windows may say it protected your PC: choose
 More info, then Run anyway.
@@ -71,11 +76,11 @@ def main():
     ending = ".exe" if "windows" in args.target else ""
     for program in PROGRAMS:
         copy(args.programs / f"{program}{ending}", args.out / f"{program}{ending}")
-    for system, (target, files) in PLAYERS.items():
+    for system, (package, target, files) in PLAYERS.items():
         folder = args.out / "players" / system
         for name in files:
             copy(args.players / system / name, folder / name)
-        notices(["sindri-player"], target, folder / NOTICES)
+        notices([package], target, folder / NOTICES)
     if args.vsix:
         copy(args.vsix, args.out / "sindri-decay.vsix")
     for name in ("LICENSE-MIT", "LICENSE-APACHE"):

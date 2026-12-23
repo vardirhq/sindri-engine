@@ -27,6 +27,8 @@ pub use app::{AppContext, DesktopApp, DesktopError, Flow, WindowConfig, WindowIc
 #[cfg(target_arch = "wasm32")]
 pub use startup::report_panics;
 pub use startup::run;
+#[cfg(target_os = "android")]
+pub use startup::run_android;
 
 #[cfg(target_arch = "wasm32")]
 use self::page_size::PageSizeListener;
@@ -98,7 +100,7 @@ struct Host<A: DesktopApp> {
     #[cfg(target_arch = "wasm32")]
     text_entry: Option<text_entry::TextEntry>,
     /// The system clipboard, opened when first needed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
     clipboard: Option<arboard::Clipboard>,
 }
 
@@ -135,7 +137,7 @@ impl<A: DesktopApp> Host<A> {
             editing_text: false,
             #[cfg(target_arch = "wasm32")]
             text_entry: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
             clipboard: None,
         }
     }
@@ -325,16 +327,13 @@ impl<A: DesktopApp> Host<A> {
         });
         // The same texture without the encode, which the interface is
         // composited onto in sRGB, as a browser composites a page.
-        let overlay = frame.texture.create_view(&wgpu::TextureViewDescriptor {
-            format: Some(running.surface.format().remove_srgb_suffix()),
-            ..wgpu::TextureViewDescriptor::default()
-        });
+        let overlay = running.surface.overlay_view(&frame.texture);
         let context = AppContext {
             gpu: &running.gpu,
             surface: &running.surface,
             scale_factor,
             logical_size,
-            overlay: Some(&overlay),
+            overlay: overlay.as_ref(),
         };
         running
             .app
@@ -390,6 +389,10 @@ impl<A: DesktopApp> ApplicationHandler<Startup> for Host<A> {
             let result = match &mut self.state {
                 State::Running(running) => {
                     running.timer.reset();
+                    #[cfg(target_os = "android")]
+                    if let Err(error) = running.surface.recreate(&running.gpu.device) {
+                        return self.fail(event_loop, DesktopError::Gpu(error));
+                    }
                     running.app.resume()
                 }
                 _ => unreachable!(),
@@ -555,7 +558,7 @@ impl<A: DesktopApp> ApplicationHandler<Startup> for Host<A> {
         {
             running.app.input(input);
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
         self.paste(&event);
 
         if let WindowEvent::ModifiersChanged(modifiers) = &event {

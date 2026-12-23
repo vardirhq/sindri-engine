@@ -104,7 +104,17 @@ impl SurfaceProfile {
 
         let chosen = choose_format(&capabilities.formats)?;
         config.format = chosen.storage;
-        config.view_formats = chosen.view_formats();
+        config.view_formats = if adapter
+            .get_downlevel_capabilities()
+            .flags
+            .contains(wgpu::DownlevelFlags::SURFACE_VIEW_FORMATS)
+        {
+            chosen.view_formats()
+        } else if chosen.storage.is_srgb() {
+            Vec::new()
+        } else {
+            return Err(GpuError::NoSrgbSurfaceFormat);
+        };
         config.width = width;
         config.height = height;
         Ok(Self { config })
@@ -132,6 +142,15 @@ impl SurfaceProfile {
             .copied()
             .find(wgpu::TextureFormat::is_srgb)
             .unwrap_or(self.config.format)
+    }
+
+    /// The format the interface is composited through, without the sRGB
+    /// encode. `None` where a surface can be viewed only as what it stores, as
+    /// on some phones: the interface is composited in linear there.
+    pub fn overlay_format(&self) -> Option<wgpu::TextureFormat> {
+        let format = self.config.format.remove_srgb_suffix();
+        (format == self.config.format || self.config.view_formats.contains(&format))
+            .then_some(format)
     }
 
     pub const fn width(&self) -> u32 {
@@ -280,6 +299,16 @@ impl WindowSurface {
         self.profile.view_format()
     }
 
+    /// An acquired texture as the interface is composited onto it, where the
+    /// surface allows that view. See [`SurfaceProfile::overlay_format`].
+    pub fn overlay_view(&self, texture: &wgpu::Texture) -> Option<wgpu::TextureView> {
+        let format = self.profile.overlay_format()?;
+        Some(texture.create_view(&wgpu::TextureViewDescriptor {
+            format: Some(format),
+            ..wgpu::TextureViewDescriptor::default()
+        }))
+    }
+
     /// What the swapchain stores, which only the configuration cares about.
     pub const fn storage_format(&self) -> wgpu::TextureFormat {
         self.profile.format()
@@ -333,11 +362,22 @@ impl WindowSurface {
             }
             SurfaceAction::Recreate => {
                 drop(texture);
-                self.surface = (self.source)(&self.instance)?;
-                self.profile.configure(&self.surface, device);
+                self.recreate(device)?;
                 Ok(None)
             }
         }
+    }
+
+    /// Builds the surface again from what it was attached to. A host calls it
+    /// where the window underneath is known to be another one, as when a phone
+    /// comes back to an app.
+    ///
+    /// # Errors
+    /// A window no surface can be made for.
+    pub fn recreate(&mut self, device: &wgpu::Device) -> Result<(), GpuError> {
+        self.surface = (self.source)(&self.instance)?;
+        self.profile.configure(&self.surface, device);
+        Ok(())
     }
 }
 

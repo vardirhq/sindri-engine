@@ -16,6 +16,7 @@ members = [
     "crates/sindri-html",
     "crates/sindri-physics",
     "crates/sindri-player",
+    "crates/sindri-player-android",
     "crates/sindri-platform",
     "crates/sindri-render",
     "crates/sindri-runtime",

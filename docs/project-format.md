@@ -92,6 +92,11 @@ game loads: `image`, `title`, `caption`, `background`, `seconds` and
 How the game opens as a desktop program: `icon`, `width`, `height` and
 `fullscreen`. [Packaging](packaging.md) has what each means.
 
+### `[android]`
+
+What the game is as an Android app: `id`, `version` and `orientation`.
+[Packaging](packaging.md#an-android-app) has what each means.
+
 ## What creating one makes
 
 New Project writes a directory holding the manifest, a scene, and the folders

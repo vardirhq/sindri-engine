@@ -29,8 +29,11 @@ thiserror.workspace = true
 weave = { path = "../../weave/crates/weave" }
 wgpu.workspace = true
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
 env_logger = "0.11"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = { version = "0.15", default-features = false }
 
 [target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
 # The message a packaged game shows when it cannot start.
