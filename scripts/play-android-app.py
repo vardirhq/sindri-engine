@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -64,8 +65,12 @@ class Phone:
         path.write_bytes(shot.stdout)
 
 
-def start_emulator(sdk: Path) -> subprocess.Popen:
+def start_emulator(sdk: Path, phones: Path) -> subprocess.Popen:
     tools = newest(sdk / "cmdline-tools", "bin/sdkmanager").parent
+    # Said outright, because the tools disagree about where phones are kept.
+    environment = {
+        **os.environ, "ANDROID_AVD_HOME": str(phones), "ANDROID_I_WANT_MY_TCG": "yes",
+    }
     wanted = ["platform-tools", "emulator", IMAGE]
     subprocess.run(
         [tools / "sdkmanager", *wanted], input="y\n" * 20, text=True, check=True,
@@ -73,10 +78,9 @@ def start_emulator(sdk: Path) -> subprocess.Popen:
     )
     subprocess.run(
         [tools / "avdmanager", "create", "avd", "-n", PHONE, "-k", IMAGE, "--force"],
-        input="no\n", text=True, check=True, stdout=subprocess.DEVNULL,
+        input="no\n", text=True, check=True, stdout=subprocess.DEVNULL, env=environment,
     )
-    home = Path(os.environ.get("ANDROID_AVD_HOME", Path.home() / ".android/avd"))
-    with (home / f"{PHONE}.avd/config.ini").open("a") as config:
+    with (phones / f"{PHONE}.avd/config.ini").open("a") as config:
         config.writelines(f"{name}={value}\n" for name, value in SCREEN.items())
     fast = os.access("/dev/kvm", os.R_OK | os.W_OK)
     print("emulator:", "with KVM" if fast else "without KVM, slowly", flush=True)
@@ -86,7 +90,7 @@ def start_emulator(sdk: Path) -> subprocess.Popen:
             "-no-boot-anim", "-no-snapshot", "-no-metrics", "-gpu", "swiftshader_indirect",
             "-accel", "on" if fast else "off",
         ],
-        env={**os.environ, "ANDROID_I_WANT_MY_TCG": "yes"},
+        env=environment,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
 
@@ -132,21 +136,22 @@ def main() -> None:
         [newest(sdk / "build-tools", "aapt2"), "dump", "packagename", args.app],
         capture_output=True, text=True, check=True,
     )
-    emulator = start_emulator(sdk)
-    phone = Phone(sdk)
-    try:
-        phone.wait(
-            "starting Android",
-            BOOT_SECONDS,
-            lambda: phone.adb("shell", "getprop", "sys.boot_completed", check=False) == "1",
-        )
-        play(phone, args.app, read.stdout.strip(), args.shot)
-    finally:
-        phone.adb("emu", "kill", check=False)
+    with tempfile.TemporaryDirectory(prefix="sindri-phones-") as phones:
+        emulator = start_emulator(sdk, Path(phones))
+        phone = Phone(sdk)
         try:
-            emulator.wait(30)
-        except subprocess.TimeoutExpired:
-            emulator.kill()
+            phone.wait(
+                "starting Android",
+                BOOT_SECONDS,
+                lambda: phone.adb("shell", "getprop", "sys.boot_completed", check=False) == "1",
+            )
+            play(phone, args.app, read.stdout.strip(), args.shot)
+        finally:
+            phone.adb("emu", "kill", check=False)
+            try:
+                emulator.wait(30)
+            except subprocess.TimeoutExpired:
+                emulator.kill()
 
 
 if __name__ == "__main__":
