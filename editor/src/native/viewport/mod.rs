@@ -195,6 +195,19 @@ impl EditorApp {
         }
     }
 
+    /// How many pixels a view is drawn at.
+    fn pixels_of(&self, rect: Rect, scale: f32, editing: bool) -> (u32, u32) {
+        if !editing && self.benchmark.is_some() {
+            // The pixels the standalone benchmark draws, so the two encode
+            // and rasterise the same frame.
+            return (1280, 720);
+        }
+        (
+            physical_viewport_dimension(rect.width(), scale),
+            physical_viewport_dimension(rect.height(), scale),
+        )
+    }
+
     /// Draws the world a view shows into its target, and answers what went
     /// wrong, if anything did.
     ///
@@ -221,17 +234,7 @@ impl EditorApp {
         // The Timeline's playhead posed on the styled world, while previewed.
         let shown = self.timeline_posed(&self.world, context.cumulative_frame_nr());
         let source_world = shown.as_ref().unwrap_or(&self.world);
-        let scale = context.pixels_per_point();
-        let viewport_size = if !editing && self.benchmark.is_some() {
-            // The pixels the standalone benchmark draws, so the two encode
-            // and rasterise the same frame.
-            (1280, 720)
-        } else {
-            (
-                physical_viewport_dimension(rect.width(), scale),
-                physical_viewport_dimension(rect.height(), scale),
-            )
-        };
+        let viewport_size = self.pixels_of(rect, context.pixels_per_point(), editing);
         let pictured = self.authoring_enabled();
         let viewport = if editing {
             &mut self.scene_viewport
@@ -244,12 +247,14 @@ impl EditorApp {
         if previewing || super::animated::moves(source_world, self.textures.tile_sets()) {
             context.request_repaint_after(super::animated::FRAME);
         }
-        let (animations, effects) = self
-            .session
-            .as_ref()
-            .map_or((&self.still.animations, &self.still.effects), |session| {
-                (session.animations(), session.effects())
-            });
+        let (animations, effects, lines) = match &self.session {
+            Some(session) => (
+                session.animations(),
+                session.effects(),
+                session.scripts().blackboard().lines(),
+            ),
+            None => (&self.still.animations, &self.still.effects, &[][..]),
+        };
         let drawn = viewport.render(
             &mut self.renderers,
             SceneSource {
@@ -265,6 +270,7 @@ impl EditorApp {
                     None => editing.then(|| self.still.models.animations()),
                 },
                 effects,
+                lines,
                 textures: &self.textures,
                 studio_lighting: editing && self.preferences.studio_lighting,
             },

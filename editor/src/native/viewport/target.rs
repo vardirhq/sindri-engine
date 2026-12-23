@@ -148,6 +148,7 @@ impl RuntimeViewport {
                     ..SceneRuntime::default()
                         .with_animations(source.animations)
                         .with_effects(source.effects)
+                        .with_lines(source.lines)
                         .with_tile_sets(source.textures.tile_sets())
                         .with_seconds(super::super::animated::seconds())
                         .with_canvas(canvas)

@@ -38,6 +38,7 @@ Names in scope without qualification. Decay has no imports, so each of these is 
 - `Animation`: `Animation` — Playing an object's animations, such as walk or jump, set up for it in the scene.
 - `Audio`: `Audio` — Playing sound effects and music. Every sound goes through a bus — `"effects"`, `"music"`, or any other name — and every bus through `"master"`, so a settings screen can turn each down.
 - `Camera`: `Camera` — The game's camera: projection sizing, 3D orbit with obstruction pull-in, and engine-owned 2D follow, confinement and shake.
+- `Debug`: `Debug` — Lines over the game that show what a script is thinking, such as where an enemy looks or how far a blast reaches. They are drawn over everything, for one step: call it every frame to keep one. They show in the editor's Play and in the `sindri` command's pictures, and never in an exported game.
 - `Effects`: `Effects` — Particle effects, such as sparks and explosions. The particles are only drawn; they are not objects and nothing can touch them.
 - `Game`: `Game` — Closing the game, and numbers stored under names that every script can read and write, such as a score. Declaring those with `state` is safer, because a misspelt name then becomes an error.
 - `Gamepad`: `Gamepad` — Game controllers. Each player gets a number from 1 to 8 when they press a button on their controller; 0 means any controller.
@@ -275,6 +276,14 @@ A copied solid solver contact from the last fixed step, relative to the queried 
 - `piece`: `String` — The name of the queried body's collider piece that touches, or "" for one with none.
 - `point`: `Vec2` — World-space midpoint of the two surface anchors, as Vec2.
 - `tangent_impulse`: `number` — Signed friction impulse along Vec2(-normal.y, normal.x).
+
+### `Debug`
+
+Lines over the game that show what a script is thinking, such as where an enemy looks or how far a blast reaches. They are drawn over everything, for one step: call it every frame to keep one. They show in the editor's Play and in the `sindri` command's pictures, and never in an exported game.
+
+- `circle(center: Vec2, radius: number, color: Color)` → `unit` — Draws a circle around a world point (Vec2), such as how near is near enough.
+- `line(from: Vec2, to: Vec2, color: Color)` → `unit` — Draws a line between two world points (Vec2): `Debug.line(Vec2(0.0, 0.0), Vec2(3.0, 1.0), Color(1.0, 0.0, 0.0, 1.0));`.
+- `line3d(from: Vec3, to: Vec3, color: Color)` → `unit` — Draws a line between two world points (Vec3) in a 3D scene.
 
 ### `Effects`
 

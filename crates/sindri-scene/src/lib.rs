@@ -105,8 +105,9 @@ pub use extent::WorldExtent;
 pub use extract::{
     CameraView, ExtractProblem, GraphicsQuality, LightingQuality, OverlayPlacement, OverlayView,
     QUALITY_BOARD, QUALITY_REQUEST_BOARD, SceneExtractError, SceneExtractor, SceneRuntime,
-    UiCanvas, ViewCamera, VoxelGround, VoxelWorldHit, WorldProjection, overlay_for_viewport,
-    overlay_in_scene, pan_for_drag, referenced_models, voxel_space, world_camera_of,
+    UiCanvas, ViewCamera, VoxelGround, VoxelWorldHit, WorldLine, WorldProjection,
+    overlay_for_viewport, overlay_in_scene, pan_for_drag, referenced_models, voxel_space,
+    world_camera_of,
 };
 pub use input_actions::InputActionsComponent;
 pub use model_animation::{ModelAnimationComponent, ModelAnimations};

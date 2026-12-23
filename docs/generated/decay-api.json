@@ -39,6 +39,13 @@
       "type": "Camera"
     },
     {
+      "description": "Lines over the game that show what a script is thinking, such as where an enemy looks or how far a blast reaches. They are drawn over everything, for one step: call it every frame to keep one. They show in the editor's Play and in the `sindri` command's pictures, and never in an exported game.",
+      "kind": "value",
+      "name": "Debug",
+      "read_only": false,
+      "type": "Debug"
+    },
+    {
       "description": "Particle effects, such as sparks and explosions. The particles are only drawn; they are not objects and nothing can touch them.",
       "kind": "value",
       "name": "Effects",
@@ -1510,6 +1517,60 @@
         }
       ],
       "name": "Contact2d"
+    },
+    {
+      "description": "Lines over the game that show what a script is thinking, such as where an enemy looks or how far a blast reaches. They are drawn over everything, for one step: call it every frame to keep one. They show in the editor's Play and in the `sindri` command's pictures, and never in an exported game.",
+      "members": [
+        {
+          "description": "Draws a circle around a world point (Vec2), such as how near is near enough.",
+          "kind": "function",
+          "name": "circle",
+          "parameter_names": [
+            "center",
+            "radius",
+            "color"
+          ],
+          "parameters": [
+            "Vec2",
+            "number",
+            "Color"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "Draws a line between two world points (Vec2): `Debug.line(Vec2(0.0, 0.0), Vec2(3.0, 1.0), Color(1.0, 0.0, 0.0, 1.0));`.",
+          "kind": "function",
+          "name": "line",
+          "parameter_names": [
+            "from",
+            "to",
+            "color"
+          ],
+          "parameters": [
+            "Vec2",
+            "Vec2",
+            "Color"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "Draws a line between two world points (Vec3) in a 3D scene.",
+          "kind": "function",
+          "name": "line3d",
+          "parameter_names": [
+            "from",
+            "to",
+            "color"
+          ],
+          "parameters": [
+            "Vec3",
+            "Vec3",
+            "Color"
+          ],
+          "returns": "unit"
+        }
+      ],
+      "name": "Debug"
     },
     {
       "description": "Particle effects, such as sparks and explosions. The particles are only drawn; they are not objects and nothing can touch them.",

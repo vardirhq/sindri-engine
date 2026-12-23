@@ -15,6 +15,7 @@
 
 mod character;
 mod character3d;
+mod debug;
 mod environment;
 mod game;
 mod input;
@@ -192,6 +193,7 @@ pub const TYPES: &[&[TypeEntry]] = &[
     tween::TYPES,
     physics3d::TYPES,
     lighting::TYPES,
+    debug::TYPES,
     character3d::TYPES,
 ];
 

@@ -21,6 +21,7 @@ mod call;
 pub(crate) mod character;
 pub(crate) mod character3d;
 pub(crate) mod contact;
+pub(crate) mod debug;
 pub(crate) mod environment;
 mod gamepad;
 pub(crate) mod light;

@@ -135,6 +135,7 @@ pub fn environment() -> Environment {
     add_physics_surface(&mut environment);
     crate::surface::physics3d::add_surface(&mut environment);
     crate::surface::lighting::add_surface(&mut environment);
+    crate::surface::debug::add_surface(&mut environment);
     add_ui_surface(&mut environment);
     add_animation_surface(&mut environment);
     add_sequence_surface(&mut environment);

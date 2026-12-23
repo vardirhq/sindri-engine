@@ -6,6 +6,11 @@
 
 use std::collections::BTreeMap;
 
+use sindri_scene::WorldLine;
+
+/// A script drawing in a loop it never meant to is not worth a frame's memory.
+const MOST_LINES: usize = 20_000;
+
 /// The board entry a host says here whether the game can close itself, for
 /// `Game.can_quit`: a window can, and a page in a browser cannot.
 pub const CAN_QUIT_BOARD: &str = "sindri.game.can_quit";
@@ -17,6 +22,8 @@ pub const QUIT_REQUEST_BOARD: &str = "sindri.game.quit";
 pub struct Blackboard {
     notes: BTreeMap<String, f64>,
     signals: BTreeMap<(u64, String), f64>,
+    /// What scripts drew to show what they are thinking, this step.
+    lines: Vec<WorldLine>,
     /// The named parts scripts have reached, which a part reference names.
     pub(crate) parts: crate::host::PartRefs,
 }
@@ -66,7 +73,25 @@ impl Blackboard {
             .map(|(name, value)| (name.as_str(), *value))
     }
 
+    /// The lines scripts drew in the last step, for a host to draw over it.
+    #[must_use]
+    pub fn lines(&self) -> &[WorldLine] {
+        &self.lines
+    }
+
+    pub(crate) fn draw_line(&mut self, line: WorldLine) {
+        if self.lines.len() < MOST_LINES {
+            self.lines.push(line);
+        }
+    }
+
+    /// Wipes the last step's lines, as the next begins.
+    pub(crate) fn wipe_lines(&mut self) {
+        self.lines.clear();
+    }
+
     pub fn clear(&mut self) {
+        self.lines.clear();
         self.notes.clear();
         self.signals.clear();
     }

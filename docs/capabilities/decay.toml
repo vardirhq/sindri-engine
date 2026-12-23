@@ -72,6 +72,21 @@ finish the planned 3D scripting surface; Explorer game proof remains pending.
 '''
 
 [[capability]]
+id = "debug-draw"
+group = "Scripts and the host"
+title = "Debug lines"
+summary = "`Debug.line`, `line3d` and `circle` draw over the game for one step, in Play and in captures, never in an exported game."
+status = { engine = "yes", editor = "yes", decay = "yes", proof = "no" }
+tests = ["crates/sindri-runtime/tests/a_script_draws_debug_lines.rs"]
+docs = ["docs/scripting.md"]
+limits = ["No boxes and no words, and nothing lasts longer than a step."]
+detail = '''
+A script leaves lines on the board; a host that shows them passes them to
+extraction as `SceneRuntime::lines`, which draws them last, over everything, as
+wide on the screen however far away they are. The player does not pass them.
+'''
+
+[[capability]]
 id = "references"
 group = "Scripts and the host"
 title = "Safe entity, prefab, profile references"
