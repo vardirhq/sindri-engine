@@ -46,7 +46,7 @@
       "type": "Effects"
     },
     {
-      "description": "Numbers stored under names that every script can read and write, such as a score. Declaring them with `state` is safer, because a misspelt name then becomes an error.",
+      "description": "Closing the game, and numbers stored under names that every script can read and write, such as a score. Declaring those with `state` is safer, because a misspelt name then becomes an error.",
       "kind": "value",
       "name": "Game",
       "read_only": false,
@@ -1668,8 +1668,15 @@
       "name": "Entity"
     },
     {
-      "description": "Numbers stored under names that every script can read and write, such as a score. Declaring them with `state` is safer, because a misspelt name then becomes an error.",
+      "description": "Closing the game, and numbers stored under names that every script can read and write, such as a score. Declaring those with `state` is safer, because a misspelt name then becomes an error.",
       "members": [
+        {
+          "description": "Whether `quit` does anything here. False in a browser, where a page cannot close itself: hide the Quit button.",
+          "kind": "value",
+          "name": "can_quit",
+          "read_only": false,
+          "type": "bool"
+        },
         {
           "description": "The number stored under a name, or `fallback` if nothing has been stored yet.",
           "kind": "function",
@@ -1683,6 +1690,14 @@
             "number"
           ],
           "returns": "number"
+        },
+        {
+          "description": "Closes the game after this step, keeping its save. In the editor it stops Play.",
+          "kind": "function",
+          "name": "quit",
+          "parameter_names": [],
+          "parameters": [],
+          "returns": "unit"
         },
         {
           "description": "Stores a number under a name for any script to read.",

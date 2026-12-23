@@ -1,6 +1,6 @@
 //! Screens, sound, saves, randomness and the rest of a game around its world.
 
-use super::{TypeEntry, call};
+use super::{TypeEntry, call, value};
 
 pub(super) const TYPES: &[TypeEntry] = &[
     TypeEntry {
@@ -396,8 +396,12 @@ pub(super) const TYPES: &[TypeEntry] = &[
     },
     TypeEntry {
         name: "Game",
-        text: "Numbers stored under names that every script can read and write, such as a score. Declaring them with `state` is safer, because a misspelt name then becomes an error.",
+        text: "Closing the game, and numbers stored under names that every script can read and write, such as a score. Declaring those with `state` is safer, because a misspelt name then becomes an error.",
         members: &[
+            value(
+                "can_quit",
+                "Whether `quit` does anything here. False in a browser, where a page cannot close itself: hide the Quit button.",
+            ),
             call(
                 "get",
                 &["name", "fallback"],
@@ -407,6 +411,11 @@ pub(super) const TYPES: &[TypeEntry] = &[
                 "set",
                 &["name", "value"],
                 "Stores a number under a name for any script to read.",
+            ),
+            call(
+                "quit",
+                &[],
+                "Closes the game after this step, keeping its save. In the editor it stops Play.",
             ),
         ],
     },

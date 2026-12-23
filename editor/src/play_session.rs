@@ -80,6 +80,8 @@ pub fn start(
     session
         .settle_styles(world, viewport)
         .map_err(|error| error.to_string())?;
+    // As in a window of its own, where quitting closes it; here it stops Play.
+    session.take_quit(true);
     Ok(session)
 }
 

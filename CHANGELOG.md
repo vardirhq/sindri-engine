@@ -2,6 +2,9 @@
 
 # Changelog
 
+- `Game.quit()` closes the game, for a menu's Quit button, and `Game.can_quit` says whether it can: not in a browser. In the editor it stops Play.
+- Closing a game's window, or putting its page away, writes the save at once. What was saved in the last two seconds could be lost.
+
 - A Downloads workflow puts together Sindri as someone would download it: the editor, the `sindri` command, players for Windows, Linux and the web, and the licences of everything inside, which exported games carry too. Nothing is published yet. See `docs/packaging.md`.
 
 - Web exports are smaller. Models, sounds and other files that compress well are stored gzipped and the player unpacks them, whatever the host does. Read them with `sindri_assets::unpacked` if you open an export yourself.

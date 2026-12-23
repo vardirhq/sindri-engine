@@ -183,6 +183,7 @@ impl Player {
             &mut session,
         )?;
         session.keep_saves_in(saves);
+        session.take_quit(CAN_QUIT);
 
         session.settle_styles(&mut world, self.weave_viewport())?;
         let mut engine =
@@ -204,6 +205,8 @@ impl Player {
 
         if should_pause && !self.paused_for_page && engine.state() == EngineState::Running {
             engine.pause()?;
+            // A phone may never come back to a page it has put away.
+            engine.game_mut().finish();
             self.paused_for_page = true;
         } else if !should_pause && self.paused_for_page && engine.state() == EngineState::Paused {
             engine.resume()?;
@@ -245,6 +248,9 @@ impl Player {
         context.queue().submit([encoder.finish()]);
     }
 }
+
+/// A window can close itself; a page a person opened cannot.
+const CAN_QUIT: bool = cfg!(not(target_arch = "wasm32"));
 
 impl DesktopApp for Player {
     type Error = PlayerError;
@@ -301,6 +307,12 @@ impl DesktopApp for Player {
         self.engine.as_mut()?.game_mut().take_pointer_lock_request()
     }
 
+    fn closing(&mut self) {
+        if let Some(engine) = &mut self.engine {
+            engine.game_mut().finish();
+        }
+    }
+
     fn take_copied(&mut self) -> Option<String> {
         self.engine.as_mut()?.game_mut().take_copied()
     }
@@ -339,6 +351,9 @@ impl DesktopApp for Player {
         engine.game_mut().sync_graphics_quality(&mut self.scene);
         if !self.paused_for_page {
             self.seconds += delta.as_secs_f32();
+        }
+        if engine.game_mut().take_quit(CAN_QUIT) {
+            return Ok(Flow::Exit);
         }
         Ok(Flow::Continue)
     }

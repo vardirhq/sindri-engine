@@ -31,10 +31,15 @@ pub(crate) enum GameCall {
     Get,
     /// `Game.set(name, value)`.
     Set,
+    /// `Game.quit()`, which the host acts on after the step.
+    Quit,
 }
 
-pub(crate) const GAME_CALLS: &[(&str, GameCall)] =
-    &[("get", GameCall::Get), ("set", GameCall::Set)];
+pub(crate) const GAME_CALLS: &[(&str, GameCall)] = &[
+    ("get", GameCall::Get),
+    ("set", GameCall::Set),
+    ("quit", GameCall::Quit),
+];
 
 /// A typed read from reusable authored data.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

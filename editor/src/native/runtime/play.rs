@@ -359,6 +359,18 @@ impl EditorApp {
         self.stop_review = None;
     }
 
+    /// Stops Play when a script called `Game.quit()`, which closes a build.
+    pub(in crate::native) fn stop_when_the_game_quits(&mut self) {
+        let asked = self
+            .session
+            .as_mut()
+            .is_some_and(|session| session.take_quit(true));
+        if asked {
+            self.console.info("The game closed itself with Game.quit()");
+            self.stop_playback();
+        }
+    }
+
     pub(in crate::native) fn stop_playback(&mut self) {
         self.textures.clear_play_models();
         // What the run saved is kept for the next one in this sitting.

@@ -165,8 +165,7 @@ impl<A: DesktopApp> Host<A> {
         if self.failure.is_none() {
             self.failure = Some(error);
         }
-        self.release_cursor();
-        self.state = State::Stopped;
+        self.close();
         event_loop.exit();
     }
 
@@ -365,6 +364,10 @@ impl<A: DesktopApp> Host<A> {
 }
 
 impl<A: DesktopApp> ApplicationHandler<Startup> for Host<A> {
+    fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
+        self.close();
+    }
+
     fn device_event(
         &mut self,
         _event_loop: &ActiveEventLoop,

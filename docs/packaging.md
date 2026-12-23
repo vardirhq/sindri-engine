@@ -57,6 +57,9 @@ read-only:
 | Windows | `%APPDATA%\<name>` |
 | Linux | `$XDG_DATA_HOME/<name>`, or `~/.local/share/<name>` |
 
+The save is written as the game changes it and once more when the window closes,
+by hand or by a script's [`Game.quit()`](scripting.md#the-board-scripts-share).
+
 `log.txt` is started afresh each run and has warnings, errors and panics. When
 the game cannot start, Windows shows the reason in a message as well.
 
@@ -100,4 +103,3 @@ The Linux programs are built on Ubuntu 22.04 and need that or anything newer.
 - macOS, Android and iOS.
 - Installers, and signing. An unsigned program downloaded on Windows is met by
   a SmartScreen warning until enough people have run it.
-- Give a script a way to close the game. A player closes the window.

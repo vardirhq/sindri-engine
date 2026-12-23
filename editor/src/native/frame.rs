@@ -80,6 +80,7 @@ impl eframe::App for EditorApp {
         self.frame(ui);
         self.show_particle_lab(ui.ctx());
         self.drain_play_cursor(ui.ctx());
+        self.stop_when_the_game_quits();
         self.drive_benchmark(ui.ctx());
         self.profiler.end(began.elapsed());
     }

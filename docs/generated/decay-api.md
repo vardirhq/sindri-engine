@@ -39,7 +39,7 @@ Names in scope without qualification. Decay has no imports, so each of these is 
 - `Audio`: `Audio` — Playing sound effects and music. Every sound goes through a bus — `"effects"`, `"music"`, or any other name — and every bus through `"master"`, so a settings screen can turn each down.
 - `Camera`: `Camera` — The game's camera: projection sizing, 3D orbit with obstruction pull-in, and engine-owned 2D follow, confinement and shake.
 - `Effects`: `Effects` — Particle effects, such as sparks and explosions. The particles are only drawn; they are not objects and nothing can touch them.
-- `Game`: `Game` — Numbers stored under names that every script can read and write, such as a score. Declaring them with `state` is safer, because a misspelt name then becomes an error.
+- `Game`: `Game` — Closing the game, and numbers stored under names that every script can read and write, such as a score. Declaring those with `state` is safer, because a misspelt name then becomes an error.
 - `Gamepad`: `Gamepad` — Game controllers. Each player gets a number from 1 to 8 when they press a button on their controller; 0 means any controller.
 - `Gesture`: `Gesture` — What the player did with the mouse or a finger: a tap, a hold, a drag or a pinch. Works the same for both.
 - `Graphics`: `Graphics` — How richly the game is drawn: how far cameras see and how far and sharp shadows are. A settings menu offers it.
@@ -304,9 +304,11 @@ An object in the game, such as a player, an enemy or a button. Scripts get these
 
 ### `Game`
 
-Numbers stored under names that every script can read and write, such as a score. Declaring them with `state` is safer, because a misspelt name then becomes an error.
+Closing the game, and numbers stored under names that every script can read and write, such as a score. Declaring those with `state` is safer, because a misspelt name then becomes an error.
 
+- `can_quit`: `bool` — Whether `quit` does anything here. False in a browser, where a page cannot close itself: hide the Quit button.
 - `get(name: String, fallback: number)` → `number` — The number stored under a name, or `fallback` if nothing has been stored yet.
+- `quit()` → `unit` — Closes the game after this step, keeping its save. In the editor it stops Play.
 - `set(name: String, value: number)` → `unit` — Stores a number under a name for any script to read.
 
 ### `Gamepad`
