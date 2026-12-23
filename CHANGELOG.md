@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Scripts can draw what they are thinking. `Debug.line`, `Debug.line3d` and `Debug.circle` put lines over the game for one step, in the editor's Play and in the `sindri` command's pictures, and never in an exported game.
+
 - `sindri project export --target android`, and the editor's *Export game…*, make an Android app: one signed `.apk` with the game, its name and icon, for Android 8 and newer. Neither Android's tools nor Java are needed. An `[android]` table in `sindri.toml` sets its ID, version and orientation. The first export makes the key that signs your apps; keep a copy of it, since a phone takes an update only from the same key. See `docs/packaging.md`.
 
 - Drawing is much faster on slow devices, phones above all. A frame's draws share one render pass instead of starting one each, imported models no longer shade the backs of their surfaces before dropping them, and lit surfaces skip the light and texture work that adds nothing. In a browser without a GPU, DRIFT draws a frame five times as fast. A device that still cannot keep up now gives up 4x multisampling too, and is noticed sooner. `PostProcessSettings` has a new `multisample` field, so code that names every field must add it.

@@ -15,6 +15,7 @@ mod animation;
 mod blocks;
 mod call;
 mod convert;
+mod debug;
 mod dispatch;
 mod effects;
 mod environment;

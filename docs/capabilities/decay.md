@@ -17,6 +17,7 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | --- | :-: | :-: | :-: | :-: |
 | **Scripts and the host** | | | | |
 | [Typed host, compile / run / reload](#typed-host) | ✅ | 🟡 | ✅ | ✅ |
+| [Debug lines](#debug-draw) | ✅ | ✅ | ✅ | ❌ |
 | [Safe entity, prefab, profile references](#references) | ✅ | ✅ | ✅ | ✅ |
 | [Scripts reach each other by type](#scripts-by-type) | ✅ | ✅ | ✅ | ✅ |
 | [An object runs several scripts](#several-scripts) | 🟡 | 🟡 | 🟡 | 🟡 |
@@ -121,6 +122,31 @@ Lab saves its rotation, transfers its facing to the goal and restores its origin
 on arrival through Session and exported Chromium. Generated host metadata exposes
 the type to the checker and LSP. This is a general transform capability added to
 finish the planned 3D scripting surface; Explorer game proof remains pending.
+
+</details>
+
+<a id="debug-draw"></a>
+
+### Debug lines
+
+`Debug.line`, `line3d` and `circle` draw over the game for one step, in Play and in captures, never in an exported game.
+
+Engine ✅ · Editor ✅ · Decay ✅ · Proof ❌
+
+**Tested by:** [`crates/sindri-runtime/tests/a_script_draws_debug_lines.rs`](../../crates/sindri-runtime/tests/a_script_draws_debug_lines.rs)
+
+**See:** [`docs/scripting.md`](../../docs/scripting.md)
+
+**Limits:**
+
+- No boxes and no words, and nothing lasts longer than a step.
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+A script leaves lines on the board; a host that shows them passes them to
+extraction as `SceneRuntime::lines`, which draws them last, over everything, as
+wide on the screen however far away they are. The player does not pass them.
 
 </details>
 

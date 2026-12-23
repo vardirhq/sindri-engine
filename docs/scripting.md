@@ -3081,6 +3081,22 @@ said it. It takes any type, so `print(hp)` needs no text around it; to say more,
 join it: `print("hp " + hp)`. A number prints as text spells it — `3`, `0.1` —
 and a variant by its full name, `Phase.Play`.
 
+`Debug` draws instead of saying:
+
+| Call | Gives | What it does |
+| --- | --- | --- |
+| `Debug.line(from, to, color)` | nothing | A line between two world points, as `Vec2` |
+| `Debug.line3d(from, to, color)` | nothing | The same in a 3D scene, as `Vec3` |
+| `Debug.circle(center, radius, color)` | nothing | A circle around a world point: how near is near enough |
+
+```decay
+Debug.line3d(this.transform.world_position, target.transform.world_position, Color(1.0, 0.0, 0.0, 1.0));
+```
+
+They go over everything, walls included, and last one step, so call them every
+frame while they matter. The editor's Play and the `sindri` command's pictures
+show them; an exported game never does, so they can stay in.
+
 ### Maths
 
 `abs`, `sqrt`, `sin`, `cos`, `exp`, `atan2`, `min`, `max`, `floor`, `ceil`,

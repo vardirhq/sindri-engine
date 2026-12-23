@@ -203,7 +203,8 @@ impl ProjectRenderer {
                         .with_effects(player.session.effects())
                         .with_text_sizes(&sizes)
                         .with_tile_sets(&player.tile_sets)
-                        .with_seconds(player.seconds),
+                        .with_seconds(player.seconds)
+                        .with_lines(player.session.scripts().blackboard().lines()),
                 )?;
                 // As a host does: what was drawn is what the next step's
                 // pointer is hit-tested against.

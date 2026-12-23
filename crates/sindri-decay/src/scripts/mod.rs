@@ -249,6 +249,7 @@ impl Scripts {
             measuring,
         } = self;
         let measuring = *measuring;
+        blackboard.wipe_lines();
         let mut at = TickWorld {
             programs,
             running,

@@ -30,6 +30,8 @@ mod widget_registry;
 mod world_text;
 pub(crate) use tile_volume::face_is_occluded;
 mod lighting;
+mod lines;
+pub use lines::WorldLine;
 pub(crate) mod lighting_2d;
 pub use lighting_2d::LightingQuality;
 mod quality;
@@ -261,6 +263,7 @@ impl SceneExtractor {
             seconds,
             text_sizes,
             unlit,
+            lines,
         } = runtime;
         let aspect = viewport.aspect_ratio()?;
         let mut cameras = self.resolve_cameras(world, aspect, view)?;
@@ -313,6 +316,7 @@ impl SceneExtractor {
         self.push_world_text(world, &cameras, &mut frame)?;
         self.push_shapes(world, &cameras, &hierarchy, &mut frame)?;
         self.push_text(world, &cameras, &hierarchy, &mut frame)?;
+        lines::push_lines(lines, &cameras, &mut frame);
         Ok(frame.prepare()?)
     }
 
@@ -338,6 +342,7 @@ impl SceneExtractor {
             seconds,
             text_sizes,
             unlit,
+            lines,
         } = runtime;
         let aspect = viewport.aspect_ratio()?;
         let mut cameras = resolved_screen_overlay(aspect);
@@ -396,6 +401,7 @@ impl SceneExtractor {
         self.push_world_text(world, &cameras, &mut frame)?;
         self.push_shapes(world, &cameras, &hierarchy, &mut frame)?;
         self.push_text(world, &cameras, &hierarchy, &mut frame)?;
+        lines::push_lines(lines, &cameras, &mut frame);
         Ok(frame.prepare()?)
     }
 }
@@ -435,6 +441,10 @@ pub struct SceneRuntime<'a> {
     /// lighting preview off, for working in a scene that is dark on purpose.
     /// `false`, the default, draws the scene as it is lit.
     pub unlit: bool,
+    /// Lines drawn over everything, for whoever is making the game: what
+    /// `Debug.line` left in [`WorldLine`]s. A host that plays an exported game
+    /// leaves them out.
+    pub lines: &'a [WorldLine],
 }
 
 impl<'a> SceneRuntime<'a> {
@@ -484,6 +494,13 @@ impl<'a> SceneRuntime<'a> {
     #[must_use]
     pub const fn with_unlit(mut self, unlit: bool) -> Self {
         self.unlit = unlit;
+        self
+    }
+
+    /// The runtime with lines drawn over it; see [`Self::lines`].
+    #[must_use]
+    pub const fn with_lines(mut self, lines: &'a [WorldLine]) -> Self {
+        self.lines = lines;
         self
     }
 

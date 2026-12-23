@@ -47,6 +47,6 @@ correct it or delete it.
 | [Hosts and rendering](capabilities/rendering.md) | 42 | 2 | 0 |
 | [Assets](capabilities/assets.md) | 5 | 0 | 0 |
 | [The editor](capabilities/editor.md) | 40 | 6 | 1 |
-| [Decay](capabilities/decay.md) | 24 | 8 | 0 |
+| [Decay](capabilities/decay.md) | 25 | 8 | 0 |
 | [Games, labs and tooling](capabilities/projects.md) | 10 | 0 | 0 |
-| **All** | **196** | **32** | **1** |
+| **All** | **197** | **32** | **1** |
