@@ -12,7 +12,7 @@
 
 use std::{collections::BTreeMap, error::Error, fs, io::BufWriter, path::Path, time::Duration};
 
-use sindri_assets::{AssetBytes, AssetDecoder, FontAssetDecoder};
+use sindri_assets::{AssetBytes, AssetDecoder, FontAssetDecoder, TEXTURE_SUFFIXES};
 use sindri_core::{AssetId, SceneEntityId, World};
 use sindri_platform::{InputEvent, InputState, Key, MouseButton};
 use sindri_render::TextRenderer;
@@ -398,7 +398,10 @@ fn open_on(
     };
     Ok(OpenedProject {
         player,
-        images: files_under(&assets, ".png"),
+        images: TEXTURE_SUFFIXES
+            .iter()
+            .flat_map(|suffix| files_under(&assets, suffix))
+            .collect(),
         sheets: files_under(&assets, ".sheet"),
         shaders: files_under(&assets, ".wgsl"),
     })

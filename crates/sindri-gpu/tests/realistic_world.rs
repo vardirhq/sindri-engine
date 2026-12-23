@@ -8,8 +8,8 @@ use sindri_render::{
     FramePass, FrameRenderers, FrameTarget, GlyphRenderer, Lighting, MaterialFactors,
     OcclusionSettings, OffscreenTarget, PostProcessSettings, RenderLayer, RenderStage,
     RoomReflection, ShadowSettings, ShapeRenderer, Sky, SpriteBatchRenderer, Surroundings,
-    TextRenderer, Texture2D, TextureId, TextureRegistry, TexturedCubeRenderer, Viewport,
-    WorldLighting, encode_lit_frame,
+    TextRenderer, Texture2D, TextureId, TextureRegistry, TexturedCubeRenderer, ToneMapping,
+    Viewport, WorldLighting, encode_lit_frame,
 };
 
 const SIZE: u32 = 128;
@@ -285,6 +285,56 @@ fn light_brighter_than_white_is_kept_for_the_exposure() {
     assert!(
         (120..150).contains(&clipped),
         "one, two stops down: {clipped}"
+    );
+}
+
+/// Contrast about a half took a fixed amount off every channel, which cut dim
+/// surfaces to black and left what survived in one primary.
+#[test]
+fn contrast_deepens_a_shadow_without_cutting_it() {
+    let Some(mut studio) = Studio::new() else {
+        return;
+    };
+    let dim = MaterialFactors {
+        base_color: [0.0, 0.0, 0.0, 1.0],
+        emissive: [0.02, 0.014, 0.008],
+        ..MaterialFactors::default()
+    };
+    let mut shot = Shot::of(vec![(Mat4::IDENTITY, dim)]);
+    let plain = middle(&studio.take(&shot));
+    shot.settings.contrast = 1.2;
+    let deeper = middle(&studio.take(&shot));
+    for channel in 0..3 {
+        assert!(
+            deeper[channel] < plain[channel],
+            "{deeper:?} from {plain:?}"
+        );
+        assert!(deeper[channel] > 8, "{deeper:?} from {plain:?}");
+    }
+}
+
+#[test]
+fn the_agx_curve_takes_a_bright_color_toward_white() {
+    let Some(mut studio) = Studio::new() else {
+        return;
+    };
+    let red = |light: f32| MaterialFactors {
+        base_color: [0.0, 0.0, 0.0, 1.0],
+        emissive: [light, light * 0.05, light * 0.05],
+        ..MaterialFactors::default()
+    };
+    let mut through = |curve, light| {
+        let mut shot = Shot::of(vec![(Mat4::IDENTITY, red(light))]);
+        shot.settings.tone_mapping = curve;
+        middle(&studio.take(&shot))
+    };
+    let [r, g, _] = through(ToneMapping::Agx, 0.2);
+    assert!(r > g + 40, "an ordinary red is red: {r} {g}");
+    let [r, g, _] = through(ToneMapping::Agx, 12.0);
+    let [_, clipped, _] = through(ToneMapping::None, 2.0);
+    assert!(
+        r > 200 && g > clipped + 40,
+        "a blinding one is pale: {r} {g}, not {clipped}"
     );
 }
 

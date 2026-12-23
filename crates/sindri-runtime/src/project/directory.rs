@@ -12,7 +12,7 @@ use super::ProjectAssets;
 use super::{assets_root, files_under, manifest};
 use sindri_assets::{
     AssetBytes, AssetDecoder, AudioAssetDecoder, FontAssetDecoder, ModelAssetDecoder,
-    TextureAssetDecoder,
+    TEXTURE_SUFFIXES, TextureAssetDecoder,
 };
 use sindri_core::{
     AssetId, PREFAB_SUFFIX, PROFILE_SUFFIX, PrefabDocument, ProfileDocument, SceneDocument,
@@ -97,7 +97,7 @@ pub(super) fn read(project: &Path) -> Result<ProjectAssets, String> {
         profiles.insert(id, profile);
         count += 1;
     }
-    let textures = decoded(&assets, &[".png"], &TextureAssetDecoder)?;
+    let textures = decoded(&assets, &TEXTURE_SUFFIXES, &TextureAssetDecoder)?;
     let models = decoded(&assets, &[".glb"], &ModelAssetDecoder)?;
     let fonts = decoded(&assets, &[".ttf", ".otf"], &FontAssetDecoder)?;
     let audio = decoded(&assets, &AUDIO_SUFFIXES, &AudioAssetDecoder)?;

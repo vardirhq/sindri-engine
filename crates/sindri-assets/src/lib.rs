@@ -32,7 +32,7 @@ pub use decode::{
     ModelCollisionError, ModelCollisionLimits, ModelCollisionMesh, ModelCollisionPart,
     ModelIndices, ModelKeys, ModelMaterial, ModelMesh, ModelNode, ModelPrimitive, ModelRest,
     ModelSkin, ModelTexture, PrefabAssetDecoder, ProfileAssetDecoder, SceneAssetDecoder,
-    SpriteSheetAssetDecoder, TextAssetDecoder, TextureAsset, TextureAssetDecoder,
+    SpriteSheetAssetDecoder, TEXTURE_SUFFIXES, TextAssetDecoder, TextureAsset, TextureAssetDecoder,
     TileSetAssetDecoder, decode_completion,
 };
 #[cfg(target_arch = "wasm32")]

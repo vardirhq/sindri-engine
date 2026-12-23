@@ -220,6 +220,10 @@ pub enum ToneMapping {
     Reinhard,
     /// A filmic approximation with a stronger highlight shoulder.
     Aces,
+    /// A film-like curve that turns bright colors toward white and leaves hues
+    /// where they are, for worlds lit in high dynamic range. Low in contrast
+    /// and saturation on its own, so grade both up to taste.
+    Agx,
 }
 
 impl ToneMapping {
@@ -228,6 +232,7 @@ impl ToneMapping {
             Self::None => 0.0,
             Self::Reinhard => 1.0,
             Self::Aces => 2.0,
+            Self::Agx => 3.0,
         }
     }
 }
@@ -237,7 +242,8 @@ impl ToneMapping {
 pub struct PostProcessSettings {
     /// Exposure in photographic stops. One stop doubles linear brightness.
     pub exposure: f32,
-    /// Mid-grey contrast where 1.0 preserves the source.
+    /// Mid-grey contrast where 1.0 preserves the source. With `hdr` it bends
+    /// light about middle grey, so shadows deepen without being cut to black.
     pub contrast: f32,
     /// Color saturation where 0.0 is greyscale and 1.0 preserves the source.
     pub saturation: f32,

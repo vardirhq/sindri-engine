@@ -163,17 +163,19 @@ pub enum EnvironmentToneMapping {
     None,
     Reinhard,
     Aces,
+    Agx,
 }
 
 impl EnvironmentToneMapping {
     /// Every spelling a scene may write, for a tool offering the choice.
-    pub const NAMES: [&'static str; 3] = ["none", "reinhard", "aces"];
+    pub const NAMES: [&'static str; 4] = ["none", "reinhard", "aces", "agx"];
 
     const fn renderer(self) -> ToneMapping {
         match self {
             Self::None => ToneMapping::None,
             Self::Reinhard => ToneMapping::Reinhard,
             Self::Aces => ToneMapping::Aces,
+            Self::Agx => ToneMapping::Agx,
         }
     }
 }
@@ -376,7 +378,8 @@ mod tests {
             [
                 EnvironmentToneMapping::None,
                 EnvironmentToneMapping::Reinhard,
-                EnvironmentToneMapping::Aces
+                EnvironmentToneMapping::Aces,
+                EnvironmentToneMapping::Agx,
             ]
         );
     }

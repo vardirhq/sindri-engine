@@ -50,7 +50,7 @@ pub fn check(project: &Path) -> CheckReport {
 
     let scripts = text_files(&assets, ".decay");
     let declared = check_scripts(&scripts, &shown, &mut diagnostics);
-    let images: BTreeSet<String> = [".png", ".jpg", ".jpeg"]
+    let images: BTreeSet<String> = sindri_assets::TEXTURE_SUFFIXES
         .iter()
         .flat_map(|suffix| files_under(&assets, suffix).into_keys())
         .collect();

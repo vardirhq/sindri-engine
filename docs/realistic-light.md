@@ -35,9 +35,15 @@ set of pictures changes.
 
 `post_process.hdr` keeps the world in 16-bit light until the tone curve. Without
 it every surface is clipped at white as it is drawn, so a lamp and a white wall
-beside it are the same. With it, exposure and `tone_map: "aces"` have something
+beside it are the same. With it, exposure and `tone_mapping` have something
 to roll off, bloom picks out what is really bright, and slow gradients are
 dithered instead of banding.
+
+`tone_mapping: "agx"` is the curve to start from here. Like film, it takes a
+bright color toward white and leaves its hue where it is, where `"aces"` pushes
+it to the nearest primary. It is soft on its own: `contrast` around 1.3 and
+`saturation` around 1.2 bring it back. In an `hdr` world contrast bends light
+about middle grey, so it deepens shadows without cutting them to black.
 
 ## Closed corners
 
