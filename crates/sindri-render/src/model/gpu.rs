@@ -286,7 +286,7 @@ impl ModelRenderer {
                 queue.write_buffer(
                     &slot.uniform,
                     0,
-                    bytemuck::bytes_of(&uniform(draw, surface)),
+                    bytemuck::bytes_of(&uniform(draw, surface, self.target)),
                 );
                 if slot
                     .binding
@@ -364,12 +364,24 @@ fn drawable_worlds(worlds: &[Mat4]) -> Result<Vec<Mat4>, ModelRenderError> {
     Ok(drawable)
 }
 
-fn uniform(draw: &ModelDraw<'_>, surface: &ModelSurface) -> Uniform {
+/// A glow as its target can hold it. One brighter than white goes whole into
+/// 16-bit light; elsewhere it would be cut channel by channel, turning orange
+/// yellow, so it is brought down to white with its color kept.
+pub(super) fn glow(emissive: [f32; 3], target: crate::WorldTarget) -> [f32; 3] {
+    let peak = emissive.into_iter().fold(1.0_f32, f32::max);
+    if target.format == crate::HDR_WORLD_FORMAT {
+        emissive
+    } else {
+        emissive.map(|channel| channel / peak)
+    }
+}
+
+fn uniform(draw: &ModelDraw<'_>, surface: &ModelSurface, target: crate::WorldTarget) -> Uniform {
     let factors = draw.material.unwrap_or(crate::MaterialFactors {
         base_color: surface.base_color,
         metallic: surface.metallic,
         roughness: surface.roughness,
-        emissive: surface.emissive,
+        emissive: glow(surface.emissive, target),
     });
     let lighting = &draw.lighting;
     let ambient = Vec3::from_array(lighting.ambient_color) * lighting.ambient_intensity;

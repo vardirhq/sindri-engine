@@ -86,20 +86,27 @@ fn a_sound_a_sequence_cue_plays_is_carried() {
     assert!(audio.contains(&"audio/victory.wav"), "{audio:?}");
 }
 
-/// Every file the manifest promises has to be where it says.
+/// Every file the manifest promises has to be where it says, stored smaller
+/// where that helps.
 #[test]
 fn every_promised_file_is_there_and_is_what_was_promised() {
     let (scratch, manifest) = exported("files", "/");
     let root = scratch.0.join("assets").join(manifest.content_root());
     assert!(!manifest.content_root().is_empty(), "no content root");
+    let mut stored = 0;
+    let mut promised = 0;
     for (id, entry) in manifest.assets() {
         let path = root.join(id.as_str());
         let bytes = std::fs::read(&path).unwrap_or_else(|_| panic!("{} is missing", id.as_str()));
+        stored += bytes.len() as u64;
+        promised += entry.bytes;
+        let bytes = sindri_assets::unpacked(bytes).expect("what an export packs unpacks");
         assert_eq!(bytes.len() as u64, entry.bytes, "{}", id.as_str());
         manifest
             .verify(id, &bytes)
             .unwrap_or_else(|error| panic!("{}: {error}", id.as_str()));
     }
+    assert!(stored < promised, "{stored} of {promised} bytes");
 }
 
 /// The manifest is the only file that must not be cached, so it must not be

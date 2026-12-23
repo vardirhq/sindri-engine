@@ -172,8 +172,8 @@ picker described below.
 
 Only triangle primitives and one embedded binary buffer are supported. External
 buffer/image URIs, sparse accessors, nontriangle geometry, blending,
-morph targets, more than four joints for a vertex, authored tangent attributes, occlusion textures and emissive
-textures fail with an asset-aware `AssetDecodeError`. Required extensions fail explicitly.
+morph targets, more than four joints for a vertex, and authored tangent attributes
+fail with an asset-aware `AssetDecodeError`. Required extensions fail explicitly.
 Optional extensions and cameras produce retained warnings and do not drive
 Sindri lighting or cameras. Hosts must report these warnings.
 
@@ -424,8 +424,8 @@ packed textures multiply the current roughness and metalness factors. Alpha
 overrides affect color and shadow masks.
 Removing the component restores imported factors, without geometry uploads.
 This is an entity-wide override, not node/primitive inspection or a shared
-material asset. Core GLB emissive factors are retained and rendered; emissive
-maps and full material unification remain open.
+material asset. Core GLB emissive factors, strengths and maps are retained and
+rendered; full material unification remains open.
 See [the contract and proof](rendering-materials.md). Model color uniforms are
 now 416 bytes; 96-byte shadow uniforms remain unchanged.
 
@@ -435,9 +435,11 @@ The importer preserves core glTF `emissiveFactor` as linear RGB (default zero,
 finite 0–1), and preparation carries it into each shared primitive surface.
 Rendering adds it independently of world lighting before fog. Entity material
 overrides replace it; removal restores it without geometry uploads. Emission
-does not affect alpha masks or shadow coverage. Emissive textures remain
-unsupported, and extension policy is unchanged (required extensions rejected,
-optional extensions warned/ignored). Decoder, facade, GPU readback and native/
+does not affect alpha masks or shadow coverage. `KHR_materials_emissive_strength`
+multiplies the factor, so a lamp can glow brighter than white: an `hdr` world
+keeps that for its exposure and bloom, and any other world shows the same color
+at white. Other extensions are unchanged (required extensions rejected, optional
+extensions warned/ignored). Decoder, facade, GPU readback and native/
 browser GLB controls exercise the path. See [material evidence](rendering-materials.md).
 This feature proof precedes Explorer game adoption.
 

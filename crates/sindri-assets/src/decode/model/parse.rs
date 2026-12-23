@@ -5,6 +5,9 @@ use super::super::AssetDecodeError;
 use super::{ModelAsset, ModelMaterial, ModelMesh, ModelNode, ModelRest, ModelTexture};
 use crate::{AssetBytes, AssetDecoder, TextureAssetDecoder};
 
+/// How much brighter than its color a surface glows, for light above white.
+const EMISSIVE_STRENGTH: &str = "KHR_materials_emissive_strength";
+
 pub(super) fn error(
     bytes: &AssetBytes,
     kind: AssetLoadErrorKind,
@@ -36,7 +39,10 @@ pub(super) fn decode(bytes: &AssetBytes) -> Result<ModelAsset, AssetDecodeError>
         .as_deref()
         .ok_or_else(|| invalid(bytes, "GLB has no BIN chunk"))?;
     validate_buffers(bytes, &gltf, blob)?;
-    if let Some(extension) = gltf.extensions_required().next() {
+    if let Some(extension) = gltf
+        .extensions_required()
+        .find(|name| *name != EMISSIVE_STRENGTH)
+    {
         return Err(unsupported(
             bytes,
             format!("required extension '{extension}' is not supported"),
@@ -44,6 +50,7 @@ pub(super) fn decode(bytes: &AssetBytes) -> Result<ModelAsset, AssetDecodeError>
     }
     let mut warnings: Vec<_> = gltf
         .extensions_used()
+        .filter(|name| *name != EMISSIVE_STRENGTH)
         .map(|name| format!("optional extension '{name}' is ignored"))
         .collect();
     if gltf.cameras().next().is_some() {
@@ -215,7 +222,7 @@ fn material(
             "model material textures require TEXCOORD_0",
         ));
     }
-    let value = ModelMaterial {
+    let mut value = ModelMaterial {
         name: material.name().map(str::to_owned),
         base_color: pbr.base_color_factor(),
         base_color_texture: base_color.map(|t| t.texture().index()),
@@ -248,6 +255,16 @@ fn material(
             bytes,
             "material factors must be finite and within 0..1",
         ));
+    }
+    let strength = material.emissive_strength().unwrap_or(1.0);
+    if !strength.is_finite() || strength < 0.0 {
+        return Err(invalid(
+            bytes,
+            "emissive strength must be finite and not negative",
+        ));
+    }
+    for channel in &mut value.emissive {
+        *channel *= strength;
     }
     Ok(value)
 }

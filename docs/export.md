@@ -20,6 +20,12 @@ assets/sindri.manifest     what the project is made of — never cache this
 assets/<content hash>/     every asset — cache this for ever
 ```
 
+An asset that gzip makes at least a tenth smaller is stored gzipped under its
+own name. Static hosts compress text and mostly leave models and sounds alone,
+so this halves what a 3D game downloads wherever it is served. The player
+unpacks it, and the manifest's sizes and hashes are of the contents. To read
+such a file yourself, `gunzip < file`.
+
 ## What ships
 
 Everything is worked out from the scene. A texture ships because a component

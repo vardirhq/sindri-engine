@@ -11,6 +11,7 @@ mod loader;
 mod manifest;
 mod memory;
 pub mod normal_map;
+mod packed;
 mod queue;
 mod source;
 mod url;
@@ -45,6 +46,7 @@ pub use manifest::{
     ManifestEntry, ManifestError,
 };
 pub use memory::MemoryAssetSource;
+pub use packed::{packed, unpacked};
 pub use queue::{
     AssetLoadCompletion, AssetLoadQueue, AssetLoadQueueConfig, AssetLoadQueueCreateError,
     AssetLoadQueueError, AssetLoadRequest,
