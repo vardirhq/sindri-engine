@@ -39,9 +39,10 @@ play page's route, and the directory checks that no export exists for it here.
 
 A `play` block holds:
 
-- `kind`: `Flagship`, `Genre showcase`, `Feature example`, `Lab` or `Tool`.
-  Flagships are featured on the landing page; genre showcases and the rest
-  fill its two grids.
+- `kind`: `Flagship`, `Genre showcase`, `Game`, `Feature example`, `Lab` or
+  `Tool`. A `Game` is one made to be played rather than copied. Flagships are
+  featured on the landing page; genre showcases and games fill its second
+  grid, in catalog order, and the rest its third.
 - `shot`: a file in `site/screenshots/`, used for the poster and thumbnails.
 - `about` (paragraphs), `proves` (short phrases), `controls` (pairs of input
   and action), `input` (`keyboard`, `mouse`, `touch`, `gamepad`), and
