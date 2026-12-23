@@ -23,7 +23,7 @@ mod visibility;
 
 use self::startup::{Startup, open_surface};
 
-pub use app::{AppContext, DesktopApp, DesktopError, Flow, WindowConfig};
+pub use app::{AppContext, DesktopApp, DesktopError, Flow, WindowConfig, WindowIcon};
 #[cfg(target_arch = "wasm32")]
 pub use startup::report_panics;
 pub use startup::run;
@@ -171,20 +171,26 @@ impl<A: DesktopApp> Host<A> {
     }
 
     fn attributes(&self) -> winit::window::WindowAttributes {
-        #[cfg_attr(
-            not(target_arch = "wasm32"),
-            expect(
-                unused_mut,
-                reason = "the \
-             canvas is attached only in a browser"
-            )
-        )]
         let mut attributes = Window::default_attributes()
             .with_title(self.config.title.clone())
             .with_inner_size(winit::dpi::LogicalSize::new(
                 self.config.width,
                 self.config.height,
             ));
+
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if self.config.fullscreen {
+                attributes =
+                    attributes.with_fullscreen(Some(winit::window::Fullscreen::Borderless(None)));
+            }
+            if let Some(icon) = self.config.icon.clone() {
+                match winit::window::Icon::from_rgba(icon.rgba, icon.width, icon.height) {
+                    Ok(icon) => attributes = attributes.with_window_icon(Some(icon)),
+                    Err(error) => log::warn!("the window icon cannot be used: {error}"),
+                }
+            }
+        }
 
         // In a browser the page *is* the window, so a project's requested size
         // is the wrong answer to a question the page already answers. Asking

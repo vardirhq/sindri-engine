@@ -20,6 +20,8 @@ struct ProjectFile {
     assets: AssetsSection,
     #[serde(default)]
     web: WebSection,
+    #[serde(default)]
+    desktop: sindri_core::DesktopSettings,
 }
 
 /// How a browser build presents itself.
@@ -104,6 +106,12 @@ pub struct ProjectExport {
     main_scene: String,
     /// The project's brand for the browser's loading screen, if it has one.
     pub splash: Option<crate::page::Splash>,
+    /// The entry stylesheets, in the order the project lists them.
+    pub stylesheets: Vec<String>,
+    /// How it presents itself as a desktop program.
+    pub desktop: sindri_core::DesktopSettings,
+    /// The icon the desktop settings name, read.
+    pub icon: Option<Vec<u8>>,
 }
 
 /// A splash as the page shows it, with its image read and its settings
@@ -175,6 +183,7 @@ impl ProjectExport {
             .map_err(|error| ExportError::unreadable(&project.join("sindri.toml"), &error))?;
         let file: ProjectFile =
             toml::from_str(&text).map_err(|error| ExportError::Project(error.to_string()))?;
+        file.desktop.check().map_err(ExportError::Project)?;
 
         let extractor = SceneExtractor::new().map_err(|error| {
             ExportError::Project(format!("the components do not register: {error}"))
@@ -417,11 +426,25 @@ impl ProjectExport {
             .splash
             .map(|splash| read_splash(project, splash))
             .transpose()?;
+        let icon = file
+            .desktop
+            .icon
+            .as_ref()
+            .map(|icon| read(&project.join(icon)))
+            .transpose()?;
         Ok(Self {
             name: file.project.name,
             assets,
             main_scene: leaf(&file.project.main_scene),
             splash,
+            stylesheets: file
+                .assets
+                .include
+                .into_iter()
+                .filter(|id| id.ends_with(".weave"))
+                .collect(),
+            desktop: file.desktop,
+            icon,
         })
     }
 

@@ -141,12 +141,30 @@ fn check_manifest(
                     ));
                 }
             }
+            check_desktop(project, diagnostics);
             Some(main)
         }
         Err(error) => {
             diagnostics.push(Diagnostic::error("PROJECT_MANIFEST", "sindri.toml", error));
             None
         }
+    }
+}
+
+/// `[desktop]`: a window that can exist, and an icon that is there.
+fn check_desktop(project: &Path, diagnostics: &mut Vec<Diagnostic>) {
+    let mut wrong = |message| {
+        diagnostics.push(Diagnostic::error("PROJECT_DESKTOP", "sindri.toml", message));
+    };
+    match sindri_runtime::project::desktop(project) {
+        Ok((_, settings)) => {
+            if let Some(icon) = settings.icon
+                && !project.join(&icon).is_file()
+            {
+                wrong(format!("[desktop] icon names {icon}, which is not there"));
+            }
+        }
+        Err(error) => wrong(error),
     }
 }
 

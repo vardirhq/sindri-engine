@@ -6,6 +6,7 @@
 mod asset;
 mod command;
 mod component;
+mod desktop_settings;
 mod easing;
 mod engine;
 mod entity;
@@ -37,6 +38,7 @@ pub use component::{
     Decoded, FieldMeaning, PART_SEPARATOR, SceneComponent, UnknownComponentPolicy, is_part_name,
     part_key, split_part,
 };
+pub use desktop_settings::DesktopSettings;
 pub use easing::Easing;
 pub use engine::{EngineCore, EngineError, EngineFrame};
 pub use entity::EntityId;

@@ -24,6 +24,7 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | **Tooling** | | | | |
 | [The isometric baker](#isometric-baker) | — | — | — | ✅ |
 | [Sheet-declared ground anchor](#ground-anchor) | ✅ | ✅ | — | ✅ |
+| [Packaged games](#game-packages) | 🟡 | ❌ | — | 🟡 |
 
 ## Games
 
@@ -381,5 +382,29 @@ picture is what lands on the tile. A sheet declares where its sprites meet the
 ground, and `sindri.tilemap` has `tile_overhang`, how far below its cell a
 tile's art may reach: the cell is unchanged and still what the grid, picking,
 occupancy and gameplay measure in; only the drawn quad grows, downward.
+
+</details>
+
+<a id="game-packages"></a>
+
+### Packaged games
+
+`sindri project export` makes a Windows, Linux or web build as a folder and a zip, without a compiler.
+
+Engine 🟡 · Editor ❌ · Decay — · Proof 🟡 — parity row *Native packaging*
+
+**Tested by:** [`crates/sindri-export/tests/packages_a_desktop_game.rs`](../../crates/sindri-export/tests/packages_a_desktop_game.rs), [`crates/sindri-cli/tests/project_export.rs`](../../crates/sindri-cli/tests/project_export.rs)
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+A package is a ready-made `sindri-player` renamed after the game, beside a
+`game/` folder that is an ordinary project holding only what the game uses. The
+Windows program carries the game's icon and name and opens no console. A
+packaged game keeps its save and `log.txt` in the player's own folder.
+`[desktop]` in `sindri.toml` sets the icon, the window's size and fullscreen.
+
+There are no players to download yet, no macOS or mobile package, no installer
+and no signing, and no game is handed out this way yet. See `docs/packaging.md`.
 
 </details>

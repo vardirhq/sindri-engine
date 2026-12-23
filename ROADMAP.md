@@ -317,7 +317,7 @@ Exit gate: shared grid/gameplay logic supports both sprite isometric and orthogr
 
 - [ ] Implement minimal `sindri new/dev/build/test/editor` CLI
 - [ ] Add native and web project templates to `sindri new`
-- [ ] Add native packaging; the static-web export pipeline, content-hashed manifest, shared browser host, Pages deployment, and browser smoke suite are complete, and `sindri-player <project>` plays any project natively, unpackaged
+- [ ] Add native packaging (`sindri project export` packages for Windows, Linux and the web from a ready-made player; macOS, installers, signing and players to download remain); the static-web export pipeline, content-hashed manifest, shared browser host, Pages deployment, and browser smoke suite are complete, and `sindri-player <project>` plays any project natively
 - [x] Add curated examples with CI build and browser smoke coverage
 - [ ] Complete the documentation set: Editor/Decay and web-export guides exist; CLI/Decay and Rust extension guidance wait on those public surfaces
 - [ ] Document supported browsers, GPUs, OSes, and MSRV

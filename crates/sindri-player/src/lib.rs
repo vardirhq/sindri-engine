@@ -17,6 +17,8 @@ mod budget;
 mod builtins;
 mod error;
 mod models;
+#[cfg(not(target_arch = "wasm32"))]
+mod native;
 mod platform;
 mod player;
 
@@ -24,13 +26,12 @@ pub use builtins::bind_builtin_textures;
 pub use error::PlayerError;
 pub use sindri_runtime::ProjectAssets;
 
+#[cfg(target_arch = "wasm32")]
 use sindri_desktop::WindowConfig;
 
-/// The project a native game crate asked to play, when it is not named on
-/// the command line.
+/// The project a native player is playing, settled before its window opens.
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) static PROJECT: std::sync::OnceLock<(std::path::PathBuf, String)> =
-    std::sync::OnceLock::new();
+pub(crate) static PLAYING: std::sync::OnceLock<native::Playing> = std::sync::OnceLock::new();
 
 /// Opens a window titled `title` and plays the project in `directory`.
 ///
@@ -40,35 +41,43 @@ pub(crate) static PROJECT: std::sync::OnceLock<(std::path::PathBuf, String)> =
 /// what the player does.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn run_project(directory: impl Into<std::path::PathBuf>, title: &str) {
-    let _ = PROJECT.set((directory.into(), title.to_owned()));
-    run();
+    play(Ok(native::Playing::folder(directory)), Some(title));
 }
 
-/// Opens the window and plays the project: the one served beside the page
-/// in a browser, the directory named on the command line natively.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen(start))]
+/// Opens the window and plays the project: the folder named on the command
+/// line, or the game packaged beside the program.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn run() {
-    #[cfg(target_arch = "wasm32")]
-    {
-        console_error_panic_hook::set_once();
-        // After the console's hook, so the page hears of it too.
-        sindri_desktop::report_panics();
-        let _ = console_log::init_with_level(log::Level::Info);
+    play(native::Playing::find(), None);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn play(playing: Result<native::Playing, String>, title: Option<&str>) {
+    native::start_logging(playing.as_ref().ok());
+    let known = playing.as_ref().ok().cloned();
+    let played = playing.and_then(|playing| {
+        let mut window = playing.window()?;
+        if let Some(title) = title {
+            title.clone_into(&mut window.title);
+        }
+        let _ = PLAYING.set(playing);
+        sindri_desktop::run::<player::Player>(window).map_err(|error| error.diagnostic())
+    });
+    if let Err(error) = played {
+        native::report(known.as_ref(), &error);
+        std::process::exit(1);
     }
-    #[cfg(not(target_arch = "wasm32"))]
-    env_logger::init();
-    #[cfg(not(target_arch = "wasm32"))]
-    let title = PROJECT
-        .get()
-        .map_or_else(|| "Sindri".to_owned(), |(_, title)| title.clone());
-    #[cfg(target_arch = "wasm32")]
-    let title = "Sindri".to_owned();
-    if let Err(error) = sindri_desktop::run::<player::Player>(WindowConfig {
-        title,
-        ..WindowConfig::default()
-    }) {
+}
+
+/// Plays the project served beside the page.
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(start)]
+pub fn run() {
+    console_error_panic_hook::set_once();
+    // After the console's hook, so the page hears of it too.
+    sindri_desktop::report_panics();
+    let _ = console_log::init_with_level(log::Level::Info);
+    if let Err(error) = sindri_desktop::run::<player::Player>(WindowConfig::default()) {
         log::error!("{error}");
-        #[cfg(not(target_arch = "wasm32"))]
-        eprintln!("sindri-player: {error}");
     }
 }
