@@ -13,7 +13,7 @@
     ],
     "play": {
       "kind": "Flagship",
-      "shot": "causeway.png",
+      "shot": "causeway.jpg",
       "input": [
         "keyboard",
         "mouse",
@@ -77,7 +77,7 @@
     "path": "examples/orbital-baked/",
     "url": "https://sindri-games.github.io/orbital/",
     "source": "https://github.com/sindri-games/orbital",
-    "description": "Survive waves and boss fights with a growing arsenal.",
+    "description": "Hold an evacuation corridor for ten minutes with a warship you build as you fly.",
     "tags": [
       "combat",
       "targeting",
@@ -87,7 +87,7 @@
     ],
     "play": {
       "kind": "Flagship",
-      "shot": "orbital-baked-aegis.png",
+      "shot": "orbital.jpg",
       "input": [
         "keyboard",
         "mouse",
@@ -95,7 +95,7 @@
         "gamepad"
       ],
       "about": [
-        "The fleet is gone and someone has to hold the line. Build an unlikely warship while an evacuation corridor closes: survive five sectors over ten minutes, or take a field kit into a twelve-boss gauntlet. Firing is automatic; movement, timing your burst and choosing a build make the difference.",
+        "The fleet is gone and someone has to hold the line. Build an unlikely warship while an evacuation corridor closes: survive five sectors over ten minutes, or take a field kit into a twelve-boss gauntlet. Firing is automatic; how close you fly, how long you keep a chain alive and when you spend your surge make the difference.",
         "Orbital Last Stand is the forcing function. It recreates a complete game using only the editor and Decay, and every gap it hits is closed as a general Sindri capability rather than something shaped around this game."
       ],
       "proves": [
@@ -115,6 +115,10 @@
           "Evasive burst"
         ],
         [
+          "Space · west button · SURGE",
+          "Surge, when its arc is full"
+        ],
+        [
           "Escape · Start · PAUSE",
           "Pause and resume"
         ],
@@ -127,58 +131,371 @@
   },
   {
     "category": "games",
-    "title": "Platformer",
-    "path": "examples/platformer/",
-    "url": "https://sindri-games.github.io/platformer/",
-    "source": "https://github.com/sindri-games/platformer",
-    "description": "The platformer showcase: run, jump and collect coins on the way to the flag.",
+    "title": "Family Fighter",
+    "path": "examples/fighting/",
+    "url": "https://sindri-games.github.io/fighting/",
+    "source": "https://github.com/sindri-games/fighting",
+    "description": "A proper fighting game, fought entirely with pillows.",
     "tags": [
-      "2d",
-      "tilemap",
-      "physics",
-      "camera",
+      "fighting",
+      "3d",
+      "multiplayer",
+      "gamepads",
+      "game"
+    ],
+    "play": {
+      "kind": "Game",
+      "shot": "fighting.jpg",
+      "input": [
+        "keyboard",
+        "gamepad",
+        "touch"
+      ],
+      "about": [
+        "It is bedtime. Nobody is tired. Somebody has a pillow. Seven fighters, from a nearly-two-year-old to a dinosaur, each with a special move and a super. Pick an outfit and one of six pillows that change how you swing, then fight best of three rounds: whoever loses falls asleep.",
+        "Play a seven-fight story, face the computer, share one keyboard or two gamepads, or practise on a rival who stands still. There is no game code: it is scenes, prefabs and Decay scripts, with every model, picture and sound generated in its repository."
+      ],
+      "proves": [
+        "Lit 3D characters posed and mixed in Decay",
+        "Fighters, outfits and pillows built from prefabs",
+        "Combos, guarding and supers in Decay",
+        "A computer rival at several levels",
+        "Weave menus and character select",
+        "Two players on one keyboard or two gamepads"
+      ],
+      "controls": [
+        [
+          "WASD · arrows · left stick · left thumb",
+          "Move, jump, crouch; hold away to guard"
+        ],
+        [
+          "J / K",
+          "Light · heavy"
+        ],
+        [
+          "L",
+          "Special"
+        ],
+        [
+          "I",
+          "Super, when the giggle meter is full"
+        ],
+        [
+          "Two players: F G H T and J K L I",
+          "Light, heavy, special, super"
+        ],
+        [
+          "Esc / P",
+          "Pause"
+        ]
+      ],
+      "note": "On a phone, hold it sideways."
+    }
+  },
+  {
+    "category": "games",
+    "title": "Scorchball",
+    "path": "examples/scorchball/",
+    "url": "https://sindri-games.github.io/scorchball/",
+    "source": "https://github.com/sindri-games/scorchball",
+    "description": "Arcade football for one couch, four controllers and a very loud crowd.",
+    "tags": [
+      "gamepads",
+      "multiplayer",
+      "football",
+      "prefabs",
       "genre"
     ],
     "play": {
       "kind": "Genre showcase",
-      "shot": "platformer.png",
+      "shot": "scorchball.jpg",
       "input": [
+        "gamepad",
         "keyboard",
-        "touch",
-        "gamepad"
+        "mouse",
+        "touch"
       ],
       "about": [
-        "Run and jump across a painted level, pick up the coins and reach the flag. Along the way: a plank ferry, one-way planks, a crate the wind pushes, a lantern on a tether and windmills on powered hinges.",
-        "The platformer is the side-view genre showcase, the game Lamplighter started as before it became a different game. It is where Sindri's plain 2D path is proven: tilemap collision, gravity, collider authoring, camera follow and the 2D Scene view. It is also the project to copy when you start a side-view game of your own."
+        "First to three wins. Steal the ball, bank it off the boards or set up a teammate, with ten strikers who each bend the rules a little. Play Classic, Chaos, Multiball, Bomb Ball or a whole tournament: two to four players on their own controllers, or one against a bot.",
+        "Scorchball is the local-multiplayer showcase: gamepads read by player slot, players joining and leaving mid-game, and players made from prefabs were added to Sindri for it."
       ],
       "proves": [
-        "Tilemap collision and one-way platforms",
-        "Coyote time and jump buffering in Decay",
-        "Distance joints, hinges and motors",
-        "Reusable physics materials",
-        "Lit caves and sliced UI panels",
-        "Sounds made in the Sound Lab"
+        "Gamepads read by player slot",
+        "Joining and leaving mid-match",
+        "Players spawned from prefabs",
+        "Bots written in Decay",
+        "A crowd animated in a shader"
       ],
       "controls": [
         [
-          "A / D · arrows · left stick",
+          "X · Enter · tap",
+          "Play vs Bot"
+        ],
+        [
+          "A or Start, on each controller",
+          "Join local multiplayer"
+        ],
+        [
+          "Up / Down, then Y",
+          "Pick a striker, ready up"
+        ],
+        [
+          "Left stick · WASD · left thumb",
+          "Run and steal"
+        ],
+        [
+          "Left bumper · Left Shift · chevrons",
+          "Sprint"
+        ],
+        [
+          "A · Space · gold ball",
+          "Shoot; hold to charge, release on gold"
+        ],
+        [
+          "X",
+          "Pass to a teammate"
+        ]
+      ],
+      "note": "Best with gamepads. Play vs Bot needs none."
+    }
+  },
+  {
+    "category": "games",
+    "title": "Stillwater",
+    "path": "examples/stillwater/",
+    "url": "https://sindri-games.github.io/stillwater/",
+    "source": "https://github.com/sindri-games/stillwater",
+    "description": "A calm fishing game across three waters, with a dock to build up.",
+    "tags": [
+      "fishing",
+      "2d",
+      "shaders",
+      "game"
+    ],
+    "play": {
+      "kind": "Game",
+      "shot": "stillwater.jpg",
+      "input": [
+        "keyboard",
+        "mouse",
+        "touch"
+      ],
+      "about": [
+        "Cast into a mountain lake at sunset, wait for the float to dip, and reel without snapping the line. Eight species live across a pine lake, a sea under a ringed planet and a volcanic pool. Every fifth fish is a Titan.",
+        "Between casts, spend the catch on better rods and a dock that earns by itself, forty upgrades deep. The journal keeps your personal bests."
+      ],
+      "proves": [
+        "Water, sky and reflections in sprite shaders",
+        "Pines and reeds that bend in the wind",
+        "A one-button timing game in Decay",
+        "Forty upgrades in Weave menus",
+        "Saved progress and records"
+      ],
+      "controls": [
+        [
+          "Tap / click · arrows and Space",
+          "Aim and cast"
+        ],
+        [
+          "Tap · Space, when the float dips",
+          "Hook the fish"
+        ],
+        [
+          "Hold · hold Space",
+          "Reel; let go before the bar fills"
+        ],
+        [
+          "Left / Right during a run",
+          "Counter the fish"
+        ],
+        [
+          "U",
+          "Upgrades"
+        ],
+        [
+          "T",
+          "Travel to another water"
+        ]
+      ]
+    }
+  },
+  {
+    "category": "games",
+    "title": "Borough",
+    "path": "examples/borough/",
+    "url": "https://sindri-games.github.io/borough/",
+    "source": "https://github.com/sindri-games/borough",
+    "description": "A calm little city builder: lay roads, zone land and watch a town grow.",
+    "tags": [
+      "city builder",
+      "2d",
+      "simulation",
+      "game"
+    ],
+    "play": {
+      "kind": "Game",
+      "shot": "borough.jpg",
+      "input": [
+        "keyboard",
+        "mouse",
+        "touch"
+      ],
+      "about": [
+        "Start with a riverside village or an empty region. Lay roads, zone homes, shops and works, bring power and water, and the borough grows where it is wanted. Clinics, schools, parks and trees make for happier neighbours.",
+        "Nothing is ever lost. The borough levels up from hamlet to big city as it grows, goals suggest what to try next, and a council can propose projects of its own if you let it."
+      ],
+      "proves": [
+        "A simulated town in Decay",
+        "Illustrated buildings across many tiles",
+        "Dragging plans and previewing the cost",
+        "Day, night and seasons",
+        "Saved towns in several regions"
+      ],
+      "controls": [
+        [
+          "Bottom bar",
+          "Pick roads, homes, shops, works or parks"
+        ],
+        [
+          "Drag, then Build",
+          "Plan, then confirm the cost"
+        ],
+        [
+          "WASD · two fingers",
+          "Move the map"
+        ],
+        [
+          "Q / E · pinch",
+          "Zoom"
+        ]
+      ]
+    }
+  },
+  {
+    "category": "games",
+    "title": "Underhold",
+    "path": "examples/underhold/",
+    "url": "https://sindri-games.github.io/underhold/",
+    "source": "https://github.com/sindri-games/underhold",
+    "description": "Dig for a signal under an abandoned town, and get home before the air runs out.",
+    "tags": [
+      "mining",
+      "2d",
+      "extraction",
+      "game"
+    ],
+    "play": {
+      "kind": "Game",
+      "shot": "underhold.jpg",
+      "input": [
+        "keyboard",
+        "mouse",
+        "touch"
+      ],
+      "about": [
+        "Something is sending a gold signal from forty metres down. Drill through quartz and crystal, watch your oxygen and power, and jet back up the shaft with whatever you can carry. Lay cable and build relays to reach deeper.",
+        "Ore becomes alloy, and alloy reopens the town above: the Night Shift Diner, the foundry and the oxygen garden each change how the next dig goes. A short, playable prototype."
+      ],
+      "proves": [
+        "A destructible tilemap world",
+        "Light and shadow underground",
+        "Oxygen, power and relay networks in Decay",
+        "Wall slides, kicks and jets",
+        "Saved tunnels and buildings"
+      ],
+      "controls": [
+        [
+          "A / D",
           "Run"
         ],
         [
-          "Space / W / Up · south button",
-          "Jump"
+          "S",
+          "Drill down"
         ],
         [
-          "S / Down",
-          "Drop through planks"
+          "F",
+          "Drill the way you face"
         ],
         [
-          "K · west button",
-          "Toss the crate"
+          "W",
+          "Jet up"
         ],
         [
-          "Left thumb · jump button",
-          "Touch: steer · jump, either first"
+          "Space",
+          "Jump, and kick off walls"
+        ],
+        [
+          "B",
+          "Build a relay or restore a building"
+        ],
+        [
+          "C",
+          "Lay cable"
+        ],
+        [
+          "E",
+          "Shop, at the station"
+        ]
+      ],
+      "note": "On a phone, hold it sideways."
+    }
+  },
+  {
+    "category": "games",
+    "title": "Tiny Worlds",
+    "path": "examples/planet-game/",
+    "url": "https://sindri-games.github.io/planet-game/",
+    "source": "https://github.com/sindri-games/planet-game",
+    "description": "A rocket puzzle game about changing little solar systems until there is a way home.",
+    "tags": [
+      "puzzle",
+      "2d",
+      "gravity",
+      "game"
+    ],
+    "play": {
+      "kind": "Game",
+      "shot": "tiny-worlds.jpg",
+      "input": [
+        "keyboard",
+        "mouse",
+        "touch"
+      ],
+      "about": [
+        "Pip the astronaut is a long way from home. Walk round a tiny planet to a launcher, aim, and launch: every world's pull bends the flight. Nothing needs quick timing. The puzzle is the sky itself, so slide a planet out of the way, switch off its pull, or pick up a stranded friend.",
+        "Seventy-one levels in thirteen worlds, and a workshop where you build your own."
+      ],
+      "proves": [
+        "Gravity from every planet, written in Decay",
+        "Whole flights drawn as you aim",
+        "Walking all the way round a world",
+        "A level editor inside the game",
+        "Touch controls with no buttons in the way"
+      ],
+      "controls": [
+        [
+          "A / D · arrows · stick",
+          "Walk, and aim on a launcher"
+        ],
+        [
+          "Space / W · tap the right half",
+          "Jump, board, flip a switch, launch"
+        ],
+        [
+          "Q / E · stick up and down",
+          "Launch power"
+        ],
+        [
+          "S · OUT",
+          "Step off a launcher"
+        ],
+        [
+          "R",
+          "Restart the level"
+        ],
+        [
+          "Escape · MENU",
+          "Pause"
         ]
       ]
     }
@@ -189,7 +506,7 @@
     "path": "examples/lamplighter/",
     "url": "https://sindri-games.github.io/lamplighter/",
     "source": "https://github.com/sindri-games/lamplighter",
-    "description": "A survival game in a darkening world, taking shape: walk with a lantern and light the way.",
+    "description": "Walk an overgrown valley by lantern light, and bring its old cabin back to life.",
     "tags": [
       "2d",
       "lighting",
@@ -197,27 +514,40 @@
       "genre"
     ],
     "play": {
-      "kind": "Genre showcase",
-      "shot": "lamplighter.png",
+      "kind": "Game",
+      "shot": "lamplighter.jpg",
       "input": [
         "keyboard",
         "gamepad",
         "touch"
       ],
       "about": [
-        "Wick walks a world the fading sun has left dark, carrying a lantern and lighting the lanterns along the way. Lamplighter is becoming a survival game, pixel sprites standing in a generated 3D world where the night is deadly and the lantern burns what Wick finds (see the game plan in sindri-games/lamplighter).",
-        "Lamplighter is a game rather than a showcase. What is playable today proves the walk, the carried 2D light with shadows, and a camera that follows. There is no game code: it is scenes and Decay scripts. It lives in its own repository, sindri-games/lamplighter, and this page plays its latest deployment."
+        "Wick comes home to Bellwater Hollow, where the roof is gone and the paths are overgrown. Clear the way, meet Rowan the carpenter in Alder Wood, gather timber and slate, rebuild the cabin, and then decorate the valley as you like.",
+        "Lamplighter is a game rather than a showcase, and it is growing toward survival in a dark world (see the game plan in sindri-games/lamplighter). Pixel sprites stand in a 3D world under a tilted camera. There is no game code: it is scenes and Decay scripts."
       ],
       "proves": [
-        "A top-down walk with no gravity",
-        "A carried 2D light that casts shadows",
-        "Camera follow with bounds",
-        "Lanterns lit by touch"
+        "Pixel sprites standing in a voxel world",
+        "A carried light, and lamps that stay lit",
+        "Placing, turning and moving decorations",
+        "A story with checkpoints and saves",
+        "Camera follow with bounds"
       ],
       "controls": [
         [
-          "WASD · arrows · left stick",
+          "WASD · arrows · left stick · drag",
           "Walk"
+        ],
+        [
+          "Enter · hand button",
+          "Talk, gather, light"
+        ],
+        [
+          "Space · sword button",
+          "Swing the lantern at brambles"
+        ],
+        [
+          "B · hammer button",
+          "Decorate, once the cabin is up"
         ],
         [
           "Esc · Start",
@@ -228,63 +558,106 @@
   },
   {
     "category": "games",
-    "title": "Scorchball",
-    "path": "examples/scorchball/",
-    "url": "https://sindri-games.github.io/scorchball/",
-    "source": "https://github.com/sindri-games/scorchball",
-    "description": "Local multiplayer football for two to four controllers.",
+    "title": "DRIFT",
+    "path": "examples/drift/",
+    "url": "https://sindri-games.github.io/drift/",
+    "source": "https://github.com/sindri-games/drift",
+    "description": "Float through a damaged ship adrift in the dark, on a tether, salvaging what you can.",
     "tags": [
-      "gamepads",
-      "multiplayer",
-      "prefabs",
-      "genre"
+      "3d",
+      "first-person",
+      "physics",
+      "voxel",
+      "game"
     ],
     "play": {
-      "kind": "Genre showcase",
-      "shot": "scorchball.png",
+      "kind": "Game",
+      "shot": "drift.jpg",
       "input": [
-        "gamepad",
+        "keyboard",
         "mouse",
         "touch"
       ],
       "about": [
-        "Couch football for two to four players, each on their own pad, or one player against a bot. A port of an earlier Unity project, rebuilt as a Sindri project with its original pixel art, sounds and tuning.",
-        "Scorchball is the local-multiplayer showcase: gamepads read by player slot, players joining and leaving mid-game, and players made from prefabs were added to Sindri for it."
+        "The Tern is adrift and dark. In a suit with limited air and a tank of propellant, you push off handholds, clip a tether to the hull and drift out to the wreckage for salvage, then find your way back before the oxygen runs out. A small shuttle built of blocks floats nearby; sit at its controls and fly it.",
+        "DRIFT is the first-person game, and a game rather than a showcase, still early: the hold, the tether, the airlock, the wreckage and a flyable block-built shuttle are in. There is no game code: it is a scene and Decay scripts, on Sindri's 3D physics and voxel engine."
       ],
       "proves": [
-        "Gamepads read by player slot",
-        "Joining and leaving mid-match",
-        "Players spawned from prefabs",
-        "Bots written in Decay",
-        "A responsive Weave title screen"
+        "Zero-gravity movement on 3D physics",
+        "A tether of jointed links that catches on things",
+        "Ships built of voxel blocks that fly as one body",
+        "Walking inside a moving, turning ship",
+        "Twin-stick phone controls with a context action"
       ],
       "controls": [
         [
-          "Tap / click",
-          "Play vs Bot or Local Multiplayer"
+          "Mouse · right stick",
+          "Look (click to capture the cursor)"
         ],
         [
-          "A (south) / Start",
-          "Join"
+          "WASD · left stick",
+          "Thrust or walk"
         ],
         [
-          "D-pad up / down",
-          "Pick a player"
+          "Space / C · JUMP / CROUCH",
+          "Up and down, push off, jump"
         ],
         [
-          "Y (north)",
-          "Ready"
+          "E / G / F · ACTION",
+          "Airlock, salvage, seat; hold to hold on"
         ],
         [
-          "Left stick",
-          "Walk"
+          "Q / E · < >",
+          "Roll"
         ],
         [
-          "Left bumper",
-          "Sprint"
+          "X · R · U",
+          "Brake · reel the tether · clip on or off"
         ]
       ],
-      "note": "Best with gamepads. Play vs Bot needs only one."
+      "note": "Early in development. Best held sideways on a phone."
+    }
+  },
+  {
+    "category": "games",
+    "title": "Flappy",
+    "path": "examples/flappy/",
+    "url": "https://sindri-games.github.io/flappy/",
+    "source": "https://github.com/sindri-games/flappy",
+    "description": "Fly a seaside mail route with one button.",
+    "tags": [
+      "2d",
+      "arcade",
+      "genre"
+    ],
+    "play": {
+      "kind": "Genre showcase",
+      "shot": "flappy.jpg",
+      "input": [
+        "keyboard",
+        "mouse",
+        "touch"
+      ],
+      "about": [
+        "Carry the post along the coast, one flap at a time. Each pair of striped beacons you pass is a delivery. The gaps change height every lap and the course speeds up as the score climbs, over a bay of clouds, gulls and sailboats in parallax.",
+        "Flappy is the smallest complete Sindri game: one scene and a handful of Decay scripts, in its own repository with its tests and deployment. Copy it to start a one-button arcade game."
+      ],
+      "proves": [
+        "A whole arcade loop in Decay",
+        "Impulses and gravity-driven flight",
+        "Parallax scrolling",
+        "Collision, scoring and restart"
+      ],
+      "controls": [
+        [
+          "Tap / click / Space / W / Up",
+          "Flap"
+        ],
+        [
+          "The same after a crash",
+          "Restart"
+        ]
+      ]
     }
   },
   {
@@ -344,104 +717,58 @@
   },
   {
     "category": "games",
-    "title": "DRIFT",
-    "path": "examples/drift/",
-    "url": "https://sindri-games.github.io/drift/",
-    "source": "https://github.com/sindri-games/drift",
-    "description": "Float through a damaged ship adrift in the dark, on a tether, salvaging what you can.",
-    "tags": [
-      "3d",
-      "first-person",
-      "physics",
-      "voxel",
-      "game"
-    ],
-    "play": {
-      "kind": "Genre showcase",
-      "shot": "drift.jpg",
-      "input": [
-        "keyboard",
-        "mouse",
-        "touch"
-      ],
-      "about": [
-        "The Tern is adrift and dark. In a suit with limited air and a tank of propellant, you push off handholds, clip a tether to the hull and drift out to the wreckage for salvage, then find your way back before the oxygen runs out. A small shuttle built of blocks floats nearby; sit at its controls and fly it.",
-        "DRIFT is the first-person game, and a game rather than a showcase, still early: the hold, the tether, the airlock, the wreckage and a flyable block-built shuttle are in. There is no game code: it is a scene and Decay scripts, on Sindri's 3D physics and voxel engine."
-      ],
-      "proves": [
-        "Zero-gravity movement on 3D physics",
-        "A tether of jointed links that catches on things",
-        "Ships built of voxel blocks that fly as one body",
-        "Walking inside a moving, turning ship",
-        "Twin-stick phone controls with a context action"
-      ],
-      "controls": [
-        [
-          "Mouse · right stick",
-          "Look (click to capture the cursor)"
-        ],
-        [
-          "WASD · left stick",
-          "Thrust or walk"
-        ],
-        [
-          "Space / C · JUMP / CROUCH",
-          "Up and down, push off, jump"
-        ],
-        [
-          "E / G / F · ACTION",
-          "Airlock, salvage, seat; hold to hold on"
-        ],
-        [
-          "Q / E · < >",
-          "Roll"
-        ],
-        [
-          "X · R · U",
-          "Brake · reel the tether · clip on or off"
-        ]
-      ],
-      "note": "Early in development. Best held sideways on a phone."
-    }
-  },
-  {
-    "category": "games",
-    "title": "Flappy",
-    "path": "examples/flappy/",
-    "url": "https://sindri-games.github.io/flappy/",
-    "source": "https://github.com/sindri-games/flappy",
-    "description": "A small flapping arcade game.",
+    "title": "Platformer",
+    "path": "examples/platformer/",
+    "url": "https://sindri-games.github.io/platformer/",
+    "source": "https://github.com/sindri-games/platformer",
+    "description": "Run and jump along Dusk Road, lighting the lanterns on the way to the beacon.",
     "tags": [
       "2d",
-      "arcade",
+      "tilemap",
+      "physics",
+      "camera",
       "genre"
     ],
     "play": {
       "kind": "Genre showcase",
-      "shot": "flappy.png",
+      "shot": "platformer.jpg",
       "input": [
         "keyboard",
-        "mouse",
-        "touch"
+        "touch",
+        "gamepad"
       ],
       "about": [
-        "One-button flight through an endless line of gaps. They change height every lap, the course speeds up as the score climbs, and the sky, hills and ground scroll in parallax.",
-        "Flappy is the smallest complete Sindri game: one scene and a handful of Decay scripts, in its own repository with its tests and deployment. Copy it to start a one-button arcade game."
+        "Guide Wick, a courier, across Dusk Road at nightfall. Light the three lanterns, gather embers and reach the beacon at the end; a fall sends Wick back to the last lantern lit. Along the way: a plank ferry, one-way planks, a crate the wind pushes, a lantern on a tether and windmills on powered hinges.",
+        "The platformer is the side-view genre showcase, the game Lamplighter started as before it became a different game. It is where Sindri's plain 2D path is proven: tilemap collision, gravity, collider authoring, camera follow and the 2D Scene view. It is also the project to copy when you start a side-view game of your own."
       ],
       "proves": [
-        "A whole arcade loop in Decay",
-        "Impulses and gravity-driven flight",
-        "Parallax scrolling",
-        "Collision, scoring and restart"
+        "Tilemap collision and one-way platforms",
+        "Coyote time and jump buffering in Decay",
+        "Distance joints, hinges and motors",
+        "Reusable physics materials",
+        "Lit caves and sliced UI panels",
+        "Sounds made in the Sound Lab"
       ],
       "controls": [
         [
-          "Tap / click / Space / W / Up",
-          "Flap"
+          "A / D · arrows · left stick",
+          "Run"
         ],
         [
-          "The same after a crash",
-          "Restart"
+          "Space / W / Up · south button",
+          "Jump"
+        ],
+        [
+          "S / Down",
+          "Drop through planks"
+        ],
+        [
+          "K · west button",
+          "Toss the crate"
+        ],
+        [
+          "Left thumb · jump button",
+          "Touch: steer · jump, either first"
         ]
       ]
     }

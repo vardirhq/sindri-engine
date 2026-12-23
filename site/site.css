@@ -212,7 +212,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; 
   transition: transform .4s ease;
 }
 .hero-shot:hover { transform: none }
-.hero-shot img { display: block; width: 100%; aspect-ratio: 25 / 18; object-fit: cover }
+.hero-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover }
 .hero-shot .play-badge { position: absolute; left: 18px; bottom: 18px }
 
 .play-badge {

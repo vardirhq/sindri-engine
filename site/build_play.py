@@ -21,6 +21,7 @@ SHOTS = SITE / "screenshots"
 KINDS = {
     "Flagship": "flagship",
     "Genre showcase": "genre",
+    "Game": "genre",
     "Feature example": "examples",
     "Lab": "examples",
     "Tool": "examples",

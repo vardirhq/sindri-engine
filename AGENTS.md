@@ -39,7 +39,9 @@ scripts and plays a short scripted run to its goal, so none can rot unnoticed.
 **Games move to the [sindri-games](https://github.com/sindri-games)
 organisation**, one repository each, so they can be worked on and deployed
 without this repository's build; Flappy, Lamplighter, Scorchball, DRIFT and
-Low Tide have moved so far. A game there still proves the engine when it pins an
+Low Tide have moved so far. Family Fighter, Stillwater, Borough, Underhold and
+Tiny Worlds began there: games in their own right rather than showcases, listed
+on the site as `Game`. A game there still proves the engine when it pins an
 engine commit in `.sindri-engine`, runs its test against that commit on every push, and runs it
 nightly against this repository's `main`, so an engine change that breaks it is
 found within a day. Evidence that names such a game names its repository and

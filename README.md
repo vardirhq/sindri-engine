@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="site/screenshots/causeway.png" alt="Causeway, a turn-based tactics game on a lit low-poly island diorama" width="860">
+  <img src="site/screenshots/causeway.jpg" alt="Causeway, a turn-based tactics game on a lit low-poly island diorama" width="860">
   <br>
   <sub><strong>Causeway</strong>, the flagship: turn-based tactics on a lit low-poly diorama, built with Sindri's editor, Decay and Weave.</sub>
 </p>
@@ -29,18 +29,29 @@ Nothing here counts as done because an API exists. A feature is finished when th
 
 <table>
   <tr>
-    <td width="50%"><img src="site/screenshots/lamplighter.png" alt="Lamplighter: a keeper carrying a lantern toward a silkmoth in Bellwater Hollow"><br><sub><strong>Lamplighter</strong>: animated sprites, a voxel valley and a lantern that draws a silkmoth.</sub></td>
-    <td width="50%"><img src="site/screenshots/low-tide.jpg" alt="Low Tide: a crawler deck on a salt flat"><br><sub><strong>Low Tide</strong>: a crew walking a tilemap deck that drives and turns under them.</sub></td>
+    <td width="50%"><img src="site/screenshots/fighting.jpg" alt="Family Fighter: a small girl in a bee costume knocks her dad off his feet with a donut pillow"><br><sub><strong>Family Fighter</strong>: a 3D fighting game, fought with pillows.</sub></td>
+    <td width="50%"><img src="site/screenshots/scorchball.jpg" alt="Scorchball: two strikers chase a burning ball in a floodlit stadium"><br><sub><strong>Scorchball</strong>: couch football for up to four controllers.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="site/screenshots/orbital-baked-aegis.png" alt="Orbital Last Stand: the Aegis boss fight"><br><sub><strong>Orbital Last Stand</strong>: the forcing function. A complete game rebuilt through the editor and Decay; every gap it exposes becomes an engine capability.</sub></td>
+    <td width="50%"><img src="site/screenshots/stillwater.jpg" alt="Stillwater: reeling in a fish on a mountain lake at sunset"><br><sub><strong>Stillwater</strong>: fishing on water drawn by shaders.</sub></td>
+    <td width="50%"><img src="site/screenshots/underhold.jpg" alt="Underhold: a miner outside the Night Shift Diner under a ringed planet"><br><sub><strong>Underhold</strong>: digging, power cables and a town to reopen.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="site/screenshots/drift.jpg" alt="DRIFT: the worn cabin of a damaged ship, an open airlock glowing green ahead"><br><sub><strong>DRIFT</strong>: first person, in zero gravity, on a damaged ship.</sub></td>
+    <td width="50%"><img src="site/screenshots/lamplighter.jpg" alt="Lamplighter: a keeper with a lantern beside a giant silkmoth in Bellwater Hollow"><br><sub><strong>Lamplighter</strong>: pixel sprites in a voxel valley, lit by a lantern.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="site/screenshots/orbital.jpg" alt="Orbital Last Stand: the Warden boss fight"><br><sub><strong>Orbital Last Stand</strong>: the forcing function. Every gap it exposes becomes an engine capability.</sub></td>
     <td width="50%"><img src="site/screenshots/voxel-lab.jpg" alt="Voxel Lab: snow-capped voxel mountains"><br><sub><strong>Voxel Lab</strong>: generated, streamed and meshed voxel terrain.</sub></td>
   </tr>
 </table>
 
+Play them, and the rest, at [sindri.vardir.no](https://sindri.vardir.no/#games).
+
 - **Causeway** is the showcase: a game worth playing that pushes 3D rendering, model import, UI, scripting and audio.
 - **Orbital Last Stand** is the forcing function described above.
 - **Genre showcases** prove ordinary workflows: the platformer for plain 2D, **Scorchball** for local multiplayer, player-slot input, prefabs, animation and AI, and **Low Tide** for moving homes and tile reads and writes from Decay.
+- **Games in their own right** show how far it goes: Family Fighter, Stillwater, Borough, Underhold, Tiny Worlds, Lamplighter and DRIFT.
 - **Feature examples and labs** isolate cameras, Weave, graphics and voxels where isolation is the honest way to test them.
 
 Exact proof status for each capability lives in [`docs/parity.md`](docs/parity.md), with the evidence in [`docs/capabilities.md`](docs/capabilities.md). Every image in this README is produced by a capture tool in the repository, not a screen grab; see [`site/screenshots`](site/screenshots/README.md).

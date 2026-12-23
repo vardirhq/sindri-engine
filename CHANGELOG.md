@@ -2,6 +2,8 @@
 
 # Changelog
 
+- The website lists Family Fighter, Stillwater, Borough, Underhold and Tiny Worlds, and every game but Low Tide has a new picture and an up-to-date description. `scripts/capture-games.sh` retakes the pictures from the games' own checkouts.
+
 - Sindri comes as two downloads: the whole of it, and *Sindri command line* without the editor, for making games with an AI agent or your own code editor. `sindri --version` says which release you have.
 
 - Scripts can draw what they are thinking. `Debug.line`, `Debug.line3d` and `Debug.circle` put lines over the game for one step, in the editor's Play and in the `sindri` command's pictures, and never in an exported game.

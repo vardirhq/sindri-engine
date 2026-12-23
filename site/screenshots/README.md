@@ -26,13 +26,20 @@ editor is for.
 
 ## The games
 
-Orbital Last Stand's pictures (`orbital-baked-*.png`) are taken in
-[sindri-games/orbital](https://github.com/sindri-games/orbital): its
-`orbital-baked-capture` bin, and the engine's `project-capture` pointed at that
-checkout. Its README has the commands. The editor picture above opens the
-engine's frozen copy in `fixtures/orbital-baked`. `causeway.png` comes from
-[sindri-games/causeway](https://github.com/sindri-games/causeway)'s
-`causeway-capture` bin.
+The games in [sindri-games](https://github.com/sindri-games) are photographed
+by one script, which plays each to a moment worth showing. Check the games out
+side by side, then:
+
+```
+scripts/capture-games.sh ../            # every game
+scripts/capture-games.sh ../ causeway   # one of them
+```
+
+Retake a game's picture when its look changes: its play page always runs its
+latest deployment, and a picture of last month's game misleads. `low-tide.jpg`
+is older than the script and is not in it yet.
+
+The renderer's picture is the cube example's:
 
 ```
 cargo run -p sindri-cube --bin capture -- site/screenshots/scene-frame-pipeline.png
@@ -40,8 +47,7 @@ cargo run -p sindri-cube --bin capture -- site/screenshots/scene-frame-pipeline.
 
 ## The play pages' posters
 
-The genre showcases and feature examples are photographed by the same
-`project-capture`, at 1440x900, so a page's poster is what its game draws.
+The feature examples are photographed by `project-capture`, at 1440x900, so a page's poster is what its game draws.
 `voxel-lab.jpg` is resized to 1200x750 JPEG, because as a
 PNG its terrain is over a megabyte.
 
@@ -58,8 +64,6 @@ $C examples/model-animation site/screenshots/model-animation.png 1440 900 \
   hold:ShiftLeft hold:D wait:0.55 hold:Space wait:0.3
 $C examples/sequence site/screenshots/sequence.png 1440 900 wait:2.2
 $C examples/daynight site/screenshots/daynight.png 1440 900 wait:6.3
-$C ../platformer site/screenshots/platformer.png 1440 900 \
-  hold:ArrowRight wait:1.4 release:ArrowRight wait:0.4
 convert site/screenshots/voxel-lab.png -resize 1200x750 -quality 82 site/screenshots/voxel-lab.jpg
 ```
 
