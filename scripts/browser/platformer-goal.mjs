@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 export function platformerState(evidence, text) {
   const match = text.match(/Platformer state ([\d.]+) ([-\d.]+) ([-\d.]+) ([01]) (\d+) (\d+) ([01]) ([01])$/);
@@ -14,7 +15,10 @@ export function platformerState(evidence, text) {
 // observer copies completed state for assertions.
 export async function platformerGoal(page, root, evidence, problems) {
   const manifest = JSON.parse(await readFile(join(root, 'assets/sindri.manifest'), 'utf8'));
-  const scene = JSON.parse(await readFile(join(root, 'assets', manifest.content_root, manifest.entry_scene), 'utf8'));
+  // An export stores what compresses well gzipped, under its own name.
+  const stored = await readFile(join(root, 'assets', manifest.content_root, manifest.entry_scene));
+  const packed = stored[0] === 0x1f && stored[1] === 0x8b;
+  const scene = JSON.parse((packed ? gunzipSync(stored) : stored).toString('utf8'));
   const level = scene.entities.find(entity => entity.id === 'level');
   const tiles = level.components['sindri.tilemap'];
   const corner = level.transform_3d.position;
