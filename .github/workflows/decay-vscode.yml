@@ -20,6 +20,11 @@ on:
       - 'editor/src/external_editor.rs'
       - 'editor/src/native/external_editor.rs'
       - '.github/workflows/decay-vscode.yml'
+  # Every platform, the Mac included: nightly, for a release, or by hand.
+  schedule:
+    - cron: '23 2 * * *'
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -46,13 +51,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            label: linux-x64
-          - os: windows-latest
-            label: windows-x64
-          - os: macos-15
-            label: macos-arm64
+        # Mac runners are scarce, and a job left waiting for one is cancelled,
+        # which turned main red. So pull requests and merges do without.
+        include: >-
+          ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'push')
+          && '[{"os":"ubuntu-latest","label":"linux-x64"},{"os":"windows-latest","label":"windows-x64"}]'
+          || '[{"os":"ubuntu-latest","label":"linux-x64"},{"os":"windows-latest","label":"windows-x64"},{"os":"macos-15","label":"macos-arm64"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
