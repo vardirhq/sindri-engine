@@ -1,15 +1,26 @@
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct DepthTarget {
     texture: wgpu::Texture,
     view: wgpu::TextureView,
     width: u32,
     height: u32,
+    samples: u32,
 }
 
 impl DepthTarget {
     pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 
     pub fn new(device: &wgpu::Device, width: u32, height: u32) -> Self {
+        Self::with_samples(device, width, height, 1)
+    }
+
+    /// Depth to draw a multisampled world against.
+    pub(crate) fn with_samples(
+        device: &wgpu::Device,
+        width: u32,
+        height: u32,
+        samples: u32,
+    ) -> Self {
         let width = width.max(1);
         let height = height.max(1);
         let texture = device.create_texture(&wgpu::TextureDescriptor {
@@ -20,7 +31,7 @@ impl DepthTarget {
                 depth_or_array_layers: 1,
             },
             mip_level_count: 1,
-            sample_count: 1,
+            sample_count: samples,
             dimension: wgpu::TextureDimension::D2,
             format: Self::FORMAT,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
@@ -32,6 +43,7 @@ impl DepthTarget {
             view,
             width,
             height,
+            samples,
         }
     }
 
@@ -41,7 +53,7 @@ impl DepthTarget {
         if self.width == width && self.height == height {
             return;
         }
-        *self = Self::new(device, width, height);
+        *self = Self::with_samples(device, width, height, self.samples);
     }
 
     pub const fn view(&self) -> &wgpu::TextureView {

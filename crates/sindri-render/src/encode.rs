@@ -14,7 +14,7 @@ use crate::{
     Bloom, DepthTarget, DrawContext, FrameCommand, FramePass, GlyphDrawError, GlyphRenderer,
     PostProcessSettings, PreparedFrame, RenderStage, ShapeDrawError, ShapeRenderer,
     SpriteBatchDraw, SpriteBatchError, SpriteBatchRenderer, SpriteBatchStats, SpriteBatchTarget,
-    TextError, TextRenderer, TextureRegistry, TexturedCubeRenderer, encode_clear,
+    TextError, TextRenderer, TextureRegistry, TexturedCubeRenderer, WorldTarget, encode_clear,
     encode_model_batches::batches, model::PosedModel, textured_cube::CachedMeshRequest,
 };
 use thiserror::Error;
@@ -156,7 +156,14 @@ pub fn encode_lit_frame(
         textures,
     } = renderers;
     bloom.set_hdr(device, settings.hdr);
-    let Some(scene) = bloom.scene_view().cloned() else {
+    let world = settings.hdr.then(|| WorldTarget::hdr(settings.antialias));
+    let smooth = world.is_some_and(|world| world.samples > 1);
+    let (drawn, drawn_depth) = if smooth {
+        bloom.smooth_target(device).unzip()
+    } else {
+        (bloom.scene_view(), Some(target.depth))
+    };
+    let (Some(scene), Some(scene_depth)) = (drawn.cloned(), drawn_depth.cloned()) else {
         // Never sized, so there is nowhere to draw the world. Falling back to
         // an unlit frame beats drawing nothing at all.
         return encode_prepared_frame(
@@ -177,17 +184,16 @@ pub fn encode_lit_frame(
     };
     let scene_target = FrameTarget {
         color: &scene,
-        depth: target.depth,
+        depth: &scene_depth,
         overlay: None,
     };
-    encode_clear(encoder, &scene, target.depth, frame.clear());
-    let hdr = settings.hdr.then_some(crate::HDR_WORLD_FORMAT);
+    encode_clear(encoder, &scene, &scene_depth, frame.clear());
     begin_world(
         cube_renderer,
         (device, queue),
         encoder,
         &scene,
-        hdr,
+        world,
         (textures, frame),
     );
     encode_directional_shadows(
@@ -214,7 +220,7 @@ pub fn encode_lit_frame(
         textures,
     };
     let is_overlay = |pass: &&FramePass| pass.stage == RenderStage::Overlay;
-    borrowed.set_hdr(device, settings.hdr);
+    borrowed.set_world(device, world);
     encode_passes(
         &mut borrowed,
         device,
@@ -223,7 +229,10 @@ pub fn encode_lit_frame(
         scene_target,
         frame.passes().iter().filter(|pass| !is_overlay(pass)),
     )?;
-    borrowed.set_hdr(device, false);
+    borrowed.set_world(device, None);
+    if smooth {
+        bloom.settle(device, encoder, target.depth);
+    }
     let seen = frame.world_camera().map(|camera| (target.depth, camera));
     bloom.resolve_world(device, queue, encoder, target.color, settings, seen);
     // Onto the composite, not over a cleared target: the lit world is already
@@ -263,26 +272,26 @@ struct Renderers<'a, 'r> {
 }
 
 impl Renderers<'_, '_> {
-    /// Whether the next sprites, words and shapes go into the
-    /// high-dynamic-range world or onto the host's own target.
-    fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
-        self.sprites.set_hdr(device, hdr);
-        self.glyphs.set_hdr(device, hdr);
-        self.shapes.set_hdr(device, hdr);
+    /// Whether the next sprites, words and shapes go into a world drawn its
+    /// own way or onto the host's own target.
+    fn set_world(&mut self, device: &wgpu::Device, world: Option<WorldTarget>) {
+        self.sprites.set_world(device, world);
+        self.glyphs.set_world(device, world);
+        self.shapes.set_world(device, world);
     }
 }
 
-/// Everything behind a frame's world, drawn before the world is. `hdr` is the
-/// world's format where it is not the host's own.
+/// Everything behind a frame's world, drawn before the world is. `own` is
+/// what the world is drawn into where that is not like the host's target.
 fn begin_world(
     cube: &mut TexturedCubeRenderer,
     (device, queue): (&wgpu::Device, &wgpu::Queue),
     encoder: &mut wgpu::CommandEncoder,
     target: &wgpu::TextureView,
-    hdr: Option<wgpu::TextureFormat>,
+    own: Option<WorldTarget>,
     (textures, frame): (&TextureRegistry, &PreparedFrame),
 ) {
-    cube.set_format(device, hdr);
+    cube.set_world(device, own);
     let world = (frame.surroundings(), frame.world_camera());
     cube.begin_world(device, queue, encoder, target, textures, world);
 }

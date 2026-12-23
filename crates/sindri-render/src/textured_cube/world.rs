@@ -1,21 +1,17 @@
 //! What a whole frame's world shares: its format, and what surrounds it.
 
 use super::{TexturedCubeRenderer, pipeline::create_pipelines};
-use crate::{FrameCamera, Surroundings, TextureRegistry};
+use crate::{FrameCamera, Surroundings, TextureRegistry, WorldTarget};
 
 impl TexturedCubeRenderer {
-    /// The format the next draws go into, or `None` for the host's own,
+    /// What the next draws go into, or `None` for the host's own target,
     /// rebuilding the pipelines when it is not the one they were made for.
-    pub(crate) fn set_format(
-        &mut self,
-        device: &wgpu::Device,
-        format: Option<wgpu::TextureFormat>,
-    ) {
-        let format = format.unwrap_or(self.host_format);
-        if self.format != format {
-            self.format = format;
-            self.pipeline = create_pipelines(device, format, &self.bind_group_layout);
-            self.models.set_format(device, format);
+    pub(crate) fn set_world(&mut self, device: &wgpu::Device, world: Option<WorldTarget>) {
+        let target = world.unwrap_or_else(|| self.host_format.into());
+        if self.target != target {
+            self.target = target;
+            self.pipeline = create_pipelines(device, target, &self.bind_group_layout);
+            self.models.set_target(device, target);
         }
     }
 
@@ -38,7 +34,7 @@ impl TexturedCubeRenderer {
             self.invalidate_bindings();
         }
         if let Some(camera) = camera {
-            let target = (target, self.format);
+            let target = (target, self.target);
             self.surroundings
                 .draw_sky(device, encoder, target, textures, surroundings, camera);
         }

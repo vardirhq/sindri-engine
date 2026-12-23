@@ -138,7 +138,8 @@ pub struct EnvironmentPostProcess {
     /// Keep light brighter than white until the tone curve, instead of
     /// clipping each surface at white as it is drawn.
     pub hdr: bool,
-    /// Smooth jagged edges in the finished world picture.
+    /// Smooth jagged edges in the finished world picture, and with `hdr` draw
+    /// the world with four samples a pixel.
     pub antialias: bool,
 }
 

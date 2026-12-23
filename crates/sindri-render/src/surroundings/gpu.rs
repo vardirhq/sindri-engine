@@ -17,7 +17,7 @@ pub(crate) struct SurroundingsGpu {
     sampler: wgpu::Sampler,
     settings: wgpu::Buffer,
     prefilter: Option<Fullscreen>,
-    sky: Option<(wgpu::TextureFormat, Fullscreen)>,
+    sky: Option<(crate::WorldTarget, Fullscreen)>,
     /// Which pictures the copies were made from.
     made_from: Option<(RegistryIdentity, Vec<TextureId>)>,
 }
@@ -207,7 +207,7 @@ impl SurroundingsGpu {
         &mut self,
         device: &wgpu::Device,
         encoder: &mut wgpu::CommandEncoder,
-        (target, format): (&wgpu::TextureView, wgpu::TextureFormat),
+        (target, kind): (&wgpu::TextureView, crate::WorldTarget),
         textures: &TextureRegistry,
         surroundings: &Surroundings,
         camera: FrameCamera,
@@ -222,17 +222,17 @@ impl SurroundingsGpu {
         if self
             .sky
             .as_ref()
-            .is_none_or(|(made_for, _)| *made_for != format)
+            .is_none_or(|(made_for, _)| *made_for != kind)
         {
             let pass = Fullscreen::new(
                 device,
                 "Sindri sky",
                 include_str!("sky.wgsl"),
                 "fs_sky",
-                format,
+                kind,
                 &[Reads::Uniform, Reads::Picture, Reads::Sampler],
             );
-            self.sky = Some((format, pass));
+            self.sky = Some((kind, pass));
         }
         let Some((_, pass)) = &self.sky else { return };
         let settings = uniform(

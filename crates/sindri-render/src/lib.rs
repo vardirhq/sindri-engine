@@ -45,7 +45,7 @@ pub use camera::{
     OrthographicCamera, PerspectiveCamera, look_at, orthographic_projection, perspective_projection,
 };
 pub use color::{
-    COLOR_TARGET_FORMAT, ColorSpaceError, HDR_WORLD_FORMAT, overlay_view_format,
+    COLOR_TARGET_FORMAT, ColorSpaceError, HDR_WORLD_FORMAT, WorldTarget, overlay_view_format,
     require_srgb_target,
 };
 pub use cube::CubeRenderer;

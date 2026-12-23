@@ -7,7 +7,8 @@ use sindri_render::{
     Bloom, BloomSettings, ClearOperations, DepthTarget, ExtractedFrame, FrameCamera, FrameCommand,
     FramePass, FrameRenderers, FrameTarget, GlyphRenderer, Lighting, MaterialFactors,
     OcclusionSettings, OffscreenTarget, PostProcessSettings, RenderLayer, RenderStage,
-    RoomReflection, ShadowSettings, ShapeRenderer, Sky, SpriteBatchRenderer, Surroundings,
+    RoomReflection, ShadowSettings, Shape, ShapeBlend, ShapeInstance, ShapeRenderer, Sky,
+    SpriteBatchRenderer, SpriteDepth, SpriteInstance, Surroundings, TextAlign, TextInstance,
     TextRenderer, Texture2D, TextureId, TextureRegistry, TexturedCubeRenderer, ToneMapping,
     Viewport, WorldLighting, encode_lit_frame,
 };
@@ -39,6 +40,8 @@ struct Studio {
 /// One cube, or two, and what they are made of.
 struct Shot {
     cubes: Vec<(Mat4, MaterialFactors)>,
+    /// What else stands in the world, drawn after the cubes.
+    others: Vec<FrameCommand>,
     surroundings: Surroundings,
     settings: PostProcessSettings,
 }
@@ -47,6 +50,7 @@ impl Shot {
     fn of(cubes: Vec<(Mat4, MaterialFactors)>) -> Self {
         Self {
             cubes,
+            others: Vec::new(),
             surroundings: Surroundings::default(),
             settings: PostProcessSettings {
                 hdr: true,
@@ -88,12 +92,18 @@ impl Studio {
         let format = OffscreenTarget::FORMAT;
         let mut bloom = Bloom::new(&gpu.device, format);
         bloom.resize(&gpu.device, SIZE, SIZE);
+        let mut text = TextRenderer::new();
+        text.bind_font(
+            "inter",
+            "Inter",
+            include_bytes!("../../../editor/assets/Inter.ttf").to_vec(),
+        );
         Some(Self {
             cube: TexturedCubeRenderer::new(&gpu.device, format),
             sprites: SpriteBatchRenderer::new(&gpu.device, format),
             shapes: ShapeRenderer::new(&gpu.device, format),
             glyphs: GlyphRenderer::new(&gpu.device, format),
-            text: TextRenderer::new(),
+            text,
             textures,
             pictures,
             bloom,
@@ -145,6 +155,14 @@ impl Studio {
             );
             pass.material = Some(*material);
             frame.push(pass);
+        }
+        for command in &shot.others {
+            frame.push(FramePass::new(
+                RenderStage::Transparent2d,
+                RenderLayer::WORLD,
+                camera,
+                command.clone(),
+            ));
         }
         let frame = frame.prepare().unwrap();
         let device = &self.gpu.device;
@@ -470,4 +488,93 @@ fn a_soft_shadow_fades_out_across_its_edge() {
     };
     let (crisp, soft) = (steps(0.0), steps(2.0));
     assert!(soft >= crisp + 3, "{crisp} then {soft} pixels of edge");
+}
+
+#[test]
+fn a_wire_thinner_than_a_pixel_is_a_line_rather_than_dots() {
+    let Some(mut studio) = Studio::new() else {
+        return;
+    };
+    let lamp = MaterialFactors {
+        emissive: [1.0; 3],
+        ..MaterialFactors::default()
+    };
+    // About a third of a pixel wide, and leaning, so it crosses the columns.
+    let wire = Mat4::from_quat(Quat::from_rotation_z(0.05))
+        * Mat4::from_scale(Vec3::new(0.009, 2.0, 0.009));
+    let mut shot = Shot::of(vec![(wire, lamp)]);
+    let missing = |image: &[u8]| {
+        (40..88)
+            .filter(|y| (0..SIZE).all(|x| pixel(image, x, *y)[0] < 20))
+            .count()
+    };
+    let dotted = missing(&studio.take(&shot));
+    shot.settings.antialias = true;
+    let whole = missing(&studio.take(&shot));
+    assert!(dotted > 12, "one sample misses it: {dotted} rows");
+    assert_eq!(whole, 0, "four samples catch it on every row");
+}
+
+#[test]
+fn everything_a_world_holds_draws_into_a_smooth_one() {
+    let Some(mut studio) = Studio::new() else {
+        return;
+    };
+    let mut shot = Shot::of(Vec::new());
+    let at = |x: f32, y: f32| {
+        Mat4::from_scale_rotation_translation(
+            Vec3::splat(0.6),
+            Quat::IDENTITY,
+            Vec3::new(x, y, 0.0),
+        )
+    };
+    let sprites = |depth, x| FrameCommand::SpriteBatch {
+        texture: studio.pictures.white,
+        normal_map: None,
+        mask: None,
+        shader: None,
+        depth,
+        instances: vec![SpriteInstance::new(at(x, 0.8), [1.0; 4])],
+    };
+    shot.others = vec![
+        sprites(SpriteDepth::Test, -0.8),
+        sprites(SpriteDepth::Write, 0.8),
+        FrameCommand::Shapes {
+            blend: ShapeBlend::Over,
+            instances: vec![ShapeInstance::filled(
+                at(0.0, -0.8),
+                Shape::Ellipse,
+                [1.0; 4],
+            )],
+        },
+        FrameCommand::Text {
+            depth: SpriteDepth::Test,
+            instances: vec![
+                TextInstance::new(
+                    "M",
+                    "inter",
+                    [0.0, 0.0],
+                    0.8,
+                    1.0,
+                    [1.0; 4],
+                    [TextAlign::Middle; 2],
+                )
+                .unwrap(),
+            ],
+        },
+    ];
+    // Smooth, then not, then smooth: a renderer must not keep the pipelines
+    // of the target before.
+    for antialias in [true, false, true] {
+        shot.settings.antialias = antialias;
+        let image = studio.take(&shot);
+        let lit = |x: std::ops::Range<u32>, y: std::ops::Range<u32>| {
+            x.flat_map(|x| y.clone().map(move |y| (x, y)))
+                .any(|(x, y)| pixel(&image, x, y)[0] > 200)
+        };
+        assert!(lit(28..40, 28..40), "the sprite, antialias {antialias}");
+        assert!(lit(88..100, 28..40), "the solid, antialias {antialias}");
+        assert!(lit(60..68, 90..100), "the shape, antialias {antialias}");
+        assert!(lit(54..80, 54..80), "the words, antialias {antialias}");
+    }
 }

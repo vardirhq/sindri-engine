@@ -1,5 +1,7 @@
 //! One picture made from others: a triangle over the whole target.
 
+use crate::{DepthTarget, WorldTarget};
+
 /// The vertex half every full-screen shader here starts with. `uv` runs from
 /// the top left, as a texture's does.
 pub(crate) const VERTEX: &str = r"
@@ -21,6 +23,9 @@ pub(crate) enum Reads {
     Picture,
     Depth,
     Sampler,
+    /// A picture and a depth buffer with several samples a pixel.
+    Samples,
+    DepthSamples,
 }
 
 #[derive(Debug)]
@@ -36,8 +41,32 @@ impl Fullscreen {
         label: &'static str,
         shader: &str,
         entry: &str,
-        format: wgpu::TextureFormat,
+        target: impl Into<WorldTarget>,
         reads: &[Reads],
+    ) -> Self {
+        Self::build(device, label, (shader, entry), target.into(), reads, false)
+    }
+
+    /// One whose shader answers a depth as well, written over whatever
+    /// [`Self::run_with_depth`] is given.
+    pub(crate) fn with_depth(
+        device: &wgpu::Device,
+        label: &'static str,
+        shader: &str,
+        entry: &str,
+        target: impl Into<WorldTarget>,
+        reads: &[Reads],
+    ) -> Self {
+        Self::build(device, label, (shader, entry), target.into(), reads, true)
+    }
+
+    fn build(
+        device: &wgpu::Device,
+        label: &'static str,
+        (shader, entry): (&str, &str),
+        target: WorldTarget,
+        reads: &[Reads],
+        writes_depth: bool,
     ) -> Self {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some(label),
@@ -69,11 +98,17 @@ impl Fullscreen {
                 module: &module,
                 entry_point: Some(entry),
                 compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(format.into())],
+                targets: &[Some(target.format.into())],
             }),
             primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
+            depth_stencil: writes_depth.then(|| wgpu::DepthStencilState {
+                format: DepthTarget::FORMAT,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Always),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: target.multisample(),
             multiview_mask: None,
             cache: None,
         });
@@ -90,6 +125,16 @@ impl Fullscreen {
         device: &wgpu::Device,
         encoder: &mut wgpu::CommandEncoder,
         target: &wgpu::TextureView,
+        resources: &[wgpu::BindingResource<'_>],
+    ) {
+        self.run_with_depth(device, encoder, (target, None), resources);
+    }
+
+    pub(crate) fn run_with_depth(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        (target, depth): (&wgpu::TextureView, Option<&DepthTarget>),
         resources: &[wgpu::BindingResource<'_>],
     ) {
         let entries: Vec<_> = (0..)
@@ -115,6 +160,14 @@ impl Fullscreen {
                     store: wgpu::StoreOp::Store,
                 },
             })],
+            depth_stencil_attachment: depth.map(|depth| wgpu::RenderPassDepthStencilAttachment {
+                view: depth.view(),
+                depth_ops: Some(wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(1.0),
+                    store: wgpu::StoreOp::Store,
+                }),
+                stencil_ops: None,
+            }),
             ..Default::default()
         });
         pass.set_pipeline(&self.pipeline);
@@ -128,6 +181,11 @@ fn entry_for(binding: u32, read: Reads) -> wgpu::BindGroupLayoutEntry {
         sample_type,
         view_dimension,
         multisampled: false,
+    };
+    let samples = |sample_type| wgpu::BindingType::Texture {
+        sample_type,
+        view_dimension: wgpu::TextureViewDimension::D2,
+        multisampled: true,
     };
     let color = wgpu::TextureSampleType::Float { filterable: true };
     wgpu::BindGroupLayoutEntry {
@@ -144,6 +202,8 @@ fn entry_for(binding: u32, read: Reads) -> wgpu::BindGroupLayoutEntry {
                 wgpu::TextureSampleType::Depth,
                 wgpu::TextureViewDimension::D2,
             ),
+            Reads::Samples => samples(wgpu::TextureSampleType::Float { filterable: false }),
+            Reads::DepthSamples => samples(wgpu::TextureSampleType::Depth),
             Reads::Sampler => wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
         },
         count: None,

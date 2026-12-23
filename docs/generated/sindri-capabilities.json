@@ -574,7 +574,8 @@
           "options": [
             "none",
             "reinhard",
-            "aces"
+            "aces",
+            "agx"
           ]
         },
         "post_process.vignette": {

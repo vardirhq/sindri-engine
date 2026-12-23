@@ -39,7 +39,7 @@ pub struct TexturedCubeRenderer {
     pipeline: [wgpu::RenderPipeline; 4],
     /// What the host draws into, and what the pipelines are made for now.
     host_format: wgpu::TextureFormat,
-    format: wgpu::TextureFormat,
+    target: crate::WorldTarget,
     surroundings: crate::surroundings::SurroundingsGpu,
     bind_group_layout: wgpu::BindGroupLayout,
     batches: Vec<MeshBatch>,
@@ -85,7 +85,7 @@ impl TexturedCubeRenderer {
     /// baked in, so one renderer draws every mesh in a scene.
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
-        let pipeline = create_pipelines(device, target_format, &bind_group_layout);
+        let pipeline = create_pipelines(device, target_format.into(), &bind_group_layout);
         let shadow_map = ShadowMap::new(device, ShadowSettings::default().map_size);
         let (shadow_bind_group_layout, shadow_pipeline) = create_shadow_pipeline(device);
         Self {
@@ -93,7 +93,7 @@ impl TexturedCubeRenderer {
             draw_stats: crate::MeshDrawStats::default(),
             pipeline,
             host_format: target_format,
-            format: target_format,
+            target: target_format.into(),
             surroundings: crate::surroundings::SurroundingsGpu::new(device),
             bind_group_layout,
             batches: Vec::new(),

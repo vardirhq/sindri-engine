@@ -58,7 +58,10 @@ part of a surface, such as a display.
 
 ## Edges
 
-`post_process.antialias` smooths the finished world picture's edges (FXAA).
+`post_process.antialias` smooths the finished world picture's edges (FXAA). In
+an `hdr` world it also draws four samples a pixel (4x MSAA), which is what keeps
+a railing, a wire or a bevel thinner than a pixel a line instead of a row of
+dots. The four are weighed by how they will look, so a lamp's edge is smooth too.
 `shadows.softness` spreads a shadow's edge over that many texels of the map;
 zero keeps it crisp. It applies to the sun and to the shadowed spotlight.
 
@@ -66,7 +69,8 @@ zero keeps it crisp. It applies to the sun and to the shadowed spotlight.
 
 - The surroundings are one 512 by 256 array with a layer per picture, about
   1.4 MB each, and five more texture reads per lit pixel.
-- `hdr` doubles the memory of the world's color target. Occlusion and
+- `hdr` doubles the memory of the world's color target. `antialias` with it adds
+  48 bytes a pixel for the samples, about 95 MB at 1080p. Occlusion and
   antialiasing are full-screen passes: leave them off for phones that struggle.
 - Pictures are taken once. A light that changes in play does not change what a
   room reflects.

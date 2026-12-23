@@ -1,5 +1,5 @@
 use super::{ModelVertex, gpu::influence_layout, instance::ModelInstance};
-use crate::{DepthTarget, surroundings::SurroundingsGpu};
+use crate::{DepthTarget, WorldTarget, surroundings::SurroundingsGpu};
 
 pub(super) fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -111,7 +111,7 @@ pub(super) const fn vertex_entry(skinned: bool) -> &'static str {
 
 pub(super) fn create(
     device: &wgpu::Device,
-    format: wgpu::TextureFormat,
+    target: WorldTarget,
     layout: &wgpu::BindGroupLayout,
     occluded: bool,
     joints: Option<&wgpu::BindGroupLayout>,
@@ -148,7 +148,7 @@ pub(super) fn create(
             module: &shader,
             entry_point: Some(if occluded { "fs_occluded" } else { "fs_main" }),
             targets: &[Some(wgpu::ColorTargetState {
-                format,
+                format: target.format,
                 blend: if occluded {
                     Some(wgpu::BlendState::ALPHA_BLENDING)
                 } else {
@@ -175,7 +175,7 @@ pub(super) fn create(
             stencil: wgpu::StencilState::default(),
             bias: wgpu::DepthBiasState::default(),
         }),
-        multisample: wgpu::MultisampleState::default(),
+        multisample: target.multisample(),
         multiview_mask: None,
         cache: None,
     })

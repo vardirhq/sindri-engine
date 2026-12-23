@@ -46,7 +46,7 @@ pub(crate) struct ModelRenderer {
     pipeline: wgpu::RenderPipeline,
     occluded: wgpu::RenderPipeline,
     skinned: Option<Skinned>,
-    format: wgpu::TextureFormat,
+    target: crate::WorldTarget,
     layout: wgpu::BindGroupLayout,
     cache: HashMap<usize, CachedModel>,
     image_cache: HashMap<usize, Arc<ModelTextures>>,
@@ -113,14 +113,14 @@ struct Uniform {
 impl ModelRenderer {
     pub(crate) fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
         let layout = pipeline::layout(device);
-        let pipeline = pipeline::create(device, format, &layout, false, None);
-        let occluded = pipeline::create(device, format, &layout, true, None);
+        let pipeline = pipeline::create(device, format.into(), &layout, false, None);
+        let occluded = pipeline::create(device, format.into(), &layout, true, None);
         Self {
             shadow: shadow::ShadowRenderer::new(device),
             pipeline,
             occluded,
             skinned: None,
-            format,
+            target: format.into(),
             layout,
             cache: HashMap::new(),
             image_cache: HashMap::new(),
@@ -132,11 +132,11 @@ impl ModelRenderer {
         }
     }
 
-    /// Rebuilds the pipelines for a target of another format.
-    pub(crate) fn set_format(&mut self, device: &wgpu::Device, format: wgpu::TextureFormat) {
-        self.format = format;
-        self.pipeline = pipeline::create(device, format, &self.layout, false, None);
-        self.occluded = pipeline::create(device, format, &self.layout, true, None);
+    /// Rebuilds the pipelines for a target of another kind.
+    pub(crate) fn set_target(&mut self, device: &wgpu::Device, target: crate::WorldTarget) {
+        self.target = target;
+        self.pipeline = pipeline::create(device, target, &self.layout, false, None);
+        self.occluded = pipeline::create(device, target, &self.layout, true, None);
         // Made again when a skinned mesh is next drawn.
         self.skinned = None;
     }
@@ -219,7 +219,7 @@ impl ModelRenderer {
             let joints = joints::JointBuffers::new(device);
             let color = |occluded| {
                 let group = Some(joints.layout());
-                pipeline::create(device, self.format, &self.layout, occluded, group)
+                pipeline::create(device, self.target, &self.layout, occluded, group)
             };
             Skinned {
                 pipeline: color(false),

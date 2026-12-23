@@ -26,7 +26,7 @@ use wgpu::util::DeviceExt;
 use crate::light2d::Lights2dGpu;
 use crate::{
     DepthTarget, Lighting2d, MeshBuffers, RegistryIdentity, SpriteBlendMode, SpriteEnvironment,
-    SpriteShader, Texture2D, TextureId, TextureRegistry, TexturedVertex,
+    SpriteShader, Texture2D, TextureId, TextureRegistry, TexturedVertex, WorldTarget,
 };
 
 const DEFAULT_CAPACITY: u32 = 64;
@@ -71,9 +71,9 @@ pub struct SpriteBatchRenderer {
     shaded: HashMap<String, (u64, PipelineSet)>,
     /// The same two for a world drawn in high dynamic range, made when a
     /// batch first goes into one.
-    hdr_built_in: Option<PipelineSet>,
-    hdr_shaded: HashMap<String, (u64, PipelineSet)>,
-    hdr: bool,
+    world_built_in: Option<(WorldTarget, PipelineSet)>,
+    world_shaded: HashMap<String, (u64, PipelineSet)>,
+    world: Option<WorldTarget>,
     layout: wgpu::PipelineLayout,
     target_format: wgpu::TextureFormat,
     bind_group_layout: wgpu::BindGroupLayout,
@@ -113,17 +113,21 @@ impl SpriteBatchRenderer {
         self.encoded = encoded;
     }
 
-    /// Whether the next draws go into a high-dynamic-range world.
-    pub fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
-        self.hdr = hdr;
-        if hdr && self.hdr_built_in.is_none() {
-            self.hdr_built_in = Some(PipelineSet::new(
+    /// The world the next draws go into, where that is not drawn like the
+    /// host's own target.
+    pub fn set_world(&mut self, device: &wgpu::Device, world: Option<WorldTarget>) {
+        self.world = world;
+        let made_for = self.world_built_in.as_ref().map(|(target, _)| *target);
+        if let Some(target) = world.filter(|_| made_for != world) {
+            let pipelines = PipelineSet::new(
                 device,
                 &self.layout,
-                crate::HDR_WORLD_FORMAT,
+                target,
                 self.blend_mode,
                 &crate::sprite_shader::compose(crate::sprite_shader::BUILT_IN),
-            ));
+            );
+            self.world_built_in = Some((target, pipelines));
+            self.world_shaded.clear();
         }
     }
 
@@ -145,7 +149,7 @@ impl SpriteBatchRenderer {
         let built_in = PipelineSet::new(
             device,
             &layout,
-            target_format,
+            target_format.into(),
             blend_mode,
             &crate::sprite_shader::compose(crate::sprite_shader::BUILT_IN),
         );
@@ -154,9 +158,9 @@ impl SpriteBatchRenderer {
             encoded: false,
             built_in,
             shaded: HashMap::new(),
-            hdr_built_in: None,
-            hdr_shaded: HashMap::new(),
-            hdr: false,
+            world_built_in: None,
+            world_shaded: HashMap::new(),
+            world: None,
             layout,
             target_format,
             bind_group_layout,
@@ -378,8 +382,8 @@ impl SpriteBatchRenderer {
 
     /// The pipelines a batch draws with, for what is being drawn into.
     fn pipelines(&self, shader: Option<&SpriteShader>) -> &PipelineSet {
-        let (built_in, by_name) = match &self.hdr_built_in {
-            Some(built_in) if self.hdr => (built_in, &self.hdr_shaded),
+        let (built_in, by_name) = match &self.world_built_in {
+            Some((_, built_in)) if self.world.is_some() => (built_in, &self.world_shaded),
             _ => (&self.built_in, &self.shaded),
         };
         shader
@@ -389,10 +393,9 @@ impl SpriteBatchRenderer {
 
     /// Builds the pipelines for `shader` unless the ones for its revision exist.
     fn prepare_shader(&mut self, device: &wgpu::Device, shader: &SpriteShader) {
-        let (format, by_name) = if self.hdr {
-            (crate::HDR_WORLD_FORMAT, &mut self.hdr_shaded)
-        } else {
-            (self.target_format, &mut self.shaded)
+        let (target, by_name) = match self.world {
+            Some(world) => (world, &mut self.world_shaded),
+            None => (self.target_format.into(), &mut self.shaded),
         };
         if by_name
             .get(shader.name())
@@ -403,7 +406,7 @@ impl SpriteBatchRenderer {
         let pipelines = PipelineSet::new(
             device,
             &self.layout,
-            format,
+            target,
             self.blend_mode,
             shader.composed(),
         );

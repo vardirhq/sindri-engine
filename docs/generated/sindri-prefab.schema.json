@@ -2344,7 +2344,8 @@
               "enum": [
                 "none",
                 "reinhard",
-                "aces"
+                "aces",
+                "agx"
               ],
               "type": "string"
             },

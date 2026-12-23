@@ -18,6 +18,7 @@ use wgpu::util::DeviceExt;
 use crate::light2d::{LIGHT_2D_WGSL, Lights2dGpu};
 use crate::{
     DepthTarget, Lighting2d, MeshBuffers, SpriteBlendMode, SpriteEnvironment, TexturedVertex,
+    WorldTarget,
 };
 
 use super::instance::{ShapeInstance, ShapeUniform};
@@ -53,8 +54,8 @@ pub struct ShapeRenderer {
     /// By blend, for the linear target and then for its encoded view.
     pipelines: [[wgpu::RenderPipeline; 2]; 2],
     /// For a world drawn in high dynamic range, made when one first is.
-    hdr_pipelines: Option<[wgpu::RenderPipeline; 2]>,
-    hdr: bool,
+    world_pipelines: Option<(WorldTarget, [wgpu::RenderPipeline; 2])>,
+    world: Option<WorldTarget>,
     layout: wgpu::PipelineLayout,
     shader: wgpu::ShaderModule,
     /// Whether draws go onto the target's encoded view; see `ENCODE_WGSL`.
@@ -86,16 +87,14 @@ impl ShapeRenderer {
         self.encoded = encoded;
     }
 
-    /// Whether the next draws go into a high-dynamic-range world.
-    pub fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
-        self.hdr = hdr;
-        if hdr && self.hdr_pipelines.is_none() {
-            self.hdr_pipelines = Some(pipelines(
-                device,
-                (&self.layout, &self.shader),
-                crate::HDR_WORLD_FORMAT,
-                false,
-            ));
+    /// The world the next draws go into, where that is not drawn like the
+    /// host's own target.
+    pub fn set_world(&mut self, device: &wgpu::Device, world: Option<WorldTarget>) {
+        self.world = world;
+        let made_for = self.world_pipelines.as_ref().map(|(target, _)| *target);
+        if let Some(target) = world.filter(|_| made_for != world) {
+            let parts = (&self.layout, &self.shader);
+            self.world_pipelines = Some((target, pipelines(device, parts, target, false)));
         }
     }
 
@@ -115,10 +114,11 @@ impl ShapeRenderer {
             immediate_size: 0,
         });
         Self {
-            pipelines: [false, true]
-                .map(|encoded| pipelines(device, (&layout, &shader), target_format, encoded)),
-            hdr_pipelines: None,
-            hdr: false,
+            pipelines: [false, true].map(|encoded| {
+                pipelines(device, (&layout, &shader), target_format.into(), encoded)
+            }),
+            world_pipelines: None,
+            world: None,
             layout,
             shader,
             encoded: false,
@@ -203,10 +203,10 @@ impl ShapeRenderer {
             pass.set_scissor_rect(x, y, w, h);
         }
         let pipelines = self
-            .hdr_pipelines
+            .world_pipelines
             .as_ref()
-            .filter(|_| self.hdr)
-            .unwrap_or(&self.pipelines[usize::from(self.encoded)]);
+            .filter(|_| self.world.is_some())
+            .map_or(&self.pipelines[usize::from(self.encoded)], |(_, own)| own);
         pass.set_pipeline(&pipelines[blend as usize]);
         pass.set_bind_group(0, &batch.bind_group, &[]);
         pass.set_vertex_buffer(1, batch.instances.slice(..));
@@ -333,13 +333,13 @@ pub enum ShapeDrawError {
 fn pipelines(
     device: &wgpu::Device,
     (layout, shader): (&wgpu::PipelineLayout, &wgpu::ShaderModule),
-    target_format: wgpu::TextureFormat,
+    target: WorldTarget,
     encoded: bool,
 ) -> [wgpu::RenderPipeline; 2] {
     let format = if encoded {
-        crate::overlay_view_format(target_format)
+        crate::overlay_view_format(target.format)
     } else {
-        target_format
+        target.format
     };
     let constants = crate::color::encode_constants(encoded);
     [
@@ -384,7 +384,7 @@ fn pipelines(
                 stencil: wgpu::StencilState::default(),
                 bias: wgpu::DepthBiasState::default(),
             }),
-            multisample: wgpu::MultisampleState::default(),
+            multisample: target.multisample(),
             multiview_mask: None,
             cache: None,
         })

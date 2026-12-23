@@ -16,7 +16,7 @@ use std::borrow::Cow;
 use glam::Mat4;
 use wgpu::util::DeviceExt;
 
-use crate::{DepthTarget, MeshBuffers, SpriteBlendMode, Texture2D, TexturedVertex};
+use crate::{DepthTarget, MeshBuffers, SpriteBlendMode, Texture2D, TexturedVertex, WorldTarget};
 
 use super::instance::{GlyphInstance, GlyphUniform};
 
@@ -58,8 +58,8 @@ pub struct GlyphRenderer {
     encoded: bool,
     /// `pipeline` and `occluded` for a world drawn in high dynamic range, made
     /// when one first is.
-    hdr_pipelines: Option<[wgpu::RenderPipeline; 2]>,
-    hdr: bool,
+    world_pipelines: Option<(WorldTarget, [wgpu::RenderPipeline; 2])>,
+    world: Option<WorldTarget>,
     layout: wgpu::PipelineLayout,
     shader: wgpu::ShaderModule,
     bind_group_layout: wgpu::BindGroupLayout,
@@ -86,20 +86,23 @@ impl GlyphRenderer {
         self.encoded = encoded;
     }
 
-    /// Whether the next draws go into a high-dynamic-range world.
-    pub fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
-        self.hdr = hdr;
-        if hdr && self.hdr_pipelines.is_none() {
-            self.hdr_pipelines = Some(
+    /// The world the next draws go into, where that is not drawn like the
+    /// host's own target.
+    pub fn set_world(&mut self, device: &wgpu::Device, world: Option<WorldTarget>) {
+        self.world = world;
+        let made_for = self.world_pipelines.as_ref().map(|(target, _)| *target);
+        if let Some(target) = world.filter(|_| made_for != world) {
+            self.world_pipelines = Some((
+                target,
                 [
                     wgpu::CompareFunction::Always,
                     crate::SpriteDepth::Test.compare(),
                 ]
                 .map(|compare| {
                     let parts = (&self.layout, &self.shader);
-                    create_pipeline(device, parts, crate::HDR_WORLD_FORMAT, compare, false)
+                    create_pipeline(device, parts, target, compare, false)
                 }),
-            );
+            ));
         }
     }
 
@@ -118,7 +121,13 @@ impl GlyphRenderer {
             immediate_size: 0,
         });
         let make = |compare, encoded| {
-            create_pipeline(device, (&layout, &shader), target_format, compare, encoded)
+            create_pipeline(
+                device,
+                (&layout, &shader),
+                target_format.into(),
+                compare,
+                encoded,
+            )
         };
         let pipeline = make(wgpu::CompareFunction::Always, false);
         let occluded = make(crate::SpriteDepth::Test.compare(), false);
@@ -129,8 +138,8 @@ impl GlyphRenderer {
             occluded,
             encoded_pipeline,
             encoded: false,
-            hdr_pipelines: None,
-            hdr: false,
+            world_pipelines: None,
+            world: None,
             layout,
             shader,
             bind_group_layout,
@@ -211,8 +220,11 @@ impl GlyphRenderer {
         if let Some([x, y, w, h]) = self.clip {
             pass.set_scissor_rect(x, y, w, h);
         }
-        let hdr = self.hdr_pipelines.as_ref().filter(|_| self.hdr);
-        pass.set_pipeline(if let Some([over, occluded]) = hdr {
+        let world = self
+            .world_pipelines
+            .as_ref()
+            .filter(|_| self.world.is_some());
+        pass.set_pipeline(if let Some((_, [over, occluded])) = world {
             if depth == crate::SpriteDepth::Ignore {
                 over
             } else {
@@ -370,14 +382,14 @@ pub enum GlyphDrawError {
 fn create_pipeline(
     device: &wgpu::Device,
     (layout, shader): (&wgpu::PipelineLayout, &wgpu::ShaderModule),
-    target_format: wgpu::TextureFormat,
+    target: WorldTarget,
     compare: wgpu::CompareFunction,
     encoded: bool,
 ) -> wgpu::RenderPipeline {
     let format = if encoded {
-        crate::overlay_view_format(target_format)
+        crate::overlay_view_format(target.format)
     } else {
-        target_format
+        target.format
     };
     let constants = crate::color::encode_constants(encoded);
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -417,7 +429,7 @@ fn create_pipeline(
             stencil: wgpu::StencilState::default(),
             bias: wgpu::DepthBiasState::default(),
         }),
-        multisample: wgpu::MultisampleState::default(),
+        multisample: target.multisample(),
         multiview_mask: None,
         cache: None,
     })

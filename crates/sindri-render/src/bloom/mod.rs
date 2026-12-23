@@ -25,6 +25,7 @@
 mod chain;
 mod occlusion;
 mod settings;
+mod smooth;
 
 use std::borrow::Cow;
 
@@ -35,6 +36,7 @@ pub use settings::{
     BloomSettings, DepthOfFieldSettings, NightVisionSettings, OcclusionSettings,
     PostProcessSettings, ToneMapping,
 };
+use smooth::Smooth;
 
 /// How much smaller the blur chain is than the screen.
 ///
@@ -54,6 +56,7 @@ pub struct Bloom {
     hdr: bool,
     occlusion: Option<Occlusion>,
     antialias: Option<Fullscreen>,
+    smooth: Option<Smooth>,
     /// White: nothing hidden, bound where there is no occlusion.
     open: Option<wgpu::TextureView>,
 }
@@ -184,6 +187,7 @@ impl Bloom {
             hdr: false,
             occlusion: None,
             antialias: None,
+            smooth: None,
             open: None,
         }
     }
@@ -249,6 +253,31 @@ impl Bloom {
     #[must_use]
     pub fn scene_view(&self) -> Option<&wgpu::TextureView> {
         self.chain.as_ref().map(Chain::scene_view)
+    }
+
+    /// Where a multisampled world is drawn, to be settled into the scene by
+    /// [`Self::settle`]; `None` before the first [`Self::resize`].
+    pub(crate) fn smooth_target(
+        &mut self,
+        device: &wgpu::Device,
+    ) -> Option<(&wgpu::TextureView, &crate::DepthTarget)> {
+        let size = self.chain.as_ref()?.size();
+        if !self.smooth.as_ref().is_some_and(|own| own.matches(size)) {
+            self.smooth = Some(Smooth::new(device, size));
+        }
+        self.smooth.as_ref().map(Smooth::target)
+    }
+
+    /// Makes the multisampled world the scene, and its depth `depth`.
+    pub(crate) fn settle(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        depth: &crate::DepthTarget,
+    ) {
+        if let (Some(smooth), Some(scene)) = (&self.smooth, self.scene_view()) {
+            smooth.settle(device, encoder, scene, depth);
+        }
     }
 
     /// Reads the scene, and writes it plus its glow to `target`.
