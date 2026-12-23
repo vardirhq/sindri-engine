@@ -503,7 +503,6 @@ file.
 | Profiler view | 🟡 | **Behind** | The Profiler panel times the whole editor frame by phase — upkeep, each gameplay phase of Play, the views' presentation, extraction and encoding, panels, painting and waiting — as a stacked chart of the last 300 frames against the 60 fps budget, with each script's share, slowest first, and optionally while editing. CPU only: no GPU timings, no per-call breakdown inside a script, and shipped builds are not profiled in-game |
 | **Search / filter in hierarchy or project** | ✅ | **Par** | The hierarchy filters entities and retains matching ancestors; the project browser searches assets. Multi-select and bulk edit remain separate gaps. |
 | **Project settings surface** | ❌ | **Absent** | `sindri.toml` is edited by hand |
-| **Build / export UI** | ❌ | **Absent** | Export is CLI-only |
 | **Prefab creation from a selection** | ✅ | **Par** | *Make prefab* writes a subtree as a prefab beside the scene and puts an instance in its place, keeping instances inside it nested; on a selection, a prefab of each as one undo step |
 | **Save inspector** | ❌ | **Absent** | Persistence is play-testable but not viewable |
 | **Multi-select and bulk edit** | ❌ | **Absent** | — |
@@ -529,7 +528,7 @@ file.
 | **Game-independent browser project host** | ✅ | — | — | ✅ | **Par** | `sindri-player` loads and runs exported projects without Causeway-specific game logic. Browser saves use an entry-scene-based key; see [export](export.md) for its scope and migration behavior. |
 | Browser / WASM | ✅ | — | — | ✅ | **Par** | — |
 | Versioned `sindri.toml`, validation | ✅ | 🟡 | — | ✅ | **Par** | — |
-| **Native packaging** | 🟡 | ❌ | — | 🟡 | **Behind** | `sindri project export` makes a Windows or Linux folder and zip with the game's own icon and name. No macOS, installer, signing or ready-made players to download; see [packaging](packaging.md) |
+| **Native packaging** | 🟡 | ✅ | — | 🟡 | **Behind** | `sindri project export` makes a Windows or Linux folder and zip with the game's own icon and name. No macOS, installer, signing or ready-made players to download; see [packaging](packaging.md) |
 | **Mobile targets** | ❌ | ❌ | — | ❌ | **Absent** | Touch input exists; a build does not |
 | **Editor on Android (Sindri Mobile)** | ❌ | ❌ | — | ❌ | **Absent** | Direction in `mobile/README.md`, progress in `mobile/first-slice.md`. A Compose app in `mobile/android` builds an APK whose Rust library (`mobile/native`) opens a project and draws a scene through the engine, but it has not been run on a device. Opening and drawing are tested headlessly by `mobile/native/tests/shows_lamplighter.rs`, and the shared authoring seams by `editor/tests/mobile_first_slice.rs`. Touch pan, pinch, selection with its outline, moving, turning, scaling and field edits with undo are tested headlessly by `mobile/native/tests/edits_by_touch.rs`, and saving through the desktop editor's own `sindri-authoring` code by `mobile/native/tests/saves_and_reopens.rs`. Play from the editor runs the project's real `Session` through `ProjectRun`, tested headlessly by `mobile/native/tests/plays_from_the_editor.rs`, but has not been run on a device. The step 1–2 app runs on the Pixel 8 |
 | **Console targets** | ❌ | ❌ | — | ❌ | **Won't** | Not a realistic target and should not pretend to be |

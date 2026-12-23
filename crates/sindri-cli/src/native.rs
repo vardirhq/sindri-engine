@@ -299,12 +299,8 @@ impl Options {
             .target
             .as_deref()
             .ok_or("project export needs --target windows, linux or web")
-            .map(export::Target::parse)??;
-        let out = match &self.out {
-            Some(out) => out.clone(),
-            None => export::beside(project)?,
-        };
-        match export::export(project, target, &out, self.player.as_deref()) {
+            .map(sindri_export::PackageTarget::parse)??;
+        match export::export(project, target, self.out.as_deref(), self.player.as_deref()) {
             Ok(report) => self.report(&report, &report.human(), true),
             Err(message) => {
                 eprintln!("sindri: {message}");

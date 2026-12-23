@@ -165,6 +165,7 @@ impl EditorApp {
         if self.confirm_dialog(ui.ctx())
             || self.confirm_delete(ui.ctx())
             || self.stop_review_window(ui.ctx())
+            || self.export_window(ui.ctx())
         {
             return;
         }

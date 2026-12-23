@@ -122,7 +122,7 @@ fn the_field_takes_focus_once_and_then_leaves_it_alone() {
 /// Every verb is offered, or one added to the enum is one nobody can reach.
 #[test]
 fn every_verb_is_listed() {
-    assert_eq!(Verb::ALL.len(), 13);
+    assert_eq!(Verb::ALL.len(), 14);
     let mut seen: Vec<Verb> = Verb::ALL.iter().map(|(verb, _, _)| *verb).collect();
     seen.dedup();
     assert_eq!(seen.len(), Verb::ALL.len(), "a verb is listed once");

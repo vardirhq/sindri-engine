@@ -53,6 +53,7 @@ mod console_view;
 mod device;
 mod dock_strip;
 mod editing;
+mod export_window;
 mod external_editor;
 mod frame;
 mod framing;
@@ -187,6 +188,8 @@ struct EditorApp {
     /// What the user asked for that would throw unsaved work away, waiting on
     /// an answer.
     confirming: Option<Discarding>,
+    /// The Export window, while it is open.
+    exporting: Option<export_window::ExportWindow>,
     /// Set once closing has been agreed to, so the close request the editor
     /// cancelled to ask the question is not cancelled a second time.
     closing: bool,

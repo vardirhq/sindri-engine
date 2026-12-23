@@ -129,6 +129,7 @@ impl EditorApp {
             file,
             saved_revision: 0,
             confirming: None,
+            exporting: None,
             closing: false,
             // Nothing is selected until something is chosen. This used to name
             // an entity from the demo scene, which selected the cube in that
