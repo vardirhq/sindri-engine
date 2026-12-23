@@ -122,7 +122,11 @@ pub(super) fn location(page: &str, root: &Path) -> String {
 
 /// Hands a page to the system's opener.
 pub(super) fn open(page: &str) -> Result<(), String> {
-    let target = location(page, Path::new("."));
+    open_with_system(&location(page, Path::new(".")))
+}
+
+/// Opens an address, a file or a folder in whatever this system opens it in.
+pub(in crate::native) fn open_with_system(target: &str) -> Result<(), String> {
     let mut command = if cfg!(target_os = "windows") {
         let mut command = Command::new("cmd");
         command.args(["/C", "start", ""]);
@@ -133,7 +137,7 @@ pub(super) fn open(page: &str) -> Result<(), String> {
         Command::new("xdg-open")
     };
     command
-        .arg(&target)
+        .arg(target)
         .spawn()
         .map(drop)
         .map_err(|error| format!("Could not open {target}: {error}"))

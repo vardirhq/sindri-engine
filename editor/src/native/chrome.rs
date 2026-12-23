@@ -420,6 +420,16 @@ impl EditorApp {
                 self.open_welcome();
                 ui.close();
             }
+            let export = ui.add_enabled(self.can_export(), egui::Button::new("Export game…"));
+            if export.clicked() {
+                self.open_export();
+                ui.close();
+            }
+            export.on_disabled_hover_text(if authoring {
+                "Open a project first"
+            } else {
+                playing_tip
+            });
             ui.separator();
             // A scene file has to exist before the editor can do anything with
             // it, and until this entry there was no way to make one: the editor

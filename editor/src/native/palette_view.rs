@@ -316,6 +316,7 @@ impl EditorApp {
             Verb::NewScene => self.discard_or_confirm(Discarding::NewScene, context),
             Verb::OpenScene => self.discard_or_confirm(Discarding::OpenAnother, context),
             Verb::OpenProject => self.browse_for_project(context),
+            Verb::ExportGame => self.open_export(),
             Verb::Welcome => self.open_welcome(),
             Verb::Undo => self.undo(),
             Verb::Redo => self.redo(),

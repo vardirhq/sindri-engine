@@ -2,6 +2,8 @@
 
 # Changelog
 
+- *Export game…* in the editor's File menu packages the open project for Windows, Linux or the web, as `sindri project export` does.
+
 - `sindri project export --target windows|linux|web` makes a game to hand out: a folder and a zip, with a ready-made player and only the files the game uses. A `[desktop]` table in `sindri.toml` sets the window's size, fullscreen and the icon. A packaged game saves in the player's own folder and keeps a `log.txt` there. `WindowConfig` has new `fullscreen` and `icon` fields, so code that names every field must add them. See `docs/packaging.md`.
 
 - The editor and the chiptune lab use egui 0.38.

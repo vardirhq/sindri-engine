@@ -26,6 +26,8 @@ mod archive;
 mod desktop;
 mod gather;
 mod models;
+#[cfg(not(target_arch = "wasm32"))]
+mod package;
 mod page;
 mod prefabs;
 mod profiles;
@@ -39,6 +41,8 @@ pub use archive::zip_folder;
 #[cfg(not(target_arch = "wasm32"))]
 pub use desktop::{DesktopTarget, GAME_DIRECTORY, WrittenDesktop};
 pub use gather::{GatheredAsset, ProjectExport};
+#[cfg(not(target_arch = "wasm32"))]
+pub use package::{PackageTarget, Packaged, find_player, package, package_beside};
 pub use page::{
     HOST_MODULE, LOADING_FONTS, LOADING_SCRIPT, PAGE_TEMPLATE, Splash, page_for, page_for_host,
     page_with_splash,

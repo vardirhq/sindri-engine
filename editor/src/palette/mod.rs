@@ -56,6 +56,7 @@ pub enum Verb {
     NewScene,
     OpenScene,
     OpenProject,
+    ExportGame,
     Welcome,
     Undo,
     Redo,
@@ -70,13 +71,14 @@ impl Verb {
     ///
     /// One table rather than three parallel matches: a verb added here shows up
     /// in the palette, with its label and its grouping, or it does not compile.
-    pub const ALL: [(Self, &'static str, Kind); 13] = [
+    pub const ALL: [(Self, &'static str, Kind); 14] = [
         (Self::Save, "Save scene", Kind::File),
         (Self::SaveAs, "Save scene as…", Kind::File),
         (Self::ReloadFromDisk, "Reload scene from disk", Kind::File),
         (Self::NewScene, "New scene…", Kind::File),
         (Self::OpenScene, "Open scene…", Kind::File),
         (Self::OpenProject, "Open project…", Kind::File),
+        (Self::ExportGame, "Export game…", Kind::File),
         (Self::Welcome, "Welcome…", Kind::File),
         (Self::Undo, "Undo", Kind::Edit),
         (Self::Redo, "Redo", Kind::Edit),

@@ -36,6 +36,7 @@ mod learn;
 mod view;
 
 use create::NewProject;
+pub(super) use learn::open_with_system;
 
 /// The welcome window's viewport, which is also how egui knows it is one window
 /// rather than a new one every frame.

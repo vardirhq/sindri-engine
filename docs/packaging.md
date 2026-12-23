@@ -12,6 +12,8 @@ unpack into one folder with the game's program in it. The web zip has its
 `index.html` at the top and uses only relative addresses, which is what itch.io
 asks for.
 
+In the editor, *File > Export game…* does the same, saving the open scene first.
+
 Any system can package for any other. Nothing is compiled: the program is a
 ready-made player, the same for every game.
 
