@@ -236,7 +236,18 @@ For the current outside-in audit rather than an aspirational feature list, see [
 
 ## Try it
 
-The workspace currently requires Rust 1.95.
+[Releases](https://github.com/vardirhq/sindri-engine/releases) have two early
+preview downloads for Windows and Linux, and neither needs Rust:
+
+- **Sindri**: the editor and everything below. Unzip it, start `sindri-editor`
+  and open a folder in `examples/`.
+- **Sindri command line**: the `sindri` command without the editor, for making
+  games with an AI agent or your own code editor. `sindri project new my-game`
+  makes a project with a guide for agents in it, and `sindri mcp install`
+  connects Claude Code or another agent.
+
+Both export games for Windows, Linux, the web and Android; see
+[packaging](docs/packaging.md). To build Sindri yourself you need Rust 1.95.
 
 ```bash
 cargo editor                      # the welcome window, optimized

@@ -135,9 +135,12 @@ The *Downloads* workflow builds one folder for Windows and one for Linux: the
 editor, `sindri`, `decay-lsp`, the VS Code extension, the examples, a player for
 every target above, and the notices. It runs by hand, weekly, when its own files
 change, and when a release is published on GitHub, which gets the archives
-attached. It publishes nothing by itself. Before packing, it exports an example
+attached. Beside each it makes *Sindri command line*, the same without the
+editor: `sindri` makes, checks, plays and exports a game on its own, so someone
+working with an AI agent or their own code editor needs no other. It publishes nothing by itself. Before packing, it exports an example
 for each target from the folder alone, so a missing player fails the build.
-`scripts/stage-download.py` puts the folder together, here or there.
+`scripts/stage-download.py` puts a folder together, here or there; `--command-line`
+leaves the editor out. `sindri --version` says which release it came from.
 
 The Linux programs are built on Ubuntu 22.04 and need that or anything newer.
 

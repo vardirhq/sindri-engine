@@ -1,6 +1,6 @@
 //! The command itself, natively.
 
-use crate::help::HELP;
+use crate::help::{HELP, VERSION};
 use crate::{check, export, import, install, mcp, new, play, query};
 
 use std::fmt::Write as _;
@@ -114,6 +114,7 @@ impl Options {
                 "--key" => options.key = Some(PathBuf::from(value("--key")?)),
                 "--file" => options.file = Some(value("--file")?),
                 "-h" | "--help" => options.words.insert(0, "help".to_owned()),
+                "-V" | "--version" => options.words.insert(0, "version".to_owned()),
                 flag if flag.starts_with('-') => return Err(format!("unknown flag {flag}")),
                 word => options.words.push(word.to_owned()),
             }
@@ -324,6 +325,11 @@ fn script_id(root: &Path, file: &str) -> String {
         )
 }
 
+fn say(text: &str) -> ExitCode {
+    println!("{text}");
+    ExitCode::SUCCESS
+}
+
 fn run(args: &[String]) -> Result<ExitCode, String> {
     let options = Options::parse(args)?;
     let words: Vec<&str> = options.words.iter().map(String::as_str).collect();
@@ -331,10 +337,8 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         return answered;
     }
     match words.as_slice() {
-        [] | ["help", ..] => {
-            println!("{HELP}");
-            Ok(ExitCode::SUCCESS)
-        }
+        [] | ["help", ..] => Ok(say(HELP)),
+        ["version", ..] => Ok(say(&format!("sindri {VERSION}"))),
         ["project", "new", rest @ ..] => {
             if rest.len() > 1 {
                 return Err("project new takes one folder".to_owned());

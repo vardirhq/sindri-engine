@@ -2,6 +2,7 @@ name: Downloads
 
 # Builds Sindri as someone downloads it: the editor, the `sindri` command, and a
 # player for every system a game can be exported for, in one folder to unzip.
+# A second folder has everything but the editor, for making games with an agent.
 # Publishing a release on GitHub attaches the results to it. Nothing here
 # publishes one.
 on:
@@ -32,6 +33,8 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  # What `sindri --version` says. A release's name, or what it is built from.
+  SINDRI_VERSION: ${{ github.event.release.tag_name || github.sha }}
 
 jobs:
   desktop:
@@ -162,12 +165,19 @@ jobs:
           cp built/programs-windows/sindri-player.exe players/windows/
           # An artifact forgets that a file is a program.
           chmod +x built/programs-linux/* players/linux/*
-          python scripts/stage-download.py \
-            --programs "built/programs-${{ matrix.system }}" \
-            --vsix "built/programs-${{ matrix.system }}/sindri-decay.vsix" \
-            --players players --target "${{ matrix.target }}" --out dist/Sindri
+          stage() {
+            python scripts/stage-download.py \
+              --programs "built/programs-${{ matrix.system }}" \
+              --vsix "built/programs-${{ matrix.system }}/sindri-decay.vsix" \
+              --players players --target "${{ matrix.target }}" \
+              --version "$SINDRI_VERSION" "$@"
+          }
+          stage --out dist/Sindri
+          stage --out dist/Sindri-command-line --command-line
+          test ! -e "dist/Sindri-command-line/sindri-editor${{ matrix.exe }}"
       # As someone who has just unzipped it would, with nothing but what is in
-      # the folder: check an example, and package it for each system.
+      # the folder: check an example, and package it for each system. The one
+      # without the editor also has to make a game from nothing.
       - name: Use it
         run: |
           sindri="$PWD/dist/Sindri/sindri${{ matrix.exe }}"
@@ -179,6 +189,13 @@ jobs:
           done
           find games -name THIRD-PARTY-NOTICES.txt | tee notices.txt
           test "$(wc -l < notices.txt)" -ge 3
+          sindri="$GITHUB_WORKSPACE/dist/Sindri-command-line/sindri${{ matrix.exe }}"
+          test "$("$sindri" --version)" = "sindri $SINDRI_VERSION"
+          "$sindri" project new new-game
+          "$sindri" project check new-game
+          for system in windows linux web android; do
+            "$sindri" project export new-game --target "$system" --out new-games
+          done
       # Android's own tools read the app, since a phone says little about one
       # it will not install.
       - name: Read the app as Android does
@@ -199,20 +216,21 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Pack it
-        env:
-          VERSION: ${{ github.event.release.tag_name || github.sha }}
         run: |
+          mkdir archives
           cd dist
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            7z a -tzip "Sindri-$VERSION-windows.zip" Sindri > /dev/null
-          else
-            tar -czf "Sindri-$VERSION-linux.tar.gz" Sindri
-          fi
-          ls -l Sindri-*
+          for folder in Sindri Sindri-command-line; do
+            if [[ "$RUNNER_OS" == Windows ]]; then
+              7z a -tzip "../archives/$folder-$SINDRI_VERSION-windows.zip" "$folder" > /dev/null
+            else
+              tar -czf "../archives/$folder-$SINDRI_VERSION-linux.tar.gz" "$folder"
+            fi
+          done
+          ls -l ../archives
       - uses: actions/upload-artifact@v7
         with:
           name: Sindri-${{ matrix.system }}
-          path: dist/Sindri-*
+          path: archives/*
           if-no-files-found: error
           retention-days: 14
       - name: Attach it to the release
@@ -220,7 +238,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/Sindri-* --clobber
+        run: gh release upload "$TAG" archives/* --clobber
 
   # Well made is not the same as playing: an app that ended before its first
   # frame passed everything above.

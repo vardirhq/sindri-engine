@@ -68,7 +68,8 @@ impl Welcome {
                             ui.label(
                                 RichText::new(format!(
                                     "Sindri Editor {}  ·  pre-alpha",
-                                    env!("CARGO_PKG_VERSION")
+                                    option_env!("SINDRI_VERSION")
+                                        .unwrap_or(env!("CARGO_PKG_VERSION"))
                                 ))
                                 .size(text::NOTE)
                                 .color(color::TEXT_FAINT),

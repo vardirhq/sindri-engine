@@ -468,3 +468,17 @@ fn the_guides_travel_with_the_binary() {
         assert!(text.contains(heading), "{name} has {heading}");
     }
 }
+
+#[test]
+fn it_says_which_version_it_is() {
+    for word in ["--version", "version"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_sindri"))
+            .arg(word)
+            .output()
+            .expect("sindri runs");
+        assert!(output.status.success());
+        let said = String::from_utf8(output.stdout).unwrap();
+        assert!(said.starts_with("sindri "), "{said}");
+        assert!(said.trim().len() > "sindri ".len(), "{said}");
+    }
+}

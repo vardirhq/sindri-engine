@@ -1,5 +1,11 @@
 //! What `sindri help` says, and what a mistake in the arguments is answered with.
 
+/// The release a download was built for, or the workspace's version.
+pub const VERSION: &str = match option_env!("SINDRI_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
 pub const HELP: &str = r#"sindri: check, play and photograph a Sindri project from a shell.
 
 USAGE
@@ -120,6 +126,8 @@ COMMANDS
                   .cursor/mcp.json, .vscode/mcp.json) in PATH or here.
                   --dry-run says what it would do. Run it again after the
                   binary moves.
+
+  version         Which Sindri this is (also --version).
 
   help            This text.
 

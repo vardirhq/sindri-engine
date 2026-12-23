@@ -52,7 +52,7 @@ pub fn answer(line: &str) -> Option<Value> {
         "initialize" => json!({
             "protocolVersion": PROTOCOL,
             "capabilities": { "tools": {} },
-            "serverInfo": { "name": "sindri", "version": env!("CARGO_PKG_VERSION") },
+            "serverInfo": { "name": "sindri", "version": crate::help::VERSION },
             "instructions": "Checks, plays, photographs and answers questions about a Sindri project; it never changes one. \
                              Change a project by editing its files (scenes and prefabs are JSON, \
                              behaviour is Decay, UI is Weave). In a project you have not seen, start \
