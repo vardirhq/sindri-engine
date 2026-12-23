@@ -238,9 +238,6 @@ failure instead of leaving the loading screen up for ever.
 
 ## What this does not do yet
 
-- **No compression.** Assets ship as they are; a host that serves gzip or brotli
-  will do it on the wire, and pre-compressing is a size decision nothing has had
-  to make yet.
 - **No unused-scene pruning.** One scene is exported: the one the project names.
   A project with several would need to say which ship.
 - **The host crate is named by hand.** The export takes a module name because a
@@ -250,7 +247,7 @@ failure instead of leaving the loading screen up for ever.
 
 `sindri.model.asset` references are discovered from every listed scene and
 expanded prefab, including inactive instances. Models ship once as manifest
-kind `model`; their GLB bytes are preserved rather than converted into scene
+kind `model`; their GLB contents are preserved rather than converted into scene
 vertices. The exporter validates the bounded static subset before output, so
 missing or unsupported/malformed models fail with the logical asset named.
 Both project-root and `assets/` layouts are covered. See

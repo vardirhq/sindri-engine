@@ -1,0 +1,179 @@
+name: Downloads
+
+# Builds Sindri as someone downloads it: the editor, the `sindri` command, and a
+# player for every system a game can be exported for, in one folder to unzip.
+# Publishing a release on GitHub attaches the results to it. Nothing here
+# publishes one.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: '41 1 * * 1'
+  pull_request:
+    paths:
+      - '.github/workflows/downloads.yml'
+      - 'scripts/stage-download.py'
+      - 'scripts/third-party-notices.py'
+      - 'crates/sindri-export/src/package.rs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downloads-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  desktop:
+    name: Programs for ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Ubuntu on offer: a program built on it runs on every
+          # newer system, and not the other way round.
+          - { os: ubuntu-22.04, system: linux, target: x86_64-unknown-linux-gnu, exe: '' }
+          - { os: windows-latest, system: windows, target: x86_64-pc-windows-msvc, exe: .exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Without this a Windows program needs Microsoft's runtime installed.
+      RUSTFLAGS: ${{ matrix.system == 'windows' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+      - name: Build
+        run: >-
+          cargo build --release --target ${{ matrix.target }}
+          -p sindri-player -p sindri-cli -p sindri-editor -p decay-lsp
+      - name: Package the VS Code extension
+        working-directory: editors/vscode-decay
+        run: |
+          mkdir -p bin
+          cp "../../target/${{ matrix.target }}/release/decay-lsp${{ matrix.exe }}" bin/
+          npm ci
+          npx --no-install @vscode/vsce package --allow-unused-files-pattern --out sindri-decay.vsix
+      - name: Gather the programs
+        run: |
+          mkdir -p programs
+          for program in sindri-player sindri sindri-editor decay-lsp; do
+            cp "target/${{ matrix.target }}/release/$program${{ matrix.exe }}" programs/
+          done
+          cp editors/vscode-decay/sindri-decay.vsix programs/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: programs-${{ matrix.system }}
+          path: programs
+          if-no-files-found: error
+          retention-days: 3
+
+  web:
+    name: Browser player
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.13.1
+      - run: wasm-pack build crates/sindri-player --target web --release --out-dir pkg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: player-web
+          # wasm-pack writes a .gitignore beside these, which is not wanted.
+          path: |
+            crates/sindri-player/pkg/*.js
+            crates/sindri-player/pkg/*.wasm
+          if-no-files-found: error
+          retention-days: 3
+
+  download:
+    name: Download for ${{ matrix.system }}
+    needs: [desktop, web]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, system: linux, target: x86_64-unknown-linux-gnu, exe: '' }
+          - { os: windows-latest, system: windows, target: x86_64-pc-windows-msvc, exe: .exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      # To attach the archive to a release.
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+      - name: Put it together
+        run: |
+          mkdir -p players/linux players/windows
+          mv built/player-web players/web
+          cp built/programs-linux/sindri-player players/linux/
+          cp built/programs-windows/sindri-player.exe players/windows/
+          # An artifact forgets that a file is a program.
+          chmod +x built/programs-linux/* players/linux/*
+          python scripts/stage-download.py \
+            --programs "built/programs-${{ matrix.system }}" \
+            --vsix "built/programs-${{ matrix.system }}/sindri-decay.vsix" \
+            --players players --target "${{ matrix.target }}" --out dist/Sindri
+      # As someone who has just unzipped it would, with nothing but what is in
+      # the folder: check an example, and package it for each system.
+      - name: Use it
+        run: |
+          sindri="$PWD/dist/Sindri/sindri${{ matrix.exe }}"
+          cp -R dist/Sindri/examples/input "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP"
+          "$sindri" project check project
+          for system in windows linux web; do
+            "$sindri" project export project --target "$system" --out games
+          done
+          find games -name THIRD-PARTY-NOTICES.txt | tee notices.txt
+          test "$(wc -l < notices.txt)" -ge 3
+      - name: Pack it
+        env:
+          VERSION: ${{ github.event.release.tag_name || github.sha }}
+        run: |
+          cd dist
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            7z a -tzip "Sindri-$VERSION-windows.zip" Sindri > /dev/null
+          else
+            tar -czf "Sindri-$VERSION-linux.tar.gz" Sindri
+          fi
+          ls -l Sindri-*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Sindri-${{ matrix.system }}
+          path: dist/Sindri-*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Attach it to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/Sindri-* --clobber

@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use sindri_export::{DesktopTarget, ProjectExport, zip_folder};
+use sindri_export::{DesktopTarget, PackageTarget, ProjectExport, package, zip_folder};
 
 fn repository(path: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -85,6 +85,34 @@ fn a_packaged_game_plays_on_its_own() {
             .is_err()
     );
     assert!(packaged.join("assets").is_dir(), "it was left alone");
+}
+
+#[test]
+fn a_web_game_carries_the_notices_of_its_player() {
+    let out = tempfile::tempdir().unwrap();
+    let player = out.path().join("web");
+    std::fs::create_dir(&player).unwrap();
+    for (name, body) in [
+        ("sindri_player.js", "script"),
+        ("sindri_player_bg.wasm", "program"),
+        ("sindri_player.d.ts", "types"),
+        ("THIRD-PARTY-NOTICES.txt", "thanks"),
+    ] {
+        std::fs::write(player.join(name), body).unwrap();
+    }
+    let made = package(
+        &repository("examples/one-button"),
+        PackageTarget::Web,
+        &out.path().join("games"),
+        Some(&player),
+    )
+    .expect("the game packages");
+    assert_eq!(
+        std::fs::read_to_string(made.folder.join("THIRD-PARTY-NOTICES.txt")).unwrap(),
+        "thanks"
+    );
+    assert!(made.folder.join("pkg/sindri_player_bg.wasm").is_file());
+    assert!(!made.folder.join("pkg/sindri_player.d.ts").exists());
 }
 
 #[test]
