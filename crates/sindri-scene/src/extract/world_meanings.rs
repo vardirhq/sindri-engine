@@ -17,7 +17,8 @@ use super::voxel_source::{
 use super::voxel_world::MAX_RESIDENCY_RADIUS;
 use crate::components::{
     EnvironmentComponent, EnvironmentToneMapping, LightComponent, LightKind,
-    NaturalTerrainDocument, VoxelGeneratorDocument, VoxelView, VoxelWorldComponent,
+    NaturalTerrainDocument, RoomReflectionComponent, SkyComponent, VoxelGeneratorDocument,
+    VoxelView, VoxelWorldComponent,
 };
 
 const COLOR: FieldMeaning = FieldMeaning::Color;
@@ -47,6 +48,15 @@ pub(super) fn describe_world(
         ("inner_angle", FieldMeaning::Angle),
         ("outer_angle", FieldMeaning::Angle),
     ])?;
+    components.describe::<SkyComponent>([
+        ("texture", FieldMeaning::Asset(AssetKind::Texture)),
+        ("intensity", at_least(0.0)),
+    ])?;
+    components.describe::<RoomReflectionComponent>([
+        ("texture", FieldMeaning::Asset(AssetKind::Texture)),
+        ("intensity", at_least(0.0)),
+        ("fade", at_least(0.0)),
+    ])?;
     describe_voxel_world(components)
 }
 
@@ -65,7 +75,9 @@ fn describe_environment(components: &mut ComponentSchemaRegistry) -> Result<(), 
             FieldMeaning::OneOf(vec![256, 512, 1024, 2048]),
         ),
         ("shadows.bias", range(0.0, 0.05)),
+        ("shadows.softness", range(0.0, 8.0)),
         ("ambient_occlusion.strength", UNIT),
+        ("ambient_occlusion.radius", range(0.01, 10.0)),
         ("fog.color", COLOR),
         ("fog.start", at_least(0.0)),
         ("fog.distance", at_least(0.01)),

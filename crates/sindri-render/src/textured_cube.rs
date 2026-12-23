@@ -10,6 +10,7 @@ use crate::{
 };
 
 const SHADER: &str = concat!(
+    include_str!("surroundings/surroundings.wgsl"),
     include_str!("world_effects.wgsl"),
     include_str!("material.wgsl"),
     include_str!("textured_cube.wgsl")
@@ -23,18 +24,23 @@ mod pipeline;
 mod retained;
 mod shadow_pass;
 mod uniform;
+mod world;
 
 use draw::encode_mesh_buffers;
 use uniform::cube_uniform;
 
 use geometry::{INDICES, VERTICES};
-use pipeline::{create_bind_group_layout, create_pipeline, orientation};
+use pipeline::{create_bind_group_layout, create_pipelines, orientation};
 
 #[derive(Debug)]
 pub struct TexturedCubeRenderer {
     models: crate::model::ModelRenderer,
     draw_stats: crate::MeshDrawStats,
     pipeline: [wgpu::RenderPipeline; 4],
+    /// What the host draws into, and what the pipelines are made for now.
+    host_format: wgpu::TextureFormat,
+    target: crate::WorldTarget,
+    surroundings: crate::surroundings::SurroundingsGpu,
     bind_group_layout: wgpu::BindGroupLayout,
     batches: Vec<MeshBatch>,
     next: usize,
@@ -79,21 +85,16 @@ impl TexturedCubeRenderer {
     /// baked in, so one renderer draws every mesh in a scene.
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
-        let pipeline = [
-            (wgpu::FrontFace::Ccw, false),
-            (wgpu::FrontFace::Cw, false),
-            (wgpu::FrontFace::Ccw, true),
-            (wgpu::FrontFace::Cw, true),
-        ]
-        .map(|(front, double)| {
-            create_pipeline(device, target_format, &bind_group_layout, front, double)
-        });
+        let pipeline = create_pipelines(device, target_format.into(), &bind_group_layout);
         let shadow_map = ShadowMap::new(device, ShadowSettings::default().map_size);
         let (shadow_bind_group_layout, shadow_pipeline) = create_shadow_pipeline(device);
         Self {
             models: crate::model::ModelRenderer::new(device, target_format),
             draw_stats: crate::MeshDrawStats::default(),
             pipeline,
+            host_format: target_format,
+            target: target_format.into(),
+            surroundings: crate::surroundings::SurroundingsGpu::new(device),
             bind_group_layout,
             batches: Vec::new(),
             next: 0,
@@ -138,10 +139,14 @@ impl TexturedCubeRenderer {
     pub fn set_shadows(&mut self, device: &wgpu::Device, settings: ShadowSettings) {
         self.shadow_settings = settings;
         if self.shadow_map.resize(device, settings.map_size) {
-            self.models.invalidate_bindings();
-            for batch in &mut self.batches {
-                batch.bind_groups.clear();
-            }
+            self.invalidate_bindings();
+        }
+    }
+
+    fn invalidate_bindings(&mut self) {
+        self.models.invalidate_bindings();
+        for batch in &mut self.batches {
+            batch.bind_groups.clear();
         }
     }
 
@@ -236,10 +241,14 @@ impl TexturedCubeRenderer {
             return;
         }
         let resolved = registry.get(texture);
+        let [sky, sky_sampler, surroundings] = self.surroundings.entries();
         let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("Sindri textured cube bind group"),
             layout: &self.bind_group_layout,
             entries: &[
+                sky,
+                sky_sampler,
+                surroundings,
                 wgpu::BindGroupEntry {
                     binding: 0,
                     resource: batch.uniform.as_entire_binding(),

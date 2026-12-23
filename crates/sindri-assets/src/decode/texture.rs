@@ -34,6 +34,11 @@ impl TextureAsset {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct TextureAssetDecoder;
 
+/// The endings of the picture files a project's textures come from. Every host
+/// that lists a directory for them reads this, so a picture one host draws is
+/// not the magenta checker on another.
+pub const TEXTURE_SUFFIXES: [&str; 3] = [".png", ".jpg", ".jpeg"];
+
 impl AssetDecoder for TextureAssetDecoder {
     type Asset = TextureAsset;
 

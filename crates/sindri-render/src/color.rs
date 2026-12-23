@@ -19,6 +19,51 @@ use thiserror::Error;
 /// so [`crate::require_srgb_target`] checks the negotiated one instead.
 pub const COLOR_TARGET_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
+/// The format of a world drawn in high dynamic range: linear, and with room
+/// above white, so a lamp stays brighter than the wall beside it until the
+/// frame's tone curve decides how both are shown.
+pub const HDR_WORLD_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
+
+/// What a pipeline draws into: a color format, and how many samples of it a
+/// pixel holds.
+///
+/// More than one is multisampling: an edge, a bevel or a wire thinner than a
+/// pixel covers some of its samples and is averaged into it, where one sample
+/// either catches it or misses it and leaves a row of dots.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct WorldTarget {
+    pub format: wgpu::TextureFormat,
+    pub samples: u32,
+}
+
+impl WorldTarget {
+    /// The one count every device draws an [`HDR_WORLD_FORMAT`] target with.
+    pub const SMOOTH: u32 = 4;
+
+    /// A world in high dynamic range, its edges smoothed or not.
+    #[must_use]
+    pub const fn hdr(smooth: bool) -> Self {
+        Self {
+            format: HDR_WORLD_FORMAT,
+            samples: if smooth { Self::SMOOTH } else { 1 },
+        }
+    }
+
+    pub(crate) fn multisample(self) -> wgpu::MultisampleState {
+        wgpu::MultisampleState {
+            count: self.samples,
+            ..wgpu::MultisampleState::default()
+        }
+    }
+}
+
+/// An ordinary target: one sample a pixel.
+impl From<wgpu::TextureFormat> for WorldTarget {
+    fn from(format: wgpu::TextureFormat) -> Self {
+        Self { format, samples: 1 }
+    }
+}
+
 /// WGSL that lets one shader draw onto either view of a color target.
 ///
 /// A screen's interface is composited as a browser composites a page: in

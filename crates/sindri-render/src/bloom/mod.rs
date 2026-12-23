@@ -23,14 +23,20 @@
 //! ```
 
 mod chain;
+mod occlusion;
 mod settings;
+mod smooth;
 
 use std::borrow::Cow;
 
+use crate::fullscreen::{Fullscreen, Reads};
 use chain::Chain;
+use occlusion::Occlusion;
 pub use settings::{
-    BloomSettings, DepthOfFieldSettings, NightVisionSettings, PostProcessSettings, ToneMapping,
+    BloomSettings, DepthOfFieldSettings, NightVisionSettings, OcclusionSettings,
+    PostProcessSettings, ToneMapping,
 };
+use smooth::Smooth;
 
 /// How much smaller the blur chain is than the screen.
 ///
@@ -46,6 +52,13 @@ pub struct Bloom {
     sampler: wgpu::Sampler,
     chain: Option<Chain>,
     output_format: wgpu::TextureFormat,
+    /// Whether the scene is drawn in [`Self::HDR_FORMAT`].
+    hdr: bool,
+    occlusion: Option<Occlusion>,
+    antialias: Option<Fullscreen>,
+    smooth: Option<Smooth>,
+    /// White: nothing hidden, bound where there is no occlusion.
+    open: Option<wgpu::TextureView>,
 }
 
 struct Pipelines {
@@ -64,6 +77,10 @@ impl Bloom {
     /// picture is stored encoded. The chain's own targets are not — see
     /// [`chain::Chain::FORMAT`].
     pub const SCENE_FORMAT: wgpu::TextureFormat = crate::COLOR_TARGET_FORMAT;
+
+    /// The format of a scene drawn with [`PostProcessSettings::hdr`], which
+    /// holds light brighter than white.
+    pub const HDR_FORMAT: wgpu::TextureFormat = crate::HDR_WORLD_FORMAT;
 
     /// The format the scene is drawn in for this output, and so the format the
     /// frame's renderers must be built for.
@@ -167,6 +184,11 @@ impl Bloom {
             }),
             chain: None,
             output_format,
+            hdr: false,
+            occlusion: None,
+            antialias: None,
+            smooth: None,
+            open: None,
         }
     }
 
@@ -179,7 +201,23 @@ impl Bloom {
     /// The format [`Self::scene_view`] is drawn in.
     #[must_use]
     pub fn scene_format(&self) -> wgpu::TextureFormat {
-        Self::scene_format_for(self.output_format)
+        if self.hdr {
+            Self::HDR_FORMAT
+        } else {
+            Self::scene_format_for(self.output_format)
+        }
+    }
+
+    /// Whether the scene holds light brighter than white. The renderers that
+    /// draw into it have to be told the same; [`crate::encode_lit_frame`] does.
+    pub fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
+        if self.hdr == hdr {
+            return;
+        }
+        self.hdr = hdr;
+        if let Some((width, height)) = self.chain.take().map(|chain| chain.size()) {
+            self.resize(device, width, height);
+        }
     }
 
     /// Sizes the scene target and the chain to this viewport, rebuilding them
@@ -217,6 +255,31 @@ impl Bloom {
         self.chain.as_ref().map(Chain::scene_view)
     }
 
+    /// Where a multisampled world is drawn, to be settled into the scene by
+    /// [`Self::settle`]; `None` before the first [`Self::resize`].
+    pub(crate) fn smooth_target(
+        &mut self,
+        device: &wgpu::Device,
+    ) -> Option<(&wgpu::TextureView, &crate::DepthTarget)> {
+        let size = self.chain.as_ref()?.size();
+        if !self.smooth.as_ref().is_some_and(|own| own.matches(size)) {
+            self.smooth = Some(Smooth::new(device, size));
+        }
+        self.smooth.as_ref().map(Smooth::target)
+    }
+
+    /// Makes the multisampled world the scene, and its depth `depth`.
+    pub(crate) fn settle(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        depth: &crate::DepthTarget,
+    ) {
+        if let (Some(smooth), Some(scene)) = (&self.smooth, self.scene_view()) {
+            smooth.settle(device, encoder, scene, depth);
+        }
+    }
+
     /// Reads the scene, and writes it plus its glow to `target`.
     ///
     /// Does nothing without a scene to read — see [`Self::scene_view`].
@@ -228,10 +291,37 @@ impl Bloom {
         target: &wgpu::TextureView,
         settings: PostProcessSettings,
     ) {
-        let Some(chain) = self.chain.as_ref() else {
+        self.resolve_world(device, queue, encoder, target, settings, None);
+    }
+
+    /// The same, with the depth the scene left and the camera it was seen
+    /// through, which is what darkening its corners reads.
+    pub(crate) fn resolve_world(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &wgpu::TextureView,
+        settings: PostProcessSettings,
+        world: Option<(&crate::DepthTarget, crate::FrameCamera)>,
+    ) {
+        let mut settings = settings.sane();
+        settings.hdr = self.hdr;
+        settings.occlusion.enabled &= self.occlude(device, encoder, settings, world);
+        let open = &*self.open.get_or_insert_with(|| white(device, queue));
+        let Some(chain) = self.chain.as_mut() else {
             return;
         };
-        let settings = settings.sane();
+        if settings.antialias {
+            chain.ensure_graded(device, self.output_format);
+        }
+        let chain = &*chain;
+        chain.begin();
+        let occlusion = self
+            .occlusion
+            .as_ref()
+            .filter(|_| settings.occlusion.enabled)
+            .map_or(open, Occlusion::view);
 
         if settings.bloom.enabled {
             // Bright pass: grading is applied before thresholding, so bloom
@@ -282,9 +372,95 @@ impl Bloom {
             encoder,
             &self.pipelines,
             &self.sampler,
-            chain::Step::Composite { target, settings },
+            chain::Step::Composite {
+                target: chain
+                    .graded_view()
+                    .filter(|_| settings.antialias)
+                    .unwrap_or(target),
+                settings,
+                occlusion,
+            },
         );
+        if settings.antialias
+            && let Some(graded) = chain.graded_view()
+        {
+            self.antialias
+                .get_or_insert_with(|| {
+                    Fullscreen::new(
+                        device,
+                        "Sindri antialias",
+                        include_str!("antialias.wgsl"),
+                        "fs_antialias",
+                        self.output_format,
+                        &[Reads::Picture, Reads::Sampler],
+                    )
+                })
+                .run(
+                    device,
+                    encoder,
+                    target,
+                    &[
+                        wgpu::BindingResource::TextureView(graded),
+                        wgpu::BindingResource::Sampler(&self.sampler),
+                    ],
+                );
+        }
     }
+
+    /// Finds the scene's corners, and answers whether it could.
+    fn occlude(
+        &mut self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        settings: PostProcessSettings,
+        world: Option<(&crate::DepthTarget, crate::FrameCamera)>,
+    ) -> bool {
+        let Some((depth, camera)) = world.filter(|_| settings.occlusion.enabled) else {
+            return false;
+        };
+        let Some(from_clip) = Occlusion::readable(camera) else {
+            return false;
+        };
+        let size = (depth.width(), depth.height());
+        if !self.occlusion.as_ref().is_some_and(|o| o.matches(size)) {
+            self.occlusion = Some(Occlusion::new(device, size));
+        }
+        if let Some(occlusion) = &self.occlusion {
+            occlusion.run(
+                device,
+                encoder,
+                depth,
+                (camera, from_clip),
+                settings.occlusion,
+            );
+        }
+        true
+    }
+}
+
+fn white(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::TextureView {
+    use wgpu::util::DeviceExt;
+    device
+        .create_texture_with_data(
+            queue,
+            &wgpu::TextureDescriptor {
+                label: Some("Sindri open occlusion"),
+                size: wgpu::Extent3d {
+                    width: 1,
+                    height: 1,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                view_formats: &[],
+            },
+            wgpu::util::TextureDataOrder::LayerMajor,
+            &[255; 4],
+        )
+        .create_view(&wgpu::TextureViewDescriptor::default())
 }
 
 fn sample_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
@@ -324,8 +500,8 @@ fn sample_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
 fn glow_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("Sindri bloom glow layout"),
-        entries: &[wgpu::BindGroupLayoutEntry {
-            binding: 0,
+        entries: &[0, 1].map(|binding| wgpu::BindGroupLayoutEntry {
+            binding,
             visibility: wgpu::ShaderStages::FRAGMENT,
             ty: wgpu::BindingType::Texture {
                 sample_type: wgpu::TextureSampleType::Float { filterable: true },
@@ -333,6 +509,6 @@ fn glow_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
                 multisampled: false,
             },
             count: None,
-        }],
+        }),
     })
 }

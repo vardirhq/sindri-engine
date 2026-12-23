@@ -18,7 +18,7 @@ struct Params {
     blur: vec4<f32>,
     // x: exposure stops, y: contrast, z: saturation, w: vignette.
     grade: vec4<f32>,
-    // x: tone-map mode, y: bloom enabled. zw reserved.
+    // x: tone-map mode, y: bloom enabled, z: high dynamic range, w: occlusion on.
     tone: vec4<f32>,
     // x: focus, y: range, z: falloff, w: blur, the depth of field's band.
     focus: vec4<f32>,
@@ -67,12 +67,41 @@ fn above_threshold(color: vec3<f32>, threshold: f32, knee: f32) -> vec3<f32> {
     return color * kept;
 }
 
+// AgX by Troy Sobotka, in Benjamin Wrensch's polynomial form: light is mixed a
+// little between channels, laid out in stops, and pressed through one curve, so
+// a bright color goes to white rather than to the nearest primary.
+fn agx(color: vec3<f32>) -> vec3<f32> {
+    let inset = mat3x3<f32>(
+        0.842479062253094, 0.0423282422610123, 0.0423756549057051,
+        0.0784335999999992, 0.878468636469772, 0.0784336,
+        0.0792237451477643, 0.0791661274605434, 0.879142973793104,
+    );
+    let outset = mat3x3<f32>(
+        1.19687900512017, -0.0528968517574562, -0.0529716355144438,
+        -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
+        -0.0990297440797205, -0.0989611768448433, 1.15107367264116,
+    );
+    let darkest = -12.47393;
+    let brightest = 4.026069;
+    let stops = log2(max(inset * max(color, vec3<f32>(0.0)), vec3<f32>(1e-10)));
+    let x = clamp((stops - darkest) / (brightest - darkest), vec3<f32>(0.0), vec3<f32>(1.0));
+    let x2 = x * x;
+    let x4 = x2 * x2;
+    let shown = 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x
+        + 0.4298 * x2 + 0.1191 * x - 0.00232;
+    // The curve answers in display values; the grade after it works in light.
+    return pow(max(outset * shown, vec3<f32>(0.0)), vec3<f32>(2.2));
+}
+
 fn tone_map(color: vec3<f32>) -> vec3<f32> {
     if (params.tone.x < 0.5) {
         return color;
     }
     if (params.tone.x < 1.5) {
         return color / (vec3<f32>(1.0) + color);
+    }
+    if (params.tone.x > 2.5) {
+        return agx(color);
     }
     // Narkowicz ACES approximation: compact, stable, and sufficient for a
     // world presentation curve without pulling a color-management system in.
@@ -87,7 +116,13 @@ fn tone_map(color: vec3<f32>) -> vec3<f32> {
 fn grade_world(color: vec3<f32>) -> vec3<f32> {
     var graded = color * exp2(params.grade.x);
     graded = tone_map(graded);
-    graded = (graded - vec3<f32>(0.5)) * params.grade.y + vec3<f32>(0.5);
+    if (params.tone.z > 0.5) {
+        // About middle grey and by a power, which cannot cut a shadow to black
+        // or take a dim color's weaker channels to nothing.
+        graded = 0.18 * pow(max(graded, vec3<f32>(0.0)) / 0.18, vec3<f32>(params.grade.y));
+    } else {
+        graded = (graded - vec3<f32>(0.5)) * params.grade.y + vec3<f32>(0.5);
+    }
     let luma = dot(graded, vec3<f32>(0.2126, 0.7152, 0.0722));
     graded = mix(vec3<f32>(luma), graded, params.grade.z);
     return max(graded, vec3<f32>(0.0));
@@ -95,7 +130,14 @@ fn grade_world(color: vec3<f32>) -> vec3<f32> {
 
 @fragment
 fn fs_bright(in: VertexOutput) -> @location(0) vec4<f32> {
-    let color = grade_world(textureSample(source_texture, source_sampler, in.uv).rgb);
+    let scene = textureSample(source_texture, source_sampler, in.uv).rgb;
+    // A high-dynamic-range scene knows how much brighter than white a lamp is,
+    // so it is judged before the tone curve presses that into the picture.
+    // Capped, so one glinting pixel cannot flood a screen and flicker.
+    var color = min(scene * exp2(params.grade.x), vec3<f32>(24.0));
+    if (params.tone.z < 0.5) {
+        color = grade_world(scene);
+    }
     return vec4<f32>(above_threshold(color, params.source.z, params.source.w), 1.0);
 }
 
@@ -119,6 +161,7 @@ fn fs_blur(in: VertexOutput) -> @location(0) vec4<f32> {
 }
 
 @group(1) @binding(0) var glow_texture: texture_2d<f32>;
+@group(1) @binding(1) var occlusion_texture: texture_2d<f32>;
 
 /// The scene with its own light added back over it.
 ///
@@ -226,7 +269,25 @@ fn through_the_lens(uv: vec2<f32>) -> vec4<f32> {
 fn fs_composite(in: VertexOutput) -> @location(0) vec4<f32> {
     let scene = through_the_lens(in.uv);
     let glow = textureSample(glow_texture, source_sampler, in.uv).rgb * params.tone.y;
-    var color = grade_world(scene.rgb) + glow * params.blur.z;
+    var lit = scene.rgb;
+    if (params.tone.w > 0.5) {
+        // What lights itself is not dimmed by the corner it sits in.
+        let open = textureSampleLevel(occlusion_texture, source_sampler, in.uv, 0.0).r;
+        let bright = max(lit.r, max(lit.g, lit.b)) * exp2(params.grade.x);
+        lit = lit * mix(open, 1.0, smoothstep(0.7, 2.0, bright));
+    }
+    var color: vec3<f32>;
+    if (params.tone.z > 0.5) {
+        // Light first, then the curve: a glow added after it washes out to grey.
+        color = grade_world(lit + glow * params.blur.z / exp2(params.grade.x));
+        // Half a step of noise, so a slow fall into the dark has no bands.
+        let grain = fract(52.9829189 * fract(dot(in.clip_position.xy, vec2<f32>(0.06711056, 0.00583715)))) - 0.5;
+        // One stored step is this much light, wider the brighter it is.
+        let step = max(vec3<f32>(0.0774), 2.2 * pow(max(color, vec3<f32>(0.0)), vec3<f32>(0.55))) / 255.0;
+        color = max(color + grain * step, vec3<f32>(0.0));
+    } else {
+        color = grade_world(lit) + glow * params.blur.z;
+    }
 
     let centered = in.uv * 2.0 - vec2<f32>(1.0);
     let edge = smoothstep(0.25, 1.15, dot(centered, centered));

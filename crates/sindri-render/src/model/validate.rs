@@ -77,6 +77,8 @@ pub(super) fn data(data: &ModelData, image_count: usize) -> Result<(), ModelRend
             surface.texture,
             surface.normal_texture,
             surface.metallic_roughness_texture,
+            surface.emissive_texture,
+            surface.occlusion_texture,
         ]
         .into_iter()
         .flatten()
@@ -85,7 +87,11 @@ pub(super) fn data(data: &ModelData, image_count: usize) -> Result<(), ModelRend
             || !surface
                 .base_color
                 .into_iter()
-                .chain([surface.metallic, surface.roughness])
+                .chain([
+                    surface.metallic,
+                    surface.roughness,
+                    surface.occlusion_strength,
+                ])
                 .chain(surface.alpha_cutoff)
                 .all(|v| v.is_finite() && (0.0..=1.0).contains(&v))
             || !surface

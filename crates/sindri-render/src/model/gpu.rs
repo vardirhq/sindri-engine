@@ -21,6 +21,7 @@ use super::{
 };
 use crate::{
     FogSettings, FrameCamera, FrameTarget, ShadowSettings, WorldLighting, shadow::ShadowMap,
+    surroundings::SurroundingsGpu,
 };
 
 #[derive(Clone, Copy)]
@@ -28,6 +29,7 @@ pub(crate) struct ModelDraw<'a> {
     pub worlds: &'a [Mat4],
     pub camera: FrameCamera,
     pub lighting: WorldLighting,
+    pub surroundings: &'a SurroundingsGpu,
     pub shadow_map: &'a ShadowMap,
     pub local_shadow_map: &'a ShadowMap,
     pub light_view_projection: Mat4,
@@ -44,7 +46,7 @@ pub(crate) struct ModelRenderer {
     pipeline: wgpu::RenderPipeline,
     occluded: wgpu::RenderPipeline,
     skinned: Option<Skinned>,
-    format: wgpu::TextureFormat,
+    target: crate::WorldTarget,
     layout: wgpu::BindGroupLayout,
     cache: HashMap<usize, CachedModel>,
     image_cache: HashMap<usize, Arc<ModelTextures>>,
@@ -84,7 +86,7 @@ struct Geometry {
 #[derive(Debug)]
 struct Slot {
     uniform: wgpu::Buffer,
-    binding: Option<((usize, [usize; 3]), wgpu::BindGroup)>,
+    binding: Option<((usize, [usize; 5]), wgpu::BindGroup)>,
 }
 
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
@@ -111,14 +113,14 @@ struct Uniform {
 impl ModelRenderer {
     pub(crate) fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
         let layout = pipeline::layout(device);
-        let pipeline = pipeline::create(device, format, &layout, false, None);
-        let occluded = pipeline::create(device, format, &layout, true, None);
+        let pipeline = pipeline::create(device, format.into(), &layout, false, None);
+        let occluded = pipeline::create(device, format.into(), &layout, true, None);
         Self {
             shadow: shadow::ShadowRenderer::new(device),
             pipeline,
             occluded,
             skinned: None,
-            format,
+            target: format.into(),
             layout,
             cache: HashMap::new(),
             image_cache: HashMap::new(),
@@ -128,6 +130,15 @@ impl ModelRenderer {
             stats: ModelCacheStats::default(),
             draw_stats: crate::MeshDrawStats::default(),
         }
+    }
+
+    /// Rebuilds the pipelines for a target of another kind.
+    pub(crate) fn set_target(&mut self, device: &wgpu::Device, target: crate::WorldTarget) {
+        self.target = target;
+        self.pipeline = pipeline::create(device, target, &self.layout, false, None);
+        self.occluded = pipeline::create(device, target, &self.layout, true, None);
+        // Made again when a skinned mesh is next drawn.
+        self.skinned = None;
     }
 
     pub(crate) fn invalidate_bindings(&mut self) {
@@ -208,7 +219,7 @@ impl ModelRenderer {
             let joints = joints::JointBuffers::new(device);
             let color = |occluded| {
                 let group = Some(joints.layout());
-                pipeline::create(device, self.format, &self.layout, occluded, group)
+                pipeline::create(device, self.target, &self.layout, occluded, group)
             };
             Skinned {
                 pipeline: color(false),
@@ -289,8 +300,8 @@ impl ModelRenderer {
                             &self.layout,
                             &slot.uniform,
                             textures.map(|i| &cached.images.images[i]),
-                            draw.shadow_map,
-                            draw.local_shadow_map,
+                            (draw.shadow_map, draw.local_shadow_map),
+                            draw.surroundings,
                         ),
                     ));
                 }
@@ -416,7 +427,9 @@ fn uniform(draw: &ModelDraw<'_>, surface: &ModelSurface) -> Uniform {
             factors.emissive[0],
             factors.emissive[1],
             factors.emissive[2],
-            0.0,
+            surface
+                .occlusion_texture
+                .map_or(0.0, |_| surface.occlusion_strength),
         ],
         fog_params: [
             draw.fog.start,
@@ -431,10 +444,11 @@ fn bind(
     device: &wgpu::Device,
     layout: &wgpu::BindGroupLayout,
     uniform: &wgpu::Buffer,
-    [color, normal, metallic_roughness]: [&ModelTexture; 3],
-    shadow_map: &ShadowMap,
-    local_shadow_map: &ShadowMap,
+    [color, normal, metallic_roughness, emissive, occlusion]: [&ModelTexture; 5],
+    (shadow_map, local_shadow_map): (&ShadowMap, &ShadowMap),
+    surroundings: &SurroundingsGpu,
 ) -> wgpu::BindGroup {
+    let [sky, sky_sampler, surroundings] = surroundings.entries();
     device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some("Imported model draw"),
         layout,
@@ -478,6 +492,25 @@ fn bind(
             wgpu::BindGroupEntry {
                 binding: 9,
                 resource: wgpu::BindingResource::TextureView(local_shadow_map.view()),
+            },
+            sky,
+            sky_sampler,
+            surroundings,
+            wgpu::BindGroupEntry {
+                binding: 13,
+                resource: wgpu::BindingResource::TextureView(&emissive.color),
+            },
+            wgpu::BindGroupEntry {
+                binding: 14,
+                resource: wgpu::BindingResource::Sampler(&emissive.sampler),
+            },
+            wgpu::BindGroupEntry {
+                binding: 15,
+                resource: wgpu::BindingResource::TextureView(&occlusion.linear),
+            },
+            wgpu::BindGroupEntry {
+                binding: 16,
+                resource: wgpu::BindingResource::Sampler(&occlusion.sampler),
             },
         ],
     })

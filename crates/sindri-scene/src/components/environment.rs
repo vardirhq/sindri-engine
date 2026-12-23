@@ -5,8 +5,8 @@ use sindri_core::{EntityId, SceneComponent, World};
 
 use super::EnvironmentError;
 use sindri_render::{
-    BloomSettings, DepthOfFieldSettings, FogSettings, NightVisionSettings, PostProcessSettings,
-    ShadowSettings, ToneMapping, WorldLighting,
+    BloomSettings, DepthOfFieldSettings, FogSettings, NightVisionSettings, OcclusionSettings,
+    PostProcessSettings, ShadowSettings, ToneMapping, WorldLighting,
 };
 
 /// Scene-wide visual environment: the sky, ambient light, shadows, fog and
@@ -62,6 +62,8 @@ pub struct EnvironmentShadows {
     pub distance: f32,
     pub map_size: u32,
     pub bias: f32,
+    /// How many shadow-map texels an edge is softened over; zero is crisp.
+    pub softness: f32,
 }
 
 impl Default for EnvironmentShadows {
@@ -71,6 +73,7 @@ impl Default for EnvironmentShadows {
             distance: 48.0,
             map_size: 1024,
             bias: 0.002,
+            softness: 0.0,
         }
     }
 }
@@ -80,6 +83,11 @@ impl Default for EnvironmentShadows {
 pub struct EnvironmentAmbientOcclusion {
     pub enabled: bool,
     pub strength: f32,
+    /// Also darken the corners between things, from what the camera sees,
+    /// rather than only what a voxel world's own geometry knows.
+    pub screen_space: bool,
+    /// How far, in world units, a surface darkens what is beside it.
+    pub radius: f32,
 }
 
 impl Default for EnvironmentAmbientOcclusion {
@@ -87,6 +95,8 @@ impl Default for EnvironmentAmbientOcclusion {
         Self {
             enabled: false,
             strength: 0.65,
+            screen_space: false,
+            radius: 0.5,
         }
     }
 }
@@ -125,6 +135,12 @@ pub struct EnvironmentPostProcess {
     pub saturation: f32,
     pub tone_mapping: EnvironmentToneMapping,
     pub vignette: f32,
+    /// Keep light brighter than white until the tone curve, instead of
+    /// clipping each surface at white as it is drawn.
+    pub hdr: bool,
+    /// Smooth jagged edges in the finished world picture, and with `hdr` draw
+    /// the world with four samples a pixel.
+    pub antialias: bool,
 }
 
 impl Default for EnvironmentPostProcess {
@@ -135,6 +151,8 @@ impl Default for EnvironmentPostProcess {
             saturation: 1.0,
             tone_mapping: EnvironmentToneMapping::None,
             vignette: 0.0,
+            hdr: false,
+            antialias: false,
         }
     }
 }
@@ -146,17 +164,19 @@ pub enum EnvironmentToneMapping {
     None,
     Reinhard,
     Aces,
+    Agx,
 }
 
 impl EnvironmentToneMapping {
     /// Every spelling a scene may write, for a tool offering the choice.
-    pub const NAMES: [&'static str; 3] = ["none", "reinhard", "aces"];
+    pub const NAMES: [&'static str; 4] = ["none", "reinhard", "aces", "agx"];
 
     const fn renderer(self) -> ToneMapping {
         match self {
             Self::None => ToneMapping::None,
             Self::Reinhard => ToneMapping::Reinhard,
             Self::Aces => ToneMapping::Aces,
+            Self::Agx => ToneMapping::Agx,
         }
     }
 }
@@ -253,6 +273,7 @@ impl EnvironmentComponent {
             distance: self.shadows.distance,
             map_size: self.shadows.map_size,
             bias: self.shadows.bias,
+            softness: self.shadows.softness,
         }
     }
 
@@ -296,6 +317,13 @@ impl EnvironmentComponent {
                 threshold: self.night_vision.threshold,
                 blur: self.night_vision.blur,
                 grey: self.night_vision.grey,
+            },
+            hdr: self.post_process.hdr,
+            antialias: self.post_process.antialias,
+            occlusion: OcclusionSettings {
+                enabled: self.ambient_occlusion.enabled && self.ambient_occlusion.screen_space,
+                radius: self.ambient_occlusion.radius,
+                strength: self.ambient_occlusion.strength,
             },
         }
     }
@@ -351,7 +379,8 @@ mod tests {
             [
                 EnvironmentToneMapping::None,
                 EnvironmentToneMapping::Reinhard,
-                EnvironmentToneMapping::Aces
+                EnvironmentToneMapping::Aces,
+                EnvironmentToneMapping::Agx,
             ]
         );
     }

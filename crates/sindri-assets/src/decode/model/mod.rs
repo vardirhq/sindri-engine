@@ -145,6 +145,9 @@ pub struct ModelMaterial {
     pub roughness: f32,
     /// Linear RGB self-emission, independent of world lighting.
     pub emissive: [f32; 3],
+    pub emissive_texture: Option<usize>,
+    pub occlusion_texture: Option<usize>,
+    pub occlusion_strength: f32,
     pub double_sided: bool,
     pub alpha_cutoff: Option<f32>,
 }
@@ -161,6 +164,9 @@ impl Default for ModelMaterial {
             metallic: 1.0,
             roughness: 1.0,
             emissive: [0.0; 3],
+            emissive_texture: None,
+            occlusion_texture: None,
+            occlusion_strength: 1.0,
             double_sided: false,
             alpha_cutoff: None,
         }

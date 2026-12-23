@@ -28,7 +28,7 @@ pub use profile::ProfileAssetDecoder;
 pub use scene::SceneAssetDecoder;
 pub use sheet::SpriteSheetAssetDecoder;
 pub use text::TextAssetDecoder;
-pub use texture::{TextureAsset, TextureAssetDecoder};
+pub use texture::{TEXTURE_SUFFIXES, TextureAsset, TextureAssetDecoder};
 pub use tileset::TileSetAssetDecoder;
 
 use sindri_core::{

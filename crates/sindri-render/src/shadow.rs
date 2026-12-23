@@ -47,6 +47,8 @@ pub struct ShadowSettings {
     pub distance: f32,
     pub map_size: u32,
     pub bias: f32,
+    /// How many shadow-map texels an edge is softened over; zero is crisp.
+    pub softness: f32,
 }
 
 impl Default for ShadowSettings {
@@ -56,6 +58,7 @@ impl Default for ShadowSettings {
             distance: 48.0,
             map_size: 1024,
             bias: 0.002,
+            softness: 0.0,
         }
     }
 }

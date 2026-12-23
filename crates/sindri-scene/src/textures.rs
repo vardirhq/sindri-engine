@@ -483,6 +483,8 @@ pub const TEXTURE_NAMING_COMPONENTS: &[&str] = &[
     crate::effects::ParticlesComponent::TYPE_NAME,
     crate::SpriteMaskComponent::TYPE_NAME,
     MeshComponent::TYPE_NAME,
+    crate::RoomReflectionComponent::TYPE_NAME,
+    crate::SkyComponent::TYPE_NAME,
     SpriteComponent::TYPE_NAME,
     TilemapComponent::TYPE_NAME,
     UiImageComponent::TYPE_NAME,

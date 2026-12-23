@@ -65,6 +65,11 @@ pub struct ModelSurface {
     pub roughness: f32,
     /// Linear RGB self-emission; finite, nonnegative HDR values are allowed.
     pub emissive: [f32; 3],
+    /// Colors `emissive` where the surface lights itself.
+    pub emissive_texture: Option<usize>,
+    /// How open each place is to light from all round, in the red channel.
+    pub occlusion_texture: Option<usize>,
+    pub occlusion_strength: f32,
     pub double_sided: bool,
     pub alpha_cutoff: Option<f32>,
 }
@@ -80,6 +85,9 @@ impl Default for ModelSurface {
             metallic: 1.0,
             roughness: 1.0,
             emissive: [0.0; 3],
+            emissive_texture: None,
+            occlusion_texture: None,
+            occlusion_strength: 1.0,
             double_sided: false,
             alpha_cutoff: None,
         }

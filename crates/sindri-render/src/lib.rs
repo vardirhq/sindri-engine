@@ -10,6 +10,7 @@ mod encode;
 mod encode_model_batches;
 mod fog;
 mod frame;
+mod fullscreen;
 mod glyph;
 mod ground_grid;
 mod light2d;
@@ -25,6 +26,7 @@ mod shape;
 mod sprite;
 mod sprite_batch;
 mod sprite_shader;
+mod surroundings;
 mod target;
 mod text;
 mod texture;
@@ -36,13 +38,16 @@ mod uv_rect;
 
 pub use batch_stats::BatchDrawStats;
 pub use bloom::{
-    Bloom, BloomSettings, DepthOfFieldSettings, NightVisionSettings, PostProcessSettings,
-    ToneMapping,
+    Bloom, BloomSettings, DepthOfFieldSettings, NightVisionSettings, OcclusionSettings,
+    PostProcessSettings, ToneMapping,
 };
 pub use camera::{
     OrthographicCamera, PerspectiveCamera, look_at, orthographic_projection, perspective_projection,
 };
-pub use color::{COLOR_TARGET_FORMAT, ColorSpaceError, overlay_view_format, require_srgb_target};
+pub use color::{
+    COLOR_TARGET_FORMAT, ColorSpaceError, HDR_WORLD_FORMAT, WorldTarget, overlay_view_format,
+    require_srgb_target,
+};
 pub use cube::CubeRenderer;
 pub use depth::DepthTarget;
 pub use encode::{
@@ -89,6 +94,7 @@ pub use sprite_batch::{
     SpriteDepth, SpriteInstance, SpriteMask,
 };
 pub use sprite_shader::{SpriteShader, SpriteShaderError};
+pub use surroundings::{MAX_ROOM_REFLECTIONS, RoomReflection, Sky, Surroundings};
 pub use target::{ViewportTarget, encode_clear, sampled_format};
 pub use text::{
     GlyphQuads, LineAlign, TextAlign, TextCase, TextError, TextFit, TextInstance, TextRenderer,

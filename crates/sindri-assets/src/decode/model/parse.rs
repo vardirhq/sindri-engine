@@ -191,6 +191,8 @@ fn material(
     let base_color = pbr.base_color_texture();
     let normal = material.normal_texture();
     let metallic_roughness = pbr.metallic_roughness_texture();
+    let emissive = material.emissive_texture();
+    let occlusion = material.occlusion_texture();
     if [
         base_color.as_ref().map(gltf::texture::Info::tex_coord),
         normal
@@ -199,6 +201,10 @@ fn material(
         metallic_roughness
             .as_ref()
             .map(gltf::texture::Info::tex_coord),
+        emissive.as_ref().map(gltf::texture::Info::tex_coord),
+        occlusion
+            .as_ref()
+            .map(gltf::material::OcclusionTexture::tex_coord),
     ]
     .into_iter()
     .flatten()
@@ -207,12 +213,6 @@ fn material(
         return Err(unsupported(
             bytes,
             "model material textures require TEXCOORD_0",
-        ));
-    }
-    if material.occlusion_texture().is_some() || material.emissive_texture().is_some() {
-        return Err(unsupported(
-            bytes,
-            "occlusion and emissive textures are not supported",
         ));
     }
     let value = ModelMaterial {
@@ -227,6 +227,11 @@ fn material(
         metallic: pbr.metallic_factor(),
         roughness: pbr.roughness_factor(),
         emissive: material.emissive_factor(),
+        emissive_texture: emissive.map(|t| t.texture().index()),
+        occlusion_texture: occlusion.as_ref().map(|t| t.texture().index()),
+        occlusion_strength: occlusion
+            .as_ref()
+            .map_or(1.0, gltf::material::OcclusionTexture::strength),
         double_sided: material.double_sided(),
         alpha_cutoff: (material.alpha_mode() == AlphaMode::Mask)
             .then(|| material.alpha_cutoff().unwrap_or(0.5)),
@@ -235,7 +240,7 @@ fn material(
         || !value
             .base_color
             .iter()
-            .chain([&value.metallic, &value.roughness])
+            .chain([&value.metallic, &value.roughness, &value.occlusion_strength])
             .chain(&value.emissive)
             .all(|v| v.is_finite() && (0.0..=1.0).contains(v))
     {

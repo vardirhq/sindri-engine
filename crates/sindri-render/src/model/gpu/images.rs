@@ -65,11 +65,13 @@ impl ModelTextures {
         self.owner.strong_count() > 0
     }
 
-    pub(super) fn indices(&self, surface: &ModelSurface) -> [usize; 3] {
+    pub(super) fn indices(&self, surface: &ModelSurface) -> [usize; 5] {
         [
             surface.texture,
             surface.normal_texture,
             surface.metallic_roughness_texture,
+            surface.emissive_texture,
+            surface.occlusion_texture,
         ]
         .map(|index| index.unwrap_or(self.images.len() - 1))
     }
@@ -80,7 +82,7 @@ impl ModelTextures {
 fn content(surfaces: &[ModelSurface], image: usize) -> MipContent {
     let mut colored = surfaces
         .iter()
-        .filter(|surface| surface.texture == Some(image))
+        .filter(|surface| surface.texture == Some(image) || surface.emissive_texture == Some(image))
         .peekable();
     if colored.peek().is_none() {
         return MipContent::Data;

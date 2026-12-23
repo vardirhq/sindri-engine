@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use crate::{DepthTarget, SpriteBlendMode, TexturedVertex};
+use crate::{DepthTarget, SpriteBlendMode, TexturedVertex, WorldTarget};
 
 use super::{SpriteDepth, SpriteInstance};
 
@@ -28,7 +28,7 @@ impl PipelineSet {
     pub(super) fn new(
         device: &wgpu::Device,
         layout: &wgpu::PipelineLayout,
-        target_format: wgpu::TextureFormat,
+        target: WorldTarget,
         blend_mode: SpriteBlendMode,
         composed: &str,
     ) -> Self {
@@ -38,9 +38,9 @@ impl PipelineSet {
         });
         let pipeline = |depth: SpriteDepth, encoded: bool| {
             let format = if encoded {
-                crate::overlay_view_format(target_format)
+                crate::overlay_view_format(target.format)
             } else {
-                target_format
+                target.format
             };
             let constants = crate::color::encode_constants(encoded);
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -96,7 +96,7 @@ impl PipelineSet {
                     stencil: wgpu::StencilState::default(),
                     bias: wgpu::DepthBiasState::default(),
                 }),
-                multisample: wgpu::MultisampleState::default(),
+                multisample: target.multisample(),
                 multiview_mask: None,
                 cache: None,
             })

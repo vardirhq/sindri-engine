@@ -220,6 +220,7 @@ impl Scene {
                 distance: 2.0,
                 map_size,
                 bias: 0.001,
+                softness: 0.0,
             },
         );
         self.cubes.set_fog(fog);

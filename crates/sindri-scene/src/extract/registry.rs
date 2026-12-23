@@ -24,9 +24,9 @@ use crate::animation::SpriteAnimationComponent;
 use crate::audio::AudioSourceComponent;
 use crate::components::{
     EnvironmentComponent, GridNavigationComponent, GridOccupantComponent, GridPlacementComponent,
-    LightComponent, MeshComponent, NaturalTerrainDocument, TileGridComponent, TileVolumeComponent,
-    TilemapComponent, UiImageComponent, UiTextComponent, VoxelGeneratorDocument,
-    VoxelWorldComponent,
+    LightComponent, MeshComponent, NaturalTerrainDocument, RoomReflectionComponent, SkyComponent,
+    TileGridComponent, TileVolumeComponent, TilemapComponent, UiImageComponent, UiTextComponent,
+    VoxelGeneratorDocument, VoxelWorldComponent,
 };
 use crate::effects::EffectBurstComponent;
 use crate::screen_ui::{
@@ -56,6 +56,21 @@ fn register_light(components: &mut ComponentSchemaRegistry) -> Result<(), SceneE
     Ok(())
 }
 
+/// Both start from the checker, which shows at once which way round they are.
+fn register_surroundings(
+    components: &mut ComponentSchemaRegistry,
+) -> Result<(), SceneExtractError> {
+    components.register_with_default::<SkyComponent>(
+        "Sky",
+        serde_json::to_value(SkyComponent::default()).expect("a sky serializes"),
+    )?;
+    components.register_with_default::<RoomReflectionComponent>(
+        "Room Reflection",
+        serde_json::to_value(RoomReflectionComponent::default()).expect("a room serializes"),
+    )?;
+    Ok(())
+}
+
 /// Scene-wide presentation defaults exposed by the component catalogue.
 fn register_environment(components: &mut ComponentSchemaRegistry) -> Result<(), SceneExtractError> {
     components.register_with_default::<EnvironmentComponent>(
@@ -68,11 +83,14 @@ fn register_environment(components: &mut ComponentSchemaRegistry) -> Result<(), 
                 "enabled": true,
                 "distance": 48.0,
                 "map_size": 1024,
-                "bias": 0.002
+                "bias": 0.002,
+                "softness": 0.0
             },
             "ambient_occlusion": {
                 "enabled": true,
-                "strength": 0.65
+                "strength": 0.65,
+                "screen_space": false,
+                "radius": 0.5
             },
             "fog": {
                 "enabled": false,
@@ -88,7 +106,9 @@ fn register_environment(components: &mut ComponentSchemaRegistry) -> Result<(), 
                 "contrast": 1.0,
                 "saturation": 1.0,
                 "tone_mapping": "none",
-                "vignette": 0.0
+                "vignette": 0.0,
+                "hdr": false,
+                "antialias": false
             },
             "bloom": {
                 "enabled": false,
@@ -188,6 +208,7 @@ fn register_drawables(components: &mut ComponentSchemaRegistry) -> Result<(), Sc
     super::registry_cameras::register_cameras(components)?;
     register_environment(components)?;
     register_light(components)?;
+    register_surroundings(components)?;
     // An asset reference has no honest blank model the engine can invent.
     components.register_with_fields::<crate::ModelComponent>(
         "Model",

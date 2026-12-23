@@ -246,3 +246,15 @@ fn each_authored_format_is_known_by_its_extension() {
     assert_eq!(AssetKind::for_id("a/b.scene"), AssetKind::Scene);
     assert_eq!(AssetKind::for_id("a/b.json"), AssetKind::Other);
 }
+
+/// A host lists a directory by these endings, and the loader goes by the kind:
+/// a picture only one of them knows is the magenta checker on some hosts.
+#[test]
+fn every_texture_suffix_is_a_texture() {
+    for suffix in crate::TEXTURE_SUFFIXES {
+        assert_eq!(
+            AssetKind::for_id(&format!("textures/sky{suffix}")),
+            AssetKind::Texture,
+        );
+    }
+}

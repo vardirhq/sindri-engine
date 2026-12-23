@@ -18,6 +18,7 @@ use wgpu::util::DeviceExt;
 use crate::light2d::{LIGHT_2D_WGSL, Lights2dGpu};
 use crate::{
     DepthTarget, Lighting2d, MeshBuffers, SpriteBlendMode, SpriteEnvironment, TexturedVertex,
+    WorldTarget,
 };
 
 use super::instance::{ShapeInstance, ShapeUniform};
@@ -52,6 +53,11 @@ pub struct ShapeRenderer {
     /// Alpha and additive, in that order.
     /// By blend, for the linear target and then for its encoded view.
     pipelines: [[wgpu::RenderPipeline; 2]; 2],
+    /// For a world drawn in high dynamic range, made when one first is.
+    world_pipelines: Option<(WorldTarget, [wgpu::RenderPipeline; 2])>,
+    world: Option<WorldTarget>,
+    layout: wgpu::PipelineLayout,
+    shader: wgpu::ShaderModule,
     /// Whether draws go onto the target's encoded view; see `ENCODE_WGSL`.
     encoded: bool,
     bind_group_layout: wgpu::BindGroupLayout,
@@ -81,6 +87,17 @@ impl ShapeRenderer {
         self.encoded = encoded;
     }
 
+    /// The world the next draws go into, where that is not drawn like the
+    /// host's own target.
+    pub fn set_world(&mut self, device: &wgpu::Device, world: Option<WorldTarget>) {
+        self.world = world;
+        let made_for = self.world_pipelines.as_ref().map(|(target, _)| *target);
+        if let Some(target) = world.filter(|_| made_for != world) {
+            let parts = (&self.layout, &self.shader);
+            self.world_pipelines = Some((target, pipelines(device, parts, target, false)));
+        }
+    }
+
     #[must_use]
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
@@ -96,66 +113,14 @@ impl ShapeRenderer {
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
-        let pipeline = |blend: SpriteBlendMode, encoded: bool| {
-            let format = if encoded {
-                crate::overlay_view_format(target_format)
-            } else {
-                target_format
-            };
-            let constants = crate::color::encode_constants(encoded);
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("Sindri shape pipeline"),
-                layout: Some(&layout),
-                vertex: wgpu::VertexState {
-                    module: &shader,
-                    entry_point: Some("vs_main"),
-                    buffers: &[
-                        Some(TexturedVertex::layout()),
-                        Some(ShapeInstance::layout()),
-                    ],
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module: &shader,
-                    entry_point: Some("fs_main"),
-                    compilation_options: wgpu::PipelineCompilationOptions {
-                        constants,
-                        ..wgpu::PipelineCompilationOptions::default()
-                    },
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format,
-                        blend: Some(blend.blend_state()),
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })],
-                }),
-                primitive: wgpu::PrimitiveState::default(),
-                // Read the depth buffer, never write it: the same rule every
-                // other transparent thing here follows, because blending is
-                // order dependent and a depth write would make the result depend
-                // on draw order twice.
-                depth_stencil: Some(wgpu::DepthStencilState {
-                    format: DepthTarget::FORMAT,
-                    depth_write_enabled: Some(false),
-                    depth_compare: Some(wgpu::CompareFunction::Always),
-                    stencil: wgpu::StencilState::default(),
-                    bias: wgpu::DepthBiasState::default(),
-                }),
-                multisample: wgpu::MultisampleState::default(),
-                multiview_mask: None,
-                cache: None,
-            })
-        };
-
         Self {
-            // The shader writes premultiplied color, which is what lets one
-            // shader serve both: premultiplied over is a normal composite, and
-            // premultiplied added is light.
             pipelines: [false, true].map(|encoded| {
-                [
-                    pipeline(SpriteBlendMode::PremultipliedAlpha, encoded),
-                    pipeline(SpriteBlendMode::Additive, encoded),
-                ]
+                pipelines(device, (&layout, &shader), target_format.into(), encoded)
             }),
+            world_pipelines: None,
+            world: None,
+            layout,
+            shader,
             encoded: false,
             bind_group_layout,
             mesh: MeshBuffers::new(device, "Sindri shape quad", &VERTICES, &INDICES),
@@ -237,7 +202,12 @@ impl ShapeRenderer {
         if let Some([x, y, w, h]) = self.clip {
             pass.set_scissor_rect(x, y, w, h);
         }
-        pass.set_pipeline(&self.pipelines[usize::from(self.encoded)][blend as usize]);
+        let pipelines = self
+            .world_pipelines
+            .as_ref()
+            .filter(|_| self.world.is_some())
+            .map_or(&self.pipelines[usize::from(self.encoded)], |(_, own)| own);
+        pass.set_pipeline(&pipelines[blend as usize]);
         pass.set_bind_group(0, &batch.bind_group, &[]);
         pass.set_vertex_buffer(1, batch.instances.slice(..));
         self.mesh.draw_instances(&mut pass, 0..instance_count);
@@ -355,4 +325,68 @@ pub enum ShapeDrawError {
     TooManyShapes,
     #[error("shape instance buffer size overflowed")]
     BufferSizeOverflow,
+}
+
+/// By blend: alpha, then additive. The shader writes premultiplied color,
+/// which is what lets one shader serve both: premultiplied over is a normal
+/// composite, and premultiplied added is light.
+fn pipelines(
+    device: &wgpu::Device,
+    (layout, shader): (&wgpu::PipelineLayout, &wgpu::ShaderModule),
+    target: WorldTarget,
+    encoded: bool,
+) -> [wgpu::RenderPipeline; 2] {
+    let format = if encoded {
+        crate::overlay_view_format(target.format)
+    } else {
+        target.format
+    };
+    let constants = crate::color::encode_constants(encoded);
+    [
+        SpriteBlendMode::PremultipliedAlpha,
+        SpriteBlendMode::Additive,
+    ]
+    .map(|blend| {
+        device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("Sindri shape pipeline"),
+            layout: Some(layout),
+            vertex: wgpu::VertexState {
+                module: shader,
+                entry_point: Some("vs_main"),
+                buffers: &[
+                    Some(TexturedVertex::layout()),
+                    Some(ShapeInstance::layout()),
+                ],
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: shader,
+                entry_point: Some("fs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions {
+                    constants,
+                    ..wgpu::PipelineCompilationOptions::default()
+                },
+                targets: &[Some(wgpu::ColorTargetState {
+                    format,
+                    blend: Some(blend.blend_state()),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            // Read the depth buffer, never write it: the same rule every
+            // other transparent thing here follows, because blending is
+            // order dependent and a depth write would make the result depend
+            // on draw order twice.
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: DepthTarget::FORMAT,
+                depth_write_enabled: Some(false),
+                depth_compare: Some(wgpu::CompareFunction::Always),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: target.multisample(),
+            multiview_mask: None,
+            cache: None,
+        })
+    })
 }
