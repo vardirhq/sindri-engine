@@ -1,5 +1,5 @@
 use super::{ModelVertex, gpu::influence_layout, instance::ModelInstance};
-use crate::DepthTarget;
+use crate::{DepthTarget, surroundings::SurroundingsGpu};
 
 pub(super) fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -8,7 +8,8 @@ pub(super) fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     })
 }
 
-pub(super) fn layout_entries() -> [wgpu::BindGroupLayoutEntry; 10] {
+pub(super) fn layout_entries() -> [wgpu::BindGroupLayoutEntry; 17] {
+    let [sky, sky_sampler, surroundings] = SurroundingsGpu::layout_entries();
     [
         wgpu::BindGroupLayoutEntry {
             binding: 0,
@@ -52,6 +53,13 @@ pub(super) fn layout_entries() -> [wgpu::BindGroupLayoutEntry; 10] {
             },
             count: None,
         },
+        sky,
+        sky_sampler,
+        surroundings,
+        texture(13),
+        sampler(14),
+        texture(15),
+        sampler(16),
     ]
 }
 
@@ -112,6 +120,7 @@ pub(super) fn create(
         label: Some("Imported model shader"),
         source: wgpu::ShaderSource::Wgsl(
             concat!(
+                include_str!("../surroundings/surroundings.wgsl"),
                 include_str!("../world_effects.wgsl"),
                 include_str!("../material.wgsl"),
                 include_str!("skin.wgsl"),

@@ -2,6 +2,10 @@
 
 # Changelog
 
+- 3D worlds can look photographed. `sindri.sky` draws a sky picture that also lights and is mirrored in every surface, and `sindri.room_reflection` does the same for the inside of a room. An environment can keep light brighter than white until its tone curve (`post_process.hdr`), darken closed corners (`ambient_occlusion.screen_space` and `radius`), smooth edges (`post_process.antialias`) and soften shadows (`shadows.softness`). Imported models read emissive and occlusion textures. All of it is off until a scene asks. `ShadowSettings`, `PostProcessSettings`, `ModelMaterial` and `ModelSurface` have new fields, so code that names every field must add them. See `docs/realistic-light.md`.
+
+- Bloom spreads. Its blur steps shared one set of settings, so the glow stayed on the pixels that made it and `passes` did nothing. A game that uses bloom will glow more once it moves to this engine, and may want a lower `intensity` or fewer `passes`.
+
 - *Export game…* in the editor's File menu packages the open project for Windows, Linux or the web, as `sindri project export` does.
 
 - `sindri project export --target windows|linux|web` makes a game to hand out: a folder and a zip, with a ready-made player and only the files the game uses. A `[desktop]` table in `sindri.toml` sets the window's size, fullscreen and the icon. A packaged game saves in the player's own folder and keeps a `log.txt` there. `WindowConfig` has new `fullscreen` and `icon` fields, so code that names every field must add them. See `docs/packaging.md`.

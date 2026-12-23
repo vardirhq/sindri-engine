@@ -36,7 +36,7 @@ fn local_lighting(lights: array<LocalLight, 8>, base: vec3<f32>, normal: vec3<f3
                 let ndc = clip.xyz / clip.w;
                 let uv = vec2<f32>(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
                 if clip.w > 0.0 && all(uv >= vec2<f32>(0.0)) && all(uv <= vec2<f32>(1.0)) && ndc.z >= 0.0 && ndc.z <= 1.0 {
-                    visibility = textureSampleCompareLevel(local_shadow_map, shadow_sampler, uv, ndc.z - local_shadow.y);
+                    visibility = shadow_visibility(local_shadow_map, uv, ndc.z - local_shadow.y);
                 }
             }
             let radiance = light.color_intensity.rgb * light.color_intensity.w * visibility

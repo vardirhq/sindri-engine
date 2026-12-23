@@ -102,6 +102,10 @@ fn fs_main(input: VertexOutput, @builtin(front_facing) front: bool) -> @location
             uniforms.directional_color.rgb * uniforms.directional_direction.a * visibility)
             * contact_visibility + sampled.rgb * uniforms.surface.z + uniforms.emissive.rgb;
     }
+    let matte = uniforms.material.z < 0.5;
+    lit += surroundings_light(sampled.rgb, normal,
+        safe_normalize(uniforms.camera_position.xyz - input.world_position), input.world_position,
+        select(uniforms.material.x, 0.0, matte), select(uniforms.material.y, 1.0, matte)) * contact_visibility;
     lit += local_lighting(uniforms.local_lights, sampled.rgb, normal, input.world_position,
         safe_normalize(uniforms.camera_position.xyz - input.world_position),
         uniforms.material.x, uniforms.material.y, uniforms.material.z > 0.5,

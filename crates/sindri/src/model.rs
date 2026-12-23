@@ -75,6 +75,9 @@ pub fn prepare(asset: ModelAsset) -> Result<PreparedModel, ModelRenderError> {
             metallic: material.metallic,
             roughness: material.roughness,
             emissive: material.emissive,
+            emissive_texture: material.emissive_texture,
+            occlusion_texture: material.occlusion_texture,
+            occlusion_strength: material.occlusion_strength,
             double_sided: material.double_sided,
             alpha_cutoff: material.alpha_cutoff,
         })

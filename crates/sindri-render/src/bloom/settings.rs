@@ -178,6 +178,38 @@ impl NightVisionSettings {
     }
 }
 
+/// Corners and creases darkened from what the depth buffer shows: light that
+/// comes from all round reaches them less.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OcclusionSettings {
+    pub enabled: bool,
+    /// How far, in world units, a surface darkens what is beside it.
+    pub radius: f32,
+    /// How dark a fully closed corner gets, from 0 (not at all) to 1.
+    pub strength: f32,
+}
+
+impl Default for OcclusionSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            radius: 0.5,
+            strength: 0.65,
+        }
+    }
+}
+
+impl OcclusionSettings {
+    #[must_use]
+    pub(super) fn sane(self) -> Self {
+        Self {
+            enabled: self.enabled && self.strength > f32::EPSILON,
+            radius: self.radius.clamp(0.01, 10.0),
+            strength: self.strength.clamp(0.0, 1.0),
+        }
+    }
+}
+
 /// Tone curve applied to the world before bloom and vignette.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ToneMapping {
@@ -217,6 +249,12 @@ pub struct PostProcessSettings {
     pub depth_of_field: DepthOfFieldSettings,
     /// The dark seen grey and soft, applied with the depth of field.
     pub night_vision: NightVisionSettings,
+    /// Keep light brighter than white until the tone curve, instead of
+    /// clipping each surface at white as it is drawn.
+    pub hdr: bool,
+    /// Smooth jagged edges in the finished world picture.
+    pub antialias: bool,
+    pub occlusion: OcclusionSettings,
 }
 
 impl Default for PostProcessSettings {
@@ -233,6 +271,9 @@ impl Default for PostProcessSettings {
             },
             depth_of_field: DepthOfFieldSettings::default(),
             night_vision: NightVisionSettings::default(),
+            hdr: false,
+            antialias: false,
+            occlusion: OcclusionSettings::default(),
         }
     }
 }
@@ -249,6 +290,9 @@ impl PostProcessSettings {
             bloom: self.bloom.sane(),
             depth_of_field: self.depth_of_field.sane(),
             night_vision: self.night_vision.sane(),
+            hdr: self.hdr,
+            antialias: self.antialias,
+            occlusion: self.occlusion.sane(),
         }
     }
 
@@ -263,6 +307,9 @@ impl PostProcessSettings {
             || sane.bloom.enabled
             || sane.depth_of_field.blurs()
             || sane.night_vision.sees()
+            || sane.hdr
+            || sane.antialias
+            || sane.occlusion.enabled
     }
 }
 

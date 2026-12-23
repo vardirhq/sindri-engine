@@ -56,6 +56,12 @@ pub struct GlyphRenderer {
     /// A HUD's text onto the target's encoded view; see `ENCODE_WGSL`.
     encoded_pipeline: wgpu::RenderPipeline,
     encoded: bool,
+    /// `pipeline` and `occluded` for a world drawn in high dynamic range, made
+    /// when one first is.
+    hdr_pipelines: Option<[wgpu::RenderPipeline; 2]>,
+    hdr: bool,
+    layout: wgpu::PipelineLayout,
+    shader: wgpu::ShaderModule,
     bind_group_layout: wgpu::BindGroupLayout,
     mesh: MeshBuffers,
     batches: Vec<Batch>,
@@ -80,6 +86,23 @@ impl GlyphRenderer {
         self.encoded = encoded;
     }
 
+    /// Whether the next draws go into a high-dynamic-range world.
+    pub fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
+        self.hdr = hdr;
+        if hdr && self.hdr_pipelines.is_none() {
+            self.hdr_pipelines = Some(
+                [
+                    wgpu::CompareFunction::Always,
+                    crate::SpriteDepth::Test.compare(),
+                ]
+                .map(|compare| {
+                    let parts = (&self.layout, &self.shader);
+                    create_pipeline(device, parts, crate::HDR_WORLD_FORMAT, compare, false)
+                }),
+            );
+        }
+    }
+
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -94,54 +117,8 @@ impl GlyphRenderer {
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
-        let make = |compare: wgpu::CompareFunction, encoded: bool| {
-            let format = if encoded {
-                crate::overlay_view_format(target_format)
-            } else {
-                target_format
-            };
-            let constants = crate::color::encode_constants(encoded);
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("Sindri glyph pipeline"),
-                layout: Some(&layout),
-                vertex: wgpu::VertexState {
-                    module: &shader,
-                    entry_point: Some("vs_main"),
-                    buffers: &[
-                        Some(TexturedVertex::layout()),
-                        Some(GlyphInstance::layout()),
-                    ],
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module: &shader,
-                    entry_point: Some("fs_main"),
-                    compilation_options: wgpu::PipelineCompilationOptions {
-                        constants,
-                        ..wgpu::PipelineCompilationOptions::default()
-                    },
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format,
-                        blend: Some(SpriteBlendMode::Alpha.blend_state()),
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })],
-                }),
-                primitive: wgpu::PrimitiveState::default(),
-                // Text reads the depth buffer and never writes it, which is what
-                // every other transparent thing here does and for the same reason:
-                // blending is order dependent, and a depth write would make the
-                // result depend on draw order twice.
-                depth_stencil: Some(wgpu::DepthStencilState {
-                    format: DepthTarget::FORMAT,
-                    depth_write_enabled: Some(false),
-                    depth_compare: Some(compare),
-                    stencil: wgpu::StencilState::default(),
-                    bias: wgpu::DepthBiasState::default(),
-                }),
-                multisample: wgpu::MultisampleState::default(),
-                multiview_mask: None,
-                cache: None,
-            })
+        let make = |compare, encoded| {
+            create_pipeline(device, (&layout, &shader), target_format, compare, encoded)
         };
         let pipeline = make(wgpu::CompareFunction::Always, false);
         let occluded = make(crate::SpriteDepth::Test.compare(), false);
@@ -152,6 +129,10 @@ impl GlyphRenderer {
             occluded,
             encoded_pipeline,
             encoded: false,
+            hdr_pipelines: None,
+            hdr: false,
+            layout,
+            shader,
             bind_group_layout,
             mesh: MeshBuffers::new(device, "Sindri glyph quad", &VERTICES, &INDICES),
             batches: Vec::new(),
@@ -230,7 +211,14 @@ impl GlyphRenderer {
         if let Some([x, y, w, h]) = self.clip {
             pass.set_scissor_rect(x, y, w, h);
         }
-        pass.set_pipeline(if depth == crate::SpriteDepth::Ignore && self.encoded {
+        let hdr = self.hdr_pipelines.as_ref().filter(|_| self.hdr);
+        pass.set_pipeline(if let Some([over, occluded]) = hdr {
+            if depth == crate::SpriteDepth::Ignore {
+                over
+            } else {
+                occluded
+            }
+        } else if depth == crate::SpriteDepth::Ignore && self.encoded {
             &self.encoded_pipeline
         } else if depth == crate::SpriteDepth::Ignore {
             &self.pipeline
@@ -377,4 +365,60 @@ pub enum GlyphDrawError {
     TooManyGlyphs,
     #[error("glyph instance buffer size overflowed")]
     BufferSizeOverflow,
+}
+
+fn create_pipeline(
+    device: &wgpu::Device,
+    (layout, shader): (&wgpu::PipelineLayout, &wgpu::ShaderModule),
+    target_format: wgpu::TextureFormat,
+    compare: wgpu::CompareFunction,
+    encoded: bool,
+) -> wgpu::RenderPipeline {
+    let format = if encoded {
+        crate::overlay_view_format(target_format)
+    } else {
+        target_format
+    };
+    let constants = crate::color::encode_constants(encoded);
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("Sindri glyph pipeline"),
+        layout: Some(layout),
+        vertex: wgpu::VertexState {
+            module: shader,
+            entry_point: Some("vs_main"),
+            buffers: &[
+                Some(TexturedVertex::layout()),
+                Some(GlyphInstance::layout()),
+            ],
+            compilation_options: wgpu::PipelineCompilationOptions::default(),
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: shader,
+            entry_point: Some("fs_main"),
+            compilation_options: wgpu::PipelineCompilationOptions {
+                constants,
+                ..wgpu::PipelineCompilationOptions::default()
+            },
+            targets: &[Some(wgpu::ColorTargetState {
+                format,
+                blend: Some(SpriteBlendMode::Alpha.blend_state()),
+                write_mask: wgpu::ColorWrites::ALL,
+            })],
+        }),
+        primitive: wgpu::PrimitiveState::default(),
+        // Text reads the depth buffer and never writes it, which is what
+        // every other transparent thing here does and for the same reason:
+        // blending is order dependent, and a depth write would make the
+        // result depend on draw order twice.
+        depth_stencil: Some(wgpu::DepthStencilState {
+            format: DepthTarget::FORMAT,
+            depth_write_enabled: Some(false),
+            depth_compare: Some(compare),
+            stencil: wgpu::StencilState::default(),
+            bias: wgpu::DepthBiasState::default(),
+        }),
+        multisample: wgpu::MultisampleState::default(),
+        multiview_mask: None,
+        cache: None,
+    })
 }

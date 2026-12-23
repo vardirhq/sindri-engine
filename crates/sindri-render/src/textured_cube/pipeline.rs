@@ -1,13 +1,17 @@
 use std::borrow::Cow;
 
-use crate::{DepthTarget, TexturedVertex};
+use crate::{DepthTarget, TexturedVertex, surroundings::SurroundingsGpu};
 
 use super::SHADER;
 
 pub(super) fn create_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    let [sky, sky_sampler, surroundings] = SurroundingsGpu::layout_entries();
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("Sindri textured cube bind group layout"),
         entries: &[
+            sky,
+            sky_sampler,
+            surroundings,
             wgpu::BindGroupLayoutEntry {
                 binding: 0,
                 visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
@@ -64,7 +68,22 @@ pub(super) fn create_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroup
     })
 }
 
-pub(super) fn create_pipeline(
+/// One per way a mesh may be wound and whether both its faces are seen.
+pub(super) fn create_pipelines(
+    device: &wgpu::Device,
+    target_format: wgpu::TextureFormat,
+    layout: &wgpu::BindGroupLayout,
+) -> [wgpu::RenderPipeline; 4] {
+    [
+        (wgpu::FrontFace::Ccw, false),
+        (wgpu::FrontFace::Cw, false),
+        (wgpu::FrontFace::Ccw, true),
+        (wgpu::FrontFace::Cw, true),
+    ]
+    .map(|(front, double)| create_pipeline(device, target_format, layout, front, double))
+}
+
+fn create_pipeline(
     device: &wgpu::Device,
     target_format: wgpu::TextureFormat,
     bind_group_layout: &wgpu::BindGroupLayout,

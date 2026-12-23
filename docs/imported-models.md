@@ -128,8 +128,10 @@ sharp at low angles. The copies are made on the CPU when a model is first
 drawn and take a third more texture memory: about 0.4 ms for a 128-pixel
 image and 0.1 to 0.2 s for a 2048-pixel one.
 Ambient plus the existing directional world light uses metallic/roughness
-factors in a direct GGX lighting approximation. Environment-map lighting
-remains deferred. Models now cast into and receive the
+factors in a direct GGX lighting approximation, and a scene's sky and rooms
+light it by roughness (see [realistic light](realistic-light.md)). An emissive
+texture lights part of a surface, and an occlusion texture's red channel holds
+back that surrounding light. Models now cast into and receive the
 same directional shadow map as textured world geometry and use its shared WGSL
 fog calculation. Shadowing attenuates direct diffuse/specular light, preserving
 ambient fill. Fog supports distance, exponential density and low-altitude terms.

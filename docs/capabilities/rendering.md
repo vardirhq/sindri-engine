@@ -47,6 +47,7 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | **World presentation** | | | | |
 | [Camera follow / confine / shake](#camera-view-bounds) | ✅ | 🟡 | 🟡 | ✅ |
 | [3D directional + ambient lighting](#environment-lighting) | 🟡 | 🟡 | 🟡 | 🟡 |
+| [Sky and reflections](#surroundings) | 🟡 | 🟡 | ❌ | 🟡 |
 | [Voxel ambient occlusion / contact depth](#voxel-ao) | 🟡 | 🟡 | ❌ | 🟡 |
 | [Post-processing stack](#post-processing) | 🟡 | 🟡 | ✅ | ✅ |
 | [Authored fog/AO/post stack in shipped project hosts](#project-host-fog-post) | ✅ | — | ✅ | ✅ |
@@ -971,7 +972,7 @@ Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *3D direct
 
 **Limits:**
 
-- Sky, environment profiles/volumes, weather, water, full material assets and cascaded shadows remain future slices; authored fog and post effects reach the shared project host.
+- Environment profiles/volumes, weather, water, full material assets and cascaded shadows remain future slices; authored fog and post effects reach the shared project host.
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -1006,6 +1007,23 @@ open; no new uniform or pass cost is introduced.
 
 </details>
 
+<a id="surroundings"></a>
+
+### Sky and reflections
+
+A sky picture and box-shaped rooms light every 3D surface and are mirrored in it, by roughness.
+
+Engine 🟡 · Editor 🟡 · Decay ❌ · Proof 🟡 — parity row *Sky and reflections*
+
+**Tested by:** [`crates/sindri-gpu/tests/realistic_world.rs`](../../crates/sindri-gpu/tests/realistic_world.rs), [`crates/sindri-scene/tests/extraction/surroundings.rs`](../../crates/sindri-scene/tests/extraction/surroundings.rs)
+
+**See:** [`docs/realistic-light.md`](../../docs/realistic-light.md)
+
+**Limits:**
+
+- Room pictures are made outside the editor and do not change as lights do.
+- Up to seven rooms are used in a frame, the nearest to the camera.
+
 <a id="voxel-ao"></a>
 
 ### Voxel ambient occlusion / contact depth
@@ -1020,19 +1038,21 @@ Engine 🟡 · Editor 🟡 · Decay ❌ · Proof 🟡 — parity row *Voxel ambi
 
 **Limits:**
 
-- Screen-space AO for arbitrary geometry is absent.
+- Screen-space occlusion covers other geometry; see the post-processing stack.
 
 <a id="post-processing"></a>
 
 ### Post-processing stack
 
-Exposure, tone mapping, contrast, saturation, bloom and vignette in one ordered world post path; overlay/UI stays crisp.
+Exposure, tone mapping, contrast, saturation, bloom, vignette, 16-bit light, screen-space occlusion and antialiasing in one ordered world post path; overlay/UI stays crisp.
 
 Engine 🟡 · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Post-processing stack*
 
-**Tested by:** [`crates/sindri-render/src/bloom/mod.rs`](../../crates/sindri-render/src/bloom/mod.rs)
+**Tested by:** [`crates/sindri-render/src/bloom/mod.rs`](../../crates/sindri-render/src/bloom/mod.rs), [`crates/sindri-gpu/tests/realistic_world.rs`](../../crates/sindri-gpu/tests/realistic_world.rs)
 
 **Exercised in:** [`games/voxel-lab`](../../games/voxel-lab), [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
+
+**See:** [`docs/realistic-light.md`](../../docs/realistic-light.md)
 
 **Limits:**
 

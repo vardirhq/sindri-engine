@@ -220,6 +220,7 @@ pub struct ExtractedFrame {
     clear: ClearOperations,
     passes: Vec<FramePass>,
     sprites: SpriteEnvironment,
+    surroundings: crate::Surroundings,
 }
 
 impl ExtractedFrame {
@@ -232,6 +233,10 @@ impl ExtractedFrame {
                 time: 0.0,
                 lighting: None,
             },
+            surroundings: crate::Surroundings {
+                sky: None,
+                rooms: Vec::new(),
+            },
         }
     }
 
@@ -242,6 +247,11 @@ impl ExtractedFrame {
 
     pub const fn sprite_environment(&self) -> &SpriteEnvironment {
         &self.sprites
+    }
+
+    /// What this frame's surfaces have round them to reflect.
+    pub fn set_surroundings(&mut self, surroundings: crate::Surroundings) {
+        self.surroundings = surroundings;
     }
 
     pub const fn viewport(&self) -> Viewport {
@@ -291,6 +301,7 @@ impl ExtractedFrame {
             clear: self.clear,
             passes: self.passes,
             sprites: self.sprites,
+            surroundings: self.surroundings,
         })
     }
 }
@@ -301,9 +312,22 @@ pub struct PreparedFrame {
     clear: ClearOperations,
     passes: Vec<FramePass>,
     sprites: SpriteEnvironment,
+    surroundings: crate::Surroundings,
 }
 
 impl PreparedFrame {
+    pub const fn surroundings(&self) -> &crate::Surroundings {
+        &self.surroundings
+    }
+
+    /// The camera the 3D world is seen through, if the frame has one.
+    pub fn world_camera(&self) -> Option<FrameCamera> {
+        self.passes
+            .iter()
+            .find(|pass| matches!(pass.stage, RenderStage::Opaque3d | RenderStage::Visible3d))
+            .map(|pass| pass.camera)
+    }
+
     pub const fn viewport(&self) -> Viewport {
         self.viewport
     }

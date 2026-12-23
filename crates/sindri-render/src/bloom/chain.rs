@@ -53,7 +53,14 @@ pub(super) struct Chain {
     /// sequence of steps over a `&self` chain, and the swap is the only thing
     /// about it that changes.
     current: std::cell::Cell<bool>,
-    uniform: wgpu::Buffer,
+    /// One per step of a run. `queue.write_buffer` lands before any of the
+    /// run's passes execute, so steps sharing one buffer all read what the
+    /// last of them wrote: the blur ran with no direction and spread nothing.
+    uniforms: Vec<wgpu::Buffer>,
+    step: std::cell::Cell<usize>,
+    /// The graded picture, where something still has to be done to it before
+    /// it reaches the output.
+    graded: Option<Target>,
 }
 
 impl Chain {
@@ -86,13 +93,40 @@ impl Chain {
             #[allow(clippy::cast_precision_loss)]
             texel: [1.0 / small as f32, 1.0 / tall as f32],
             current: std::cell::Cell::new(false),
-            uniform: device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("Sindri bloom uniform"),
-                size: std::mem::size_of::<Params>() as u64,
-                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-                mapped_at_creation: false,
-            }),
+            uniforms: (0..STEPS)
+                .map(|_| {
+                    device.create_buffer(&wgpu::BufferDescriptor {
+                        label: Some("Sindri bloom uniform"),
+                        size: std::mem::size_of::<Params>() as u64,
+                        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+                        mapped_at_creation: false,
+                    })
+                })
+                .collect(),
+            step: std::cell::Cell::new(0),
+            graded: None,
         }
+    }
+
+    /// Starts a run, so its first step takes the first uniform again.
+    pub(super) fn begin(&self) {
+        self.step.set(0);
+    }
+
+    pub(super) const fn size(&self) -> (u32, u32) {
+        (self.width, self.height)
+    }
+
+    /// Makes the target a graded picture waits in, if there is none yet.
+    pub(super) fn ensure_graded(&mut self, device: &wgpu::Device, format: wgpu::TextureFormat) {
+        let (width, height) = self.size();
+        self.graded.get_or_insert_with(|| {
+            Target::new(device, "Sindri graded scene", width, height, format)
+        });
+    }
+
+    pub(super) fn graded_view(&self) -> Option<&wgpu::TextureView> {
+        self.graded.as_ref().map(|target| &target.view)
     }
 
     pub(super) const fn matches(&self, width: u32, height: u32) -> bool {
@@ -151,7 +185,9 @@ impl Chain {
                     night: [0.0; 4],
                 },
             ),
-            Step::Composite { target, settings } => (
+            Step::Composite {
+                target, settings, ..
+            } => (
                 &pipelines.composite,
                 &self.scene.view,
                 target,
@@ -163,7 +199,9 @@ impl Chain {
                 .with_lens(settings, self.width, self.height),
             ),
         };
-        queue.write_buffer(&self.uniform, 0, bytemuck::bytes_of(&params));
+        let uniform = &self.uniforms[self.step.get() % STEPS];
+        self.step.set(self.step.get() + 1);
+        queue.write_buffer(uniform, 0, bytemuck::bytes_of(&params));
 
         let sample = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("Sindri bloom sample"),
@@ -171,7 +209,7 @@ impl Chain {
             entries: &[
                 wgpu::BindGroupEntry {
                     binding: 0,
-                    resource: self.uniform.as_entire_binding(),
+                    resource: uniform.as_entire_binding(),
                 },
                 wgpu::BindGroupEntry {
                     binding: 1,
@@ -183,38 +221,29 @@ impl Chain {
                 },
             ],
         });
-        // Only the composite reads two pictures, and it reads the one the last
-        // sweep wrote.
-        let glow = matches!(step, Step::Composite { .. }).then(|| {
-            device.create_bind_group(&wgpu::BindGroupDescriptor {
+        // Only the composite reads more than one picture: the one the last
+        // sweep wrote, and how much of the room's light reaches each place.
+        let glow = if let Step::Composite { occlusion, .. } = step {
+            Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some("Sindri bloom glow"),
                 layout: &pipelines.glow_layout,
-                entries: &[wgpu::BindGroupEntry {
-                    binding: 0,
-                    resource: wgpu::BindingResource::TextureView(read),
-                }],
-            })
-        });
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: wgpu::BindingResource::TextureView(read),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: wgpu::BindingResource::TextureView(occlusion),
+                    },
+                ],
+            }))
+        } else {
+            None
+        };
 
         {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("Sindri bloom pass"),
-                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: target,
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: wgpu::Operations {
-                        // Every one of these writes every pixel of its target,
-                        // so there is nothing to preserve and clearing is free.
-                        load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                        store: wgpu::StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: None,
-                timestamp_writes: None,
-                occlusion_query_set: None,
-                multiview_mask: None,
-            });
+            let mut pass = begin_step(encoder, target);
             pass.set_pipeline(pipeline);
             pass.set_bind_group(0, &sample, &[]);
             if let Some(glow) = glow.as_ref() {
@@ -230,6 +259,31 @@ impl Chain {
     }
 }
 
+/// Opens a pass over the whole of `target`.
+fn begin_step<'a>(
+    encoder: &'a mut wgpu::CommandEncoder,
+    target: &wgpu::TextureView,
+) -> wgpu::RenderPass<'a> {
+    encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+        label: Some("Sindri bloom pass"),
+        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+            view: target,
+            depth_slice: None,
+            resolve_target: None,
+            ops: wgpu::Operations {
+                // Every one of these writes every pixel of its target,
+                // so there is nothing to preserve and clearing is free.
+                load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                store: wgpu::StoreOp::Store,
+            },
+        })],
+        depth_stencil_attachment: None,
+        timestamp_writes: None,
+        occlusion_query_set: None,
+        multiview_mask: None,
+    })
+}
+
 /// One step of a bloom run.
 #[derive(Clone, Copy)]
 pub(super) enum Step<'a> {
@@ -241,8 +295,13 @@ pub(super) enum Step<'a> {
     Composite {
         target: &'a wgpu::TextureView,
         settings: PostProcessSettings,
+        /// White where nothing is hidden, which is everywhere without it.
+        occlusion: &'a wgpu::TextureView,
     },
 }
+
+/// The most steps a run has: the bright pass, two sweeps a pass, the composite.
+const STEPS: usize = 2 + 2 * super::settings::MAX_PASSES as usize;
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
@@ -251,7 +310,7 @@ struct Params {
     blur: [f32; 4],
     // x exposure, y contrast, z saturation, w vignette.
     grade: [f32; 4],
-    // x tone-map mode, y bloom enabled, zw reserved.
+    // x tone-map mode, y bloom enabled, z high dynamic range, w occlusion on.
     tone: [f32; 4],
     // x focus, y range, z falloff, w blur: the depth of field's band.
     focus: [f32; 4],
@@ -275,8 +334,8 @@ impl Params {
             tone: [
                 settings.tone_mapping.shader_value(),
                 if settings.bloom.enabled { 1.0 } else { 0.0 },
-                0.0,
-                0.0,
+                if settings.hdr { 1.0 } else { 0.0 },
+                if settings.occlusion.enabled { 1.0 } else { 0.0 },
             ],
             focus: [0.0; 4],
             lens: [0.0; 4],

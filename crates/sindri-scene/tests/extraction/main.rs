@@ -26,6 +26,7 @@ mod sprite_shaders;
 mod sprites;
 mod standing_on_ground;
 mod support;
+mod surroundings;
 mod text;
 mod textures;
 mod tile_volume;

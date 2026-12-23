@@ -200,13 +200,22 @@ fn emissive_factors_are_preserved_and_invalid_values_rejected() {
             .unwrap_err();
         assert_eq!(error.kind(), AssetLoadErrorKind::InvalidData);
     }
-    let error = ModelAssetDecoder
+}
+
+#[test]
+fn emissive_and_occlusion_textures_are_kept() {
+    let model = ModelAssetDecoder
         .decode(bytes(modified(|j| {
-            j["materials"][0]["emissiveTexture"] = serde_json::json!({"index": 0});
+            j["materials"][1]["emissiveTexture"] = serde_json::json!({"index": 0});
+            j["materials"][1]["occlusionTexture"] =
+                serde_json::json!({"index": 0, "strength": 0.5});
         })))
-        .unwrap_err();
-    assert_eq!(error.kind(), AssetLoadErrorKind::UnsupportedFormat);
-    assert!(error.message().contains("emissive"));
+        .unwrap();
+    let material = &model.materials[1];
+    assert_eq!(material.emissive_texture, Some(0));
+    assert_eq!(material.occlusion_texture, Some(0));
+    assert!((material.occlusion_strength - 0.5).abs() < f32::EPSILON);
+    assert_eq!(model.materials[0].occlusion_texture, None);
 }
 
 #[test]

@@ -158,6 +158,7 @@ mod tests {
             distance: 40.0,
             map_size: 1024,
             bias: 0.002,
+            softness: 0.0,
         };
         extractor.set_graphics_quality(GraphicsQuality::Low);
         let low = extractor.scaled_shadows(authored);

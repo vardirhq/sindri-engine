@@ -69,6 +69,11 @@ pub struct SpriteBatchRenderer {
     /// were built from. A reload has a new revision and replaces its entry
     /// rather than adding one, so editing a shader fifty times holds one set.
     shaded: HashMap<String, (u64, PipelineSet)>,
+    /// The same two for a world drawn in high dynamic range, made when a
+    /// batch first goes into one.
+    hdr_built_in: Option<PipelineSet>,
+    hdr_shaded: HashMap<String, (u64, PipelineSet)>,
+    hdr: bool,
     layout: wgpu::PipelineLayout,
     target_format: wgpu::TextureFormat,
     bind_group_layout: wgpu::BindGroupLayout,
@@ -108,6 +113,20 @@ impl SpriteBatchRenderer {
         self.encoded = encoded;
     }
 
+    /// Whether the next draws go into a high-dynamic-range world.
+    pub fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
+        self.hdr = hdr;
+        if hdr && self.hdr_built_in.is_none() {
+            self.hdr_built_in = Some(PipelineSet::new(
+                device,
+                &self.layout,
+                crate::HDR_WORLD_FORMAT,
+                self.blend_mode,
+                &crate::sprite_shader::compose(crate::sprite_shader::BUILT_IN),
+            ));
+        }
+    }
+
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         Self::with_blend_mode(device, target_format, SpriteBlendMode::Alpha)
     }
@@ -135,6 +154,9 @@ impl SpriteBatchRenderer {
             encoded: false,
             built_in,
             shaded: HashMap::new(),
+            hdr_built_in: None,
+            hdr_shaded: HashMap::new(),
+            hdr: false,
             layout,
             target_format,
             bind_group_layout,
@@ -335,10 +357,7 @@ impl SpriteBatchRenderer {
         if let Some([x, y, w, h]) = self.clip {
             pass.set_scissor_rect(x, y, w, h);
         }
-        let pipelines = shader
-            .and_then(|shader| self.shaded.get(shader.name()))
-            .map_or(&self.built_in, |(_, pipelines)| pipelines);
-        pass.set_pipeline(pipelines.for_draw(depth, self.encoded));
+        pass.set_pipeline(self.pipelines(shader).for_draw(depth, self.encoded));
         pass.set_bind_group(
             0,
             batch
@@ -357,10 +376,25 @@ impl SpriteBatchRenderer {
         Ok(stats)
     }
 
+    /// The pipelines a batch draws with, for what is being drawn into.
+    fn pipelines(&self, shader: Option<&SpriteShader>) -> &PipelineSet {
+        let (built_in, by_name) = match &self.hdr_built_in {
+            Some(built_in) if self.hdr => (built_in, &self.hdr_shaded),
+            _ => (&self.built_in, &self.shaded),
+        };
+        shader
+            .and_then(|shader| by_name.get(shader.name()))
+            .map_or(built_in, |(_, pipelines)| pipelines)
+    }
+
     /// Builds the pipelines for `shader` unless the ones for its revision exist.
     fn prepare_shader(&mut self, device: &wgpu::Device, shader: &SpriteShader) {
-        if self
-            .shaded
+        let (format, by_name) = if self.hdr {
+            (crate::HDR_WORLD_FORMAT, &mut self.hdr_shaded)
+        } else {
+            (self.target_format, &mut self.shaded)
+        };
+        if by_name
             .get(shader.name())
             .is_some_and(|(revision, _)| *revision == shader.revision())
         {
@@ -369,12 +403,11 @@ impl SpriteBatchRenderer {
         let pipelines = PipelineSet::new(
             device,
             &self.layout,
-            self.target_format,
+            format,
             self.blend_mode,
             shader.composed(),
         );
-        self.shaded
-            .insert(shader.name().to_owned(), (shader.revision(), pipelines));
+        by_name.insert(shader.name().to_owned(), (shader.revision(), pipelines));
     }
 
     /// How many project shaders this renderer has pipelines for.

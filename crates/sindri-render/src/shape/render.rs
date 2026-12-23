@@ -52,6 +52,11 @@ pub struct ShapeRenderer {
     /// Alpha and additive, in that order.
     /// By blend, for the linear target and then for its encoded view.
     pipelines: [[wgpu::RenderPipeline; 2]; 2],
+    /// For a world drawn in high dynamic range, made when one first is.
+    hdr_pipelines: Option<[wgpu::RenderPipeline; 2]>,
+    hdr: bool,
+    layout: wgpu::PipelineLayout,
+    shader: wgpu::ShaderModule,
     /// Whether draws go onto the target's encoded view; see `ENCODE_WGSL`.
     encoded: bool,
     bind_group_layout: wgpu::BindGroupLayout,
@@ -81,6 +86,19 @@ impl ShapeRenderer {
         self.encoded = encoded;
     }
 
+    /// Whether the next draws go into a high-dynamic-range world.
+    pub fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
+        self.hdr = hdr;
+        if hdr && self.hdr_pipelines.is_none() {
+            self.hdr_pipelines = Some(pipelines(
+                device,
+                (&self.layout, &self.shader),
+                crate::HDR_WORLD_FORMAT,
+                false,
+            ));
+        }
+    }
+
     #[must_use]
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
@@ -96,66 +114,13 @@ impl ShapeRenderer {
             bind_group_layouts: &[Some(&bind_group_layout)],
             immediate_size: 0,
         });
-        let pipeline = |blend: SpriteBlendMode, encoded: bool| {
-            let format = if encoded {
-                crate::overlay_view_format(target_format)
-            } else {
-                target_format
-            };
-            let constants = crate::color::encode_constants(encoded);
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("Sindri shape pipeline"),
-                layout: Some(&layout),
-                vertex: wgpu::VertexState {
-                    module: &shader,
-                    entry_point: Some("vs_main"),
-                    buffers: &[
-                        Some(TexturedVertex::layout()),
-                        Some(ShapeInstance::layout()),
-                    ],
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module: &shader,
-                    entry_point: Some("fs_main"),
-                    compilation_options: wgpu::PipelineCompilationOptions {
-                        constants,
-                        ..wgpu::PipelineCompilationOptions::default()
-                    },
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format,
-                        blend: Some(blend.blend_state()),
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })],
-                }),
-                primitive: wgpu::PrimitiveState::default(),
-                // Read the depth buffer, never write it: the same rule every
-                // other transparent thing here follows, because blending is
-                // order dependent and a depth write would make the result depend
-                // on draw order twice.
-                depth_stencil: Some(wgpu::DepthStencilState {
-                    format: DepthTarget::FORMAT,
-                    depth_write_enabled: Some(false),
-                    depth_compare: Some(wgpu::CompareFunction::Always),
-                    stencil: wgpu::StencilState::default(),
-                    bias: wgpu::DepthBiasState::default(),
-                }),
-                multisample: wgpu::MultisampleState::default(),
-                multiview_mask: None,
-                cache: None,
-            })
-        };
-
         Self {
-            // The shader writes premultiplied color, which is what lets one
-            // shader serve both: premultiplied over is a normal composite, and
-            // premultiplied added is light.
-            pipelines: [false, true].map(|encoded| {
-                [
-                    pipeline(SpriteBlendMode::PremultipliedAlpha, encoded),
-                    pipeline(SpriteBlendMode::Additive, encoded),
-                ]
-            }),
+            pipelines: [false, true]
+                .map(|encoded| pipelines(device, (&layout, &shader), target_format, encoded)),
+            hdr_pipelines: None,
+            hdr: false,
+            layout,
+            shader,
             encoded: false,
             bind_group_layout,
             mesh: MeshBuffers::new(device, "Sindri shape quad", &VERTICES, &INDICES),
@@ -237,7 +202,12 @@ impl ShapeRenderer {
         if let Some([x, y, w, h]) = self.clip {
             pass.set_scissor_rect(x, y, w, h);
         }
-        pass.set_pipeline(&self.pipelines[usize::from(self.encoded)][blend as usize]);
+        let pipelines = self
+            .hdr_pipelines
+            .as_ref()
+            .filter(|_| self.hdr)
+            .unwrap_or(&self.pipelines[usize::from(self.encoded)]);
+        pass.set_pipeline(&pipelines[blend as usize]);
         pass.set_bind_group(0, &batch.bind_group, &[]);
         pass.set_vertex_buffer(1, batch.instances.slice(..));
         self.mesh.draw_instances(&mut pass, 0..instance_count);
@@ -355,4 +325,68 @@ pub enum ShapeDrawError {
     TooManyShapes,
     #[error("shape instance buffer size overflowed")]
     BufferSizeOverflow,
+}
+
+/// By blend: alpha, then additive. The shader writes premultiplied color,
+/// which is what lets one shader serve both: premultiplied over is a normal
+/// composite, and premultiplied added is light.
+fn pipelines(
+    device: &wgpu::Device,
+    (layout, shader): (&wgpu::PipelineLayout, &wgpu::ShaderModule),
+    target_format: wgpu::TextureFormat,
+    encoded: bool,
+) -> [wgpu::RenderPipeline; 2] {
+    let format = if encoded {
+        crate::overlay_view_format(target_format)
+    } else {
+        target_format
+    };
+    let constants = crate::color::encode_constants(encoded);
+    [
+        SpriteBlendMode::PremultipliedAlpha,
+        SpriteBlendMode::Additive,
+    ]
+    .map(|blend| {
+        device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("Sindri shape pipeline"),
+            layout: Some(layout),
+            vertex: wgpu::VertexState {
+                module: shader,
+                entry_point: Some("vs_main"),
+                buffers: &[
+                    Some(TexturedVertex::layout()),
+                    Some(ShapeInstance::layout()),
+                ],
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: shader,
+                entry_point: Some("fs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions {
+                    constants,
+                    ..wgpu::PipelineCompilationOptions::default()
+                },
+                targets: &[Some(wgpu::ColorTargetState {
+                    format,
+                    blend: Some(blend.blend_state()),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            // Read the depth buffer, never write it: the same rule every
+            // other transparent thing here follows, because blending is
+            // order dependent and a depth write would make the result depend
+            // on draw order twice.
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: DepthTarget::FORMAT,
+                depth_write_enabled: Some(false),
+                depth_compare: Some(wgpu::CompareFunction::Always),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None,
+            cache: None,
+        })
+    })
 }

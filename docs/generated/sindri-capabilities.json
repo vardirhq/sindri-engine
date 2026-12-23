@@ -305,6 +305,8 @@
         "ambient_intensity": 1.0,
         "ambient_occlusion": {
           "enabled": true,
+          "radius": 0.5,
+          "screen_space": false,
           "strength": 0.65
         },
         "background": [
@@ -355,8 +357,10 @@
           "threshold": 0.12
         },
         "post_process": {
+          "antialias": false,
           "contrast": 1.0,
           "exposure": 0.0,
+          "hdr": false,
           "saturation": 1.0,
           "tone_mapping": "none",
           "vignette": 0.0
@@ -365,7 +369,8 @@
           "bias": 0.002,
           "distance": 48.0,
           "enabled": true,
-          "map_size": 1024
+          "map_size": 1024,
+          "softness": 0.0
         }
       },
       "display_name": "Environment",
@@ -378,6 +383,8 @@
         "ambient_intensity": 1.0,
         "ambient_occlusion": {
           "enabled": true,
+          "radius": 0.5,
+          "screen_space": false,
           "strength": 0.65
         },
         "background": [
@@ -428,8 +435,10 @@
           "threshold": 0.12
         },
         "post_process": {
+          "antialias": false,
           "contrast": 1.0,
           "exposure": 0.0,
+          "hdr": false,
           "saturation": 1.0,
           "tone_mapping": "none",
           "vignette": 0.0
@@ -438,7 +447,8 @@
           "bias": 0.002,
           "distance": 48.0,
           "enabled": true,
-          "map_size": 1024
+          "map_size": 1024,
+          "softness": 0.0
         }
       },
       "meanings": {
@@ -449,6 +459,11 @@
           "kind": "range",
           "max": null,
           "min": 0.0
+        },
+        "ambient_occlusion.radius": {
+          "kind": "range",
+          "max": 10.0,
+          "min": 0.01
         },
         "ambient_occlusion.strength": {
           "kind": "range",
@@ -585,6 +600,11 @@
             1024,
             2048
           ]
+        },
+        "shadows.softness": {
+          "kind": "range",
+          "max": 8.0,
+          "min": 0.0
         }
       },
       "schema_version": 1,
@@ -2160,6 +2180,49 @@
       "addable": true,
       "apply": {},
       "default_payload": {
+        "fade": 0.20000000298023224,
+        "intensity": 1.0,
+        "size": [
+          4.0,
+          3.0,
+          4.0
+        ],
+        "texture": "procedural:checkerboard"
+      },
+      "display_name": "Room Reflection",
+      "fields": {
+        "fade": 0.20000000298023224,
+        "intensity": 1.0,
+        "size": [
+          4.0,
+          3.0,
+          4.0
+        ],
+        "texture": "procedural:checkerboard"
+      },
+      "meanings": {
+        "fade": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
+        },
+        "intensity": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
+        },
+        "texture": {
+          "asset": "texture",
+          "kind": "asset"
+        }
+      },
+      "schema_version": 1,
+      "type_name": "sindri.room_reflection"
+    },
+    {
+      "addable": true,
+      "apply": {},
+      "default_payload": {
         "around": "",
         "clearings": [],
         "reach": 24,
@@ -2483,6 +2546,34 @@
       },
       "schema_version": 1,
       "type_name": "sindri.sight2d"
+    },
+    {
+      "addable": true,
+      "apply": {},
+      "default_payload": {
+        "intensity": 1.0,
+        "texture": "procedural:checkerboard",
+        "visible": true
+      },
+      "display_name": "Sky",
+      "fields": {
+        "intensity": 1.0,
+        "texture": "procedural:checkerboard",
+        "visible": true
+      },
+      "meanings": {
+        "intensity": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
+        },
+        "texture": {
+          "asset": "texture",
+          "kind": "asset"
+        }
+      },
+      "schema_version": 1,
+      "type_name": "sindri.sky"
     },
     {
       "addable": true,

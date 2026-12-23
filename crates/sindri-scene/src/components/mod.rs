@@ -30,6 +30,7 @@ mod sight2d;
 mod sphere;
 mod sprite;
 mod sprite_mask;
+mod surroundings;
 mod tile_volume;
 mod tilemap;
 mod ui;
@@ -80,6 +81,7 @@ pub use shadow2d::{Shadow2dComponent, Shadow2dError};
 pub use sight2d::Sight2dComponent;
 pub use sprite::{ImageDraw, SpriteColorTransform, SpriteComponent};
 pub use sprite_mask::{MaskInteraction, SpriteMaskComponent};
+pub use surroundings::{RoomReflectionComponent, SkyComponent, SurroundingsError};
 pub use tile_volume::{
     TileCellDocument, TileGridComponent, TileGridError, TileSpace, TileVolumeComponent,
     TileVolumeError, TileVolumeIndex, cell_to_local_in,

@@ -101,6 +101,7 @@ impl TexturedCubeRenderer {
                 worlds: matrices.0,
                 camera: matrices.1,
                 lighting: self.lighting,
+                surroundings: &self.surroundings,
                 shadow_map: &self.shadow_map,
                 local_shadow_map: &self.local_shadow_map,
                 light_view_projection: self.shadow_view_projection,

@@ -19,6 +19,11 @@ use thiserror::Error;
 /// so [`crate::require_srgb_target`] checks the negotiated one instead.
 pub const COLOR_TARGET_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
+/// The format of a world drawn in high dynamic range: linear, and with room
+/// above white, so a lamp stays brighter than the wall beside it until the
+/// frame's tone curve decides how both are shown.
+pub const HDR_WORLD_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
+
 /// WGSL that lets one shader draw onto either view of a color target.
 ///
 /// A screen's interface is composited as a browser composites a page: in

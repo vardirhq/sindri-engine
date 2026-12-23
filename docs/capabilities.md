@@ -44,9 +44,9 @@ correct it or delete it.
 | [Effects, saves and randomness](capabilities/runtime.md) | 4 | 1 | 0 |
 | [Screen UI and Weave](capabilities/ui.md) | 7 | 1 | 0 |
 | [Grids and voxels](capabilities/grids-and-voxels.md) | 11 | 3 | 0 |
-| [Hosts and rendering](capabilities/rendering.md) | 41 | 2 | 0 |
+| [Hosts and rendering](capabilities/rendering.md) | 42 | 2 | 0 |
 | [Assets](capabilities/assets.md) | 5 | 0 | 0 |
 | [The editor](capabilities/editor.md) | 40 | 6 | 1 |
 | [Decay](capabilities/decay.md) | 24 | 8 | 0 |
 | [Games, labs and tooling](capabilities/projects.md) | 10 | 0 | 0 |
-| **All** | **195** | **32** | **1** |
+| **All** | **196** | **32** | **1** |

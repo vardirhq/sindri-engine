@@ -19,6 +19,10 @@ use crate::{
 };
 use thiserror::Error;
 
+mod shadows;
+
+use shadows::encode_directional_shadows;
+
 /// Where a frame is drawn.
 #[derive(Clone, Copy)]
 pub struct FrameTarget<'a> {
@@ -74,6 +78,14 @@ pub fn encode_prepared_frame(
     // a scene with none would leave its sprites drawing against a depth buffer
     // nothing had filled.
     encode_clear(encoder, target.color, target.depth, frame.clear());
+    begin_world(
+        cube_renderer,
+        (device, queue),
+        encoder,
+        target.color,
+        None,
+        (textures, frame),
+    );
     encode_directional_shadows(
         cube_renderer,
         device,
@@ -143,6 +155,7 @@ pub fn encode_lit_frame(
         shapes: shape_renderer,
         textures,
     } = renderers;
+    bloom.set_hdr(device, settings.hdr);
     let Some(scene) = bloom.scene_view().cloned() else {
         // Never sized, so there is nowhere to draw the world. Falling back to
         // an unlit frame beats drawing nothing at all.
@@ -168,6 +181,15 @@ pub fn encode_lit_frame(
         overlay: None,
     };
     encode_clear(encoder, &scene, target.depth, frame.clear());
+    let hdr = settings.hdr.then_some(crate::HDR_WORLD_FORMAT);
+    begin_world(
+        cube_renderer,
+        (device, queue),
+        encoder,
+        &scene,
+        hdr,
+        (textures, frame),
+    );
     encode_directional_shadows(
         cube_renderer,
         device,
@@ -192,6 +214,7 @@ pub fn encode_lit_frame(
         textures,
     };
     let is_overlay = |pass: &&FramePass| pass.stage == RenderStage::Overlay;
+    borrowed.set_hdr(device, settings.hdr);
     encode_passes(
         &mut borrowed,
         device,
@@ -200,7 +223,9 @@ pub fn encode_lit_frame(
         scene_target,
         frame.passes().iter().filter(|pass| !is_overlay(pass)),
     )?;
-    bloom.resolve(device, queue, encoder, target.color, settings);
+    borrowed.set_hdr(device, false);
+    let seen = frame.world_camera().map(|camera| (target.depth, camera));
+    bloom.resolve_world(device, queue, encoder, target.color, settings, seen);
     // Onto the composite, not over a cleared target: the lit world is already
     // there and the interface goes on top of it.
     encode_passes(
@@ -212,103 +237,6 @@ pub fn encode_lit_frame(
         frame.passes().iter().filter(is_overlay),
     )?;
     Ok(borrowed.sprites.stats())
-}
-
-fn encode_directional_shadows(
-    cube: &mut TexturedCubeRenderer,
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    encoder: &mut wgpu::CommandEncoder,
-    textures: &TextureRegistry,
-    passes: &[FramePass],
-) -> Result<(), FrameEncodeError> {
-    if !cube.shadows_enabled() && !cube.local_shadow_enabled() {
-        return Ok(());
-    }
-    let Some(camera) = passes
-        .iter()
-        .find(|pass| matches!(pass.stage, RenderStage::Opaque3d | RenderStage::Visible3d))
-        .map(|pass| pass.camera.view_projection)
-    else {
-        return Ok(());
-    };
-    cube.begin_submission();
-    let batches = batches(
-        passes
-            .iter()
-            .filter(|pass| matches!(pass.stage, RenderStage::Opaque3d | RenderStage::Visible3d)),
-    );
-    for local in [false, true] {
-        if local {
-            if !cube.local_shadow_enabled() {
-                continue;
-            }
-            cube.begin_local_shadow_pass(encoder);
-        } else {
-            if !cube.shadows_enabled() {
-                continue;
-            }
-            cube.begin_shadow_pass(encoder, camera);
-        }
-        for batch in &batches {
-            let pass = batch.pass;
-            cube.set_material(pass.material)?;
-            cube.set_sidedness(pass.sidedness);
-            match &pass.command {
-                FrameCommand::Model { asset, pose, .. } => {
-                    let model = PosedModel {
-                        asset,
-                        pose: pose.as_deref(),
-                    };
-                    cube.encode_shadow_models(device, queue, encoder, model, &batch.worlds)?;
-                }
-                FrameCommand::TexturedCube { model, .. } => {
-                    cube.encode_shadow_cube(device, queue, encoder, *model);
-                }
-                FrameCommand::RetainedTexturedMesh {
-                    model, geometry, ..
-                } => {
-                    cube.encode_shadow_retained_mesh(device, queue, encoder, *model, geometry);
-                }
-                FrameCommand::TexturedMesh {
-                    model,
-                    vertices,
-                    indices,
-                    ..
-                } => {
-                    cube.encode_shadow_mesh(device, queue, encoder, *model, vertices, indices);
-                }
-                FrameCommand::CachedTexturedMesh {
-                    model,
-                    texture,
-                    cache,
-                    revision,
-                    replacement,
-                    surface,
-                } => cube.encode_shadow_cached_mesh(
-                    DrawContext {
-                        device,
-                        queue,
-                        textures,
-                        texture: *texture,
-                    },
-                    encoder,
-                    *model,
-                    CachedMeshRequest {
-                        id: *cache,
-                        revision: *revision,
-                        replacement: replacement.as_ref(),
-                        surface: *surface,
-                    },
-                ),
-                _ => {}
-            }
-        }
-        if local {
-            cube.finish_local_shadow_pass(camera);
-        }
-    }
-    Ok(())
 }
 
 /// What lights a frame.
@@ -332,6 +260,31 @@ struct Renderers<'a, 'r> {
     glyphs: &'a mut GlyphRenderer,
     shapes: &'a mut ShapeRenderer,
     textures: &'r TextureRegistry,
+}
+
+impl Renderers<'_, '_> {
+    /// Whether the next sprites, words and shapes go into the
+    /// high-dynamic-range world or onto the host's own target.
+    fn set_hdr(&mut self, device: &wgpu::Device, hdr: bool) {
+        self.sprites.set_hdr(device, hdr);
+        self.glyphs.set_hdr(device, hdr);
+        self.shapes.set_hdr(device, hdr);
+    }
+}
+
+/// Everything behind a frame's world, drawn before the world is. `hdr` is the
+/// world's format where it is not the host's own.
+fn begin_world(
+    cube: &mut TexturedCubeRenderer,
+    (device, queue): (&wgpu::Device, &wgpu::Queue),
+    encoder: &mut wgpu::CommandEncoder,
+    target: &wgpu::TextureView,
+    hdr: Option<wgpu::TextureFormat>,
+    (textures, frame): (&TextureRegistry, &PreparedFrame),
+) {
+    cube.set_format(device, hdr);
+    let world = (frame.surroundings(), frame.world_camera());
+    cube.begin_world(device, queue, encoder, target, textures, world);
 }
 
 /// Draws some of a frame's passes to one target.

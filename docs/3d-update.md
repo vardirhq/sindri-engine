@@ -204,6 +204,10 @@ The yaw/pitch/roll convention remains radians, Y-up, -Z forward and YXZ order.
   - [ ] Textures on cubes, inline meshes and voxel faces. Those share the
     nearest-filtered sprite registry, whose sheets would bleed between frames,
     so this waits on material texture bindings.
+- [x] Surfaces lit by and mirroring a sky and box-shaped rooms, light kept above
+  white until the tone curve, screen-space occlusion, antialiasing and softened
+  shadow edges, all opt-in. GPU tests cover each; see
+  [realistic light](realistic-light.md).
 - [ ] A sorted, blended transparent 3D pass.
 
 ### 4. Lights

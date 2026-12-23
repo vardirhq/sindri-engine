@@ -100,6 +100,16 @@ const KNOWN: &[Known] = &[
         icon: icons::LIGHT,
     },
     Known {
+        type_name: "sindri.sky",
+        family: Family::Rendering,
+        icon: icons::SCENE_LIGHTING,
+    },
+    Known {
+        type_name: "sindri.room_reflection",
+        family: Family::Rendering,
+        icon: icons::SCENE_LIGHTING,
+    },
+    Known {
         type_name: "sindri.light2d",
         family: Family::Rendering,
         icon: icons::SCENE_LIGHTING,

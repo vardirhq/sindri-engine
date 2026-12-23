@@ -111,6 +111,8 @@ fn requires_uvs(material: &gltf::Material<'_>) -> bool {
     pbr.base_color_texture().is_some()
         || pbr.metallic_roughness_texture().is_some()
         || material.normal_texture().is_some()
+        || material.emissive_texture().is_some()
+        || material.occlusion_texture().is_some()
 }
 
 fn generated_normals(positions: &[[f32; 3]], indices: &[u32]) -> Vec<[f32; 3]> {

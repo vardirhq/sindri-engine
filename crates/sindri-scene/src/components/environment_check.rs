@@ -87,6 +87,12 @@ impl EnvironmentComponent {
             0.0..=1.0,
             UNIT,
         )?;
+        within(
+            "ambient_occlusion.radius",
+            self.ambient_occlusion.radius,
+            0.01..=10.0,
+            "must be between 0.01 and 10",
+        )?;
         self.validate_fog()?;
         self.validate_post_process()?;
         self.validate_bloom()?;
@@ -112,6 +118,12 @@ impl EnvironmentComponent {
             self.shadows.bias,
             0.0..=0.05,
             "must be between 0 and 0.05",
+        )?;
+        within(
+            "shadows.softness",
+            self.shadows.softness,
+            0.0..=8.0,
+            "must be between 0 and 8",
         )
     }
 

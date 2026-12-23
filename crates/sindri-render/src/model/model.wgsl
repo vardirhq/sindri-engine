@@ -13,6 +13,7 @@ struct Uniforms {
     shadow: vec4<f32>,
     fog_color: vec4<f32>,
     fog_params: vec4<f32>,
+    // Its color, and how strongly the occlusion texture counts.
     emissive: vec4<f32>,
     local_lights: array<LocalLight, 8>,
     occluded_color: vec4<f32>,
@@ -26,6 +27,10 @@ struct Uniforms {
 @group(0) @binding(6) var normal_sampler: sampler;
 @group(0) @binding(7) var metallic_roughness_texture: texture_2d<f32>;
 @group(0) @binding(8) var metallic_roughness_sampler: sampler;
+@group(0) @binding(13) var emissive_texture: texture_2d<f32>;
+@group(0) @binding(14) var emissive_sampler: sampler;
+@group(0) @binding(15) var occlusion_texture: texture_2d<f32>;
+@group(0) @binding(16) var occlusion_sampler: sampler;
 struct Vertex {
     @builtin(position) clip: vec4<f32>,
     @location(0) position: vec3<f32>,
@@ -96,6 +101,8 @@ fn mapped_normal(v: Vertex, n: vec3<f32>) -> vec3<f32> {
         factors = textureSample(metallic_roughness_texture, metallic_roughness_sampler, v.uv).gb;
     }
     let base = u.base_color * textureSample(color_texture, color_sampler, v.uv);
+    let glow = u.emissive.rgb * textureSample(emissive_texture, emissive_sampler, v.uv).rgb;
+    let open = mix(1.0, textureSample(occlusion_texture, occlusion_sampler, v.uv).r, u.emissive.w);
     if !facing && u.surface.w < 0.5 { discard; }
     if base.a < u.surface.z { discard; }
     let metallic = u.surface.x * factors.y;
@@ -105,7 +112,8 @@ fn mapped_normal(v: Vertex, n: vec3<f32>) -> vec3<f32> {
     let nl = max(dot(n, l), 0.0);
     let shadow_visibility = directional_visibility(v.position, u.light_view_projection, u.shadow, nl);
     let color = standard_lighting(base.rgb, n, l, view, metallic, roughness,
-        u.ambient.rgb, u.light.rgb * shadow_visibility) + u.emissive.rgb
+        u.ambient.rgb * open, u.light.rgb * shadow_visibility) + glow
+        + surroundings_light(base.rgb, n, view, v.position, metallic, roughness) * open
         + local_lighting(u.local_lights, base.rgb, n, v.position, view, metallic, roughness, true,
             u.local_shadow_projection, u.local_shadow);
     return vec4(atmosphere(color, v.position, u.eye, u.fog_color, u.fog_params), 1.0);
