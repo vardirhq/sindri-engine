@@ -62,7 +62,7 @@ fn instances_share_color_and_shadow_draws_without_changing_pixels() {
         grouped.draw_calls, 4,
         "one color and shadow draw per primitive"
     );
-    assert_eq!(grouped.render_passes, 5, "including the shadow map clear");
+    assert_eq!(grouped.render_passes, 2, "the shadow map, then the world");
 
     // The layer forces an independent draw with the same transform and state.
     scene.edit_caster(|pass| pass.layer = sindri_render::RenderLayer(1));
@@ -106,7 +106,7 @@ fn model_casters_share_geometry_and_hierarchy_and_preserve_alpha_holes() {
             delta.draw_calls, 8,
             "two models each have two color and two shadow primitives"
         );
-        assert_eq!(delta.render_passes, 9, "including the map clear");
+        assert_eq!(delta.render_passes, 2, "the shadow map, then the world");
         assert_eq!(delta.uniform_bytes, 4 * 896 + 4 * 96);
         assert_eq!(delta.transient_geometry_uploads, 0);
         assert_eq!(

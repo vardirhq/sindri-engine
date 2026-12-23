@@ -1,6 +1,6 @@
 //! Retained surface geometry uses the existing textured color/shadow pipelines.
 use super::{DrawContext, TexturedCubeRenderer, draw::encode_mesh_buffers, orientation};
-use crate::{DepthTarget, MeshSurface, RenderMesh};
+use crate::{DepthTarget, MeshSurface, PassEncoder, RenderMesh};
 use glam::Mat4;
 use std::sync::Arc;
 
@@ -8,7 +8,7 @@ impl TexturedCubeRenderer {
     pub(crate) fn encode_retained_mesh(
         &mut self,
         context: DrawContext<'_>,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: (&wgpu::TextureView, &DepthTarget),
         model: Mat4,
         view_projection: Mat4,
@@ -53,7 +53,7 @@ impl TexturedCubeRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         model: Mat4,
         geometry: &Arc<RenderMesh>,
     ) {

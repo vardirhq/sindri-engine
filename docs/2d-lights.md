@@ -264,7 +264,8 @@ among a hundred and fifty occluders, spent about three quarters of its GPU time 
 `SceneExtractor::set_lighting_quality` takes a `LightingQuality`. `Full` is what the scene asks
 for. `Reduced` keeps the `REDUCED_LIGHTS_2D` (8) lights nearest the camera and casts each shadow
 from a point, so the same shadows fall in the same places with a hard edge instead of a soft one,
-for a fifth of the shadow work. It only changes what is drawn: the lights a script asks about with
+for a fifth of the shadow work. A 3D world in high dynamic range is drawn with one sample a pixel
+instead of four, its edges still smoothed afterwards. It only changes what is drawn: the lights a script asks about with
 `Lighting.level` and `Lighting.visible` are the same either way, so a game plays the same.
 
 The browser player lowers it by itself. It smooths the length of the real frames and, when they

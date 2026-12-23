@@ -52,6 +52,10 @@ Timestamp timing, longer optimized samples and batching/instancing targets remai
 
 ## Physical 3D counters
 
+> Since December 2026 a frame's draws share a pass, so the same workload takes
+> 2 passes with shadows (one for the map, one for the world) and 1 without. The
+> pass counts in the dated tables below are of the engine before that.
+
 Recorded October 14, 2026, with the same native debug/software Vulkan setup.
 Standalone runs settle for 30 frames, then record three consecutive frames for
 the original project and the control with only shadows disabled.

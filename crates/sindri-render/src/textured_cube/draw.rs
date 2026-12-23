@@ -1,11 +1,14 @@
 use super::uniform::cube_uniform;
-use crate::{DepthTarget, FogSettings, MeshBuffers, MeshSurface, ShadowSettings, WorldLighting};
+use crate::{
+    DepthTarget, FogSettings, MeshBuffers, MeshSurface, PassEncoder, PassTarget, ShadowSettings,
+    WorldLighting,
+};
 use glam::{Mat4, Vec3};
 
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 pub(super) fn encode_mesh_buffers(
     queue: &wgpu::Queue,
-    encoder: &mut wgpu::CommandEncoder,
+    encoder: &mut impl PassEncoder,
     target: (&wgpu::TextureView, &DepthTarget),
     model: Mat4,
     model_view_projection: Mat4,
@@ -39,31 +42,10 @@ pub(super) fn encode_mesh_buffers(
             material,
         )),
     );
-    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some(label),
-        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-            view: target.0,
-            depth_slice: None,
-            resolve_target: None,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Load,
-                store: wgpu::StoreOp::Store,
-            },
-        })],
-        depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-            view: target.1.view(),
-            depth_ops: Some(wgpu::Operations {
-                load: wgpu::LoadOp::Load,
-                store: wgpu::StoreOp::Store,
-            }),
-            stencil_ops: None,
-        }),
-        timestamp_writes: None,
-        occlusion_query_set: None,
-        multiview_mask: None,
+    let started = encoder.draw_onto(label, PassTarget::world(target.0, target.1, None), |pass| {
+        pass.set_pipeline(pipeline);
+        pass.set_bind_group(0, bind_group, &[]);
+        mesh.draw(pass);
     });
-    pass.set_pipeline(pipeline);
-    pass.set_bind_group(0, bind_group, &[]);
-    mesh.draw(&mut pass);
-    counters.record_draw(std::mem::size_of::<super::uniform::CubeUniform>());
+    counters.record_draw(started, std::mem::size_of::<super::uniform::CubeUniform>());
 }

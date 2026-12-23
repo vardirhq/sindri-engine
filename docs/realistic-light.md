@@ -74,6 +74,9 @@ zero keeps it crisp. It applies to the sun and to the shadowed spotlight.
 - `hdr` doubles the memory of the world's color target. `antialias` with it adds
   48 bytes a pixel for the samples, about 95 MB at 1080p. Occlusion and
   antialiasing are full-screen passes: leave them off for phones that struggle.
+- A device the browser player finds cannot keep up loses the four samples a
+  pixel and keeps the smoothed edges (`LightingQuality::Reduced`), and so does a
+  game whose player chose `"low"`, which goes without screen-space occlusion too.
 - Pictures are taken once. A light that changes in play does not change what a
   room reflects.
 - Shadows are still one map for the sun and one for a spotlight; there are no

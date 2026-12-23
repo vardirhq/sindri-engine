@@ -144,8 +144,12 @@ color. The counters record executed encoder paths, rather than counting
 `FramePass` records: a model command can draw several primitives, and empty
 inline geometry or a missing cached mesh draws nothing.
 
-`draw_calls` counts indexed draws; `render_passes` includes the shadow-map clear
-as well as each draw's physical render pass. Uniform writes and their payload
+`draw_calls` counts indexed draws; `render_passes` counts the passes those draws
+started, plus one for each shadow map. Within a frame a pass stays open until a
+draw goes to another target, so a world is usually one pass and each shadow map
+one; whichever renderer starts a pass counts it, and the draws that join it do
+not. A renderer given a bare command encoder, outside a frame, starts one for
+every draw. Uniform writes and their payload
 bytes exclude initialization and driver padding. `transient_geometry_uploads`
 counts uploaded vertex/index buffer pairs for explicit transient commands. Scene
 inline surfaces now use immutable retained resources: one upload shared by shadow

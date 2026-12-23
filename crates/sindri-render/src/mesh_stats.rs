@@ -31,9 +31,9 @@ impl MeshDrawStats {
         }
     }
 
-    pub(crate) fn record_draw(&mut self, uniform_bytes: usize) {
+    pub(crate) fn record_draw(&mut self, started: bool, uniform_bytes: usize) {
         self.draw_calls += 1;
-        self.render_passes += 1;
+        self.render_passes += u64::from(started);
         self.uniform_writes += 1;
         self.uniform_bytes += u64::try_from(uniform_bytes).unwrap_or(u64::MAX);
     }

@@ -26,7 +26,8 @@ for path in sys.argv[1:]:
         assert draws > NON_SPRITE_BATCHES and instances > 0, (path, actual)
         expected = {
             "draw_calls": draws,
-            "render_passes": draws,
+            # The world, then the interface on top of it once it is lit.
+            "render_passes": 2,
             "instances": instances,
             "buffer_writes": 2 * draws,
             "uniform_bytes": 160 * (draws - NON_SPRITE_BATCHES) + 64 * NON_SPRITE_BATCHES,

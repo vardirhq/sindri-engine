@@ -15,7 +15,8 @@ use crate::{
     PostProcessSettings, PreparedFrame, RenderStage, ShapeDrawError, ShapeRenderer,
     SpriteBatchDraw, SpriteBatchError, SpriteBatchRenderer, SpriteBatchStats, SpriteBatchTarget,
     TextError, TextRenderer, TextureRegistry, TexturedCubeRenderer, WorldTarget, encode_clear,
-    encode_model_batches::batches, model::PosedModel, textured_cube::CachedMeshRequest,
+    encode_model_batches::batches, model::PosedModel, pass::FramePasses,
+    textured_cube::CachedMeshRequest,
 };
 use thiserror::Error;
 
@@ -156,7 +157,9 @@ pub fn encode_lit_frame(
         textures,
     } = renderers;
     bloom.set_hdr(device, settings.hdr);
-    let world = settings.hdr.then(|| WorldTarget::hdr(settings.antialias));
+    let world = settings
+        .hdr
+        .then(|| WorldTarget::hdr(settings.antialias && settings.multisample));
     let smooth = world.is_some_and(|world| world.samples > 1);
     let (drawn, drawn_depth) = if smooth {
         bloom.smooth_target(device).unzip()
@@ -314,6 +317,7 @@ fn encode_passes<'p>(
         shapes: shape_renderer,
         textures,
     } = renderers;
+    let encoder = &mut FramePasses::new(encoder);
     for batch in batches(passes.filter(|pass| {
         !pass.shadow_only && !pass.clip.is_some_and(|[_, _, w, h]| w == 0 || h == 0)
     })) {
@@ -483,7 +487,7 @@ fn encode_cached_textured_mesh(
     state: (&mut TexturedCubeRenderer, &TextureRegistry),
     device: &wgpu::Device,
     queue: &wgpu::Queue,
-    encoder: &mut wgpu::CommandEncoder,
+    encoder: &mut FramePasses<'_>,
     target: FrameTarget<'_>,
     pass: &FramePass,
     command: &FrameCommand,

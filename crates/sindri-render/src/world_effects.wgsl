@@ -23,16 +23,17 @@ fn shadow_visibility(map: texture_depth_2d, uv: vec2<f32>, depth: f32) -> f32 {
 
 fn directional_visibility(world_position: vec3<f32>, light_view_projection: mat4x4<f32>,
                           shadow: vec4<f32>, diffuse: f32) -> f32 {
+    // Before the nine taps, not after: what faces away takes none of the light.
+    if shadow.y <= 0.5 || diffuse <= 0.0 { return 1.0; }
     let shadow_clip = light_view_projection * vec4<f32>(world_position, 1.0);
     let shadow_ndc = shadow_clip.xyz / shadow_clip.w;
     let shadow_uv = vec2<f32>(shadow_ndc.x * 0.5 + 0.5, 0.5 - shadow_ndc.y * 0.5);
-    let sampled_visibility = shadow_visibility(shadow_map, shadow_uv, shadow_ndc.z - shadow.x);
     let inside_shadow_map = all(shadow_uv >= vec2<f32>(0.0))
         && all(shadow_uv <= vec2<f32>(1.0))
         && shadow_ndc.z >= 0.0
         && shadow_ndc.z <= 1.0;
-    let receives_shadow = shadow.y > 0.5 && diffuse > 0.0 && inside_shadow_map;
-    return select(1.0, sampled_visibility, receives_shadow);
+    if !inside_shadow_map { return 1.0; }
+    return shadow_visibility(shadow_map, shadow_uv, shadow_ndc.z - shadow.x);
 }
 
 fn atmosphere(lit: vec3<f32>, world_position: vec3<f32>, camera_position: vec4<f32>,

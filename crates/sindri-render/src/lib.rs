@@ -20,6 +20,7 @@ mod mesh;
 mod mesh_stats;
 mod model;
 mod offscreen;
+mod pass;
 mod retained_mesh;
 mod shadow;
 mod shape;
@@ -82,6 +83,7 @@ pub use model::{
     RenderModel, TriangleCrossing, segment_triangle,
 };
 pub use offscreen::{OffscreenError, OffscreenReadback, OffscreenTarget};
+pub use pass::{PassEncoder, PassTarget};
 pub use retained_mesh::{MeshGeometryError, RenderMesh};
 pub use shadow::{ShadowSettings, light_view_projection, spotlight_view_projection};
 pub use shape::{

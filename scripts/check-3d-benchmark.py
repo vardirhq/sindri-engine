@@ -15,9 +15,10 @@ def check(path: str, shadows: bool, require_timing: bool = False) -> None:
     draws = 202
     color_uniform_bytes = 201 * 960 + 896
     shadow_uniform_bytes = 201 * 64 + 96
+    # Draws share a pass per target: the shadow map, then the world.
     expected = {
         "draw_calls": 2 * draws if shadows else draws,
-        "render_passes": 2 * draws + 1 if shadows else draws,
+        "render_passes": 2 if shadows else 1,
         "uniform_writes": 2 * draws if shadows else draws,
         "uniform_bytes": color_uniform_bytes + (shadow_uniform_bytes if shadows else 0),
         "transient_geometry_uploads": 0,

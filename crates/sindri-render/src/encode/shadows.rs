@@ -3,6 +3,7 @@
 use super::FrameEncodeError;
 use crate::encode_model_batches::batches;
 use crate::model::PosedModel;
+use crate::pass::FramePasses;
 use crate::textured_cube::CachedMeshRequest;
 use crate::{
     DrawContext, FrameCommand, FramePass, RenderStage, TextureRegistry, TexturedCubeRenderer,
@@ -27,6 +28,7 @@ pub(super) fn encode_directional_shadows(
         return Ok(());
     };
     cube.begin_submission();
+    let encoder = &mut FramePasses::new(encoder);
     let batches = batches(
         passes
             .iter()

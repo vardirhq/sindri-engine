@@ -31,6 +31,7 @@ struct Uniforms {
 @group(0) @binding(14) var emissive_sampler: sampler;
 @group(0) @binding(15) var occlusion_texture: texture_2d<f32>;
 @group(0) @binding(16) var occlusion_sampler: sampler;
+fn local_light(index: u32) -> LocalLight { return u.local_lights[index]; }
 struct Vertex {
     @builtin(position) clip: vec4<f32>,
     @location(0) position: vec3<f32>,
@@ -91,20 +92,36 @@ fn mapped_normal(v: Vertex, n: vec3<f32>) -> vec3<f32> {
     return normalize(mapped);
 }
 
+// Nothing dropped: what is not to be seen was culled, or both sides are.
 @fragment fn fs_main(v: Vertex, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-    let facing = front == (v.facing_sign > 0.0);
-    let facing_sign = select(-1.0, 1.0, facing);
+    return shade(v, front, u.base_color * textureSample(color_texture, color_sampler, v.uv));
+}
+
+// For a surface with holes, or one no single culling fits. See `faces.rs`.
+@fragment fn fs_cut(v: Vertex, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    let base = u.base_color * textureSample(color_texture, color_sampler, v.uv);
+    if u.surface.w < 0.5 && front != (v.facing_sign > 0.0) { discard; }
+    if base.a < u.surface.z { discard; }
+    return shade(v, front, base);
+}
+
+fn shade(v: Vertex, front: bool, base: vec4<f32>) -> vec4<f32> {
+    let facing_sign = select(-1.0, 1.0, front == (v.facing_sign > 0.0));
     let authored = safe_normalize(v.normal);
     let n = mapped_normal(v, authored) * facing_sign;
     var factors = vec2<f32>(1.0);
     if u.shadow.w > 0.5 {
         factors = textureSample(metallic_roughness_texture, metallic_roughness_sampler, v.uv).gb;
     }
-    let base = u.base_color * textureSample(color_texture, color_sampler, v.uv);
-    let glow = u.emissive.rgb * textureSample(emissive_texture, emissive_sampler, v.uv).rgb;
-    let open = mix(1.0, textureSample(occlusion_texture, occlusion_sampler, v.uv).r, u.emissive.w);
-    if !facing && u.surface.w < 0.5 { discard; }
-    if base.a < u.surface.z { discard; }
+    // Sampled only where they count: most surfaces neither glow nor carry one.
+    var glow = vec3<f32>(0.0);
+    if any(u.emissive.rgb > vec3<f32>(0.0)) {
+        glow = u.emissive.rgb * textureSample(emissive_texture, emissive_sampler, v.uv).rgb;
+    }
+    var open = 1.0;
+    if u.emissive.w > 0.0 {
+        open = mix(1.0, textureSample(occlusion_texture, occlusion_sampler, v.uv).r, u.emissive.w);
+    }
     let metallic = u.surface.x * factors.y;
     let roughness = u.surface.y * factors.x;
     let l = safe_normalize(u.direction.xyz);
@@ -114,7 +131,7 @@ fn mapped_normal(v: Vertex, n: vec3<f32>) -> vec3<f32> {
     let color = standard_lighting(base.rgb, n, l, view, metallic, roughness,
         u.ambient.rgb * open, u.light.rgb * shadow_visibility) + glow
         + surroundings_light(base.rgb, n, view, v.position, metallic, roughness) * open
-        + local_lighting(u.local_lights, base.rgb, n, v.position, view, metallic, roughness, true,
+        + local_lighting(base.rgb, n, v.position, view, metallic, roughness, true,
             u.local_shadow_projection, u.local_shadow);
     return vec4(atmosphere(color, v.position, u.eye, u.fog_color, u.fog_params), 1.0);
 }

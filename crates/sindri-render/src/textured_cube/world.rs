@@ -11,7 +11,7 @@ impl TexturedCubeRenderer {
         if self.target != target {
             self.target = target;
             self.pipeline = create_pipelines(device, target, &self.bind_group_layout);
-            self.models.set_target(device, target);
+            self.models.set_target(target);
         }
     }
 

@@ -128,6 +128,20 @@ impl SceneExtractor {
             ..shadows
         }
     }
+
+    /// An environment's post-processing at this quality: a device that cannot
+    /// keep up, or a player who chose Low, does without the four samples a
+    /// pixel, and Low without the corners darkened from the depth buffer. They
+    /// are what costs most for what is seen of it.
+    pub(super) fn scaled_post_process(
+        &self,
+        mut post: sindri_render::PostProcessSettings,
+    ) -> sindri_render::PostProcessSettings {
+        let low = self.graphics_quality == GraphicsQuality::Low;
+        post.multisample &= !low && self.lighting_quality == super::LightingQuality::Full;
+        post.occlusion.enabled &= !low;
+        post
+    }
 }
 
 #[cfg(test)]
@@ -148,6 +162,28 @@ mod tests {
         assert!((high.view_distance() - 1.0).abs() < f32::EPSILON);
         assert!((high.shadow_resolution() - 1.0).abs() < f32::EPSILON);
         assert_eq!(GraphicsQuality::Low.lower(), None);
+    }
+
+    #[test]
+    fn a_struggling_device_gives_up_the_samples_and_low_the_corners_too() {
+        let mut extractor = super::SceneExtractor::new().unwrap();
+        let mut authored = sindri_render::PostProcessSettings {
+            hdr: true,
+            antialias: true,
+            ..Default::default()
+        };
+        authored.occlusion.enabled = true;
+        let kept = |extractor: &super::SceneExtractor| {
+            let post = extractor.scaled_post_process(authored);
+            assert!(post.hdr && post.antialias, "edges are smoothed either way");
+            (post.multisample, post.occlusion.enabled)
+        };
+        assert_eq!(kept(&extractor), (true, true));
+        extractor.set_lighting_quality(crate::LightingQuality::Reduced);
+        assert_eq!(kept(&extractor), (false, true));
+        extractor.set_lighting_quality(crate::LightingQuality::Full);
+        extractor.set_graphics_quality(GraphicsQuality::Low);
+        assert_eq!(kept(&extractor), (false, false));
     }
 
     #[test]

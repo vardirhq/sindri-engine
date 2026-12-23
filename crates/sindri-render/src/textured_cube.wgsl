@@ -28,6 +28,8 @@ var cube_texture: texture_2d<f32>;
 @group(0) @binding(2)
 var cube_sampler: sampler;
 
+fn local_light(index: u32) -> LocalLight { return uniforms.local_lights[index]; }
+
 struct VertexInput {
     @location(0) position: vec3<f32>,
     @location(1) uv: vec2<f32>,
@@ -106,7 +108,7 @@ fn fs_main(input: VertexOutput, @builtin(front_facing) front: bool) -> @location
     lit += surroundings_light(sampled.rgb, normal,
         safe_normalize(uniforms.camera_position.xyz - input.world_position), input.world_position,
         select(uniforms.material.x, 0.0, matte), select(uniforms.material.y, 1.0, matte)) * contact_visibility;
-    lit += local_lighting(uniforms.local_lights, sampled.rgb, normal, input.world_position,
+    lit += local_lighting(sampled.rgb, normal, input.world_position,
         safe_normalize(uniforms.camera_position.xyz - input.world_position),
         uniforms.material.x, uniforms.material.y, uniforms.material.z > 0.5,
         uniforms.local_shadow_projection, uniforms.local_shadow) * contact_visibility;

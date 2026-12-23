@@ -16,12 +16,14 @@ use wgpu::util::DeviceExt;
 
 use super::{
     ModelCacheStats, ModelIndexData, ModelRenderError, ModelSurface, PosedModel, RenderModel,
+    faces::Faces,
     instance::{InstanceBuffers, ModelInstance},
-    pipeline, validate,
+    pipeline::{self, Look},
+    validate,
 };
 use crate::{
-    FogSettings, FrameCamera, FrameTarget, ShadowSettings, WorldLighting, shadow::ShadowMap,
-    surroundings::SurroundingsGpu,
+    FogSettings, FrameCamera, FrameTarget, PassEncoder, PassTarget, ShadowSettings, WorldLighting,
+    shadow::ShadowMap, surroundings::SurroundingsGpu,
 };
 
 #[derive(Clone, Copy)]
@@ -43,9 +45,9 @@ pub(crate) struct ModelDraw<'a> {
 #[derive(Debug)]
 pub(crate) struct ModelRenderer {
     shadow: shadow::ShadowRenderer,
-    pipeline: wgpu::RenderPipeline,
-    occluded: wgpu::RenderPipeline,
-    skinned: Option<Skinned>,
+    /// One for each way a model has been drawn so far, skinned or not.
+    pipelines: HashMap<(Look, bool), wgpu::RenderPipeline>,
+    joints: Option<joints::JointBuffers>,
     target: crate::WorldTarget,
     layout: wgpu::BindGroupLayout,
     cache: HashMap<usize, CachedModel>,
@@ -55,15 +57,6 @@ pub(crate) struct ModelRenderer {
     next: usize,
     stats: ModelCacheStats,
     draw_stats: crate::MeshDrawStats,
-}
-
-/// What only a skinned mesh needs, made when the first one is drawn.
-#[derive(Debug)]
-struct Skinned {
-    joints: joints::JointBuffers,
-    pipeline: wgpu::RenderPipeline,
-    occluded: wgpu::RenderPipeline,
-    shadow: wgpu::RenderPipeline,
 }
 
 #[derive(Debug)]
@@ -113,13 +106,10 @@ struct Uniform {
 impl ModelRenderer {
     pub(crate) fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
         let layout = pipeline::layout(device);
-        let pipeline = pipeline::create(device, format.into(), &layout, false, None);
-        let occluded = pipeline::create(device, format.into(), &layout, true, None);
         Self {
             shadow: shadow::ShadowRenderer::new(device),
-            pipeline,
-            occluded,
-            skinned: None,
+            pipelines: HashMap::new(),
+            joints: None,
             target: format.into(),
             layout,
             cache: HashMap::new(),
@@ -132,13 +122,10 @@ impl ModelRenderer {
         }
     }
 
-    /// Rebuilds the pipelines for a target of another kind.
-    pub(crate) fn set_target(&mut self, device: &wgpu::Device, target: crate::WorldTarget) {
+    /// Draws into a target of another kind, with pipelines made for it.
+    pub(crate) fn set_target(&mut self, target: crate::WorldTarget) {
         self.target = target;
-        self.pipeline = pipeline::create(device, target, &self.layout, false, None);
-        self.occluded = pipeline::create(device, target, &self.layout, true, None);
-        // Made again when a skinned mesh is next drawn.
-        self.skinned = None;
+        self.pipelines.clear();
     }
 
     pub(crate) fn invalidate_bindings(&mut self) {
@@ -150,8 +137,8 @@ impl ModelRenderer {
     pub(crate) fn begin_submission(&mut self) {
         self.next = 0;
         self.instances.begin_submission();
-        if let Some(skinned) = &mut self.skinned {
-            skinned.joints.begin_submission();
+        if let Some(joints) = &mut self.joints {
+            joints.begin_submission();
         }
         self.cache.retain(|_, entry| entry.owner.strong_count() > 0);
         self.image_cache.retain(|_, images| images.source_is_live());
@@ -215,35 +202,17 @@ impl ModelRenderer {
         let Some(matrices) = joints else {
             return Ok(None);
         };
-        let skinned = self.skinned.get_or_insert_with(|| {
-            let joints = joints::JointBuffers::new(device);
-            let color = |occluded| {
-                let group = Some(joints.layout());
-                pipeline::create(device, self.target, &self.layout, occluded, group)
-            };
-            Skinned {
-                pipeline: color(false),
-                occluded: color(true),
-                shadow: self.shadow.skinned_pipeline(device, joints.layout()),
-                joints,
-            }
-        });
-        skinned.joints.write(device, queue, matrices).map(Some)
-    }
-
-    fn color_pipeline(&self, skinned: bool, occluded: bool) -> wgpu::RenderPipeline {
-        let (normal, hidden) = match &self.skinned {
-            Some(own) if skinned => (&own.pipeline, &own.occluded),
-            _ => (&self.pipeline, &self.occluded),
-        };
-        if occluded { hidden } else { normal }.clone()
+        self.joints
+            .get_or_insert_with(|| joints::JointBuffers::new(device))
+            .write(device, queue, matrices)
+            .map(Some)
     }
 
     pub(crate) fn encode(
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: FrameTarget<'_>,
         model: PosedModel<'_>,
         draw: &ModelDraw<'_>,
@@ -263,12 +232,29 @@ impl ModelRenderer {
             }
             let (instance_buffer, count) = self.instances.write(device, queue, &instances)?;
             let joints = self.joint_group(device, queue, placed.joints.as_deref())?;
-            let pipeline = self.color_pipeline(joints.is_some(), draw.occluded_color.is_some());
             let cached = &self.cache[&key];
             for (index, primitive) in asset.data().meshes[placed.mesh].iter().enumerate() {
                 let surface = primitive
                     .material
                     .map_or(&fallback, |i| &asset.data().surfaces[i]);
+                let look = if draw.occluded_color.is_some() {
+                    Look::Occluded
+                } else {
+                    Look::Seen(Faces::of(
+                        &instances,
+                        draw.sidedness.resolve(surface.double_sided),
+                        surface.alpha_cutoff.is_some(),
+                        joints.is_some(),
+                    ))
+                };
+                let skin = self.joints.as_ref().filter(|_| joints.is_some());
+                let pipeline = self
+                    .pipelines
+                    .entry((look, joints.is_some()))
+                    .or_insert_with(|| {
+                        let skin = skin.map(joints::JointBuffers::layout);
+                        pipeline::create(device, self.target, &self.layout, look, skin)
+                    });
                 let textures = cached.images.indices(surface);
                 if self.next == self.slots.len() {
                     self.slots.push(Slot {
@@ -306,38 +292,24 @@ impl ModelRenderer {
                     ));
                 }
                 let geometry = &cached.meshes[placed.mesh][index];
-                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("Imported model"),
-                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                        view: target.color,
-                        depth_slice: None,
-                        resolve_target: None,
-                        ops: wgpu::Operations {
-                            load: wgpu::LoadOp::Load,
-                            store: wgpu::StoreOp::Store,
-                        },
-                    })],
-                    depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-                        view: target.depth.view(),
-                        depth_ops: Some(wgpu::Operations {
-                            load: wgpu::LoadOp::Load,
-                            store: wgpu::StoreOp::Store,
-                        }),
-                        stencil_ops: None,
-                    }),
-                    ..Default::default()
-                });
-                pass.set_pipeline(&pipeline);
-                geometry.bind_joints(&mut pass, joints.as_ref());
-                if let Some((_, group)) = &slot.binding {
-                    pass.set_bind_group(0, group, &[]);
-                }
-                pass.set_vertex_buffer(0, geometry.vertex.slice(..));
-                pass.set_vertex_buffer(1, instance_buffer.slice(..));
-                pass.set_index_buffer(geometry.index.slice(..), geometry.format);
-                pass.draw_indexed(0..geometry.count, 0, 0..count);
+                let started = encoder.draw_onto(
+                    "Imported model",
+                    PassTarget::world(target.color, target.depth, None),
+                    |pass| {
+                        pass.set_pipeline(pipeline);
+                        geometry.bind_joints(pass, joints.as_ref());
+                        if let Some((_, group)) = &slot.binding {
+                            pass.set_bind_group(0, group, &[]);
+                        }
+                        pass.set_vertex_buffer(0, geometry.vertex.slice(..));
+                        pass.set_vertex_buffer(1, instance_buffer.slice(..));
+                        pass.set_index_buffer(geometry.index.slice(..), geometry.format);
+                        pass.draw_indexed(0..geometry.count, 0, 0..count);
+                    },
+                );
                 self.stats.draws += 1;
-                self.draw_stats.record_draw(std::mem::size_of::<Uniform>());
+                self.draw_stats
+                    .record_draw(started, std::mem::size_of::<Uniform>());
             }
         }
         Ok(())
