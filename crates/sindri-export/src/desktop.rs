@@ -11,6 +11,7 @@
 //! project, and a packaged game is an ordinary project folder beside it, read
 //! by the same code that reads one during development.
 
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
 use sindri_core::{AssetId, DesktopSettings};
@@ -87,6 +88,9 @@ struct PackagedAssets<'a> {
     include: &'a [String],
 }
 
+/// A file of a packaged game: its path in the game's folder, and what it holds.
+pub(crate) type GameFile<'a> = (String, Cow<'a, [u8]>);
+
 impl ProjectExport {
     /// What the game's folder and program are called: its name, without what
     /// a file name cannot hold.
@@ -154,20 +158,9 @@ impl ProjectExport {
             std::fs::remove_dir_all(&game)
                 .map_err(|error| ExportError::unwritable(&game, &error))?;
         }
-        let assets = game.join("assets");
-        create(&assets)?;
-        let mut bytes = 0;
-        for asset in &self.assets {
-            // An asset ID cannot leave its folder; a name that is not one
-            // must not be joined onto a path.
-            let id = AssetId::new(&asset.id)
-                .map_err(|error| ExportError::Project(format!("{}: {error}", asset.id)))?;
-            write(&assets.join(id.as_str()), &asset.bytes)?;
-            bytes += asset.bytes.len() as u64;
-        }
-        write(&game.join("sindri.toml"), self.packaged()?.as_bytes())?;
-        if let Some(icon) = &self.icon {
-            write(&game.join(ICON_FILE), icon)?;
+        create(&game.join("assets"))?;
+        for (name, bytes) in self.packaged_files()? {
+            write(&game.join(name), &bytes)?;
         }
         let notices = player.with_file_name(NOTICES_FILE);
         if let Ok(text) = std::fs::read(&notices) {
@@ -184,8 +177,31 @@ impl ProjectExport {
             root,
             executable,
             files: self.assets.len(),
-            bytes,
+            bytes: self.assets.iter().map(|a| a.bytes.len() as u64).sum(),
         })
+    }
+
+    /// The project as a packaged game carries it: every file, by its path in
+    /// the game's folder.
+    pub(crate) fn packaged_files(&self) -> Result<Vec<GameFile<'_>>, ExportError> {
+        let mut files = vec![(
+            "sindri.toml".to_owned(),
+            Cow::Owned(self.packaged()?.into_bytes()),
+        )];
+        if let Some(icon) = &self.icon {
+            files.push((ICON_FILE.to_owned(), Cow::Borrowed(icon.as_slice())));
+        }
+        for asset in &self.assets {
+            // An asset ID cannot leave its folder; a name that is not one
+            // must not be joined onto a path.
+            let id = AssetId::new(&asset.id)
+                .map_err(|error| ExportError::Project(format!("{}: {error}", asset.id)))?;
+            files.push((
+                format!("assets/{id}"),
+                Cow::Borrowed(asset.bytes.as_slice()),
+            ));
+        }
+        Ok(files)
     }
 
     fn packaged(&self) -> Result<String, ExportError> {

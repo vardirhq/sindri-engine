@@ -1,0 +1,30 @@
+[package]
+name = "sindri-player-android"
+description = "The player as Android starts one: the library a game's APK carries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# Depends on the independently versioned Weave workspace through sindri-player.
+publish = false
+
+# The `libsindri_player_android.so` an APK names. Empty for any other system.
+[lib]
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "android")'.dependencies]
+# The version android-activity and wgpu already bring.
+jni = "0.22"
+log.workspace = true
+sindri-player = { path = "../sindri-player" }
+
+# The workspace's lints, except that unsafe code is denied rather than
+# forbidden: Android finds `android_main` by its unmangled name, and exporting
+# one is unsafe, as is taking the pointers its Java half is reached through.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

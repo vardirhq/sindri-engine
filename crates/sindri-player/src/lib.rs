@@ -11,6 +11,8 @@
 //! **There are no game rules here.** What a game does is in its scenes and
 //! its Decay scripts.
 
+#[cfg(target_os = "android")]
+mod android;
 #[cfg(target_arch = "wasm32")]
 mod browser;
 mod budget;
@@ -22,8 +24,12 @@ mod native;
 mod platform;
 mod player;
 
+#[cfg(target_os = "android")]
+pub use android::run_android;
 pub use builtins::bind_builtin_textures;
 pub use error::PlayerError;
+#[cfg(target_os = "android")]
+pub use sindri_desktop::AndroidApp;
 pub use sindri_runtime::ProjectAssets;
 
 #[cfg(target_arch = "wasm32")]
@@ -39,19 +45,19 @@ pub(crate) static PLAYING: std::sync::OnceLock<native::Playing> = std::sync::Onc
 /// project folder and gets the same host every export runs, rather than
 /// assembling a window, a session and a renderer of its own that drift from
 /// what the player does.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 pub fn run_project(directory: impl Into<std::path::PathBuf>, title: &str) {
     play(Ok(native::Playing::folder(directory)), Some(title));
 }
 
 /// Opens the window and plays the project: the folder named on the command
 /// line, or the game packaged beside the program.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 pub fn run() {
     play(native::Playing::find(), None);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 fn play(playing: Result<native::Playing, String>, title: Option<&str>) {
     native::start_logging(playing.as_ref().ok());
     let known = playing.as_ref().ok().cloned();

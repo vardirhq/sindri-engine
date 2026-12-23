@@ -6,13 +6,14 @@
 //! without being told, and its save and its log go where this person's
 //! programs keep such things, because the game's own folder may be read-only.
 
+#[cfg(not(target_os = "android"))]
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use sindri_desktop::{WindowConfig, WindowIcon};
 
 /// Where a packaged game sits, beside its program.
-const GAME_DIRECTORY: &str = "game";
+pub(crate) const GAME_DIRECTORY: &str = "game";
 
 /// The project being played, settled once before the window opens.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -24,6 +25,7 @@ pub(crate) struct Playing {
 
 impl Playing {
     /// The folder named on the command line, or the game beside the program.
+    #[cfg(not(target_os = "android"))]
     pub(crate) fn find() -> Result<Self, String> {
         if let Some(directory) = std::env::args_os().nth(1) {
             return Ok(Self::folder(directory));
@@ -40,6 +42,7 @@ impl Playing {
         })
     }
 
+    #[cfg(not(target_os = "android"))]
     pub(crate) fn folder(directory: impl Into<PathBuf>) -> Self {
         Self {
             directory: directory.into(),
@@ -89,6 +92,7 @@ fn read_icon(path: &Path) -> Result<WindowIcon, String> {
 
 /// Where this system keeps what the program called `name` writes, for the
 /// person playing. `None` when the system does not say who that is.
+#[cfg(not(target_os = "android"))]
 fn data_directory(name: &str, variable: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
     let set = |name: &str| {
         variable(name)
@@ -119,6 +123,7 @@ fn data_directory(name: &str, variable: impl Fn(&str) -> Option<OsString>) -> Op
 
 /// Starts logging: to the terminal for a project folder, and to `log.txt` for
 /// a packaged game, which has no terminal to print to.
+#[cfg(not(target_os = "android"))]
 pub(crate) fn start_logging(playing: Option<&Playing>) {
     let file = playing
         .and_then(|playing| playing.data.as_ref())
@@ -143,6 +148,7 @@ pub(crate) fn start_logging(playing: Option<&Playing>) {
 
 /// Says why the game stopped: in the log, on the terminal if there is one, and
 /// in a message on systems where a program started from its icon has none.
+#[cfg(not(target_os = "android"))]
 pub(crate) fn report(playing: Option<&Playing>, error: &str) {
     log::error!("{error}");
     eprintln!("sindri-player: {error}");

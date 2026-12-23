@@ -148,6 +148,25 @@ pub fn run<A: DesktopApp>(config: WindowConfig) -> Result<(), DesktopError<A::Er
     }
 }
 
+/// Runs an application in an Android activity until it is closed.
+///
+/// One process can do this once: the event loop cannot be made again, so the
+/// caller ends the process when this returns.
+#[cfg(target_os = "android")]
+pub fn run_android<A: DesktopApp>(
+    activity: winit::platform::android::activity::AndroidApp,
+    config: WindowConfig,
+) -> Result<(), DesktopError<A::Error>> {
+    use winit::platform::android::EventLoopBuilderExtAndroid;
+
+    let event_loop = EventLoop::with_user_event()
+        .with_android_app(activity)
+        .build()?;
+    let mut host = Host::<A>::new(&event_loop, config);
+    event_loop.run_app(&mut host)?;
+    host.failure.map_or(Ok(()), Err)
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn spawn(future: impl Future<Output = ()> + 'static) {
     pollster::block_on(future);

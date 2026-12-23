@@ -20,6 +20,8 @@ toml = "1.1"
 # nothing is packaged.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 editpe = "0.2.4"
+p256 = { version = "0.14", default-features = false, features = ["ecdsa", "getrandom", "pem", "std"] }
+sha2 = "0.11"
 image.workspace = true
 zip = { version = "9.10", default-features = false, features = ["deflate"] }
 

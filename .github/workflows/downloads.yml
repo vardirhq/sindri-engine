@@ -14,8 +14,13 @@ on:
     paths:
       - '.github/workflows/downloads.yml'
       - 'scripts/stage-download.py'
+      - 'scripts/build-android-player.py'
+      - 'scripts/play-android-app.py'
       - 'scripts/third-party-notices.py'
       - 'crates/sindri-export/src/package.rs'
+      - 'crates/sindri-export/src/android/**'
+      - 'crates/sindri-player/src/android.rs'
+      - 'crates/sindri-player-android/**'
 
 permissions:
   contents: read
@@ -106,9 +111,28 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  android:
+    name: Android player
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+          components: clippy
+      # The runner comes with an NDK, named by ANDROID_NDK_HOME.
+      - run: python3 scripts/build-android-player.py --lint --out players/android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: player-android
+          path: players/android
+          if-no-files-found: error
+          retention-days: 3
+
   download:
     name: Download for ${{ matrix.system }}
-    needs: [desktop, web]
+    needs: [desktop, web, android]
     strategy:
       fail-fast: false
       matrix:
@@ -133,6 +157,7 @@ jobs:
         run: |
           mkdir -p players/linux players/windows
           mv built/player-web players/web
+          mv built/player-android players/android
           cp built/programs-linux/sindri-player players/linux/
           cp built/programs-windows/sindri-player.exe players/windows/
           # An artifact forgets that a file is a program.
@@ -149,11 +174,30 @@ jobs:
           cp -R dist/Sindri/examples/input "$RUNNER_TEMP/project"
           cd "$RUNNER_TEMP"
           "$sindri" project check project
-          for system in windows linux web; do
+          for system in windows linux web android; do
             "$sindri" project export project --target "$system" --out games
           done
           find games -name THIRD-PARTY-NOTICES.txt | tee notices.txt
           test "$(wc -l < notices.txt)" -ge 3
+      # Android's own tools read the app, since a phone says little about one
+      # it will not install.
+      - name: Read the app as Android does
+        if: runner.os == 'Linux'
+        run: |
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)"
+          app="$(find "$RUNNER_TEMP/games/android" -name '*.apk')"
+          "$tools/aapt2" dump badging "$app" | tee badging.txt
+          grep -q "native-code: 'arm64-v8a' 'x86_64'" badging.txt
+          grep -q "launchable-activity: name='android.app.NativeActivity'" badging.txt
+          "$tools/apksigner" verify --verbose --min-sdk-version 26 "$app"
+          "$tools/zipalign" -c -P 16 4 "$app"
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: example-app
+          path: ${{ runner.temp }}/games/android/*.apk
+          if-no-files-found: error
+          retention-days: 3
       - name: Pack it
         env:
           VERSION: ${{ github.event.release.tag_name || github.sha }}
@@ -177,3 +221,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" dist/Sindri-* --clobber
+
+  # Well made is not the same as playing: an app that ended before its first
+  # frame passed everything above.
+  phone:
+    name: Play it on Android
+    needs: download
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: example-app
+          path: app
+      - name: Let the emulator use the processor's virtualisation
+        run: sudo chmod 666 /dev/kvm
+      - run: python3 scripts/play-android-app.py app/*.apk --shot phone.png
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phone
+          path: phone.png
+          retention-days: 14

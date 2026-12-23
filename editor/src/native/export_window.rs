@@ -8,7 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 use eframe::egui::{self, Align, Layout, RichText};
-use sindri_export::{DesktopTarget, PackageTarget, Packaged, find_player, package, package_beside};
+use sindri_export::{
+    DesktopTarget, Instead, PackageTarget, Packaged, find_player, package, package_beside,
+};
 
 use crate::ui::theme::{color, text};
 use crate::ui::widgets::button::{self, Intent, Segmented};
@@ -62,7 +64,15 @@ impl ExportWindow {
         let (project, target, out) = (self.project.clone(), self.target, self.out.clone());
         let context = context.clone();
         std::thread::spawn(move || {
-            let _ = sender.send(package(&project, target, &out, Some(&player)));
+            let _ = sender.send(package(
+                &project,
+                target,
+                &out,
+                Instead {
+                    player: Some(&player),
+                    key: None,
+                },
+            ));
             context.request_repaint();
         });
         self.finished = None;
@@ -98,6 +108,7 @@ impl ExportWindow {
                     "A folder with a program",
                 )
                 .option(PackageTarget::Web, "Web", "A page, ready for itch.io")
+                .option(PackageTarget::Android, "Android", "An .apk to install")
                 .show(ui)
             {
                 self.target = target;
@@ -125,19 +136,15 @@ impl ExportWindow {
                 }
             }
             (Ok(_), Some(Err(problem))) => said(ui, problem, color::DANGER_TEXT),
-            (Ok(_), Some(Ok(made))) => {
-                #[allow(clippy::cast_precision_loss)]
-                let size = made.archive_bytes as f64 / 1_000_000.0;
-                let file = made.archive.file_name().unwrap_or_default();
-                said(
-                    ui,
-                    &format!("Made {} ({size:.1} MB)", file.to_string_lossy()),
-                    color::SUCCESS,
-                );
-            }
+            (Ok(_), Some(Ok(made))) => say_made(ui, made),
             (Ok(_), None) => said(
                 ui,
-                "The icon and the window's size come from [desktop] in sindri.toml.",
+                if self.target == PackageTarget::Android {
+                    "Its ID, version and which way up it is come from [android] in sindri.toml, \
+                     the icon from [desktop]."
+                } else {
+                    "The icon and the window's size come from [desktop] in sindri.toml."
+                },
                 color::TEXT_FAINT,
             ),
         }
@@ -154,7 +161,7 @@ impl ExportWindow {
                 }
                 let label = if unsaved { "Save and export" } else { "Export" };
                 ui.add_enabled_ui(self.player.is_ok(), |ui| {
-                    if button::labelled(ui, label, Intent::Primary, "Make the folder and the zip")
+                    if button::labelled(ui, label, Intent::Primary, "Make the file to hand out")
                         .clicked()
                     {
                         asked = Some(Asked::Export);
@@ -169,6 +176,29 @@ impl ExportWindow {
             });
         });
         asked
+    }
+}
+
+/// What an export made, and what of it to keep.
+fn say_made(ui: &mut egui::Ui, made: &Packaged) {
+    #[allow(clippy::cast_precision_loss)]
+    let size = made.archive_bytes as f64 / 1_000_000.0;
+    let file = made.archive.file_name().unwrap_or_default();
+    said(
+        ui,
+        &format!("Made {} ({size:.1} MB)", file.to_string_lossy()),
+        color::SUCCESS,
+    );
+    if let Some(key) = &made.new_key {
+        said(
+            ui,
+            &format!(
+                "Keep a copy of {}. It signs your apps, and a phone takes an \
+                 update only if the same key signed it.",
+                key.display()
+            ),
+            color::TEXT_MUTED,
+        );
     }
 }
 
@@ -228,7 +258,7 @@ impl EditorApp {
             Some(Asked::ChoosePlayer) => {
                 let dialog = rfd::FileDialog::new();
                 let chosen = match window.target {
-                    PackageTarget::Web => dialog.pick_folder(),
+                    PackageTarget::Web | PackageTarget::Android => dialog.pick_folder(),
                     PackageTarget::Desktop(_) => dialog.pick_file(),
                 };
                 if let Some(chosen) = chosen {

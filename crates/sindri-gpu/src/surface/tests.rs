@@ -59,21 +59,40 @@ fn a_validation_error_skips_the_frame_rather_than_ending_the_run() {
     assert_eq!(SurfaceStatus::Validation.action(), SurfaceAction::Skip);
 }
 
-#[test]
-fn a_profile_never_configures_a_zero_sized_surface() {
-    let mut profile = SurfaceProfile {
+fn profile(storage: wgpu::TextureFormat, view_formats: Vec<wgpu::TextureFormat>) -> SurfaceProfile {
+    SurfaceProfile {
         config: wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            format: wgpu::TextureFormat::Rgba8UnormSrgb,
+            format: storage,
             color_space: wgpu::SurfaceColorSpace::Auto,
             width: 960,
             height: 540,
             present_mode: wgpu::PresentMode::Fifo,
             desired_maximum_frame_latency: 2,
             alpha_mode: wgpu::CompositeAlphaMode::Auto,
-            view_formats: Vec::new(),
+            view_formats,
         },
-    };
+    }
+}
+
+/// Some phones can view what they show in no other format, and asking for one
+/// ended the game before its first frame.
+#[test]
+fn the_interface_has_its_own_view_only_where_the_surface_allows_one() {
+    use wgpu::TextureFormat::{Bgra8Unorm, Bgra8UnormSrgb, Rgba8Unorm, Rgba8UnormSrgb};
+
+    let desktop = profile(Rgba8UnormSrgb, vec![Rgba8Unorm]);
+    assert_eq!(desktop.overlay_format(), Some(Rgba8Unorm));
+    let browser = profile(Bgra8Unorm, vec![Bgra8UnormSrgb]);
+    assert_eq!(browser.overlay_format(), Some(Bgra8Unorm));
+    let phone = profile(Rgba8UnormSrgb, Vec::new());
+    assert_eq!(phone.overlay_format(), None);
+    assert_eq!(phone.view_format(), Rgba8UnormSrgb);
+}
+
+#[test]
+fn a_profile_never_configures_a_zero_sized_surface() {
+    let mut profile = profile(wgpu::TextureFormat::Rgba8UnormSrgb, Vec::new());
 
     profile.resize(0, 0);
 

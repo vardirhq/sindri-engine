@@ -18,7 +18,11 @@ mod host;
 pub use clock::WindowClock;
 #[cfg(target_arch = "wasm32")]
 pub use host::report_panics;
+#[cfg(target_os = "android")]
+pub use host::run_android;
 pub use host::{AppContext, DesktopApp, DesktopError, Flow, WindowConfig, WindowIcon, run};
+#[cfg(target_os = "android")]
+pub use winit::platform::android::activity::{AndroidApp, WindowManagerFlags};
 
 use sindri_platform::{InputEvent, Key, MouseButton};
 use winit::{
@@ -198,6 +202,10 @@ pub fn key(physical: PhysicalKey) -> Option<Key> {
         KeyCode::Space => Key::Space,
         KeyCode::Enter | KeyCode::NumpadEnter => Key::Enter,
         KeyCode::Escape => Key::Escape,
+        // The back gesture or button. It asks for what Escape does: a pause,
+        // a step out of a menu.
+        #[cfg(target_os = "android")]
+        KeyCode::BrowserBack => Key::Escape,
         KeyCode::Tab => Key::Tab,
         KeyCode::Backspace => Key::Backspace,
         KeyCode::ShiftLeft => Key::ShiftLeft,
