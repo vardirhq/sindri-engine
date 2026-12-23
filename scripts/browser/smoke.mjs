@@ -345,6 +345,13 @@ if (process.env.SINDRI_MIXER_DEMO === '1') {
   }
 }
 
+// Waits for the page to draw `count` more frames. A slow runner can take longer
+// over one frame than any fixed wait, and two clicks inside a frame are one.
+const framesDrawn = count => page.evaluate(left => new Promise(done => {
+  const step = () => (left-- > 0 ? requestAnimationFrame(step) : done());
+  step();
+}), count);
+
 if (process.env.SINDRI_INPUT_DEMO === '1') {
   // Boost by the declared action, rebind it to J through the page, and boost
   // again by the new key: the action layer, end to end in a browser.
@@ -376,6 +383,7 @@ if (process.env.SINDRI_CAMERA_DEMO === '1') {
     if (VIEWPORT.width < 600) await page.touchscreen.tap(px, py);
     else await page.mouse.click(px, py);
     await page.waitForTimeout(300);
+    await framesDrawn(2);
   };
   // The automatic tour makes movement accessible without a keyboard.
   await click(-0.31, 0.48);
@@ -408,6 +416,7 @@ if (process.env.SINDRI_SPATIAL_DEMO === '1') {
     if (VIEWPORT.width < 600) await page.touchscreen.tap(px, py);
     else await page.mouse.click(px, py);
     await page.waitForTimeout(300);
+    await framesDrawn(2);
   };
   if (![...spatialResults].some(result => result.startsWith('A / 1:A  2:B  3:D  4:E'))) {
     problems.push('spatial demo did not show the expected stable world-space order');
