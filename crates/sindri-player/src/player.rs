@@ -506,17 +506,13 @@ impl Source {
         Ok(Self::Fetching(BrowserProjectLoader::new()?))
     }
 
-    /// Reads the project named on the command line.
+    /// Reads the project being played.
     #[cfg(not(target_arch = "wasm32"))]
     fn open() -> Result<Self, PlayerError> {
-        let directory = match crate::PROJECT.get() {
-            Some((directory, _)) => directory.clone().into_os_string(),
-            None => std::env::args_os().nth(1).ok_or_else(|| {
-                PlayerError::Project("usage: sindri-player <project directory>".to_owned())
-            })?,
-        };
-        let project =
-            ProjectAssets::read(std::path::Path::new(&directory)).map_err(PlayerError::Project)?;
+        let playing = crate::PLAYING
+            .get()
+            .ok_or_else(|| PlayerError::Project("no project was chosen".to_owned()))?;
+        let project = ProjectAssets::read(&playing.directory).map_err(PlayerError::Project)?;
         Ok(Self::Ready(Box::new(project)))
     }
 

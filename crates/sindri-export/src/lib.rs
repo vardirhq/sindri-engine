@@ -20,14 +20,24 @@
 //! changes, so a returning player gets the new build without a stale byte and
 //! without anyone remembering to bump a version.
 
+#[cfg(not(target_arch = "wasm32"))]
+mod archive;
+#[cfg(not(target_arch = "wasm32"))]
+mod desktop;
 mod gather;
 mod models;
 mod page;
 mod prefabs;
 mod profiles;
 mod shaders;
+#[cfg(not(target_arch = "wasm32"))]
+mod windows;
 mod write;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub use archive::zip_folder;
+#[cfg(not(target_arch = "wasm32"))]
+pub use desktop::{DesktopTarget, GAME_DIRECTORY, WrittenDesktop};
 pub use gather::{GatheredAsset, ProjectExport};
 pub use page::{
     HOST_MODULE, LOADING_FONTS, LOADING_SCRIPT, PAGE_TEMPLATE, Splash, page_for, page_for_host,

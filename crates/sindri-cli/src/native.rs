@@ -1,6 +1,6 @@
 //! The command itself, natively.
 
-use crate::{check, import, install, mcp, new, play, query};
+use crate::{check, export, import, install, mcp, new, play, query};
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -12,6 +12,8 @@ USAGE
   sindri project new PATH [--name NAME] [--format human|json]
   sindri project check [PATH] [--format human|json]
   sindri project overview [PATH]
+  sindri project export [PATH] --target windows|linux|web [--out DIR]
+                  [--player PATH] [--format human|json]
   sindri scene outline [PATH] [--scene NAME]
   sindri entity find [PATH] [--component TYPE] [--name TEXT] [--script NAME]
                   [--prefab FILE] [--scene NAME]
@@ -43,6 +45,12 @@ COMMANDS
                   and sindri.toml, the way a run reads them, and report every
                   problem with a stable code. Exits 1 when there are errors;
                   warnings do not fail it.
+
+  project export  Make a game to hand out: a folder and a zip of it, in --out
+                  (default: beside the project, as NAME-export). It holds a ready-made
+                  player and only the files the game uses; nothing is
+                  compiled. The web zip is ready for itch.io. --player names
+                  the player to use when none came with this command.
 
   project overview  What the project holds: its scenes and prefabs with
                   their sizes, its scripts and what each declares, its
@@ -186,6 +194,8 @@ struct Options {
     asset: Option<String>,
     selector: Option<String>,
     file: Option<String>,
+    target: Option<String>,
+    player: Option<PathBuf>,
 }
 
 impl Options {
@@ -210,6 +220,8 @@ impl Options {
             asset: None,
             selector: None,
             file: None,
+            target: None,
+            player: None,
         };
         let mut rest = args.iter();
         while let Some(arg) = rest.next() {
@@ -244,6 +256,8 @@ impl Options {
                 "--id" => options.id = Some(value("--id")?),
                 "--asset" => options.asset = Some(value("--asset")?),
                 "--selector" => options.selector = Some(value("--selector")?),
+                "--target" => options.target = Some(value("--target")?),
+                "--player" => options.player = Some(PathBuf::from(value("--player")?)),
                 "--file" => options.file = Some(value("--file")?),
                 "-h" | "--help" => options.words.insert(0, "help".to_owned()),
                 flag if flag.starts_with('-') => return Err(format!("unknown flag {flag}")),
@@ -276,6 +290,27 @@ impl Options {
         let out = self.out.clone().unwrap_or_else(|| PathBuf::from("."));
         let report = import::import_html(Path::new(page), &out)?;
         self.report(&report, &report.human(), true)
+    }
+
+    /// `project export`: a game to hand out. What stops one is the project's
+    /// or the player's, so it is said without the usage.
+    fn export(&self, project: &Path) -> Result<ExitCode, String> {
+        let target = self
+            .target
+            .as_deref()
+            .ok_or("project export needs --target windows, linux or web")
+            .map(export::Target::parse)??;
+        let out = match &self.out {
+            Some(out) => out.clone(),
+            None => export::beside(project)?,
+        };
+        match export::export(project, target, &out, self.player.as_deref()) {
+            Ok(report) => self.report(&report, &report.human(), true),
+            Err(message) => {
+                eprintln!("sindri: {message}");
+                Ok(ExitCode::from(1))
+            }
+        }
     }
 
     /// A run of the project, as `play run` and `render capture` ask for it.
@@ -458,6 +493,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             let report = check::check(&project(target)?);
             options.report(&report, &report.human(), report.ok)
         }
+        ["project", "export", target @ ..] => options.export(&project(target)?),
         ["capabilities"] => {
             let names: Vec<_> = sindri_capabilities::REFERENCES
                 .iter()

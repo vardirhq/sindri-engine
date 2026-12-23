@@ -137,7 +137,9 @@ pub fn page_with_splash(
     if base.is_empty() {
         base.push('/');
     }
-    if !base.starts_with('/') {
+    // `./` is wherever the page turns out to be, for a host such as itch.io
+    // that decides the address after the upload.
+    if !base.starts_with(['/', '.']) {
         base.insert(0, '/');
     }
     if !base.ends_with('/') {

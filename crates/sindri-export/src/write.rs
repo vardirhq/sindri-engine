@@ -153,7 +153,7 @@ impl ProjectExport {
     }
 }
 
-fn create(path: &Path) -> Result<(), ExportError> {
+pub(crate) fn create(path: &Path) -> Result<(), ExportError> {
     std::fs::create_dir_all(path).map_err(|error| ExportError::unwritable(path, &error))
 }
 

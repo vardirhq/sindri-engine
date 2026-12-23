@@ -29,6 +29,7 @@ contracts below; dated evidence should not override them.
 - [Prefabs](prefabs.md)
 - [Reusable profiles](profiles.md)
 - [Static web export](export.md)
+- [Packaging a game for Windows, Linux and the web](packaging.md)
 - [Versioning](versioning.md)
 
 ## Engine model

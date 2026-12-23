@@ -101,10 +101,14 @@ struct ProjectFile {
     project: ProjectSection,
     #[serde(default)]
     assets: AssetsSection,
+    #[serde(default)]
+    desktop: sindri_core::DesktopSettings,
 }
 
 #[derive(serde::Deserialize)]
 struct ProjectSection {
+    #[serde(default)]
+    name: String,
     main_scene: String,
     #[serde(default)]
     scenes: Vec<String>,
@@ -149,10 +153,7 @@ fn compose_stylesheets(
 /// # Errors
 /// A manifest that will not read or names no main scene.
 pub fn manifest(project: &Path) -> Result<Manifest, String> {
-    let path = project.join("sindri.toml");
-    let text = fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
-    let file: ProjectFile =
-        toml::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))?;
+    let file = project_file(project)?;
     let scene = file
         .project
         .main_scene
@@ -170,6 +171,22 @@ pub fn manifest(project: &Path) -> Result<Manifest, String> {
         })
         .collect();
     Ok((scene, sheets, file.project.scenes))
+}
+
+fn project_file(project: &Path) -> Result<ProjectFile, String> {
+    let path = project.join("sindri.toml");
+    let text = fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    toml::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))
+}
+
+/// The project's name, and how it presents itself as a desktop program.
+///
+/// # Errors
+/// A manifest that will not read, or settings no window can have.
+pub fn desktop(project: &Path) -> Result<(String, sindri_core::DesktopSettings), String> {
+    let file = project_file(project)?;
+    file.desktop.check()?;
+    Ok((file.project.name, file.desktop))
 }
 
 /// What a scene is called to `Scene.go` and the session: its file name, as

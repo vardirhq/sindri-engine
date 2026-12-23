@@ -87,6 +87,11 @@ game loads: `image`, `title`, `caption`, `background`, `seconds` and
 `entrance`.
 `docs/export.md` has what each means and how long it shows.
 
+### `[desktop]`
+
+How the game opens as a desktop program: `icon`, `width`, `height` and
+`fullscreen`. [Packaging](packaging.md) has what each means.
+
 ## What creating one makes
 
 New Project writes a directory holding the manifest, a scene, and the folders

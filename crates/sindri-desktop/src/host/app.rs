@@ -23,6 +23,18 @@ pub struct WindowConfig {
     /// its window once, and the host ignores what does not apply to the target
     /// it was compiled for.
     pub canvas_id: Option<String>,
+    /// Whether a desktop window opens covering the whole screen.
+    pub fullscreen: bool,
+    /// A desktop window's icon.
+    pub icon: Option<WindowIcon>,
+}
+
+/// A window's icon, as straight-alpha RGBA rows from the top.
+#[derive(Clone, Debug)]
+pub struct WindowIcon {
+    pub rgba: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
 }
 
 impl Default for WindowConfig {
@@ -32,6 +44,8 @@ impl Default for WindowConfig {
             width: 960,
             height: 540,
             canvas_id: Some("sindri-canvas".into()),
+            fullscreen: false,
+            icon: None,
         }
     }
 }

@@ -48,5 +48,5 @@ correct it or delete it.
 | [Assets](capabilities/assets.md) | 5 | 0 | 0 |
 | [The editor](capabilities/editor.md) | 40 | 6 | 1 |
 | [Decay](capabilities/decay.md) | 24 | 8 | 0 |
-| [Games, labs and tooling](capabilities/projects.md) | 9 | 0 | 0 |
-| **All** | **194** | **32** | **1** |
+| [Games, labs and tooling](capabilities/projects.md) | 10 | 0 | 0 |
+| **All** | **195** | **32** | **1** |

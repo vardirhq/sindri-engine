@@ -27,7 +27,8 @@ pub(crate) fn audio_backend() -> Result<Audio, PlayerError> {
 }
 
 /// Where a project's save is kept: the page's storage in a browser, a file
-/// beside where the player was run natively. Named by the project's entry
+/// beside where the player was run natively, or this person's own folder for
+/// a packaged game. Named by the project's entry
 /// scene, because every game on one site shares one origin's storage, and a
 /// save keyed by anything less is a save another game overwrites.
 pub(crate) fn save_backend(entry_scene: &str) -> Box<dyn sindri_platform::SaveBackend> {
@@ -44,8 +45,13 @@ pub(crate) fn save_backend(entry_scene: &str) -> Box<dyn sindri_platform::SaveBa
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        Box::new(sindri_platform::FileSaves::at(std::path::Path::new(
-            &format!("{stem}-save.json"),
+        let file = format!("{stem}-save.json");
+        let data = crate::PLAYING
+            .get()
+            .and_then(|playing| playing.data.as_ref());
+        Box::new(sindri_platform::FileSaves::at(data.map_or_else(
+            || std::path::PathBuf::from(&file),
+            |data| data.join(&file),
         )))
     }
 }

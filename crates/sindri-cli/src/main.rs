@@ -18,6 +18,8 @@ mod debug_view;
 #[cfg(not(target_arch = "wasm32"))]
 mod expect;
 #[cfg(not(target_arch = "wasm32"))]
+mod export;
+#[cfg(not(target_arch = "wasm32"))]
 mod film;
 #[cfg(not(target_arch = "wasm32"))]
 mod import;
