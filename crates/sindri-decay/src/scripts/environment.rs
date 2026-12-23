@@ -100,14 +100,18 @@ pub fn environment() -> Environment {
         game = game.with_function(
             *name,
             FunctionType {
-                params: vec![Type::String, Type::Number],
+                params: match call {
+                    GameCall::Get | GameCall::Set => vec![Type::String, Type::Number],
+                    GameCall::Quit => Vec::new(),
+                },
                 return_type: match call {
                     GameCall::Get => Type::Number,
-                    GameCall::Set => Type::Unit,
+                    GameCall::Set | GameCall::Quit => Type::Unit,
                 },
             },
         );
     }
+    game = game.with_value("can_quit", Type::Bool);
     environment.add_type(GAME, game);
     environment.add_value(GAME, Type::Named(GAME.to_owned()));
 

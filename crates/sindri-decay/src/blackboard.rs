@@ -6,6 +6,12 @@
 
 use std::collections::BTreeMap;
 
+/// The board entry a host says here whether the game can close itself, for
+/// `Game.can_quit`: a window can, and a page in a browser cannot.
+pub const CAN_QUIT_BOARD: &str = "sindri.game.can_quit";
+/// The board entry `Game.quit()` asks in, zero once the host has heard it.
+pub const QUIT_REQUEST_BOARD: &str = "sindri.game.quit";
+
 /// A name-to-number board every script in a world can read and write.
 #[derive(Clone, Debug, Default)]
 pub struct Blackboard {

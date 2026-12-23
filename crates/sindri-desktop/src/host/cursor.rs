@@ -96,6 +96,15 @@ impl CursorCapture {
 }
 
 impl<A: DesktopApp> super::Host<A> {
+    /// Lets the application keep what it wants to, once, before it goes.
+    pub(super) fn close(&mut self) {
+        if let super::State::Running(running) = &mut self.state {
+            running.app.closing();
+        }
+        self.release_cursor();
+        self.state = super::State::Stopped;
+    }
+
     pub(super) fn release_cursor(&mut self) {
         if let Some(window) = &self.window
             && let super::State::Running(running) = &mut self.state

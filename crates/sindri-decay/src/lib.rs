@@ -42,7 +42,7 @@ pub use ui_input::ui_input;
 
 pub mod reference;
 pub use audio_host::{AudioCommand, AudioQueue, HostServices, WorldHost};
-pub use blackboard::Blackboard;
+pub use blackboard::{Blackboard, CAN_QUIT_BOARD, QUIT_REQUEST_BOARD};
 pub use check::{CheckPhase, SourceCheck, SourceDiagnostic, check_source, check_source_in};
 pub use component::ScriptComponent;
 /// A value a Decay script holds, re-exported so a host can name one without

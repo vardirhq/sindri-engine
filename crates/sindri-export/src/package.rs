@@ -97,6 +97,12 @@ pub fn package(
                 .write(&folder, "./")
                 .map_err(|error| error.to_string())?;
             copy_folder(&player, &folder.join(HOST_DIRECTORY))?;
+            let notices = player.join(crate::desktop::NOTICES_FILE);
+            if notices.is_file() {
+                let to = folder.join(crate::desktop::NOTICES_FILE);
+                std::fs::copy(&notices, &to)
+                    .map_err(|error| format!("{}: {error}", notices.display()))?;
+            }
             let page = folder.join("index.html");
             (folder, page, written.files, written.bytes, None)
         }

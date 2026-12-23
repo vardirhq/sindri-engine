@@ -181,6 +181,10 @@ pub trait DesktopApp: Sized + 'static {
         None
     }
 
+    /// The last call before the window goes, however it goes: what is worth
+    /// keeping is kept here.
+    fn closing(&mut self) {}
+
     /// Advances by the real time since the previous frame.
     fn update(&mut self, delta: Duration) -> Result<Flow, Self::Error> {
         let _ = delta;

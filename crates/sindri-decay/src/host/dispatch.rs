@@ -104,6 +104,10 @@ impl WorldHost<'_> {
         path: &Path,
         args: &[Value],
     ) -> Result<Value, RuntimeError> {
+        if matches!(call, GameCall::Quit) {
+            self.blackboard.set(crate::QUIT_REQUEST_BOARD, 1.0);
+            return Ok(Value::Unit);
+        }
         let note = match args.first() {
             Some(Value::String(note)) => note.clone(),
             other => {
@@ -126,6 +130,7 @@ impl WorldHost<'_> {
                 self.blackboard.set(note, value(1)?);
                 Value::Unit
             }
+            GameCall::Quit => Value::Unit,
         })
     }
 

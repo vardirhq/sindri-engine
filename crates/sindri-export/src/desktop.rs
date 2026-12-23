@@ -25,7 +25,7 @@ pub const GAME_DIRECTORY: &str = "game";
 const ICON_FILE: &str = "icon.png";
 
 /// Third-party notices, copied along when they sit beside the player.
-const NOTICES_FILE: &str = "THIRD-PARTY-NOTICES.txt";
+pub(crate) const NOTICES_FILE: &str = "THIRD-PARTY-NOTICES.txt";
 
 /// A desktop system a game can be packaged for.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

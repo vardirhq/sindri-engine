@@ -2768,6 +2768,8 @@ power-ups are messages to the one script they concern.
 | --- | --- |
 | `Game.get(name, fallback)` | `number` |
 | `Game.set(name, value)` | nothing |
+| `Game.can_quit` | `bool` |
+| `Game.quit()` | nothing |
 
 The smallest thing that lets two scripts cooperate, and it predates references:
 when a script could not name another entity at all, leaving a number under a
@@ -2779,6 +2781,11 @@ game is won — and for those, `World.find` every frame would be a lookup to ans
 a question no entity owns. What references replace is the *workaround*: a
 collectible no longer publishes its position as two numbers for a player to
 compare against, it asks the player where it is.
+
+`Game.quit()` closes the game once the step is over, with its save written; in
+the editor it stops Play. A browser page cannot close itself, so there
+`Game.can_quit` is false and `quit` does nothing: a menu shows its Quit button
+only when `can_quit` is true. Nothing quits by itself, Escape included.
 
 The fallback on `get` is **not optional**, because a note nobody has left yet is
 the ordinary case on the first frame. A `get` that silently answered zero would

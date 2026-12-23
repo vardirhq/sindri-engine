@@ -57,6 +57,9 @@ read-only:
 | Windows | `%APPDATA%\<name>` |
 | Linux | `$XDG_DATA_HOME/<name>`, or `~/.local/share/<name>` |
 
+The save is written as the game changes it and once more when the window closes,
+by hand or by a script's [`Game.quit()`](scripting.md#the-board-scripts-share).
+
 `log.txt` is started afresh each run and has warnings, errors and panics. When
 the game cannot start, Windows shows the reason in a message as well.
 
@@ -65,8 +68,8 @@ the game cannot start, Windows shows the reason in a message as well.
 `--player` names one: a `sindri-player` program for the desktop, or the folder
 `wasm-pack` made for the web. Without it the command looks beside itself, in
 `players/windows/sindri-player.exe`, `players/linux/sindri-player` and
-`players/web/`. There is no Sindri download with those in it yet, so in a
-checkout of the engine they are built once:
+`players/web/`, which is how a [Sindri download](#the-sindri-download) has them.
+In a checkout of the engine they are built once:
 
 ```bash
 cargo build --release -p sindri-player
@@ -74,12 +77,29 @@ wasm-pack build crates/sindri-player --release --target web --out-dir pkg
 ```
 
 A `THIRD-PARTY-NOTICES.txt` beside the player is copied into the game's folder.
+Most of the libraries in the player ask that their licence travels with it, so
+leave the file in what you hand out. `scripts/third-party-notices.py` writes one
+for a player you built yourself:
+
+```bash
+python3 scripts/third-party-notices.py sindri-player \
+  --target x86_64-pc-windows-msvc --out players/windows/THIRD-PARTY-NOTICES.txt
+```
+
+## The Sindri download
+
+The *Downloads* workflow builds one folder for Windows and one for Linux: the
+editor, `sindri`, `decay-lsp`, the VS Code extension, the examples, a player for
+every target above, and the notices. It runs by hand, weekly, when its own files
+change, and when a release is published on GitHub, which gets the archives
+attached. It publishes nothing by itself. Before packing, it exports an example
+for each target from the folder alone, so a missing player fails the build.
+`scripts/stage-download.py` puts the folder together, here or there.
+
+The Linux programs are built on Ubuntu 22.04 and need that or anything newer.
 
 ## What this does not do yet
 
 - macOS, Android and iOS.
 - Installers, and signing. An unsigned program downloaded on Windows is met by
   a SmartScreen warning until enough people have run it.
-- Write the third-party notices. Shipping a game means shipping them, so until
-  a Sindri download carries the file, whoever hands out the game provides it.
-- Give a script a way to close the game. A player closes the window.

@@ -353,6 +353,10 @@ impl WorldHost<'_> {
         {
             return Some(self.aim_value(*value));
         }
+        if *namespace == crate::surface::GAME && *name == "can_quit" {
+            let can = self.blackboard.get(crate::CAN_QUIT_BOARD, 0.0) > 0.0;
+            return Some(Value::Bool(can));
+        }
         if *namespace == crate::surface::GRAPHICS && *name == "quality" {
             // The host publishes the level it draws at; High until it has.
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
