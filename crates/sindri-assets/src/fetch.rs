@@ -101,7 +101,16 @@ impl AssetSource for FetchAssetSource {
             let buffer = JsFuture::from(buffer)
                 .await
                 .map_err(|error| js_error(id, "could not read the response body", &error))?;
-            let mut asset = AssetBytes::new(id.clone(), Uint8Array::new(&buffer).to_vec());
+            let stored = Uint8Array::new(&buffer).to_vec();
+            let bytes = crate::unpacked(stored).map_err(|error| {
+                AssetSourceError::new(
+                    id.clone(),
+                    self.name(),
+                    AssetLoadErrorKind::InvalidData,
+                    format!("the packed file is damaged: {error}"),
+                )
+            })?;
+            let mut asset = AssetBytes::new(id.clone(), bytes);
             if let Some(content_type) = content_type {
                 asset = asset.with_content_type(content_type);
             }

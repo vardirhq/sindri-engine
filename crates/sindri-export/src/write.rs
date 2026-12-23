@@ -63,7 +63,7 @@ impl ProjectExport {
             if let Some(parent) = path.parent() {
                 create(parent)?;
             }
-            std::fs::write(&path, &asset.bytes)
+            std::fs::write(&path, sindri_assets::packed(&asset.bytes))
                 .map_err(|error| ExportError::unwritable(&path, &error))?;
             manifest.insert_as(id, asset.kind, &asset.bytes);
             bytes += asset.bytes.len() as u64;

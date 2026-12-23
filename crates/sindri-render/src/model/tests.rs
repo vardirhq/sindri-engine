@@ -175,3 +175,17 @@ fn resource_rejects_invalid_emission_but_accepts_hdr() {
         .is_ok()
     );
 }
+
+#[test]
+fn a_strong_glow_is_whole_in_wide_light_and_keeps_its_color_elsewhere() {
+    let orange = [4.0, 2.0, 0.0];
+    let wide = super::gpu::glow(orange, crate::WorldTarget::hdr(true));
+    let narrow = super::gpu::glow(orange, wgpu::TextureFormat::Rgba8UnormSrgb.into());
+    let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-6);
+    assert!(close(wide, orange) && close(narrow, [1.0, 0.5, 0.0]));
+    let dim = [0.2, 0.1, 0.0];
+    assert!(close(
+        super::gpu::glow(dim, wgpu::TextureFormat::Rgba8UnormSrgb.into()),
+        dim
+    ));
+}

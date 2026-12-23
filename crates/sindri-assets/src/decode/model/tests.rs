@@ -203,6 +203,23 @@ fn emissive_factors_are_preserved_and_invalid_values_rejected() {
 }
 
 #[test]
+fn a_glow_keeps_the_strength_it_was_given() {
+    let glowing = |strength: serde_json::Value| {
+        ModelAssetDecoder.decode(bytes(modified(|j| {
+            j["extensionsUsed"] = serde_json::json!(["KHR_materials_emissive_strength"]);
+            j["materials"][0]["emissiveFactor"] = serde_json::json!([1.0, 0.5, 0.0]);
+            j["materials"][0]["extensions"] = serde_json::json!({
+                "KHR_materials_emissive_strength": {"emissiveStrength": strength}});
+        })))
+    };
+    let model = glowing(serde_json::json!(6.0)).unwrap();
+    let [red, green, blue] = model.materials[0].emissive;
+    assert!((red - 6.0).abs() < 1e-5 && (green - 3.0).abs() < 1e-5 && blue.abs() < 1e-5);
+    assert!(model.warnings.is_empty(), "{:?}", model.warnings);
+    assert!(glowing(serde_json::json!(-1.0)).is_err());
+}
+
+#[test]
 fn emissive_and_occlusion_textures_are_kept() {
     let model = ModelAssetDecoder
         .decode(bytes(modified(|j| {

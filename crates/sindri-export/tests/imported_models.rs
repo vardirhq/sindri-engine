@@ -84,6 +84,7 @@ fn root_and_assets_projects_ship_deduplicated_models_from_scenes_and_prefabs() {
                     .join(id.as_str()),
             )
             .unwrap();
+            let bytes = sindri_assets::unpacked(bytes).unwrap();
             assert_eq!(bytes, GLB);
             manifest.verify(&id, &bytes).unwrap();
         }

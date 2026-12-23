@@ -54,7 +54,9 @@ worked out at half size and fades out with distance.
 
 A model's own occlusion texture (the red channel, as glTF packs it) does the
 same for detail too small for the screen, and a model's emissive texture lights
-part of a surface, such as a display.
+part of a surface, such as a display. In an `hdr` world a model's
+`KHR_materials_emissive_strength` makes a lamp brighter than white, so it blooms
+and stays bright under a dark exposure.
 
 ## Edges
 
