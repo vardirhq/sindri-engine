@@ -59,7 +59,7 @@ Exact proof status for each capability lives in [`docs/parity.md`](docs/parity.m
 ## The editor
 
 <p align="center">
-  <img src="site/screenshots/editor-orbital-scene.png" alt="The Sindri editor holding Orbital Last Stand: Scene and Game views, a 79-entity hierarchy, the project browser and the inspector" width="860">
+  <img src="site/screenshots/editor-fighting-scene.jpg" alt="The Sindri editor holding Family Fighter: the 3D scene behind the hierarchy, project browser, inspector and audio panels" width="860">
   <br>
   <sub>The native editor holding a whole game: Orbital Last Stand's 79-entity hierarchy, its asset tree, and the Scene and Game views.</sub>
 </p>

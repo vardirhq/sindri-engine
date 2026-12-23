@@ -15,14 +15,15 @@ xvfb-run --auto-servernum --server-args="-screen 0 1600x1200x24" \
   ./scripts/capture-editor.sh site/screenshots/editor-cube-scene.png
 
 xvfb-run --auto-servernum --server-args="-screen 0 1600x1200x24" \
-  ./scripts/capture-editor.sh site/screenshots/editor-orbital-scene.png \
-  fixtures/orbital-baked/assets/orbital.scene
+  ./scripts/capture-editor.sh target/editor.png ../fighting/assets/fighter.scene
+convert target/editor.png -strip -interlace Plane -quality 88 \
+  site/screenshots/editor-fighting-scene.jpg
 ```
 
-The second argument is the scene to open. `editor-orbital-scene.png` uses it to
-photograph the editor holding a whole game — a seventy-nine entity hierarchy and
-a real asset tree — rather than the two-cube demo, because that is what the
-editor is for.
+The second argument is the scene to open. `editor-fighting-scene.jpg` uses it to
+photograph the editor holding a whole game, from a checkout of
+[sindri-games/fighting](https://github.com/sindri-games/fighting), rather than
+the two-cube demo, because that is what the editor is for.
 
 ## The games
 
