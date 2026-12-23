@@ -22,12 +22,13 @@ use crate::{
     TilemapCollider2dComponent, TilemapComponent, components::outline,
 };
 
-/// How much a frame's 2D lighting costs to draw.
+/// How much a frame's lighting costs to draw.
 ///
 /// `Full` is what a scene asks for. `Reduced` is for hardware that cannot keep up: the frame
 /// carries the [`REDUCED_LIGHTS_2D`] lights nearest the camera, and a light with an emitting
 /// area casts the shadow of a point instead of five, which is a fifth of the shadow work on
 /// the CPU and in every lit pixel. Shadows stay where they are; only their penumbra goes.
+/// A 3D world drawn with several samples a pixel is drawn with one, its edges smoothed after.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LightingQuality {
     #[default]

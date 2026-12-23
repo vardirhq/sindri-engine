@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Drawing is much faster on slow devices, phones above all. A frame's draws share one render pass instead of starting one each, imported models no longer shade the backs of their surfaces before dropping them, and lit surfaces skip the light and texture work that adds nothing. In a browser without a GPU, DRIFT draws a frame five times as fast. A device that still cannot keep up now gives up 4x multisampling too, and is noticed sooner. `PostProcessSettings` has a new `multisample` field, so code that names every field must add it.
+
 - `Game.quit()` closes the game, for a menu's Quit button, and `Game.can_quit` says whether it can: not in a browser. In the editor it stops Play.
 - Closing a game's window, or putting its page away, writes the save at once. What was saved in the last two seconds could be lost.
 

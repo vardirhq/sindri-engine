@@ -3,7 +3,7 @@ use std::sync::Arc;
 use glam::Mat4;
 
 use crate::{
-    FrameCamera, FrameTarget, ModelCacheStats, ModelRenderError, RenderModel,
+    FrameCamera, FrameTarget, ModelCacheStats, ModelRenderError, PassEncoder, RenderModel,
     model::{ModelDraw, PosedModel},
 };
 
@@ -19,7 +19,7 @@ impl TexturedCubeRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         model: PosedModel<'_>,
         worlds: &[Mat4],
     ) -> Result<(), ModelRenderError> {
@@ -47,7 +47,7 @@ impl TexturedCubeRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: FrameTarget<'_>,
         asset: &Arc<RenderModel>,
         matrices: (Mat4, FrameCamera),
@@ -67,7 +67,7 @@ impl TexturedCubeRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: FrameTarget<'_>,
         asset: &Arc<RenderModel>,
         matrices: (Mat4, FrameCamera, Option<[f32; 4]>),
@@ -86,7 +86,7 @@ impl TexturedCubeRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: FrameTarget<'_>,
         model: PosedModel<'_>,
         matrices: (&[Mat4], FrameCamera, Option<[f32; 4]>),

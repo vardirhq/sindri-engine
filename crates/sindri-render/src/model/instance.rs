@@ -27,6 +27,11 @@ impl ModelInstance {
         Ok(instances)
     }
 
+    /// Whether this stands as in a mirror, its triangles wound the other way.
+    pub(super) fn mirrored(&self) -> bool {
+        self.normal[3][3] < 0.0
+    }
+
     pub(super) const fn layout() -> wgpu::VertexBufferLayout<'static> {
         const ATTRIBUTES: [wgpu::VertexAttribute; 8] = wgpu::vertex_attr_array![
             3 => Float32x4, 4 => Float32x4, 5 => Float32x4, 6 => Float32x4,

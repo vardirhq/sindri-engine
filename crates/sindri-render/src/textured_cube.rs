@@ -2,9 +2,9 @@ use glam::{Mat4, Vec3};
 use wgpu::util::DeviceExt;
 
 use crate::{
-    CachedMeshId, DepthTarget, FogSettings, MeshBuffers, MeshSurface, RegistryIdentity,
-    ShadowSettings, TextureId, TextureRegistry, TexturedMeshCacheStats, TexturedVertex,
-    WorldLighting,
+    CachedMeshId, DepthTarget, FogSettings, MeshBuffers, MeshSurface, PassEncoder,
+    RegistryIdentity, ShadowSettings, TextureId, TextureRegistry, TexturedMeshCacheStats,
+    TexturedVertex, WorldLighting,
     shadow::{ShadowMap, create_shadow_pipeline},
     textured_mesh_cache::TexturedMeshCache,
 };
@@ -286,7 +286,7 @@ impl TexturedCubeRenderer {
     pub fn encode(
         &mut self,
         context: DrawContext<'_>,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: &wgpu::TextureView,
         depth: &DepthTarget,
         model_view_projection: Mat4,
@@ -327,7 +327,7 @@ impl TexturedCubeRenderer {
     pub fn encode_world(
         &mut self,
         context: DrawContext<'_>,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: &wgpu::TextureView,
         depth: &DepthTarget,
         model: Mat4,
@@ -374,7 +374,7 @@ impl TexturedCubeRenderer {
     pub fn encode_mesh(
         &mut self,
         context: DrawContext<'_>,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: (&wgpu::TextureView, &DepthTarget),
         model_view_projection: Mat4,
         vertices: &[TexturedVertex],
@@ -422,7 +422,7 @@ impl TexturedCubeRenderer {
     pub fn encode_mesh_world(
         &mut self,
         context: DrawContext<'_>,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: (&wgpu::TextureView, &DepthTarget),
         model: Mat4,
         view_projection: Mat4,
@@ -472,7 +472,7 @@ impl TexturedCubeRenderer {
     pub(crate) fn encode_cached_mesh(
         &mut self,
         context: DrawContext<'_>,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: (&wgpu::TextureView, &DepthTarget),
         model: Mat4,
         view_projection: Mat4,

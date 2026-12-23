@@ -1,5 +1,6 @@
 //! Immutable imported geometry and retained node hierarchy, independent of assets.
 
+mod faces;
 mod gpu;
 mod instance;
 mod pipeline;

@@ -261,6 +261,9 @@ pub struct PostProcessSettings {
     /// Smooth jagged edges in the finished world picture, and with `hdr` draw
     /// the world with four samples a pixel.
     pub antialias: bool,
+    /// Whether `antialias` may take those four samples. A host turns it off
+    /// for a device that cannot keep up; the edges stay smoothed afterwards.
+    pub multisample: bool,
     pub occlusion: OcclusionSettings,
 }
 
@@ -280,6 +283,7 @@ impl Default for PostProcessSettings {
             night_vision: NightVisionSettings::default(),
             hdr: false,
             antialias: false,
+            multisample: true,
             occlusion: OcclusionSettings::default(),
         }
     }
@@ -299,6 +303,7 @@ impl PostProcessSettings {
             night_vision: self.night_vision.sane(),
             hdr: self.hdr,
             antialias: self.antialias,
+            multisample: self.multisample,
             occlusion: self.occlusion.sane(),
         }
     }

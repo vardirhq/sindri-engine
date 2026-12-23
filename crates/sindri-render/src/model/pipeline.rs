@@ -1,4 +1,4 @@
-use super::{ModelVertex, gpu::influence_layout, instance::ModelInstance};
+use super::{ModelVertex, faces::Faces, gpu::influence_layout, instance::ModelInstance};
 use crate::{DepthTarget, WorldTarget, surroundings::SurroundingsGpu};
 
 pub(super) fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
@@ -109,13 +109,27 @@ pub(super) const fn vertex_entry(skinned: bool) -> &'static str {
     if skinned { "vs_skinned" } else { "vs_main" }
 }
 
+/// What a model is being drawn as.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub(super) enum Look {
+    Seen(Faces),
+    /// A flat color where something stands in front.
+    Occluded,
+}
+
 pub(super) fn create(
     device: &wgpu::Device,
     target: WorldTarget,
     layout: &wgpu::BindGroupLayout,
-    occluded: bool,
+    look: Look,
     joints: Option<&wgpu::BindGroupLayout>,
 ) -> wgpu::RenderPipeline {
+    let occluded = look == Look::Occluded;
+    let (cull_mode, fragment) = match look {
+        Look::Seen(Faces { cull, cut: false }) => (cull, "fs_main"),
+        Look::Seen(Faces { cull, cut: true }) => (cull, "fs_cut"),
+        Look::Occluded => (None, "fs_occluded"),
+    };
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("Imported model shader"),
         source: wgpu::ShaderSource::Wgsl(
@@ -146,7 +160,7 @@ pub(super) fn create(
         },
         fragment: Some(wgpu::FragmentState {
             module: &shader,
-            entry_point: Some(if occluded { "fs_occluded" } else { "fs_main" }),
+            entry_point: Some(fragment),
             targets: &[Some(wgpu::ColorTargetState {
                 format: target.format,
                 blend: if occluded {
@@ -158,10 +172,8 @@ pub(super) fn create(
             })],
             compilation_options: wgpu::PipelineCompilationOptions::default(),
         }),
-        // Handle sidedness in the shader so mirrored instances retain correct
-        // facing without multiplying pipelines and GPU geometry.
         primitive: wgpu::PrimitiveState {
-            cull_mode: None,
+            cull_mode,
             ..Default::default()
         },
         depth_stencil: Some(wgpu::DepthStencilState {

@@ -2225,7 +2225,8 @@ host guessing which camera controls gameplay.
 `"high"` or `"ultra"`. `High` draws a scene as authored. The level scales what
 the scene authored rather than replacing it: a perspective camera draws to its
 far plane times 0.5, 0.75, 1 or 1.5, shadows reach that much further too, and
-their maps are half, the same or twice the authored resolution. Whatever lies
+their maps are half, the same or twice the authored resolution. `"low"` also
+goes without multisampling and screen-space occlusion. Whatever lies
 beyond the camera's reach is neither drawn nor culled in.
 `Graphics.set_quality("low")` asks for a level, as a settings menu does; the
 host applies it after the step, so `quality` reads the new level from the next

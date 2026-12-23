@@ -320,6 +320,7 @@ impl EnvironmentComponent {
             },
             hdr: self.post_process.hdr,
             antialias: self.post_process.antialias,
+            multisample: true,
             occlusion: OcclusionSettings {
                 enabled: self.ambient_occlusion.enabled && self.ambient_occlusion.screen_space,
                 radius: self.ambient_occlusion.radius,

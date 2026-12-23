@@ -42,12 +42,13 @@ impl BatchDrawStats {
 
     pub(crate) fn record_draw(
         &mut self,
+        started: bool,
         instances: u32,
         uniform_bytes: usize,
         instance_bytes: usize,
     ) {
         self.draw_calls += 1;
-        self.render_passes += 1;
+        self.render_passes += u64::from(started);
         self.instances += u64::from(instances);
         self.buffer_writes += 2;
         self.uniform_bytes += u64::try_from(uniform_bytes).unwrap_or(u64::MAX);

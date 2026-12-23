@@ -17,8 +17,8 @@ use wgpu::util::DeviceExt;
 
 use crate::light2d::{LIGHT_2D_WGSL, Lights2dGpu};
 use crate::{
-    DepthTarget, Lighting2d, MeshBuffers, SpriteBlendMode, SpriteEnvironment, TexturedVertex,
-    WorldTarget,
+    DepthTarget, Lighting2d, MeshBuffers, PassEncoder, PassTarget, SpriteBlendMode,
+    SpriteEnvironment, TexturedVertex, WorldTarget,
 };
 
 use super::instance::{ShapeInstance, ShapeUniform};
@@ -155,7 +155,7 @@ impl ShapeRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: &wgpu::TextureView,
         depth_target: &DepthTarget,
         blend: ShapeBlend,
@@ -179,39 +179,23 @@ impl ShapeRenderer {
         );
         queue.write_buffer(&batch.instances, 0, bytemuck::cast_slice(instances));
 
-        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Sindri shape pass"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: target,
-                depth_slice: None,
-                resolve_target: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Load,
-                    store: wgpu::StoreOp::Store,
-                },
-            })],
-            depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-                view: depth_target.view(),
-                depth_ops: None,
-                stencil_ops: None,
-            }),
-            timestamp_writes: None,
-            occlusion_query_set: None,
-            multiview_mask: None,
-        });
-        if let Some([x, y, w, h]) = self.clip {
-            pass.set_scissor_rect(x, y, w, h);
-        }
-        let pipelines = self
-            .world_pipelines
-            .as_ref()
-            .filter(|_| self.world.is_some())
-            .map_or(&self.pipelines[usize::from(self.encoded)], |(_, own)| own);
-        pass.set_pipeline(&pipelines[blend as usize]);
-        pass.set_bind_group(0, &batch.bind_group, &[]);
-        pass.set_vertex_buffer(1, batch.instances.slice(..));
-        self.mesh.draw_instances(&mut pass, 0..instance_count);
+        let started = encoder.draw_onto(
+            "Sindri shape pass",
+            PassTarget::world(target, depth_target, self.clip),
+            |pass| {
+                let pipelines = self
+                    .world_pipelines
+                    .as_ref()
+                    .filter(|_| self.world.is_some())
+                    .map_or(&self.pipelines[usize::from(self.encoded)], |(_, own)| own);
+                pass.set_pipeline(&pipelines[blend as usize]);
+                pass.set_bind_group(0, &batch.bind_group, &[]);
+                pass.set_vertex_buffer(1, batch.instances.slice(..));
+                self.mesh.draw_instances(pass, 0..instance_count);
+            },
+        );
         self.draw_stats.record_draw(
+            started,
             instance_count,
             std::mem::size_of::<ShapeUniform>(),
             std::mem::size_of_val(instances),

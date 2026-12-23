@@ -2,9 +2,10 @@
 
 use super::{CachedModel, InstanceBuffers, ModelInstance, ModelRenderer, drawable_worlds};
 use crate::{
-    ModelRenderError, ModelSurface,
+    ModelRenderError, ModelSurface, PassEncoder, PassTarget,
     model::{
         PosedModel,
+        faces::Faces,
         pipeline::{vertex_buffers, vertex_entry},
     },
     shadow::ShadowMap,
@@ -14,7 +15,8 @@ use std::collections::HashMap;
 
 #[derive(Debug)]
 pub(super) struct ShadowRenderer {
-    pipeline: wgpu::RenderPipeline,
+    /// One for each way a model has cast so far, skinned or not.
+    pipelines: HashMap<(Faces, bool), wgpu::RenderPipeline>,
     layout: wgpu::BindGroupLayout,
     slots: Vec<Slot>,
     instances: InstanceBuffers,
@@ -47,6 +49,7 @@ pub(crate) struct ModelShadowDraw<'a> {
 fn pipeline(
     device: &wgpu::Device,
     layout: &wgpu::BindGroupLayout,
+    faces: Faces,
     joints: Option<&wgpu::BindGroupLayout>,
 ) -> wgpu::RenderPipeline {
     let groups = [Some(layout), joints];
@@ -70,14 +73,16 @@ fn pipeline(
             buffers: vertex_buffers(joints.is_some()),
             compilation_options: wgpu::PipelineCompilationOptions::default(),
         },
-        fragment: Some(wgpu::FragmentState {
+        // Depth is all there is to write, so a surface with nothing to cut out
+        // of it needs no shader for its pixels.
+        fragment: faces.cut.then(|| wgpu::FragmentState {
             module: &shader,
             entry_point: Some("fs_main"),
             targets: &[],
             compilation_options: wgpu::PipelineCompilationOptions::default(),
         }),
         primitive: wgpu::PrimitiveState {
-            cull_mode: None,
+            cull_mode: faces.cull,
             ..Default::default()
         },
         depth_stencil: Some(wgpu::DepthStencilState {
@@ -98,14 +103,6 @@ fn pipeline(
 }
 
 impl ShadowRenderer {
-    pub(super) fn skinned_pipeline(
-        &self,
-        device: &wgpu::Device,
-        joints: &wgpu::BindGroupLayout,
-    ) -> wgpu::RenderPipeline {
-        pipeline(device, &self.layout, Some(joints))
-    }
-
     pub(super) fn new(device: &wgpu::Device) -> Self {
         // The depth-only shader uses color/alpha bindings, never the map it
         // writes. Sharing the receiving layout would create a read/write hazard.
@@ -113,9 +110,8 @@ impl ShadowRenderer {
             label: Some("Imported model shadow layout"),
             entries: &super::super::pipeline::layout_entries()[..3],
         });
-        let pipeline = pipeline(device, &layout, None);
         Self {
-            pipeline,
+            pipelines: HashMap::new(),
             layout,
             slots: Vec::new(),
             instances: InstanceBuffers::default(),
@@ -160,7 +156,7 @@ impl ModelRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         model: PosedModel<'_>,
         draw: ModelShadowDraw<'_>,
     ) -> Result<(), ModelRenderError> {
@@ -189,6 +185,18 @@ impl ModelRenderer {
                 // submission, so color writes must never overwrite these.
                 let next = self.shadow.reserve(device);
                 let layout = &self.shadow.layout;
+                let double_sided = draw.sidedness.resolve(surface.double_sided);
+                let holes = surface.alpha_cutoff.is_some();
+                let faces = Faces::of(&instances, double_sided, holes, joints.is_some());
+                let skin = self.joints.as_ref().filter(|_| joints.is_some());
+                let pipeline = self
+                    .shadow
+                    .pipelines
+                    .entry((faces, joints.is_some()))
+                    .or_insert_with(|| {
+                        let skin = skin.map(super::joints::JointBuffers::layout);
+                        pipeline(device, layout, faces, skin)
+                    });
                 let slot = &mut self.shadow.slots[next];
                 queue.write_buffer(
                     &slot.uniform,
@@ -200,7 +208,7 @@ impl ModelRenderer {
                             .map_or(surface.base_color, |factors| factors.base_color),
                         surface: [
                             surface.alpha_cutoff.unwrap_or(-1.0),
-                            f32::from(draw.sidedness.resolve(surface.double_sided)),
+                            f32::from(double_sided),
                             0.0,
                             0.0,
                         ],
@@ -217,30 +225,23 @@ impl ModelRenderer {
                     ));
                 }
                 let geometry = &cached.meshes[placed.mesh][index];
-                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("Imported model shadow"),
-                    color_attachments: &[],
-                    depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-                        view: draw.target,
-                        depth_ops: Some(wgpu::Operations {
-                            load: wgpu::LoadOp::Load,
-                            store: wgpu::StoreOp::Store,
-                        }),
-                        stencil_ops: None,
-                    }),
-                    ..Default::default()
-                });
-                let skinned = self.skinned.as_ref().filter(|_| joints.is_some());
-                pass.set_pipeline(skinned.map_or(&self.shadow.pipeline, |skinned| &skinned.shadow));
-                geometry.bind_joints(&mut pass, joints.as_ref());
-                if let Some((_, group)) = &slot.binding {
-                    pass.set_bind_group(0, group, &[]);
-                }
-                pass.set_vertex_buffer(0, geometry.vertex.slice(..));
-                pass.set_vertex_buffer(1, instance_buffer.slice(..));
-                pass.set_index_buffer(geometry.index.slice(..), geometry.format);
-                pass.draw_indexed(0..geometry.count, 0, 0..count);
-                self.draw_stats.record_draw(std::mem::size_of::<Uniform>());
+                let started = encoder.draw_onto(
+                    "Imported model shadow",
+                    PassTarget::shadow(draw.target),
+                    |pass| {
+                        pass.set_pipeline(pipeline);
+                        geometry.bind_joints(pass, joints.as_ref());
+                        if let Some((_, group)) = &slot.binding {
+                            pass.set_bind_group(0, group, &[]);
+                        }
+                        pass.set_vertex_buffer(0, geometry.vertex.slice(..));
+                        pass.set_vertex_buffer(1, instance_buffer.slice(..));
+                        pass.set_index_buffer(geometry.index.slice(..), geometry.format);
+                        pass.draw_indexed(0..geometry.count, 0, 0..count);
+                    },
+                );
+                self.draw_stats
+                    .record_draw(started, std::mem::size_of::<Uniform>());
             }
         }
         Ok(())

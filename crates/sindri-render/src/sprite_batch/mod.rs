@@ -25,8 +25,9 @@ use wgpu::util::DeviceExt;
 
 use crate::light2d::Lights2dGpu;
 use crate::{
-    DepthTarget, Lighting2d, MeshBuffers, RegistryIdentity, SpriteBlendMode, SpriteEnvironment,
-    SpriteShader, Texture2D, TextureId, TextureRegistry, TexturedVertex, WorldTarget,
+    DepthTarget, Lighting2d, MeshBuffers, PassEncoder, PassTarget, RegistryIdentity,
+    SpriteBlendMode, SpriteEnvironment, SpriteShader, Texture2D, TextureId, TextureRegistry,
+    TexturedVertex, WorldTarget,
 };
 
 const DEFAULT_CAPACITY: u32 = 64;
@@ -234,7 +235,7 @@ impl SpriteBatchRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: &wgpu::TextureView,
         depth_target: &DepthTarget,
         registry: &TextureRegistry,
@@ -270,7 +271,7 @@ impl SpriteBatchRenderer {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
+        encoder: &mut impl PassEncoder,
         target: SpriteBatchTarget<'_>,
         registry: &TextureRegistry,
         batch: SpriteBatchDraw<'_>,
@@ -330,49 +331,25 @@ impl SpriteBatchRenderer {
         self.stats = self.stats.and(stats);
 
         let batch = &self.batches[slot];
-        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Sindri sprite batch pass"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: target,
-                depth_slice: None,
-                resolve_target: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Load,
-                    store: wgpu::StoreOp::Store,
-                },
-            })],
-            depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-                view: depth_target.view(),
-                // A blended batch reads the buffer and never writes it, and
-                // saying so here makes that a rule rather than a pipeline
-                // setting someone could change alone. A solid batch keeps what
-                // it writes, and loads rather than clears, because the surfaces
-                // drawn before it in this frame are what it has to sort against.
-                depth_ops: depth.writes().then_some(wgpu::Operations {
-                    load: wgpu::LoadOp::Load,
-                    store: wgpu::StoreOp::Store,
-                }),
-                stencil_ops: None,
-            }),
-            timestamp_writes: None,
-            occlusion_query_set: None,
-            multiview_mask: None,
-        });
-        if let Some([x, y, w, h]) = self.clip {
-            pass.set_scissor_rect(x, y, w, h);
-        }
-        pass.set_pipeline(self.pipelines(shader).for_draw(depth, self.encoded));
-        pass.set_bind_group(
-            0,
-            batch
-                .bind_groups
-                .get(&key)
-                .expect("the bind group was just created"),
-            &[],
+        let started = encoder.draw_onto(
+            "Sindri sprite batch pass",
+            PassTarget::world(target, depth_target, self.clip),
+            |pass| {
+                pass.set_pipeline(self.pipelines(shader).for_draw(depth, self.encoded));
+                pass.set_bind_group(
+                    0,
+                    batch
+                        .bind_groups
+                        .get(&key)
+                        .expect("the bind group was just created"),
+                    &[],
+                );
+                pass.set_vertex_buffer(1, batch.instances.slice(..));
+                self.mesh.draw_instances(pass, 0..instance_count);
+            },
         );
-        pass.set_vertex_buffer(1, batch.instances.slice(..));
-        self.mesh.draw_instances(&mut pass, 0..instance_count);
         self.draw_stats.record_draw(
+            started,
             instance_count,
             std::mem::size_of::<BatchUniform>(),
             std::mem::size_of_val(instances),

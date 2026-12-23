@@ -174,6 +174,12 @@ The yaw/pitch/roll convention remains radians, Y-up, -Z forward and YXZ order.
     smooth versus flat shading. Editor authoring review and game adoption remain open.
 - [ ] One render pass per stage. Draws are sorted by pipeline, material and
   mesh, and repeated mesh+material pairs are instanced.
+  - [x] A frame's draws share a pass for as long as they go to the same target,
+    2D and 3D alike, and repeated models are instanced. DRIFT's opening went from
+    720 3D passes to 3, which is what a tile-based phone GPU reloads and stores
+    its picture for. Imported models cull faces in hardware, and only a surface
+    with holes runs a shader that can discard. Sorting by state stays open;
+    drawing nearest first was measured on DRIFT and changed nothing.
 - [x] Inline meshes are cached by geometry revision, with u32 indices and no
   settled uploads. Shadow/color draws share buffers; independent uniforms,
   edit/undo/redo, atlas changes, old-frame lifetime and retirement have regressions.

@@ -152,9 +152,11 @@ impl SceneExtractor {
                     0.0
                 }
             }),
-            post_process: environment
-                .map(EnvironmentComponent::post_process_settings)
-                .unwrap_or_default(),
+            post_process: self.scaled_post_process(
+                environment
+                    .map(EnvironmentComponent::post_process_settings)
+                    .unwrap_or_default(),
+            ),
         })
     }
 }

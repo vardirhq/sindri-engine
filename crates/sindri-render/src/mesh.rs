@@ -142,15 +142,11 @@ impl MeshBuffers {
         }
     }
 
-    pub fn draw<'pass>(&'pass self, pass: &mut wgpu::RenderPass<'pass>) {
+    pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) {
         self.draw_instances(pass, 0..1);
     }
 
-    pub fn draw_instances<'pass>(
-        &'pass self,
-        pass: &mut wgpu::RenderPass<'pass>,
-        instances: std::ops::Range<u32>,
-    ) {
+    pub fn draw_instances(&self, pass: &mut wgpu::RenderPass<'_>, instances: std::ops::Range<u32>) {
         pass.set_vertex_buffer(0, self.vertex.slice(..));
         pass.set_index_buffer(self.index.slice(..), self.index_format);
         pass.draw_indexed(0..self.index_count, 0, instances);

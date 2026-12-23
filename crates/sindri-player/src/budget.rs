@@ -19,11 +19,17 @@ const SLOW: f32 = 0.025;
 /// devices that most need this draw a frame every few hundred milliseconds.
 const SETTLE_SECONDS: f32 = 3.0;
 const SETTLE_FRAMES: u32 = 12;
+/// Long enough that a page still short of that many frames is not loading but this slow.
+const SETTLED_ANYWAY_SECONDS: f32 = 8.0;
+const SETTLED_ANYWAY_FRAMES: u32 = 4;
 /// How long, in real seconds, the smoothed length must stay over `SLOW`.
 const SUSTAIN_SECONDS: f32 = 1.5;
 /// A frame counted as no longer than this in the smoothing, so a tab switch or a hitch is not
 /// taken for the device's pace.
 const LONGEST: f32 = 0.1;
+/// The most one frame adds to the time spent over the budget, so no fewer than three can
+/// condemn a device, and one drawing two a second is not left to draw fifteen.
+const MOST_OVER: f32 = 0.5;
 
 #[derive(Debug, Default)]
 pub(crate) struct FrameBudget {
@@ -52,7 +58,9 @@ impl FrameBudget {
         let real = delta.as_secs_f32();
         self.frames += 1;
         self.elapsed += real;
-        if self.elapsed < SETTLE_SECONDS || self.frames < SETTLE_FRAMES {
+        let settled = (self.elapsed >= SETTLE_SECONDS && self.frames >= SETTLE_FRAMES)
+            || (self.elapsed >= SETTLED_ANYWAY_SECONDS && self.frames >= SETTLED_ANYWAY_FRAMES);
+        if !settled {
             return false;
         }
         let seconds = real.min(LONGEST);
@@ -62,7 +70,7 @@ impl FrameBudget {
             self.smoothed.mul_add(0.9, seconds * 0.1)
         };
         if self.smoothed > SLOW {
-            self.over += real.min(LONGEST);
+            self.over += real.min(MOST_OVER);
         } else {
             self.over = 0.0;
         }
@@ -100,8 +108,14 @@ mod tests {
         let mut budget = FrameBudget::default();
         let frames = (0..200).find(|_| budget.observe(Duration::from_millis(330), true));
         assert!(
-            frames.is_some_and(|at| at < 40),
-            "caught after {frames:?} frames, about 13 s at that pace"
+            frames.is_some_and(|at| at < 18),
+            "caught after {frames:?} frames, about 6 s at that pace"
+        );
+        let mut budget = FrameBudget::default();
+        let frames = (0..200).find(|_| budget.observe(Duration::from_secs(3), true));
+        assert!(
+            frames.is_some_and(|at| at < 8),
+            "a frame every three seconds is caught after {frames:?} of them"
         );
     }
 

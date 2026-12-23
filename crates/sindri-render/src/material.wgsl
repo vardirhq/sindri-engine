@@ -11,13 +11,15 @@ fn safe_normalize(v: vec3<f32>) -> vec3<f32> {
 
 // Finite center, inverse-square falloff beyond one world unit, and a smooth
 // zero at range. Local lights are independent of the directional shadow map.
-fn local_lighting(lights: array<LocalLight, 8>, base: vec3<f32>, normal: vec3<f32>,
+// `local_light` is the including shader's: handing the array over as a parameter
+// copied all eight of them for every pixel.
+fn local_lighting(base: vec3<f32>, normal: vec3<f32>,
                   position: vec3<f32>, view: vec3<f32>, metallic: f32,
                   roughness: f32, standard: bool, local_projection: mat4x4<f32>,
                   local_shadow: vec4<f32>) -> vec3<f32> {
     var color = vec3<f32>(0.0);
     for (var i = 0u; i < 8u; i += 1u) {
-        let light = lights[i];
+        let light = local_light(i);
         let delta = light.position_range.xyz - position;
         let distance_squared = dot(delta, delta);
         let range = light.position_range.w;
@@ -55,6 +57,8 @@ fn local_lighting(lights: array<LocalLight, 8>, base: vec3<f32>, normal: vec3<f3
 fn standard_lighting(base: vec3<f32>, n: vec3<f32>, l: vec3<f32>, view: vec3<f32>,
                      metallic: f32, roughness: f32, ambient: vec3<f32>, radiance: vec3<f32>) -> vec3<f32> {
     let nl = max(dot(n, l), 0.0);
+    // Turned away from the light, which is half of everything.
+    if nl <= 0.0 { return base * ambient; }
     let h = safe_normalize(l + view);
     let nv = max(dot(n, view), 0.0001);
     let nh = max(dot(n, h), 0.0);
