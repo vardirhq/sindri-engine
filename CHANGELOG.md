@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Sindri comes as two downloads: the whole of it, and *Sindri command line* without the editor, for making games with an AI agent or your own code editor. `sindri --version` says which release you have.
+
 - Scripts can draw what they are thinking. `Debug.line`, `Debug.line3d` and `Debug.circle` put lines over the game for one step, in the editor's Play and in the `sindri` command's pictures, and never in an exported game.
 
 - `sindri project export --target android`, and the editor's *Export game…*, make an Android app: one signed `.apk` with the game, its name and icon, for Android 8 and newer. Neither Android's tools nor Java are needed. An `[android]` table in `sindri.toml` sets its ID, version and orientation. The first export makes the key that signs your apps; keep a copy of it, since a phone takes an update only from the same key. See `docs/packaging.md`.

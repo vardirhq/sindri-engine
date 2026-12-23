@@ -5,9 +5,11 @@
         --target x86_64-unknown-linux-gnu --out dist/Sindri
 
 `players` holds a folder for each system a game can be packaged for, `windows`,
-`linux`, `web` and `android`, as `sindri project export` looks for them beside itself. Any
-missing file fails the run: a download without its Windows player would only be
-noticed by whoever exports for Windows."""
+`linux`, `web` and `android`, as `sindri project export` looks for them beside
+itself. `--command-line` leaves the editor out, for making games with an AI
+agent or a code editor of one's own. Any missing file fails the run: a download
+without its Windows player would only be noticed by whoever exports for
+Windows."""
 
 import argparse
 import pathlib
@@ -16,7 +18,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PROGRAMS = {"sindri-editor": "sindri-editor", "sindri": "sindri-cli", "decay-lsp": "decay-lsp"}
+EDITOR = {"sindri-editor": "sindri-editor"}
+COMMAND_LINE = {"sindri": "sindri-cli", "decay-lsp": "decay-lsp"}
 PLAYERS = {
     "windows": ("sindri-player", "x86_64-pc-windows-msvc", ("sindri-player.exe",)),
     "linux": ("sindri-player", "x86_64-unknown-linux-gnu", ("sindri-player",)),
@@ -28,15 +31,11 @@ PLAYERS = {
     ),
 }
 NOTICES = "THIRD-PARTY-NOTICES.txt"
-README = """Sindri {version}
+README = """{title} {version}
 
 An early preview: expect things to change between versions.
 
-  sindri-editor   the editor; open one of the folders in examples/ to start
-  sindri          the same from a terminal: sindri --help
-  decay-lsp       checks Decay scripts, for editors and for `decay-lsp --check .`
-  players/        what File > Export game... and `sindri project export` put in
-                  a game for Windows, Linux, the web and Android
+{contents}
 
 The programs are not signed. Windows may say it protected your PC: choose
 More info, then Run anyway.
@@ -44,6 +43,30 @@ More info, then Run anyway.
 Guides: https://github.com/vardirhq/sindri-engine/tree/main/docs
 Licences: LICENSE-MIT or LICENSE-APACHE, and {notices}.
 """
+
+
+WITH_EDITOR = """\
+  sindri-editor   the editor; open one of the folders in examples/ to start
+  sindri          the same from a terminal: sindri --help
+  decay-lsp       checks Decay scripts, for editors and for `decay-lsp --check .`
+  players/        what File > Export game... and `sindri project export` put in
+                  a game for Windows, Linux, the web and Android"""
+WITHOUT_EDITOR = """\
+  sindri          makes, checks, plays and exports games: sindri --help
+  decay-lsp       checks Decay scripts, for editors and for `decay-lsp --check .`
+  sindri-decay.vsix
+                  Decay in VS Code: Extensions > ... > Install from VSIX
+  players/        what `sindri project export` puts in a game for Windows,
+                  Linux, the web and Android
+
+To start, in a terminal in this folder (./sindri in PowerShell and on Linux):
+
+  sindri project new my-game      a project, with a guide for AI agents in it
+  sindri mcp install              lets Claude Code use Sindri; --client names
+                                  another: claude-desktop, cursor, vscode, codex
+
+The editor is in the other download, named Sindri without "command line". Both
+work on the same projects."""
 
 
 def copy(source, to):
@@ -69,12 +92,15 @@ def main():
     parser.add_argument("--players", type=pathlib.Path, required=True)
     parser.add_argument("--target", required=True, help="the Rust target the programs are for")
     parser.add_argument("--vsix", type=pathlib.Path, help="the VS Code extension, to install from the editor")
+    parser.add_argument("--command-line", action="store_true", help="without the editor")
+    parser.add_argument("--version", default=version(), help="what the folder says it is")
     parser.add_argument("--out", type=pathlib.Path, required=True, help="a folder that does not exist yet")
     args = parser.parse_args()
     if args.out.exists():
         sys.exit(f"{args.out} is already there")
     ending = ".exe" if "windows" in args.target else ""
-    for program in PROGRAMS:
+    programs = COMMAND_LINE if args.command_line else EDITOR | COMMAND_LINE
+    for program in programs:
         copy(args.programs / f"{program}{ending}", args.out / f"{program}{ending}")
     for system, (package, target, files) in PLAYERS.items():
         folder = args.out / "players" / system
@@ -85,13 +111,19 @@ def main():
         copy(args.vsix, args.out / "sindri-decay.vsix")
     for name in ("LICENSE-MIT", "LICENSE-APACHE"):
         copy(ROOT / name, args.out / name)
-    notices(PROGRAMS.values(), args.target, args.out / NOTICES)
+    notices(programs.values(), args.target, args.out / NOTICES)
     # What git tracks, so a build folder in an example is not carried along.
     tracked = subprocess.run(["git", "ls-files", "-z", "examples"], cwd=ROOT, check=True, capture_output=True)
     for name in tracked.stdout.decode().split("\0"):
         if name:
             copy(ROOT / name, args.out / name)
-    (args.out / "README.txt").write_text(README.format(version=version(), notices=NOTICES), encoding="utf-8")
+    readme = README.format(
+        title="Sindri command line" if args.command_line else "Sindri",
+        version=args.version,
+        contents=WITHOUT_EDITOR if args.command_line else WITH_EDITOR,
+        notices=NOTICES,
+    )
+    (args.out / "README.txt").write_text(readme, encoding="utf-8")
     size = sum(path.stat().st_size for path in args.out.rglob("*") if path.is_file())
     print(f"{args.out}: {size // 1_000_000} MB")
 
