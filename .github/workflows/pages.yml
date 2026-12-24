@@ -510,6 +510,11 @@ jobs:
           grep -q '"kind": "script"' target/pages/examples/shapes-lab/assets/sindri.manifest
           grep -q '"demo.weave"' target/pages/examples/weave-poc/assets/sindri.manifest
           grep -q '"kind": "model"' target/pages/examples/model-collision/assets/sindri.manifest
+      # The GPU check below draws with WebGPU, which needs the Vulkan loader the
+      # other browser jobs install too.
+      - uses: ./.github/actions/linux-deps
+        with:
+          packages: libvulkan1 mesa-vulkan-drivers
       - name: Check directory, play pages, Sound Lab and baker in desktop and mobile browsers
         run: |
           npm install --prefix scripts/browser
