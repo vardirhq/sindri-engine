@@ -14,6 +14,11 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# The browser player for devices without WebGPU: larger, because WebGL2 brings
+# its own shader translator, so it is built apart from the usual one.
+webgl = ["sindri-desktop/webgl"]
+
 [dependencies]
 log.workspace = true
 sindri = { path = "../sindri" }

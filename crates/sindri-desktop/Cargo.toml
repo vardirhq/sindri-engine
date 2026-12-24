@@ -7,6 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+# In a browser that gives out no WebGPU adapter, draw with WebGL2 instead.
+webgl = ["wgpu/webgl"]
+
 [dependencies]
 log.workspace = true
 sindri-gpu = { path = "../sindri-gpu", version = "0.1.0" }

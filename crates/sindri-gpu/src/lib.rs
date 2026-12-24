@@ -77,11 +77,16 @@ impl GpuContext {
         }
 
         let adapter_limits = adapter.limits();
-        let required_limits = options
-            .required_limits
-            .clone()
-            .using_resolution(adapter_limits.clone());
         let info = adapter.get_info();
+        // WebGL2 has no storage buffers and less of everything else, so what
+        // is asked of WebGPU would refuse every device it runs on.
+        let required_limits =
+            if cfg!(target_arch = "wasm32") && info.backend == wgpu::Backend::Gl {
+                wgpu::Limits::downlevel_webgl2_defaults()
+            } else {
+                options.required_limits.clone()
+            }
+            .using_resolution(adapter_limits.clone());
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor {
                 label: Some("Sindri device"),

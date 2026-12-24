@@ -8,7 +8,7 @@ use std::{
 use wgpu::util::DeviceExt;
 
 use super::mips::{self, MipContent};
-use crate::{ModelImage, ModelRenderError, ModelSurface, RenderModel};
+use crate::{ModelImage, ModelRenderError, ModelSurface, RenderModel, downlevel};
 
 #[derive(Debug)]
 pub(super) struct ModelTextures {
@@ -103,6 +103,9 @@ fn content(surfaces: &[ModelSurface], image: usize) -> MipContent {
 /// into the distance instead of blurring as soon as its smaller copies are used.
 const ANISOTROPY: u16 = 8;
 
+const LINEAR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
+const SRGB: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
+
 impl ModelTexture {
     fn upload(
         device: &wgpu::Device,
@@ -121,31 +124,47 @@ impl ModelTexture {
         let smooth = image.mag_filter == wgpu::FilterMode::Linear
             && image.min_filter == wgpu::FilterMode::Linear
             && image.mip_filter == Some(wgpu::MipmapFilterMode::Linear);
-        let texture = device.create_texture_with_data(
-            queue,
-            &wgpu::TextureDescriptor {
-                label: Some("Imported GLB texture"),
-                size: wgpu::Extent3d {
-                    width: image.width,
-                    height: image.height,
-                    depth_or_array_layers: 1,
+        let texture = |format, view_formats: &[wgpu::TextureFormat]| {
+            device.create_texture_with_data(
+                queue,
+                &wgpu::TextureDescriptor {
+                    label: Some("Imported GLB texture"),
+                    size: wgpu::Extent3d {
+                        width: image.width,
+                        height: image.height,
+                        depth_or_array_layers: 1,
+                    },
+                    mip_level_count: levels,
+                    sample_count: 1,
+                    dimension: wgpu::TextureDimension::D2,
+                    format,
+                    usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                    view_formats,
                 },
-                mip_level_count: levels,
-                sample_count: 1,
-                dimension: wgpu::TextureDimension::D2,
-                format: wgpu::TextureFormat::Rgba8Unorm,
-                usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-                view_formats: &[wgpu::TextureFormat::Rgba8UnormSrgb],
-            },
-            wgpu::util::TextureDataOrder::LayerMajor,
-            &pixels,
-        );
-        Self {
-            color: texture.create_view(&wgpu::TextureViewDescriptor {
-                format: Some(wgpu::TextureFormat::Rgba8UnormSrgb),
+                wgpu::util::TextureDataOrder::LayerMajor,
+                &pixels,
+            )
+        };
+        let view = |texture: &wgpu::Texture, format| {
+            texture.create_view(&wgpu::TextureViewDescriptor {
+                format: Some(format),
                 ..Default::default()
-            }),
-            linear: texture.create_view(&wgpu::TextureViewDescriptor::default()),
+            })
+        };
+        // One upload seen both ways, or, where a texture has only the format it
+        // was made with, one for each.
+        let (color, linear) = if downlevel::is_opengl(device) {
+            (
+                view(&texture(SRGB, &[]), SRGB),
+                view(&texture(LINEAR, &[]), LINEAR),
+            )
+        } else {
+            let both = texture(LINEAR, &[SRGB]);
+            (view(&both, SRGB), view(&both, LINEAR))
+        };
+        Self {
+            color,
+            linear,
             sampler: device.create_sampler(&wgpu::SamplerDescriptor {
                 label: Some("Imported GLB sampler"),
                 address_mode_u: image.wrap_s,

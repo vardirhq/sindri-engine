@@ -182,9 +182,13 @@ pub(super) async fn open_surface(
     display: winit::event_loop::OwnedDisplayHandle,
     window: Arc<Window>,
 ) -> Result<(GpuContext, WindowSurface), GpuError> {
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_with_display_handle_from_env(
-        Box::new(display),
-    ));
+    let descriptor = wgpu::InstanceDescriptor::new_with_display_handle_from_env(Box::new(display));
+    // Whether to fall back has to be settled before there is an instance: once
+    // a canvas has given out one kind of context it never gives another.
+    #[cfg(all(target_arch = "wasm32", feature = "webgl"))]
+    let instance = wgpu::util::new_instance_with_webgpu_detection(descriptor).await;
+    #[cfg(not(all(target_arch = "wasm32", feature = "webgl")))]
+    let instance = wgpu::Instance::new(descriptor);
     // How to build the surface, so a lost one can be built again the same way.
     let target = Arc::clone(&window);
     let source = move |instance: &wgpu::Instance| instance.create_surface(Arc::clone(&target));

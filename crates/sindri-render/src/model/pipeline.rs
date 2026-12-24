@@ -134,13 +134,14 @@ pub(super) fn create(
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("Imported model shader"),
         source: wgpu::ShaderSource::Wgsl(
-            concat!(
+            [
                 include_str!("../surroundings/surroundings.wgsl"),
                 include_str!("../world_effects.wgsl"),
                 include_str!("../material.wgsl"),
-                include_str!("skin.wgsl"),
-                include_str!("model.wgsl")
-            )
+                &super::gpu::skin_shader(device),
+                include_str!("model.wgsl"),
+            ]
+            .concat()
             .into(),
         ),
     });

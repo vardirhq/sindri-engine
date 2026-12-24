@@ -51,7 +51,7 @@ impl SurroundingsGpu {
         Self {
             // Two layers rather than one: a backend without array views of a
             // single layer would bind it as something else.
-            pictures: view(&pictures(device, 1, 2, 1), None),
+            pictures: view(&pictures(device, 1, 2, 1)),
             sampler: device.create_sampler(&wgpu::SamplerDescriptor {
                 label: Some("Sindri surroundings sampler"),
                 address_mode_u: wgpu::AddressMode::Repeat,
@@ -145,12 +145,17 @@ impl SurroundingsGpu {
         if self.made_from.as_ref() == Some(&made_from) {
             return false;
         }
-        let layers = u32::try_from(made_from.1.len()).unwrap_or(1).max(2);
+        // wgpu takes six square layers for a cube through OpenGL, and one for no
+        // array at all, whatever they are bound as.
+        let layers = match u32::try_from(made_from.1.len()).unwrap_or(1).max(2) {
+            6 => 7,
+            layers => layers,
+        };
         let texture = pictures(device, WIDTH, layers, LEVELS);
         for (layer, id) in (0..).zip(&made_from.1) {
             self.copy(device, encoder, textures.get(*id).view(), &texture, layer);
         }
-        self.pictures = view(&texture, None);
+        self.pictures = view(&texture);
         self.made_from = Some(made_from);
         true
     }
@@ -177,28 +182,50 @@ impl SurroundingsGpu {
         // A mirror's lobe widens as the square of its roughness, and the copy
         // each is made from is already that much blurred.
         let spread = |level: u8| (f32::from(level) / 5.0).powi(4);
+        // Each level is made in a texture of its own and copied into the array:
+        // through OpenGL a shader cannot read one layer of an array.
+        let mut from = source.clone();
+        let mut blurred = None;
         for level in 0..6_u8 {
             let kind = match level {
                 0 => [0.0, 0.0, 0.0, 0.0],
                 5 => [0.0, 2.0, 0.0, 0.0],
                 _ => [spread(level) - spread(level - 1), 1.0, 0.0, 0.0],
             };
-            let from = match level {
-                0 => source.clone(),
-                5 => view(texture, Some((layer, 2))),
-                _ => view(texture, Some((layer, u32::from(level) - 1))),
-            };
+            if level == 5 {
+                from = blurred.take().unwrap_or(from);
+            }
+            let made = pictures(device, (WIDTH >> level).max(1), 1, 1);
+            let made_view = made.create_view(&wgpu::TextureViewDescriptor::default());
             let stage = uniform(device, "Sindri surroundings stage", &kind);
             prefilter.run(
                 device,
                 encoder,
-                &view(texture, Some((layer, u32::from(level)))),
+                &made_view,
                 &[
                     stage.as_entire_binding(),
                     wgpu::BindingResource::TextureView(&from),
                     wgpu::BindingResource::Sampler(&self.sampler),
                 ],
             );
+            encoder.copy_texture_to_texture(
+                made.as_image_copy(),
+                wgpu::TexelCopyTextureInfo {
+                    texture,
+                    mip_level: u32::from(level),
+                    origin: wgpu::Origin3d {
+                        x: 0,
+                        y: 0,
+                        z: layer,
+                    },
+                    aspect: wgpu::TextureAspect::All,
+                },
+                made.size(),
+            );
+            if level == 2 {
+                blurred = Some(made_view.clone());
+            }
+            from = made_view;
         }
     }
 
@@ -289,26 +316,18 @@ fn pictures(device: &wgpu::Device, width: u32, layers: u32, levels: u32) -> wgpu
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format: HDR_WORLD_FORMAT,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT
+            | wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::COPY_SRC
+            | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
     })
 }
 
-/// The whole array, or one level of one layer of it.
-fn view(texture: &wgpu::Texture, one: Option<(u32, u32)>) -> wgpu::TextureView {
-    let descriptor = match one {
-        None => wgpu::TextureViewDescriptor {
-            dimension: Some(wgpu::TextureViewDimension::D2Array),
-            ..Default::default()
-        },
-        Some((layer, level)) => wgpu::TextureViewDescriptor {
-            dimension: Some(wgpu::TextureViewDimension::D2),
-            base_array_layer: layer,
-            array_layer_count: Some(1),
-            base_mip_level: level,
-            mip_level_count: Some(1),
-            ..Default::default()
-        },
-    };
-    texture.create_view(&descriptor)
+/// The whole array.
+fn view(texture: &wgpu::Texture) -> wgpu::TextureView {
+    texture.create_view(&wgpu::TextureViewDescriptor {
+        dimension: Some(wgpu::TextureViewDimension::D2Array),
+        ..Default::default()
+    })
 }

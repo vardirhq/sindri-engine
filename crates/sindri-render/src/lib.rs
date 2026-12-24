@@ -6,6 +6,7 @@ mod camera;
 mod color;
 mod cube;
 mod depth;
+mod downlevel;
 mod encode;
 mod encode_model_batches;
 mod fog;
