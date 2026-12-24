@@ -44,6 +44,7 @@ pub(super) fn data(data: &ModelData, image_count: usize) -> Result<(), ModelRend
                         .iter()
                         .chain(&v.normal)
                         .chain(&v.uv)
+                        .chain(&v.color)
                         .all(|x| x.is_finite())
                 })
             {

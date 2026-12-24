@@ -222,6 +222,7 @@ impl Scripts {
             animations,
             sequences,
             model_animations,
+            meshes,
             tile_sets,
             lighting,
             delta_seconds,
@@ -251,6 +252,7 @@ impl Scripts {
         let measuring = *measuring;
         blackboard.wipe_lines();
         let mut at = TickWorld {
+            started: running.keys().map(|slot| slot.entity).collect(),
             programs,
             running,
             starting,
@@ -279,13 +281,12 @@ impl Scripts {
             animations,
             sequences,
             model_animations,
+            meshes,
             tile_sets,
             lighting,
-            started: BTreeSet::new(),
             spawned: Vec::new(),
             messages: Vec::new(),
         };
-        at.started.extend(at.running.keys().map(|slot| slot.entity));
         let mut live = BTreeSet::new();
 
         for (slot, component) in scripted {

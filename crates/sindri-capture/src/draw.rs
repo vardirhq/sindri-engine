@@ -17,7 +17,7 @@ use sindri_render::{
     ShapeRenderer, SpriteBatchRenderer, Texture2D, TextureRegistry, TexturedCubeRenderer, Viewport,
     encode_lit_frame, encode_prepared_frame,
 };
-use sindri_scene::{CameraView, SceneRuntime, TextureBindings};
+use sindri_scene::{CameraView, SceneRuntime, TextureBindings, UiTextSizes};
 
 use super::ProjectPlayer;
 
@@ -197,14 +197,7 @@ impl ProjectRenderer {
                     Viewport::new(self.size.0, self.size.1),
                     CameraView::default(),
                     &self.bindings,
-                    SceneRuntime::default()
-                        .with_animations(player.session.animations())
-                        .with_model_animations(player.session.model_animations())
-                        .with_effects(player.session.effects())
-                        .with_text_sizes(&sizes)
-                        .with_tile_sets(&player.tile_sets)
-                        .with_seconds(player.seconds)
-                        .with_lines(player.session.scripts().blackboard().lines()),
+                    running(player, &sizes),
                 )?;
                 // As a host does: what was drawn is what the next step's
                 // pointer is hit-tested against.
@@ -283,4 +276,17 @@ impl ProjectRenderer {
                 .saturating_sub(cached_uploads),
         })
     }
+}
+
+/// What the player's run lends a drawing of its world.
+fn running<'a>(player: &'a ProjectPlayer, sizes: &'a UiTextSizes) -> SceneRuntime<'a> {
+    SceneRuntime::default()
+        .with_animations(player.session.animations())
+        .with_model_animations(player.session.model_animations())
+        .with_effects(player.session.effects())
+        .with_meshes(player.session.meshes())
+        .with_text_sizes(sizes)
+        .with_tile_sets(&player.tile_sets)
+        .with_seconds(player.seconds)
+        .with_lines(player.session.scripts().blackboard().lines())
 }

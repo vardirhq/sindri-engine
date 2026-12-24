@@ -102,6 +102,13 @@
       "type": "Lighting"
     },
     {
+      "description": "Builds a 3D mesh while the game runs, for shapes no model file could hold in advance: a town that grows along the street the player draws, a road, a cave. `Mesh.begin()`, add shapes, then `Mesh.finish(entity)`, all in one go. Places are in the entity's own space, colors are linear, faces are flat, and a face shows from the side its corners run counterclockwise on. The entity needs no component, and a `sindri.material` on it applies as it would to a model. The mesh is runtime state: it is not saved with the scene and goes when the entity does.",
+      "kind": "value",
+      "name": "Mesh",
+      "read_only": false,
+      "type": "Mesh"
+    },
+    {
       "description": "The number π (3.14159…): half a full turn when measuring angles in radians.",
       "kind": "value",
       "name": "PI",
@@ -2603,6 +2610,170 @@
         }
       ],
       "name": "Lighting"
+    },
+    {
+      "description": "Builds a 3D mesh while the game runs, for shapes no model file could hold in advance: a town that grows along the street the player draws, a road, a cave. `Mesh.begin()`, add shapes, then `Mesh.finish(entity)`, all in one go. Places are in the entity's own space, colors are linear, faces are flat, and a face shows from the side its corners run counterclockwise on. The entity needs no component, and a `sindri.material` on it applies as it would to a model. The mesh is runtime state: it is not saved with the scene and goes when the entity does.",
+      "members": [
+        {
+          "description": "Starts a new mesh. One begun and never finished is dropped.",
+          "kind": "function",
+          "name": "begin",
+          "parameter_names": [],
+          "parameters": [],
+          "returns": "unit"
+        },
+        {
+          "description": "Adds a box between two corners. Each corner is a Vec3 of how far along, how far up, and how far out from `origin`, where out is towards someone looking at it with `along` running to their right. For window frames, doors and beams on a wall that faces any way.",
+          "kind": "function",
+          "name": "box",
+          "parameter_names": [
+            "origin",
+            "along",
+            "up",
+            "from",
+            "to"
+          ],
+          "parameters": [
+            "Vec3",
+            "Vec3",
+            "Vec3",
+            "Vec3",
+            "Vec3"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "Gives the entity the mesh, in place of any it had. Gives back how many triangles it holds.",
+          "kind": "function",
+          "name": "finish",
+          "parameter_names": [
+            "entity"
+          ],
+          "parameters": [
+            "Entity"
+          ],
+          "returns": "number"
+        },
+        {
+          "description": "The light an entity's glowing paint gives off, such as warm windows after dark. Changes without building the mesh again. White at strength 1 until it is set. Gives back whether the entity has a mesh.",
+          "kind": "function",
+          "name": "glow",
+          "parameter_names": [
+            "entity",
+            "color",
+            "strength"
+          ],
+          "parameters": [
+            "Entity",
+            "Color",
+            "number"
+          ],
+          "returns": "bool"
+        },
+        {
+          "description": "Adds a shape turned round an upright line at `base`: a post, a bowl, a cone, a tree. `profile` is a list of Vec2, each a radius and a height, from the bottom up. A radius of 0 closes it to a point.",
+          "kind": "function",
+          "name": "lathe",
+          "parameter_names": [
+            "base",
+            "profile",
+            "sides"
+          ],
+          "parameters": [
+            "Vec3",
+            "List<Vec2>",
+            "number"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "The color of the shapes added next, and how much they glow: 0 for a surface that only catches light, 1 for a lit window. See `Mesh.glow`.",
+          "kind": "function",
+          "name": "paint",
+          "parameter_names": [
+            "color",
+            "glow"
+          ],
+          "parameters": [
+            "Color",
+            "number"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "Adds a four-cornered face, its corners in order round the edge.",
+          "kind": "function",
+          "name": "quad",
+          "parameter_names": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "parameters": [
+            "Vec3",
+            "Vec3",
+            "Vec3",
+            "Vec3"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "Takes an entity's mesh away. Gives back whether it had one.",
+          "kind": "function",
+          "name": "remove",
+          "parameter_names": [
+            "entity"
+          ],
+          "parameters": [
+            "Entity"
+          ],
+          "returns": "bool"
+        },
+        {
+          "description": "Adds a face whose color is multiplied by a brightness at each corner, such as a wall that darkens towards the ground.",
+          "kind": "function",
+          "name": "shaded_quad",
+          "parameter_names": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "shade_a",
+            "shade_b",
+            "shade_c",
+            "shade_d"
+          ],
+          "parameters": [
+            "Vec3",
+            "Vec3",
+            "Vec3",
+            "Vec3",
+            "number",
+            "number",
+            "number",
+            "number"
+          ],
+          "returns": "unit"
+        },
+        {
+          "description": "Adds a triangle.",
+          "kind": "function",
+          "name": "triangle",
+          "parameter_names": [
+            "a",
+            "b",
+            "c"
+          ],
+          "parameters": [
+            "Vec3",
+            "Vec3",
+            "Vec3"
+          ],
+          "returns": "unit"
+        }
+      ],
+      "name": "Mesh"
     },
     {
       "description": "A managed number tween; read with Tween.number_value.",

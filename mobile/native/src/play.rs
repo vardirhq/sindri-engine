@@ -228,6 +228,7 @@ impl Playing {
                     camera: CameraView::default(),
                     animations: Some(session.animations()),
                     effects: Some(session.effects()),
+                    meshes: Some(session.meshes()),
                     seconds,
                 },
             )?;

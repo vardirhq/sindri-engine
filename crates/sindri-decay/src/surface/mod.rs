@@ -29,6 +29,7 @@ mod light2d;
 pub(crate) mod lighting;
 mod maths;
 mod member;
+pub(crate) mod mesh;
 pub(super) mod names;
 pub(crate) mod particles;
 mod person;

@@ -108,6 +108,7 @@ impl StudioStage {
                 model_animations: None,
                 effects: &self.still.1,
                 lines: &[],
+                meshes: None,
                 textures: &self.textures,
                 studio_lighting: false,
             },

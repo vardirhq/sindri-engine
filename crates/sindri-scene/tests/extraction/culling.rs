@@ -92,6 +92,7 @@ fn offset_model() -> Arc<RenderModel> {
         position: [x, y, 0.0],
         normal: [0.0, 0.0, 1.0],
         uv: [0.0, 0.0],
+        color: ModelVertex::PLAIN,
     };
     Arc::new(
         RenderModel::new(ModelData {

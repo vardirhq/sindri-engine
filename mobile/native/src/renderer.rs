@@ -214,6 +214,7 @@ impl SceneRenderer {
                 camera,
                 animations: None,
                 effects: None,
+                meshes: None,
                 seconds: 0.0,
             },
         )
@@ -238,6 +239,7 @@ impl SceneRenderer {
             camera,
             animations,
             effects,
+            meshes,
             seconds,
         } = shot;
         let post_process = self
@@ -254,6 +256,9 @@ impl SceneRenderer {
         }
         if let Some(effects) = effects {
             runtime = runtime.with_effects(effects);
+        }
+        if let Some(meshes) = meshes {
+            runtime = runtime.with_meshes(meshes);
         }
         let prepared = extractor
             .extract_animated(
@@ -316,6 +321,8 @@ pub struct Shot<'a> {
     pub animations: Option<&'a SpriteAnimations>,
     /// The live flecks, while a game runs.
     pub effects: Option<&'a Effects2d>,
+    /// The meshes a running game's scripts have built.
+    pub meshes: Option<&'a sindri_scene::BuiltMeshes>,
     /// How long the scene has been running.
     pub seconds: f32,
 }

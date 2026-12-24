@@ -85,8 +85,9 @@ const fn sampler(binding: u32) -> wgpu::BindGroupLayoutEntry {
     }
 }
 
-const VERTEX_ATTRIBUTES: [wgpu::VertexAttribute; 3] =
-    wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2];
+// An instance has 3 to 10 and a skinned mesh's influences 11 and 12.
+const VERTEX_ATTRIBUTES: [wgpu::VertexAttribute; 4] =
+    wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2, 13 => Float32x4];
 
 static VERTEX_BUFFERS: [Option<wgpu::VertexBufferLayout<'static>>; 3] = [
     Some(wgpu::VertexBufferLayout {

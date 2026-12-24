@@ -29,6 +29,8 @@ pub(super) struct SceneSource<'a> {
     pub(super) effects: &'a sindri_scene::Effects2d,
     /// What scripts drew to show what they are thinking, during Play.
     pub(super) lines: &'a [sindri_scene::WorldLine],
+    /// The meshes a playing run's scripts have built; none while it is still.
+    pub(super) meshes: Option<&'a sindri_scene::BuiltMeshes>,
     pub(super) textures: &'a SceneTextures,
     /// Whether the view is lit by the editor rather than by the scene: the
     /// Scene view with its lighting toggled off.

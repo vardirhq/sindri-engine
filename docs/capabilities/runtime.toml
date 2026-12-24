@@ -43,6 +43,28 @@ call rather than a second rendering path.
 """
 
 [[capability]]
+id = "built-meshes"
+group = "Meshes"
+title = "Meshes built by scripts"
+summary = "`Mesh.*` turns boxes, turned profiles and faces into a lit, shadowed, culled mesh on an entity while the game runs."
+status = { engine = "yes", editor = "partial", decay = "yes", proof = "no" }
+parity = "Procedural meshes at runtime"
+tests = [
+  "crates/sindri-scene/src/built_mesh_tests.rs",
+  "crates/sindri-scene/tests/extraction/built_meshes.rs",
+  "crates/sindri-gpu/tests/imported_models/vertex_colors.rs",
+  "crates/sindri-decay/tests/a_script_builds_a_mesh.rs",
+  "crates/sindri-runtime/tests/a_built_mesh_lives_with_a_run.rs",
+]
+docs = ["docs/built-meshes.md"]
+detail = """
+A mesh is flat-shaded triangles with a linear color at each corner and a glow
+that changes without building it again. It is runtime state, never saved into a
+scene. It has no texture coordinates, no collision, and no preview in the
+editor outside Play, and no in-tree game uses it yet.
+"""
+
+[[capability]]
 id = "particle-emitters"
 group = "Effects"
 title = "Particle system (emitters, curves, shapes)"

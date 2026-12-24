@@ -47,6 +47,7 @@ Names in scope without qualification. Decay has no imports, so each of these is 
 - `Grid`: `Grid` — Grids of tiles, flat or stacked in layers like building blocks: what each cell holds, where objects stand on them, and paths across them.
 - `Input`: `Input` — Every way the player reaches the game, in one place. Start with `Input.Action`, which works the same whatever the player holds; `Input.Pointer`, `Input.Stick` and `Input.Gesture` for mouse and touch; `Input.Keyboard`, `Input.Touch` and `Input.Gamepad` for one device read directly. The calls directly on `Input` are the keyboard, kept for older scripts: prefer `Input.Keyboard`.
 - `Lighting`: `Lighting` — Asks the scene's 2D lighting about places in the world. Requires a scene whose environment has 2D lighting on, and fails otherwise. Every light and occluder in the world counts, wherever the camera is. A point is lit by a light when no occluder edge crosses the line between it and the light's centre, so a soft penumbra is a hard edge here, and a light that does not cast shadows shines through occluders.
+- `Mesh`: `Mesh` — Builds a 3D mesh while the game runs, for shapes no model file could hold in advance: a town that grows along the street the player draws, a road, a cave. `Mesh.begin()`, add shapes, then `Mesh.finish(entity)`, all in one go. Places are in the entity's own space, colors are linear, faces are flat, and a face shows from the side its corners run counterclockwise on. The entity needs no component, and a `sindri.material` on it applies as it would to a model. The mesh is runtime state: it is not saved with the scene and goes when the entity does.
 - `PI`: `number` — The number π (3.14159…): half a full turn when measuring angles in radians.
 - `Physics`: `Physics` — 2D physics: moving objects with speed and pushes, and finding out what this script's object bumped into.
 - `Physics3d`: `Physics3d` — Independent 3D physics controls, indexed queries and copied last-step events. Requires a 3D physics host. Controls require an active body. Before synchronization, valid authored 3D bodies with nonempty primitive colliders or convex-model references accept ordered setters/impulses. Convex asset geometry, scaled hull mass and pending controls validate at scene synchronization; replay uses actual compound mass. Unconsumed requests expire after successful synchronization. Authored motion fields are unchanged, so structural rebuilds restore authored settings.
@@ -435,6 +436,21 @@ Asks the scene's 2D lighting about places in the world. Requires a scene whose e
 
 - `level(point: Vec2)` → `number` — How bright it is at a world point (Vec2): the luminance of the ambient plus every light reaching it, shadows applied. 0 is dark, 1 is a white light at full strength, and overlapping lights add past 1.
 - `visible(from: Vec2, to: Vec2)` → `bool` — Whether the straight line between two world points (Vec2) crosses no occluder edge: line of sight. Touching an edge's end or standing on it does not block.
+
+### `Mesh`
+
+Builds a 3D mesh while the game runs, for shapes no model file could hold in advance: a town that grows along the street the player draws, a road, a cave. `Mesh.begin()`, add shapes, then `Mesh.finish(entity)`, all in one go. Places are in the entity's own space, colors are linear, faces are flat, and a face shows from the side its corners run counterclockwise on. The entity needs no component, and a `sindri.material` on it applies as it would to a model. The mesh is runtime state: it is not saved with the scene and goes when the entity does.
+
+- `begin()` → `unit` — Starts a new mesh. One begun and never finished is dropped.
+- `box(origin: Vec3, along: Vec3, up: Vec3, from: Vec3, to: Vec3)` → `unit` — Adds a box between two corners. Each corner is a Vec3 of how far along, how far up, and how far out from `origin`, where out is towards someone looking at it with `along` running to their right. For window frames, doors and beams on a wall that faces any way.
+- `finish(entity: Entity)` → `number` — Gives the entity the mesh, in place of any it had. Gives back how many triangles it holds.
+- `glow(entity: Entity, color: Color, strength: number)` → `bool` — The light an entity's glowing paint gives off, such as warm windows after dark. Changes without building the mesh again. White at strength 1 until it is set. Gives back whether the entity has a mesh.
+- `lathe(base: Vec3, profile: List<Vec2>, sides: number)` → `unit` — Adds a shape turned round an upright line at `base`: a post, a bowl, a cone, a tree. `profile` is a list of Vec2, each a radius and a height, from the bottom up. A radius of 0 closes it to a point.
+- `paint(color: Color, glow: number)` → `unit` — The color of the shapes added next, and how much they glow: 0 for a surface that only catches light, 1 for a lit window. See `Mesh.glow`.
+- `quad(a: Vec3, b: Vec3, c: Vec3, d: Vec3)` → `unit` — Adds a four-cornered face, its corners in order round the edge.
+- `remove(entity: Entity)` → `bool` — Takes an entity's mesh away. Gives back whether it had one.
+- `shaded_quad(a: Vec3, b: Vec3, c: Vec3, d: Vec3, shade_a: number, shade_b: number, shade_c: number, shade_d: number)` → `unit` — Adds a face whose color is multiplied by a brightness at each corner, such as a wall that darkens towards the ground.
+- `triangle(a: Vec3, b: Vec3, c: Vec3)` → `unit` — Adds a triangle.
 
 ### `NumberTween`
 

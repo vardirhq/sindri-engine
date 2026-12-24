@@ -32,6 +32,15 @@ pub struct ModelVertex {
     pub position: [f32; 3],
     pub normal: [f32; 3],
     pub uv: [f32; 2],
+    /// Linear RGB the surface color is multiplied by, then how much of the
+    /// surface's emission this vertex gives off. [`ModelVertex::PLAIN`] leaves
+    /// both as the surface has them.
+    pub color: [f32; 4],
+}
+
+impl ModelVertex {
+    /// The vertex color that changes nothing.
+    pub const PLAIN: [f32; 4] = [1.0; 4];
 }
 
 #[derive(Clone, Debug)]

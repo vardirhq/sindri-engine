@@ -810,6 +810,38 @@ run's. A fleck drawn from the gameplay stream would shift every number after it,
 so turning an explosion up would change which enemies spawned — and a seeded run
 has to mean the same run whatever it looked like.
 
+### Meshes a script builds
+
+| Call | Returns |
+| --- | --- |
+| `Mesh.begin()` | nothing |
+| `Mesh.paint(color, glow)` | nothing |
+| `Mesh.triangle(a, b, c)` | nothing |
+| `Mesh.quad(a, b, c, d)` | nothing |
+| `Mesh.shaded_quad(a, b, c, d, shade_a, shade_b, shade_c, shade_d)` | nothing |
+| `Mesh.box(origin, along, up, from, to)` | nothing |
+| `Mesh.lathe(base, profile, sides)` | nothing |
+| `Mesh.finish(entity)` | `number` — how many triangles it holds |
+| `Mesh.glow(entity, color, strength)` | `bool` — whether the entity has a mesh |
+| `Mesh.remove(entity)` | `bool` — whether it had one |
+
+```rust
+script Post {
+    fn start() {
+        Mesh.begin();
+        Mesh.paint(Color(0.16, 0.08, 0.04), 0.0);
+        Mesh.lathe(Vec3(0.0, 0.0, 0.0), [Vec2(0.05, 0.0), Vec2(0.03, 0.9)], 6.0);
+        Mesh.paint(Color(1.0, 0.9, 0.7), 1.0);
+        Mesh.lathe(Vec3(0.0, 0.9, 0.0), [Vec2(0.0, 0.0), Vec2(0.09, 0.1), Vec2(0.0, 0.2)], 6.0);
+        Mesh.finish(this.entity);
+        Mesh.glow(this.entity, Color(1.0, 0.6, 0.25), 3.0);
+    }
+}
+```
+
+For a shape no model file could hold in advance. `docs/built-meshes.md` has the
+frame a box is measured in, which way a face shows, and what a mesh costs.
+
 **The pool is bounded and says when it overflows.** Past its capacity the oldest
 fleck makes way for the newest, because the newest action is the one someone is
 looking at. `burst` answers with how many flecks it actually made, so a game that

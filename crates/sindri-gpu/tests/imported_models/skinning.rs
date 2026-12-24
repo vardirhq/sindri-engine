@@ -23,6 +23,7 @@ fn arm() -> ModelData {
                 position: [x, y, 0.0],
                 normal: Vec3::new(0.3, 0.2, 1.0).normalize().to_array(),
                 uv: [0.5, 0.5],
+                color: ModelVertex::PLAIN,
             });
         }
         if row > 0 {

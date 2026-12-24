@@ -156,6 +156,7 @@ mod tests {
             position: [x, y, 0.0],
             normal: [0.0, 0.0, 1.0],
             uv: [0.0; 2],
+            color: ModelVertex::PLAIN,
         };
         ModelData {
             nodes: vec![ModelHierarchyNode {

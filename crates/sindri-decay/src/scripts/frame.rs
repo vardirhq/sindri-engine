@@ -98,6 +98,9 @@ pub struct ScriptFrame<'a> {
     /// Where each animated model has got to, when the host advances any.
     /// `None` answers as `animations` does.
     pub model_animations: Option<&'a mut sindri_scene::ModelAnimations>,
+    /// The meshes scripts have built, when the host draws any. `None` for a
+    /// host that draws none, and then `Mesh.begin` says so.
+    pub meshes: Option<&'a mut sindri_scene::BuiltMeshes>,
     /// The tile sets a stacked volume's cells name, when the host has loaded
     /// any.
     ///
@@ -141,6 +144,7 @@ impl<'a> ScriptFrame<'a> {
             animations: None,
             sequences: None,
             model_animations: None,
+            meshes: None,
             tile_sets: None,
             lighting: None,
             delta_seconds,
@@ -295,6 +299,13 @@ impl<'a> ScriptFrame<'a> {
     #[must_use]
     pub fn with_sequences(mut self, sequences: &'a mut sindri_scene::Sequences) -> Self {
         self.sequences = Some(sequences);
+        self
+    }
+
+    /// The same frame, with the meshes a script may build into.
+    #[must_use]
+    pub fn with_meshes(mut self, meshes: &'a mut sindri_scene::BuiltMeshes) -> Self {
+        self.meshes = Some(meshes);
         self
     }
 }
