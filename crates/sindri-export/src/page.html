@@ -640,6 +640,20 @@
         "Try another browser or device.",
       ],
     };
+    // On Android the browser itself keeps WebGPU from some graphics drivers.
+    // There is no driver to update or setting to find, so say so, rather than
+    // sending someone through the desktop advice. It does not mention the
+    // browser flag that overrides this: that weakens every site they visit.
+    const NO_ADAPTER_ANDROID = {
+      kind: "device",
+      reason: "adapter-android",
+      title: "This device can't run the game yet",
+      message: `${game} needs WebGPU, and this browser doesn't offer it with this device's graphics chip and driver. You haven't done anything wrong.`,
+      tips: [
+        "Open this page on a computer, or on another phone or tablet.",
+        "If your browser or Android has an update waiting, install it and try again.",
+      ],
+    };
 
     // The host's wasm, fetched here rather than by `init`, so the loading
     // screen can count it arriving: on a first visit it is most of the wait.
@@ -682,7 +696,7 @@
       // Android exposes the interface more widely than its drivers can serve,
       // so asking for an actual adapter is the difference between telling a
       // player their device cannot run this and showing them nothing at all.
-      fail(NO_ADAPTER);
+      fail(/Android/i.test(navigator.userAgent) ? NO_ADAPTER_ANDROID : NO_ADAPTER);
     } else {
       try {
         // Imported here rather than at the top, so a host that is missing or

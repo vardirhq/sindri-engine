@@ -97,13 +97,21 @@ const browser = await chromium.launch({
     '--no-sandbox',
   ],
 });
-const page = await browser.newPage({ viewport: VIEWPORT, hasTouch: VIEWPORT.width < 600 });
+const page = await browser.newPage({
+  viewport: VIEWPORT,
+  hasTouch: VIEWPORT.width < 600,
+  // A phone the browser holds WebGPU back from gets advice of its own.
+  ...(EXPECT_FAILURE === 'adapter-android' && {
+    userAgent:
+      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Mobile Safari/537.36',
+  }),
+});
 
 // The interface existing is not the same as WebGPU working. Chrome on Android
 // exposes `navigator.gpu` more widely than its drivers can serve, and a page
 // that only checks for the interface starts anyway and fails where nobody can
 // see it — which is what a blank canvas on a phone turned out to be.
-if (EXPECT_FAILURE === 'adapter') {
+if (EXPECT_FAILURE === 'adapter' || EXPECT_FAILURE === 'adapter-android') {
   await page.addInitScript(() => {
     GPU.prototype.requestAdapter = () => Promise.resolve(null);
   });
@@ -215,6 +223,7 @@ if (EXPECT_FAILURE) {
   const expected = {
     canvas: 'canvas',
     adapter: 'adapter',
+    'adapter-android': 'adapter-android',
     device: 'stopped',
   }[EXPECT_FAILURE];
   if (SHOT) await page.screenshot({ path: SHOT });

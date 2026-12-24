@@ -1168,6 +1168,9 @@ jobs:
             node scripts/browser/smoke.mjs target/dist/causeway target/render-artifacts/browser-no-canvas.png
           SINDRI_EXPECT_FAILURE=adapter SINDRI_BASE_PATH=/sindri-engine/ \
             node scripts/browser/smoke.mjs target/dist/causeway target/render-artifacts/browser-no-adapter.png
+          SINDRI_EXPECT_FAILURE=adapter-android SINDRI_BASE_PATH=/sindri-engine/ \
+            SINDRI_VIEWPORT_WIDTH=390 SINDRI_VIEWPORT_HEIGHT=844 \
+            node scripts/browser/smoke.mjs target/dist/causeway target/render-artifacts/browser-no-adapter-android.png
           SINDRI_EXPECT_FAILURE=device SINDRI_BASE_PATH=/sindri-engine/ \
             node scripts/browser/smoke.mjs target/dist/causeway target/render-artifacts/browser-no-device.png
       - name: Upload browser captures
@@ -1225,6 +1228,7 @@ jobs:
             target/render-artifacts/browser-tween-phone.png
             target/render-artifacts/browser-no-canvas.png
             target/render-artifacts/browser-no-adapter.png
+            target/render-artifacts/browser-no-adapter-android.png
             target/render-artifacts/browser-no-device.png
           if-no-files-found: warn
           retention-days: 14

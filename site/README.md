@@ -61,6 +61,17 @@ every playable project, that each play page exists and does not load its game
 early, that full page fills the window on desktop and phone, that Back and the
 close button leave it, that the switch is remembered, and the no-script link.
 
+## GPU check
+
+`gpu-check.html` is published at `/gpu-check/`. It tries WebGPU, WebGPU
+Compatibility Mode and WebGL2 on the device that opens it, draws and reads back
+a triangle with each, and writes a report that can be copied. Nothing is sent
+anywhere. It is one self-contained file. A browser flag cannot be read by a
+page, so it infers Chrome's unsafe WebGPU flag from the experimental features
+that flag exposes, and asks for the test to be repeated with the flag off.
+
+`node scripts/browser/gpu-check.mjs` checks the verdict for each kind of device.
+
 ## Browser build cache
 
 The site's WebAssembly builds (the shared player, Voxel Lab, Normal Map

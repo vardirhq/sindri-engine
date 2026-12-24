@@ -341,6 +341,9 @@ jobs:
           cp site/weave.html target/pages/weave/index.html
           cp site/weave.css site/weave.js target/pages/assets/
           cp -R site/weave target/pages/assets/weave
+          # The GPU check, one self-contained file.
+          mkdir -p target/pages/gpu-check
+          cp site/gpu-check.html target/pages/gpu-check/index.html
           # Every example is exported through the real project pipeline. This
           # keeps Pages honest about exactly what desktop/browser exports ship.
           for project in \
@@ -433,6 +436,7 @@ jobs:
           test -f target/pages/index.html
           test -f target/pages/directory/index.html
           test -f target/pages/weave/index.html
+          test -f target/pages/gpu-check/index.html
           test -f target/pages/assets/weave/benchmark.json
           test -f target/pages/play/causeway/index.html
           test -f target/pages/assets/play.js
@@ -499,6 +503,7 @@ jobs:
           npx --prefix scripts/browser playwright install --with-deps chromium
           node scripts/browser/directory.mjs target/pages target/directory-captures
           node scripts/browser/play.mjs target/pages target/directory-captures
+          node scripts/browser/gpu-check.mjs target/pages/gpu-check/index.html target/directory-captures
           node scripts/browser/sound-lab.mjs target/pages/examples/sound-lab target/directory-captures
           node scripts/browser/particle-lab.mjs target/pages/examples/particle-lab target/directory-captures
           node scripts/browser/normal-map-studio.mjs target/pages/examples/normal-map-studio

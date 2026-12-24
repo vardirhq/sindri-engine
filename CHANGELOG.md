@@ -2,6 +2,8 @@
 
 # Changelog
 
+- An exported game that cannot reach WebGPU on an Android device says so plainly and suggests another device, in place of desktop advice about graphics drivers. The website has a GPU check at `/gpu-check/`, which tries WebGPU, WebGPU Compatibility Mode and WebGL2 and writes a report to send on.
+
 - Decay scripts build 3D meshes while the game runs. `Mesh.begin()`, then `paint`, `triangle`, `quad`, `shaded_quad`, `box` and `lathe`, then `Mesh.finish(entity)` gives an entity geometry no model file could hold in advance; `Mesh.glow` changes how brightly its glowing parts shine without building it again (`docs/built-meshes.md`).
 
 - Model vertices carry a color: `ModelVertex` gains `color`, linear RGB multiplied into the surface's and an alpha that scales its emission. Code that builds one passes `ModelVertex::PLAIN` to leave the surface as it is.
