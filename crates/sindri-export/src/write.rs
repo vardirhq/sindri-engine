@@ -98,6 +98,7 @@ impl ProjectExport {
             &self.name,
             base_path,
             HOST_MODULE,
+            &self.webgl_host,
             build,
             self.splash.as_ref(),
         );

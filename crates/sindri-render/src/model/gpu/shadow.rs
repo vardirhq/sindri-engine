@@ -56,7 +56,12 @@ fn pipeline(
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("Imported model shadow shader"),
         source: wgpu::ShaderSource::Wgsl(
-            concat!(include_str!("../skin.wgsl"), include_str!("shadow.wgsl")).into(),
+            [
+                &super::joints::skin_shader(device),
+                include_str!("shadow.wgsl"),
+            ]
+            .concat()
+            .into(),
         ),
     });
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {

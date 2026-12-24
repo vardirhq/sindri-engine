@@ -21,6 +21,20 @@ fn read(uv: vec2<f32>) -> vec3<f32> { return textureSampleLevel(picture, picture
 
 const TAPS: u32 = 128u;
 
+// `reverseBits` over what a number under 128 can hold, as a fraction of a
+// turn. Spelled out because WebGL2 has no such function.
+fn reversed(tap: u32) -> f32 {
+    var left = tap;
+    var place = 0.5;
+    var turn = 0.0;
+    for (var bit = 0; bit < 7; bit += 1) {
+        turn += f32(left & 1u) * place;
+        left = left >> 1u;
+        place *= 0.5;
+    }
+    return turn;
+}
+
 @fragment fn fs_prefilter(in: Screen) -> @location(0) vec4<f32> {
     if stage.kind.y < 0.5 {
         // Shrunk by averaging the whole patch a texel stands for.
@@ -40,7 +54,7 @@ const TAPS: u32 = 128u;
     var weight = 0.0;
     for (var i = 0u; i < TAPS; i += 1u) {
         let along = (f32(i) + 0.5) / f32(TAPS);
-        let angle = 6.2831853 * f32(reverseBits(i)) / 4294967296.0;
+        let angle = 6.2831853 * reversed(i);
         var toward: vec3<f32>;
         var share = 1.0;
         if stage.kind.y < 1.5 {

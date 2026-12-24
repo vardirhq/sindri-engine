@@ -93,6 +93,11 @@ impl Splash {
 /// nobody built.
 pub const HOST_MODULE: &str = "sindri_player";
 
+/// Where the page looks for the player that draws with WebGL2, which only a
+/// browser without WebGPU fetches: beside the usual one, as an address
+/// relative to the page's base path.
+pub const WEBGL_HOST: &str = "./pkg/webgl/";
+
 /// The page for a project, served from `base_path`.
 ///
 /// `base_path` is normalised to start and end with `/`, because
@@ -120,16 +125,17 @@ pub fn page_for(name: &str, base_path: &str) -> String {
 /// content-addressed and fresh while the host beside them came from a cache.
 #[must_use]
 pub fn page_for_host(name: &str, base_path: &str, host_module: &str, build: &str) -> String {
-    page_with_splash(name, base_path, host_module, build, None)
+    page_with_splash(name, base_path, host_module, WEBGL_HOST, build, None)
 }
 
 /// The same page, with a project's brand following the Sindri mark on its
-/// loading screen.
+/// loading screen, and its WebGL2 player at `webgl_host`.
 #[must_use]
 pub fn page_with_splash(
     name: &str,
     base_path: &str,
     host_module: &str,
+    webgl_host: &str,
     build: &str,
     splash: Option<&Splash>,
 ) -> String {
@@ -167,6 +173,10 @@ pub fn page_with_splash(
         .replace("{{name}}", &escape(name))
         .replace("{{base}}", &escape(&base))
         .replace("{{host}}", &escape(host_module))
+        .replace(
+            "{{webgl}}",
+            &format!("{}/", escape(webgl_host.trim_end_matches('/'))),
+        )
         .replace("{{cachebust}}", &cachebust)
         .replace("{{build}}", &build)
 }
@@ -229,7 +239,8 @@ mod tests {
     #[test]
     fn the_host_module_is_named_rather_than_guessed() {
         let page = page_for_host("Game", "/", "my_game", "");
-        assert!(page.contains(r#"./pkg/my_game.js"#), "{page}");
+        assert!(page.contains("start(\"./pkg/\")"), "{page}");
+        assert!(page.contains("${folder}my_game.js"), "{page}");
         assert!(!page.contains("{{host}}"));
     }
 
@@ -266,14 +277,26 @@ mod tests {
         assert!(page.contains("&quot;"));
     }
 
-    /// A player on a browser without WebGPU deserves a sentence, not a blank
-    /// canvas.
+    /// One copy of the WebGL2 player can serve every game on a site.
+    #[test]
+    fn the_webgl_player_is_beside_the_usual_one_or_where_the_export_says() {
+        let page = page_for("Game", "/");
+        assert!(page.contains(r#"start("./pkg/webgl/", missing)"#), "{page}");
+        let shared = super::page_with_splash("Game", "/", "sindri_player", "../webgl", "", None);
+        assert!(
+            shared.contains(r#"start("../webgl/", missing)"#),
+            "{shared}"
+        );
+    }
+
+    /// A player on a browser with nothing to draw with deserves a sentence, not
+    /// a blank canvas.
     #[test]
     fn the_page_says_what_is_missing() {
         let page = page_for("Game", "/");
         assert!(
-            page.contains("!navigator.gpu"),
-            "no missing-WebGPU capability guard"
+            page.contains("!navigator.gpu") && page.contains("hasWebGL2()"),
+            "no missing-graphics capability guard"
         );
         assert!(page.contains("WebGPU"), "no WebGPU message");
         assert!(page.contains("sindri:failed"), "no failure channel");
@@ -299,9 +322,12 @@ mod build_stamp_tests {
         // module fetches: versioning only the JavaScript leaves the actual code
         // cacheable, which is the whole fault this exists to close.
         let page = page_for_host("Orbital", "/sindri-engine/", "sindri_player", "a1b2c3d");
-        assert!(page.contains("./pkg/sindri_player.js?v=a1b2c3d"), "{page}");
         assert!(
-            page.contains("./pkg/sindri_player_bg.wasm?v=a1b2c3d"),
+            page.contains("${folder}sindri_player.js?v=a1b2c3d"),
+            "{page}"
+        );
+        assert!(
+            page.contains("${folder}sindri_player_bg.wasm?v=a1b2c3d"),
             "{page}"
         );
     }
@@ -318,7 +344,7 @@ mod build_stamp_tests {
         // holding one has not got the other and the export would be its own
         // cache-miss on every deployment that forgot the flag.
         let page = page_for("Orbital", "/");
-        assert!(page.contains("./pkg/sindri_player.js\""), "{page}");
+        assert!(page.contains("${folder}sindri_player.js`"), "{page}");
         assert!(!page.contains("?v="), "{page}");
     }
 
@@ -365,7 +391,14 @@ mod build_stamp_tests {
             file.starts_with("splash-") && file.ends_with(".png"),
             "{file}"
         );
-        let page = super::page_with_splash("Orbital", "/", "sindri_player", "", Some(&splash));
+        let page = super::page_with_splash(
+            "Orbital",
+            "/",
+            "sindri_player",
+            super::WEBGL_HOST,
+            "",
+            Some(&splash),
+        );
         assert!(page.contains(r#"<div class="stage brand">"#), "{page}");
         assert!(page.contains(&format!(r#"<img src="{file}" alt="Vardir &lt;Games&gt;">"#)));
         assert!(page.contains("Vardir &lt;Games&gt;</div>"), "{page}");
@@ -433,7 +466,7 @@ mod build_stamp_tests {
         let page = page_for("Orbital", "/");
         // The host's code, counted as it downloads, then the project's
         // assets as the host announces them.
-        assert!(page.contains("module_or_path: await counted("), "{page}");
+        assert!(page.contains("const program = await counted("), "{page}");
         assert!(
             page.contains(r#"addEventListener("sindri:download""#),
             "{page}"

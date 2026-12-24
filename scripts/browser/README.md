@@ -30,6 +30,9 @@ engine. The tell is the canvas: one the engine never configured keeps the HTML
 default of 300x150, which is the difference between "the page loaded" and "the
 engine started".
 
+`SINDRI_WEBGL2=1` withholds WebGPU, as Chrome does on some phones, and insists
+that the page then plays the game with its WebGL2 player (`docs/webgl2.md`).
+
 `CHROME_PATH` points it at a browser that is already installed, for environments
 that ship one rather than letting Playwright download it.
 

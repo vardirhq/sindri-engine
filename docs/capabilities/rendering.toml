@@ -43,17 +43,22 @@ error.
 id = "browser"
 group = "Hosts and GPU"
 title = "Browser / WASM"
-summary = "The engine runs in Chromium over WebGPU with the same pictures and the same Decay behaviour as native."
+summary = "The engine runs in a browser over WebGPU, or WebGL2 where WebGPU is withheld, with the same pictures and the same Decay behavior as native."
 status = { engine = "yes", editor = "n/a", decay = "n/a", proof = "yes" }
 parity = "Browser / WASM"
 tests = ["scripts/browser/smoke.mjs", "crates/sindri-export/tests/exports_a_project.rs"]
 proof = ["examples/cube", "sindri-games/platformer"]
-docs = ["docs/browser.md"]
+docs = ["docs/browser.md", "docs/webgl2.md"]
 detail = """
 The cube example draws the same picture in Chromium as it does natively, in
 the same colours, over WebGPU, and games are playable there with Decay
 executing on the browser target. `scripts/browser/smoke.mjs` checks that a page
 starts the engine and fails when it does not.
+
+A browser with no WebGPU adapter, as Chrome is on some phones, downloads a
+second player that draws with WebGL2, without screen-space occlusion, 4x
+multisampling or skins of more than 256 joints. CI plays 2D, imported 3D,
+`hdr`, voxel and UI projects with WebGPU withheld.
 """
 
 [[capability]]

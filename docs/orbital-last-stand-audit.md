@@ -91,7 +91,7 @@ The statuses mean:
 | Persistent progression | Versioned key/value saves with file, browser, memory and damaged backends, and a `Save` namespace in Decay | **Ready** |
 | Browser release | `sindri-export` gathers a project from its scene into a content-hashed static directory; the browser host reads the manifest rather than a compiled-in asset list | **Ready** |
 | Full editor playtest | Play runs the shipped fixed-step loop — effects, physics, screen UI, scripts and animations at the fixed rate — with single-step and exactly-once input edges | **Ready** |
-| Mobile/browser fallback | WebGPU browser host exists, and touch reaches gameplay on every host | **Partial**; no WebGL fallback |
+| Mobile/browser fallback | WebGPU browser host with a WebGL2 fallback, and touch reaches gameplay on every host | **Ready** |
 
 ## What the implementation proves now
 

@@ -104,6 +104,7 @@ jobs:
         with:
           tool: wasm-pack@0.13.1
       - run: wasm-pack build crates/sindri-player --target web --release --out-dir pkg
+      - run: wasm-pack build crates/sindri-player --target web --release --out-dir pkg/webgl -- --features webgl
       - uses: actions/upload-artifact@v7
         with:
           name: player-web
@@ -111,6 +112,8 @@ jobs:
           path: |
             crates/sindri-player/pkg/*.js
             crates/sindri-player/pkg/*.wasm
+            crates/sindri-player/pkg/webgl/*.js
+            crates/sindri-player/pkg/webgl/*.wasm
           if-no-files-found: error
           retention-days: 3
 

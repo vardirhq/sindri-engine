@@ -233,7 +233,9 @@ pub fn find_player(target: PackageTarget, named: Option<&Path>) -> Result<PathBu
     }
     let build = match target {
         PackageTarget::Web => {
-            "wasm-pack build crates/sindri-player --release --target web --out-dir pkg"
+            "wasm-pack build crates/sindri-player --release --target web --out-dir pkg` and, \
+             for browsers without WebGPU, `wasm-pack build crates/sindri-player --release \
+             --target web --out-dir pkg/webgl -- --features webgl"
         }
         PackageTarget::Desktop(_) => "cargo build --release -p sindri-player",
         PackageTarget::Android => "python3 scripts/build-android-player.py --out players/android",

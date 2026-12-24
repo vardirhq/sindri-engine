@@ -11,7 +11,7 @@ use std::{
 
 use glam::{Mat4, Vec3};
 use images::{ModelTexture, ModelTextures};
-pub(super) use joints::influence_layout;
+pub(super) use joints::{influence_layout, skin_shader};
 use wgpu::util::DeviceExt;
 
 use super::{

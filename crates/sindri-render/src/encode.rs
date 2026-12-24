@@ -148,6 +148,7 @@ pub fn encode_lit_frame(
     lighting: Lighting<'_>,
 ) -> Result<SpriteBatchStats, FrameEncodeError> {
     let Lighting { bloom, settings } = lighting;
+    let settings = crate::downlevel::post_process(device, settings);
     let FrameRenderers {
         cube: cube_renderer,
         sprites: sprite_renderer,

@@ -413,7 +413,7 @@ Browser GPU
 
 WebGPU should be the preferred browser rendering backend.
 
-A WebGL2 fallback may be considered later if it provides worthwhile compatibility, but it should not complicate the initial architecture.
+WebGL2 is the fallback for browsers that withhold WebGPU, as Chrome does on some phones. It is a separate player that only those browsers download; see `docs/webgl2.md`.
 
 ---
 
@@ -1793,7 +1793,6 @@ Do not block the project on:
 - advanced ECS scheduling
 - render graphs
 - compute shaders
-- WebGL fallback
 - mobile-native builds
 - console support
 - plugin marketplace

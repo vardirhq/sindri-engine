@@ -528,7 +528,7 @@ file.
 | Static web export, base-path aware, content-hashed | ✅ | ❌ | — | ✅ | **Ahead** | Genuinely simple next to Unity's WebGL output |
 | Native desktop | ✅ | ✅ | — | ✅ | **Par** | — |
 | **Game-independent browser project host** | ✅ | — | — | ✅ | **Par** | `sindri-player` loads and runs exported projects without Causeway-specific game logic. Browser saves use an entry-scene-based key; see [export](export.md) for its scope and migration behavior. |
-| Browser / WASM | ✅ | — | — | ✅ | **Par** | — |
+| Browser / WASM | ✅ | — | — | ✅ | **Par** | WebGPU, with a [WebGL2 player](webgl2.md) for browsers that withhold it |
 | Versioned `sindri.toml`, validation | ✅ | 🟡 | — | ✅ | **Par** | — |
 | **Native packaging** | 🟡 | ✅ | — | 🟡 | **Behind** | `sindri project export` makes a Windows or Linux folder and zip, or a signed Android `.apk`, with the game's own icon and name. A script closes the game with `Game.quit()`. The app has run in Android's emulator, by touch and keyboard, and on no phone yet; no on-screen keyboard and no Play Store bundle. No macOS, installer or signing, and no download with the players in it has been published; see [packaging](packaging.md) |
 | **Mobile targets** | ❌ | ❌ | — | ❌ | **Absent** | Touch input exists; a build does not |

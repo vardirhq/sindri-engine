@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d11">
+<title>Sindri GPU check</title>
+<meta name="claude:search" content="A browser graphics test. It tries WebGPU, WebGPU Compatibility Mode and WebGL2 on the device that opens it, draws a triangle with each, and says which ones work. The report can be copied and sent on. Dark page with three result rows.">
+<meta name="description" content="See which graphics routes this browser and device can use: WebGPU, WebGPU Compatibility Mode and WebGL2.">
+<style>
+/* Everything is in this one file, so it can be opened or sent on by itself. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d11; --panel: #141821; --line: #262c37;
+  --text: #ece7dc; --muted: #b9b3a6; --gold: #f2b84b; --good: #a3c27a; --bad: #ff7a45;
+}
+* { box-sizing: border-box; min-width: 0 }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 56px }
+h1, h2 { line-height: 1.15; margin: 0; text-wrap: balance }
+.name { margin: 0 0 28px; color: var(--muted) }
+h1 { font-size: clamp(28px, 7vw, 40px) }
+#advice { margin: 12px 0 0; color: var(--muted); font-size: 17px }
+#caution { margin: 18px 0 0; padding: 14px 16px; background: var(--gold); color: #17120a; border-radius: 9px }
+[hidden] { display: none !important }
+#routes { list-style: none; margin: 32px 0; padding: 0; border-top: 1px solid var(--line) }
+#routes li {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px;
+  align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line);
+}
+canvas { width: 88px; height: 88px; background: var(--panel); border-radius: 9px }
+h2 { font-size: 18px }
+#routes p { margin: 3px 0 0; color: var(--muted); overflow-wrap: anywhere }
+#routes .state { font-weight: 600; color: var(--muted) }
+#routes [data-state=pass] .state { color: var(--good) }
+#routes [data-state=fail] .state { color: var(--bad) }
+button {
+  min-height: 44px; margin: 0 8px 8px 0; padding: 0 20px; font: inherit; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--text); cursor: pointer;
+}
+button.primary { background: var(--gold); border-color: var(--gold); color: #17120a }
+button:disabled { opacity: .5; cursor: default }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+summary { min-height: 44px; padding-top: 10px; cursor: pointer }
+pre { margin: 0; padding: 14px; background: var(--panel); border-radius: 9px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all }
+.privacy { color: var(--muted) }
+</style>
+</head>
+<body>
+<main>
+  <p class="name">Sindri GPU check</p>
+  <div aria-live="polite">
+    <h1 id="verdict">Checking this device…</h1>
+    <p id="advice">Each route below gets a moment to draw a triangle.</p>
+    <p id="caution" hidden></p>
+  </div>
+  <ul id="routes">
+    <li id="core"><canvas width="176" height="176"></canvas><div>
+      <h2>WebGPU</h2><p class="state">Checking…</p><p class="detail">What Sindri games use first.</p></div></li>
+    <li id="compatibility"><canvas width="176" height="176"></canvas><div>
+      <h2>WebGPU Compatibility Mode</h2><p class="state">Checking…</p><p class="detail">A reduced WebGPU for older graphics drivers.</p></div></li>
+    <li id="webgl2"><canvas width="176" height="176"></canvas><div>
+      <h2>WebGL2</h2><p class="state">Checking…</p><p class="detail">The older web graphics standard.</p></div></li>
+  </ul>
+  <button id="copy" class="primary" type="button" disabled>Copy report</button>
+  <button id="again" type="button">Run again</button>
+  <p class="privacy">The report names your device model, browser and graphics chip. It stays on this page unless you copy it.</p>
+  <details><summary>Full report</summary><pre id="report">Not ready yet.</pre></details>
+</main>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  // A blocked or broken driver can leave a request unanswered forever, and
+  // that is a result this page has to be able to report.
+  const within = (promise, what, ms = 10000) => Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`${what} did not answer in ${ms / 1000} seconds`)), ms)),
+  ]);
+  const said = (error) => String(error?.message || error);
+  const show = (id, state, label, detail) => {
+    const row = $(id);
+    row.dataset.state = state;
+    row.querySelector('.state').textContent = label;
+    row.querySelector('.detail').textContent = detail;
+  };
+  // Gold in the middle, whichever route drew it, so one test reads them all.
+  const isGold = ([r, g, b]) => r > 200 && g > 140 && g < 220 && b < 120;
+
+  const WGSL = `
+    @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+      var at = array(vec2f(0.0, 0.7), vec2f(-0.7, -0.6), vec2f(0.7, -0.6));
+      return vec4f(at[i], 0.0, 1.0);
+    }
+    @fragment fn fs() -> @location(0) vec4f { return vec4f(0.95, 0.72, 0.29, 1.0); }`;
+
+  async function webgpu(id, options) {
+    const result = { pass: false };
+    if (!navigator.gpu) throw Object.assign(new Error('This browser has no WebGPU.'), { result });
+    const adapter = await within(navigator.gpu.requestAdapter(options), 'The adapter request');
+    if (!adapter) throw Object.assign(new Error('The browser offers no graphics adapter for this.'), { result });
+    const info = adapter.info ?? {};
+    result.gpu = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' ') || 'not named';
+    result.fallback = Boolean(info.isFallbackAdapter);
+    result.core = adapter.features.has('core-features-and-limits');
+    result.features = [...adapter.features].sort();
+    result.limits = {};
+    for (const name of ['maxTextureDimension2D', 'maxUniformBufferBindingSize', 'maxStorageBuffersPerShaderStage',
+      'maxStorageBuffersInVertexStage', 'maxInterStageShaderVariables', 'maxVertexAttributes', 'maxColorAttachments']) {
+      result.limits[name] = adapter.limits[name];
+    }
+    let device;
+    try {
+      device = await within(adapter.requestDevice(), 'The device request');
+      const format = navigator.gpu.getPreferredCanvasFormat();
+      const context = $(id).querySelector('canvas').getContext('webgpu');
+      device.pushErrorScope('validation');
+      context.configure({ device, format, alphaMode: 'opaque' });
+      const module = device.createShaderModule({ code: WGSL });
+      const pipeline = device.createRenderPipeline({
+        layout: 'auto',
+        vertex: { module, entryPoint: 'vs' },
+        fragment: { module, entryPoint: 'fs', targets: [{ format }] },
+      });
+      // Drawn twice: on the canvas to be seen, and in a texture that can be
+      // read back, since a driver may accept everything and draw nothing.
+      const picture = device.createTexture({
+        size: [64, 64], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+      });
+      const pixels = device.createBuffer({ size: 256 * 64, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+      const encoder = device.createCommandEncoder();
+      for (const target of [context.getCurrentTexture(), picture]) {
+        const pass = encoder.beginRenderPass({ colorAttachments: [{
+          view: target.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0.08, 0.09, 0.13, 1],
+        }] });
+        pass.setPipeline(pipeline);
+        pass.draw(3);
+        pass.end();
+      }
+      encoder.copyTextureToBuffer({ texture: picture }, { buffer: pixels, bytesPerRow: 256 }, [64, 64]);
+      device.queue.submit([encoder.finish()]);
+      const problem = await within(device.popErrorScope(), 'The drawing check');
+      if (problem) throw new Error(problem.message);
+      await within(pixels.mapAsync(GPUMapMode.READ), 'Reading the picture back');
+      const at = 32 * 256 + 32 * 4;
+      const middle = [...new Uint8Array(pixels.getMappedRange()).slice(at, at + 3)];
+      if (format.startsWith('bgra')) middle.reverse();
+      if (!isGold(middle)) throw new Error(`The triangle came out wrong (${middle.join(', ')}).`);
+      result.pass = true;
+
+      // Sindri draws through an sRGB view of the canvas. Compatibility Mode
+      // restricts views, so this says whether that needs another way.
+      device.pushErrorScope('validation');
+      try {
+        const spare = new OffscreenCanvas(4, 4).getContext('webgpu');
+        spare.configure({ device, format, viewFormats: [`${format}-srgb`] });
+        spare.getCurrentTexture().createView({ format: `${format}-srgb` });
+        result.srgbCanvasView = 'yes';
+      } catch (error) {
+        result.srgbCanvasView = `no: ${said(error)}`;
+      }
+      const refused = await within(device.popErrorScope(), 'The canvas view check').catch((error) => error);
+      if (refused) result.srgbCanvasView = `no: ${said(refused)}`;
+    } catch (error) {
+      if (result.pass) return result;
+      throw Object.assign(error instanceof Error ? error : new Error(said(error)), { result });
+    }
+    // The device is left alive: destroying it would blank the canvas.
+    return result;
+  }
+
+  async function webgl2() {
+    const result = { pass: false };
+    const stop = (message) => { throw Object.assign(new Error(message), { result }); };
+    const gl = $('webgl2').querySelector('canvas').getContext('webgl2', { preserveDrawingBuffer: true });
+    if (!gl) stop('This browser gave no WebGL2 context.');
+    const named = gl.getExtension('WEBGL_debug_renderer_info');
+    result.gpu = gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+    result.limits = { maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) };
+    result.floatTargets = Boolean(gl.getExtension('EXT_color_buffer_float'));
+    const program = gl.createProgram();
+    for (const [kind, source] of [
+      [gl.VERTEX_SHADER, `#version 300 es
+        void main() {
+          vec2 at[3] = vec2[3](vec2(0.0, 0.7), vec2(-0.7, -0.6), vec2(0.7, -0.6));
+          gl_Position = vec4(at[gl_VertexID], 0.0, 1.0);
+        }`],
+      [gl.FRAGMENT_SHADER, `#version 300 es
+        precision mediump float;
+        out vec4 color;
+        void main() { color = vec4(0.95, 0.72, 0.29, 1.0); }`],
+    ]) {
+      const shader = gl.createShader(kind);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) stop(gl.getProgramInfoLog(program) || 'The shaders did not link.');
+    gl.clearColor(0.08, 0.09, 0.13, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(program);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const middle = new Uint8Array(4);
+    gl.readPixels(88, 88, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, middle);
+    if (!isGold(middle)) stop(`The triangle came out wrong (${[...middle].join(', ')}).`);
+    result.pass = true;
+    return result;
+  }
+
+  async function attempt(id, run) {
+    try {
+      const result = await run();
+      show(id, 'pass', 'Works', result.gpu);
+      return result;
+    } catch (error) {
+      const result = { pass: false, ...error.result, error: said(error) };
+      show(id, 'fail', 'Doesn’t work', result.error);
+      return result;
+    }
+  }
+
+  async function describeDevice() {
+    const data = navigator.userAgentData;
+    const more = await within(Promise.resolve(data?.getHighEntropyValues?.(['model', 'platformVersion', 'fullVersionList'])), 'The browser').catch(() => null);
+    const brands = (more?.fullVersionList ?? data?.brands ?? []).filter((brand) => !/not.*brand/i.test(brand.brand));
+    return {
+      model: more?.model || 'not given',
+      system: more?.platform ? `${more.platform} ${more.platformVersion ?? ''}`.trim() : 'see user agent',
+      browser: brands.map((brand) => `${brand.brand} ${brand.version}`).join(', ') || 'see user agent',
+      userAgent: navigator.userAgent,
+      android: /Android/i.test(navigator.userAgent),
+      chromium: Number(/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1] ?? 0),
+    };
+  }
+
+  function judge({ device, core, compatibility, webgl2, unsafe }) {
+    if (!isSecureContext) return ['nothing', 'Open this page over https', 'Browsers only offer WebGPU on secure pages, so this result says nothing about the device.'];
+    if (core.pass) {
+      return unsafe
+        ? ['flagged', 'This device can run Sindri games, with the unsafe flag on', 'The hardware is capable. What other players get is the result with the flag off.']
+        : ['core', 'This device can run Sindri games', 'Normal WebGPU works, which is what they need.'];
+    }
+    const old = device.android && device.chromium > 0 && device.chromium < 146
+      ? ' This browser is older than Chrome 146, the first with Compatibility Mode on Android. Update it and run this again.' : '';
+    if (webgl2.pass) return [compatibility.pass ? 'compatibility' : 'webgl2', 'This device can run Sindri games, with WebGL2',
+      'Normal WebGPU isn’t available here, so a game draws with WebGL2 instead. A game exported before Sindri could do that says it can’t run until it is exported again.'];
+    if (compatibility.pass) return ['compatibility', 'Compatibility Mode would reach this device', 'Sindri games don’t run here yet. Neither normal WebGPU nor WebGL2 is available, but the reduced WebGPU is.'];
+    return ['none', 'No graphics route works here', `Hardware acceleration may be off, or this browser may be blocked from the graphics chip.${old}`];
+  }
+
+  function write(results) {
+    const lines = [
+      `Sindri GPU check: ${results.outcome}`,
+      `Device: ${results.device.model}`,
+      `System: ${results.device.system}`,
+      `Browser: ${results.device.browser}`,
+      `User agent: ${results.device.userAgent}`,
+      `Unsafe WebGPU flag: ${results.unsafe ? 'looks on' : 'no sign of it'}`,
+    ];
+    for (const [name, result] of [['WebGPU', results.core], ['Compatibility Mode', results.compatibility], ['WebGL2', results.webgl2]]) {
+      lines.push('', `${name}: ${result.pass ? 'works' : 'fails'}`);
+      if (result.error) lines.push(`  ${result.error}`);
+      if (result.gpu) lines.push(`  GPU: ${result.gpu}${result.fallback ? ' (software)' : ''}`);
+      if (result.core !== undefined) lines.push(`  Core WebGPU adapter: ${result.core ? 'yes' : 'no'}`);
+      if (result.srgbCanvasView) lines.push(`  sRGB canvas view: ${result.srgbCanvasView}`);
+      if (result.floatTargets !== undefined) lines.push(`  Float render targets: ${result.floatTargets ? 'yes' : 'no'}`);
+      for (const [limit, value] of Object.entries(result.limits ?? {})) lines.push(`  ${limit}: ${value ?? 'not reported'}`);
+      if (result.features) lines.push(`  Features: ${result.features.join(', ') || 'none'}`);
+    }
+    return lines.join('\n');
+  }
+
+  async function run() {
+    const device = await describeDevice();
+    // One after another: a driver on the edge should fail on its own account,
+    // not because three devices were opened at once.
+    const core = await attempt('core', () => webgpu('core'));
+    const compatibility = await attempt('compatibility', () => webgpu('compatibility', { featureLevel: 'compatibility' }));
+    const gl = await attempt('webgl2', webgl2);
+    // No page can read a browser flag. Chrome does offer its experimental
+    // features only with the unsafe flag on, so seeing one gives it away.
+    const unsafe = [core, compatibility].some((result) => result.features?.some((name) => name.startsWith('chromium-experimental')));
+    const results = { device, core, compatibility, webgl2: gl, unsafe };
+    const [outcome, title, advice] = judge(results);
+    results.outcome = outcome;
+    $('verdict').textContent = title;
+    $('advice').textContent = advice;
+    if (unsafe) {
+      $('caution').textContent = 'Chrome’s “Unsafe WebGPU Support” flag looks like it is on, which hides whether the device is normally blocked. Set it to Default in chrome://flags, relaunch Chrome, then run this again.';
+      $('caution').hidden = false;
+    }
+    $('report').textContent = write(results);
+    $('copy').disabled = false;
+    document.documentElement.dataset.outcome = outcome;
+  }
+
+  $('again').onclick = () => location.reload();
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('report').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      document.querySelector('details').open = true;
+      getSelection().selectAllChildren($('report'));
+      $('copy').textContent = 'Selected below, copy it from there';
+    }
+  };
+  run().catch((error) => {
+    $('verdict').textContent = 'The check itself broke';
+    $('advice').textContent = said(error);
+    document.documentElement.dataset.outcome = 'broken';
+  });
+}
+</script>
+</body>
+</html>

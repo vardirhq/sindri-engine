@@ -845,7 +845,7 @@ narrower tasks under the same checks.
 
 - [ ] PBR and advanced shadows
 - [ ] Skeletal animation and animation editor
-- [ ] WebGL2 fallback
+- [x] WebGL2 fallback, brought forward because Chrome gives some phones no WebGPU (`docs/webgl2.md`)
 - [ ] Networking/multiplayer
 - [ ] Native mobile and consoles
 - [ ] Render graphs and general compute API
