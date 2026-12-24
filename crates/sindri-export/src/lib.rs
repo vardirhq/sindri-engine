@@ -34,6 +34,7 @@ mod page;
 mod prefabs;
 mod profiles;
 mod shaders;
+mod splash;
 #[cfg(not(target_arch = "wasm32"))]
 mod windows;
 mod write;
@@ -50,8 +51,8 @@ pub use package::{
     Instead, PackageTarget, Packaged, android_key_file, find_player, package, package_beside,
 };
 pub use page::{
-    HOST_MODULE, LOADING_FONTS, LOADING_SCRIPT, PAGE_TEMPLATE, Splash, page_for, page_for_host,
-    page_with_splash,
+    HOST_MODULE, LOADING_FONTS, LOADING_SCRIPT, PAGE_TEMPLATE, Splash, WEBGL_HOST, page_for,
+    page_for_host, page_with_splash,
 };
 pub use write::{ExportError, WrittenExport};
 

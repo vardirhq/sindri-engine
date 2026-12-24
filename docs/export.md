@@ -3,8 +3,12 @@
 ```bash
 cargo run -p sindri-export --bin sindri-export -- game dist --base /sindri-engine/
 wasm-pack build crates/sindri-player --target web --out-dir pkg
+wasm-pack build crates/sindri-player --target web --out-dir pkg/webgl -- --features webgl
 cp -R crates/sindri-player/pkg/. dist/pkg/
 ```
+
+The second build is for browsers without WebGPU, and only they download it; see
+[games without WebGPU](webgl2.md).
 
 The export writes the project; `wasm-pack` writes the host. They are separate on
 purpose: building WebAssembly needs a toolchain the export does not want to own
@@ -16,6 +20,7 @@ by hand.
 ```text
 index.html                 the page, with the base path and the project's name
 pkg/                       the host, as wasm-pack built it
+pkg/webgl/                 the host for browsers without WebGPU
 assets/sindri.manifest     what the project is made of — never cache this
 assets/<content hash>/     every asset — cache this for ever
 ```
@@ -219,8 +224,8 @@ brand's still stage, and nothing on it moves but the bar filling.
 
 ## What a browser is told when it cannot run this
 
-The page checks for a canvas, for `navigator.gpu`, and for an adapter that
-actually answers — because `navigator.gpu` existing is not the same as WebGPU
+The page checks for a canvas, and for a WebGPU adapter that actually answers or
+a WebGL2 to use [in its place](webgl2.md). An adapter, because `navigator.gpu` existing is not the same as WebGPU
 working, and Chrome on Android exposes the interface more widely than its
 drivers can serve. Each failure produces a sentence a player can read rather
 than a blank canvas. The engine's own failures arrive on `window` as

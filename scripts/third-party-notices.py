@@ -105,7 +105,9 @@ KNOWN = (("Apache-2.0", apache), ("MIT", lambda: MIT), ("BSD-3-Clause", lambda: 
 
 def compiled(packages, target):
     """Every package from a registry that ends up in `packages`' programs."""
-    command = ["cargo", "metadata", "--format-version", "1", "--filter-platform", target]
+    features = [f"--features={package}" for package in packages if "/" in package]
+    packages = [package.split("/")[0] for package in packages]
+    command = ["cargo", "metadata", "--format-version", "1", "--filter-platform", target, *features]
     found = json.loads(subprocess.run(command, cwd=ROOT, check=True, capture_output=True).stdout)
     by_id = {package["id"]: package for package in found["packages"]}
     nodes = {node["id"]: node for node in found["resolve"]["nodes"]}
@@ -179,7 +181,7 @@ def notices(packages, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("package", nargs="+", help="the workspace packages the program is built from")
+    parser.add_argument("package", nargs="+", help="the workspace packages the program is built from, as package or package/feature")
     parser.add_argument("--target", required=True, help="the Rust target it is built for")
     parser.add_argument("--out", type=pathlib.Path, required=True)
     args = parser.parse_args()

@@ -91,8 +91,10 @@ fn a_packaged_game_plays_on_its_own() {
 fn a_web_game_carries_the_notices_of_its_player() {
     let out = tempfile::tempdir().unwrap();
     let player = out.path().join("web");
-    std::fs::create_dir(&player).unwrap();
+    std::fs::create_dir_all(player.join("webgl")).unwrap();
     for (name, body) in [
+        ("webgl/sindri_player.js", "script"),
+        ("webgl/sindri_player_bg.wasm", "program"),
         ("sindri_player.js", "script"),
         ("sindri_player_bg.wasm", "program"),
         ("sindri_player.d.ts", "types"),
@@ -116,6 +118,10 @@ fn a_web_game_carries_the_notices_of_its_player() {
     );
     assert!(made.folder.join("pkg/sindri_player_bg.wasm").is_file());
     assert!(!made.folder.join("pkg/sindri_player.d.ts").exists());
+    // A browser without WebGPU needs its own player.
+    let webgl = made.folder.join("pkg/webgl");
+    assert!(webgl.join("sindri_player.js").is_file());
+    assert!(webgl.join("sindri_player_bg.wasm").is_file());
 }
 
 #[test]

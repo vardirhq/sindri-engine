@@ -550,8 +550,9 @@ pull request that fixes it.
 - Project fonts are assets, never operating-system lookups.
 - Asset loading is genuinely asynchronous; never fake synchronous browser I/O.
 - Browser and native loops share semantics, not identical plumbing.
-- WebGPU is the first browser backend; WebGL fallback remains deliberately
-  deferred unless the roadmap changes.
+- WebGPU is the first browser backend, and WebGL2 the fallback for browsers
+  that withhold it. Rendering must work on both; what WebGL2 cannot do is turned
+  off or done another way in `sindri-render`'s `downlevel`. See `docs/webgl2.md`.
 - Editor mutations go through checked commands and undo/redo, not direct world
   writes.
 - Rust source files stay under 600 lines and aim for 400. Split by

@@ -25,6 +25,9 @@ const EXPECT_ASSET_KINDS = new Set(
     .filter(Boolean),
 );
 const EXPECT_FAILURE = process.env.SINDRI_EXPECT_FAILURE || '';
+// Withholds WebGPU, as Chrome does on some phones, and insists that the page
+// then plays the same game with the WebGL2 player.
+const WEBGL2 = process.env.SINDRI_WEBGL2 === '1' || EXPECT_FAILURE === 'context';
 // Pixel-art examples may deliberately use fewer colors than the game smokes.
 const MIN_COLORS = Number(process.env.SINDRI_MIN_COLORS ?? 16);
 if (!Number.isInteger(MIN_COLORS) || MIN_COLORS <= 0) {
@@ -111,9 +114,19 @@ const page = await browser.newPage({
 // exposes `navigator.gpu` more widely than its drivers can serve, and a page
 // that only checks for the interface starts anyway and fails where nobody can
 // see it — which is what a blank canvas on a phone turned out to be.
-if (EXPECT_FAILURE === 'adapter' || EXPECT_FAILURE === 'adapter-android') {
+const noAdapter = EXPECT_FAILURE === 'adapter' || EXPECT_FAILURE === 'adapter-android';
+if (noAdapter || WEBGL2) {
   await page.addInitScript(() => {
     GPU.prototype.requestAdapter = () => Promise.resolve(null);
+  });
+}
+// WebGL2 stands in for WebGPU, so only a browser without either is refused.
+if (noAdapter) {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+      return kind === 'webgl2' ? null : getContext.call(this, kind, ...rest);
+    };
   });
 }
 
@@ -167,6 +180,7 @@ let spatialChanges = 0;
 const inputEvidence = { boosts: 0, waiting: false, rebound: '' };
 const mixerSaid = [];
 const fetchedAssets = new Set();
+const fetchedPlayers = new Set();
 const platformerEvidence = { latest: null };
 const voxelEvidence = { dropped: false, landed: false };
 // A shader that fails to compile is reported by the GPU implementation as a
@@ -206,11 +220,21 @@ page.on('response', (response) => {
 });
 page.on('request', (request) => {
   const path = new URL(request.url()).pathname;
+  if (path.endsWith('_bg.wasm')) fetchedPlayers.add(path.slice(BASE.length));
   const marker = `${BASE}assets/`;
   if (path.startsWith(marker)) fetchedAssets.add(path.slice(marker.length));
 });
 
 await page.goto(`http://127.0.0.1:${port}${BASE}`, { waitUntil: 'load' });
+
+// A game already playing whose graphics the browser takes back.
+if (EXPECT_FAILURE === 'context') {
+  await page.waitForFunction(() => !document.querySelector('#sindri-loading'));
+  await page.evaluate(() => {
+    const gl = document.querySelector('canvas').getContext('webgl2');
+    gl.getExtension('WEBGL_lose_context').loseContext();
+  });
+}
 
 if (EXPECT_FAILURE) {
   await page.waitForSelector('#sindri-error[data-visible="true"]');
@@ -225,6 +249,7 @@ if (EXPECT_FAILURE) {
     adapter: 'adapter',
     'adapter-android': 'adapter-android',
     device: 'stopped',
+    context: 'context',
   }[EXPECT_FAILURE];
   if (SHOT) await page.screenshot({ path: SHOT });
   await browser.close();
@@ -485,6 +510,8 @@ const canvas = await page.evaluate(() => {
   return {
     width: element.width,
     height: element.height,
+    // A canvas holds one kind of context, and answers only to that kind.
+    webgl2: Boolean(element.getContext('webgl2')),
     clip: { x: box.x, y: box.y, width: box.width, height: box.height },
   };
 });
@@ -566,7 +593,17 @@ const BLANK_MEAN = 1;
 const blank =
   drawn !== null && (drawn.colors < MIN_COLORS || drawn.mean < BLANK_MEAN);
 
-console.log(`webgpu: ${webgpu ? 'yes' : 'no'}`);
+console.log(WEBGL2 ? 'webgpu: withheld, for WebGL2' : `webgpu: ${webgpu ? 'yes' : 'no'}`);
+// Each browser downloads one player, and the right one: the WebGL2 player is
+// the larger, and nobody with WebGPU should pay for it. A page that is not an
+// export, the cube's, has only the one.
+const webglPlayers = [...fetchedPlayers].filter((path) => path.includes('webgl/')).length;
+if (webglPlayers !== (WEBGL2 ? 1 : 0) || fetchedPlayers.size !== 1) {
+  problems.push(`the wrong player was fetched: ${[...fetchedPlayers].join(', ')}`);
+}
+if (canvas && WEBGL2 !== canvas.webgl2) {
+  problems.push(`the canvas is ${canvas.webgl2 ? '' : 'not '}drawn with WebGL2`);
+}
 if (hasLoadingScreen) {
   console.log(`loading screen: ${loadingStuck ? 'still up' : 'gave way to the game'}`);
 }

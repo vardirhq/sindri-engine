@@ -96,6 +96,9 @@ jobs:
             mkdir -p "$to"
             cp -R "$from/." "$to/"
           done
+          # The WebGL2 player is on the site once, for every example.
+          test -f target/pages/examples/webgl/package.json
+          cp -R target/pages/examples/webgl crates/sindri-player/pkg/webgl
       - name: Cache the browser host
         if: steps.builds.outcome == 'success'
         uses: ./.github/actions/wasm-build
@@ -217,6 +220,8 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           project="games/$GAME"
+          mkdir -p target/wip-preview
+          mv crates/sindri-player/pkg/webgl target/wip-preview/webgl
           for item in "examples/transform:transform" "examples/orbit:orbit" \
             "examples/character3d:character3d" "examples/model-collision:model-collision" \
             "$project:$GAME"; do
@@ -224,7 +229,7 @@ jobs:
             route="${item##*:}"
             cargo run --quiet --package sindri-export --bin sindri-export -- \
               "$src" "target/wip-preview/$route" --base "/wip/$PR_NUMBER/$route/" \
-              --build-id "${GITHUB_SHA:0:7}"
+              --webgl ../webgl --build-id "${GITHUB_SHA:0:7}"
             mkdir -p "target/wip-preview/$route/pkg"
             cp -R crates/sindri-player/pkg/. "target/wip-preview/$route/pkg/"
           done
@@ -346,6 +351,10 @@ jobs:
           cp site/gpu-check.html target/pages/gpu-check/index.html
           # Every example is exported through the real project pipeline. This
           # keeps Pages honest about exactly what desktop/browser exports ship.
+          # The player for browsers without WebGPU, once for all of them: a
+          # copy in each would take the site near the size Pages allows.
+          mkdir -p target/pages/examples
+          mv crates/sindri-player/pkg/webgl target/pages/examples/webgl
           for project in \
             "examples/tween:tween" \
             "examples/camera:camera" \
@@ -370,12 +379,14 @@ jobs:
             route="${project##*:}"
             cargo run --quiet --package sindri-export --bin sindri-export -- \
               "$src" "target/pages/examples/$route" --base "${PAGES_BASE_PATH}/examples/$route/" \
-              --build-id "${GITHUB_SHA:0:7}"
+              --webgl ../webgl --build-id "${GITHUB_SHA:0:7}"
             mkdir -p "target/pages/examples/$route/pkg"
             cp -R crates/sindri-player/pkg/. "target/pages/examples/$route/pkg/"
           done
           # Build isolated, unmerged browser previews without publishing to Pages.
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            mkdir -p target/wip-preview
+            cp -R target/pages/examples/webgl target/wip-preview/webgl
             for project in \
               "examples/transform:transform" \
               "examples/orbit:orbit" \
@@ -385,7 +396,7 @@ jobs:
               route="${project##*:}"
               cargo run --quiet --package sindri-export --bin sindri-export -- \
                 "$src" "target/wip-preview/$route" --base "/wip/$PR_NUMBER/$route/" \
-                --build-id "${GITHUB_SHA:0:7}"
+                --webgl ../webgl --build-id "${GITHUB_SHA:0:7}"
               mkdir -p "target/wip-preview/$route/pkg"
               cp -R crates/sindri-player/pkg/. "target/wip-preview/$route/pkg/"
             done
@@ -437,6 +448,8 @@ jobs:
           test -f target/pages/directory/index.html
           test -f target/pages/weave/index.html
           test -f target/pages/gpu-check/index.html
+          test -f target/pages/examples/webgl/sindri_player.js
+          test -f target/pages/examples/webgl/sindri_player_bg.wasm
           test -f target/pages/assets/weave/benchmark.json
           test -f target/pages/play/causeway/index.html
           test -f target/pages/assets/play.js
@@ -520,6 +533,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           test -f target/wip-preview/index.html
+          test -f target/wip-preview/webgl/sindri_player_bg.wasm
           for route in transform orbit character3d model-collision; do
             test -f "target/wip-preview/$route/index.html"
             test -f "target/wip-preview/$route/assets/sindri.manifest"

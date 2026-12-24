@@ -1006,6 +1006,50 @@ jobs:
           cargo run --quiet --package sindri-export --bin sindri-export -- \
             target/browser-platformer target/dist/platformer-goal --base /examples/platformer/
           cp -R crates/sindri-player/pkg/. target/dist/platformer-goal/pkg/
+      # The player a browser without WebGPU gets, beside a few of the games
+      # above: a shader or a buffer WebGL2 has no equal of fails nowhere else.
+      - name: Build and export for WebGL2
+        id: browser_webgl
+        if: matrix.shard == 3
+        env:
+          WASM_OPT: ${{ github.event_name == 'pull_request' && '--no-opt' || '' }}
+        run: |
+          wasm-pack build crates/sindri-player --target web --out-dir pkg/webgl $WASM_OPT -- --features webgl
+          python3 scripts/browser/prepare-realistic-light.py target/realistic-light
+          cp -R target/dist/causeway target/dist/webgl-causeway
+          for project in fixtures/lamplighter target/realistic-light; do
+            cargo run --quiet --package sindri-export --bin sindri-export -- \
+              "$project" "target/dist/webgl-$(basename "$project")" --base /sindri-engine/
+          done
+          for project in ui physics sprite-shaders model-animation voxel-landing; do
+            cp -R "target/dist/$project" "target/dist/webgl-$project"
+          done
+          for export in target/dist/webgl-*; do
+            cp -R crates/sindri-player/pkg/. "$export/pkg/"
+          done
+      - name: Smoke the games with WebGPU withheld
+        id: browser_webgl_smoke
+        if: matrix.shard == 3
+        env:
+          SINDRI_WEBGL2: 1
+          SINDRI_EXPECT_ASSETS: 1
+          SINDRI_BASE_PATH: /sindri-engine/
+        run: |
+          play() {
+            node scripts/browser/smoke.mjs "target/dist/webgl-$1" "target/render-artifacts/browser-webgl-$1.png"
+          }
+          play causeway
+          play lamplighter
+          play realistic-light
+          SINDRI_VOXEL_LANDING=1 play voxel-landing
+          SINDRI_BASE_PATH=/examples/model-animation/ play model-animation
+          SINDRI_BASE_PATH=/examples/sprite-shaders/ SINDRI_MIN_COLORS=8 play sprite-shaders
+          SINDRI_BASE_PATH=/sindri-engine/examples/ui/ SINDRI_EXPECT_ASSET_KINDS=scene,script,font \
+            SINDRI_UI_DEMO=1 play ui
+          SINDRI_BASE_PATH=/sindri-engine/examples/physics/ SINDRI_PHYSICS_DEMO=1 \
+            SINDRI_EXPECT_ASSET_KINDS=scene,script,font,prefab,profile,texture,tile_set play physics
+          SINDRI_EXPECT_FAILURE=context \
+            node scripts/browser/smoke.mjs target/dist/webgl-causeway target/render-artifacts/browser-lost-context.png
       - name: Smoke the rendered games
         id: browser_smoke
         run: |
@@ -1230,6 +1274,8 @@ jobs:
             target/render-artifacts/browser-no-adapter.png
             target/render-artifacts/browser-no-adapter-android.png
             target/render-artifacts/browser-no-device.png
+            target/render-artifacts/browser-webgl-*.png
+            target/render-artifacts/browser-lost-context.png
           if-no-files-found: warn
           retention-days: 14
 
@@ -1242,6 +1288,8 @@ jobs:
           [[ "${{ steps.browser_tooling.outcome }}" == "failure" ]] && failed_step="Install browser tooling"
           [[ "${{ steps.browser_build.outcome }}" == "failure" ]] && failed_step="Build the browser bundles"
           [[ "${{ steps.browser_export.outcome }}" == "failure" ]] && failed_step="Export the browser projects"
+          [[ "${{ steps.browser_webgl.outcome }}" == "failure" ]] && failed_step="Build and export for WebGL2"
+          [[ "${{ steps.browser_webgl_smoke.outcome }}" == "failure" ]] && failed_step="Smoke the games with WebGPU withheld"
           [[ "${{ steps.browser_smoke.outcome }}" == "failure" ]] && failed_step="Smoke the rendered games"
           [[ "${{ steps.browser_failures.outcome }}" == "failure" ]] && failed_step="Smoke the startup failure paths"
           if [[ -n "$failed_step" ]]; then

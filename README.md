@@ -173,7 +173,7 @@ Sindri is pre-alpha, but the working surface is already broad. Highlights includ
 - canonical, versioned scene serialization and reversible world commands;
 - keyboard, pointer, touch, and local gamepad/player-slot input;
 - logical asset IDs, asynchronous loading, manifests, and hot reload;
-- native-windowed, headless, and WebGPU browser hosts;
+- native-windowed, headless, and WebGPU browser hosts, with a WebGL2 fallback;
 - textured/layered sprites, sprite sheets and animation;
 - 3D meshes, perspective/orthographic cameras, lighting and bounded directional shadows;
 - external static GLB model assets with retained hierarchy, material factors/textures,
@@ -229,7 +229,7 @@ That keeps the language embeddable and prevents Sindri implementation details fr
 
 The web is a first-class runtime target rather than a separate edition. Native and browser hosts share the same engine concepts, scene extraction, assets, GPU abstraction, renderer, Decay gameplay model, and Weave presentation policy.
 
-Static WebAssembly/WebGPU exports are exercised through repository projects and browser smoke tests. A browser needs WebGPU support.
+Static WebAssembly/WebGPU exports are exercised through repository projects and browser smoke tests. A browser without WebGPU plays them with WebGL2 instead.
 
 ## Important gaps
 

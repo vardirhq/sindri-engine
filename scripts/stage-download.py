@@ -23,7 +23,13 @@ COMMAND_LINE = {"sindri": "sindri-cli", "decay-lsp": "decay-lsp"}
 PLAYERS = {
     "windows": ("sindri-player", "x86_64-pc-windows-msvc", ("sindri-player.exe",)),
     "linux": ("sindri-player", "x86_64-unknown-linux-gnu", ("sindri-player",)),
-    "web": ("sindri-player", "wasm32-unknown-unknown", ("sindri_player.js", "sindri_player_bg.wasm")),
+    "web": (
+        # Named with its feature, for the notices: WebGL2 brings libraries of its own.
+        "sindri-player/webgl",
+        "wasm32-unknown-unknown",
+        # The second pair is for browsers without WebGPU.
+        tuple(f"{folder}sindri_player{file}" for folder in ("", "webgl/") for file in (".js", "_bg.wasm")),
+    ),
     "android": (
         "sindri-player-android",
         "aarch64-linux-android",

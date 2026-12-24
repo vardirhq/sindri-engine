@@ -27,7 +27,7 @@ The legacy `vardirhq/sindri-engine` repository contains substantial reusable 2D 
   queries cross in batches; ordinary gameplay runs inside the shared Rust +
   Decay runtime rather than making thousands of calls per frame.
 - **The web loop and native loop share semantics, not identical plumbing.** Browser animation frames, async initialization, canvas lifecycle, and native `winit` event loops live behind platform adapters.
-- **WebGPU is the first browser target, not the only eventual backend.** Lack of WebGPU support must produce a clear capability error. A WebGL fallback is deliberately outside the first release.
+- **WebGPU is the first browser target, not the only eventual backend.** A browser without it falls back to WebGL2 ([how](webgl2.md)), and one with neither must get a clear capability error.
 - **The native editor embeds the real runtime.** `egui` provides the tooling UI
   while the in-process Sindri runtime owns viewport rendering. A versioned
   protocol is required only before a separately running editor and runtime are
@@ -38,7 +38,7 @@ The legacy `vardirhq/sindri-engine` repository contains substantial reusable 2D 
 - **2D and 3D share one transform and GPU infrastructure, not every high-level
   abstraction.** Distinct render components and explicit passes establish
   ordering when 3D world content, world sprites, and overlays coexist.
-- **The first release is a foundation release.** It excludes advanced PBR, skeletal animation, networking, a plugin market, native mobile, and WebGL fallback.
+- **The first release is a foundation release.** It excludes advanced PBR, skeletal animation, networking, a plugin market, and native mobile.
 
 ## Risk register
 

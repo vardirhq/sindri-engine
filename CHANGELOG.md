@@ -2,7 +2,9 @@
 
 # Changelog
 
-- An exported game that cannot reach WebGPU on an Android device says so plainly and suggests another device, in place of desktop advice about graphics drivers. The website has a GPU check at `/gpu-check/`, which tries WebGPU, WebGPU Compatibility Mode and WebGL2 and writes a report to send on.
+- Web exports play where the browser has no WebGPU, as on phones Chrome withholds it from: the page then loads a second player, in `pkg/webgl/`, that draws with WebGL2. Nobody else downloads it. It has no screen-space occlusion or 4x multisampling, and skins at most 256 joints. A Sindri download carries both players; if you build your own, build it twice. Export a game again to give it the fallback. `sindri-export --webgl <folder>` lets a site share one copy, and `page_with_splash` takes that folder. See `docs/webgl2.md`.
+
+- An exported game that can reach neither WebGPU nor WebGL2 on an Android device says so plainly and suggests another device, in place of desktop advice about graphics drivers. The website has a GPU check at `/gpu-check/`, which tries WebGPU, WebGPU Compatibility Mode and WebGL2 and writes a report to send on.
 
 - Decay scripts build 3D meshes while the game runs. `Mesh.begin()`, then `paint`, `triangle`, `quad`, `shaded_quad`, `box` and `lathe`, then `Mesh.finish(entity)` gives an entity geometry no model file could hold in advance; `Mesh.glow` changes how brightly its glowing parts shine without building it again (`docs/built-meshes.md`).
 

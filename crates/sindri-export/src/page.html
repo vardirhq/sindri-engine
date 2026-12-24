@@ -566,6 +566,9 @@
     // those on `window`, and this is what turns them into something a player
     // can read instead of a blank canvas and a console line nobody opens.
     addEventListener("sindri:failed", (event) => {
+      // A lost context fails every call after it, so whatever the engine then
+      // reports is a symptom: the listener below has said what happened.
+      if (errorBox.dataset.reason === "context") return;
       const detail = String(event.detail ?? "The engine reported a failure.");
       // The whole thing goes to the console for whoever is debugging. A wgpu
       // error carries the JavaScript error it wrapped, stack and all, and a
@@ -616,14 +619,26 @@
       }
     }
 
+    // A browser takes a WebGL2 context back when it runs out of memory or
+    // leaves the page in the background for long, and nothing drawn before
+    // then survives. The page has to start again.
+    canvas?.addEventListener("webglcontextlost", () => fail({
+      reason: "context",
+      title: "The game lost its graphics",
+      message: `Your browser took the graphics memory ${game} was using, usually because the device ran short of it.`,
+      tips: ["Try again to start the game afresh. What it saved is still there.",
+             "Closing other tabs and apps makes it less likely."],
+    }));
+
+    // These are for a browser that has neither WebGPU nor WebGL2 to draw with.
     // The two ways WebGPU can be missing want different advice: a browser
     // without it needs a different browser, while a browser that has it and
     // no adapter to give is usually a device, driver or setting.
     const NO_WEBGPU = {
       kind: "device",
       reason: "webgpu",
-      title: "This browser can't run WebGPU",
-      message: `${game} is drawn with WebGPU, a modern graphics feature this browser doesn't offer yet.`,
+      title: "This browser can't draw the game",
+      message: `${game} is drawn with WebGPU or WebGL2, graphics features this browser doesn't offer or has turned off.`,
       tips: [
         "Open the page in an up-to-date Chrome, Edge, Firefox or Safari.",
         "On an older browser, updating it is usually enough.",
@@ -648,7 +663,7 @@
       kind: "device",
       reason: "adapter-android",
       title: "This device can't run the game yet",
-      message: `${game} needs WebGPU, and this browser doesn't offer it with this device's graphics chip and driver. You haven't done anything wrong.`,
+      message: `${game} needs WebGPU or WebGL2, and this browser offers neither with this device's graphics chip and driver. You haven't done anything wrong.`,
       tips: [
         "Open this page on a computer, or on another phone or tablet.",
         "If your browser or Android has an update waiting, install it and try again.",
@@ -682,22 +697,22 @@
       });
     };
 
-    if (!(canvas instanceof HTMLCanvasElement)) {
-      fail({
-        reason: "canvas",
-        title: "The game couldn't start",
-        message: "This page is missing the canvas Sindri draws into.",
-        detail: "No <canvas id=\"sindri-canvas\"> element was found on the page.",
-      });
-    } else if (!navigator.gpu) {
-      fail(NO_WEBGPU);
-    } else if (!(await navigator.gpu.requestAdapter().catch(() => null))) {
-      // `navigator.gpu` existing is not the same as WebGPU working. Chrome on
-      // Android exposes the interface more widely than its drivers can serve,
-      // so asking for an actual adapter is the difference between telling a
-      // player their device cannot run this and showing them nothing at all.
-      fail(/Android/i.test(navigator.userAgent) ? NO_ADAPTER_ANDROID : NO_ADAPTER);
-    } else {
+    // Whether WebGL2 can stand in for WebGPU. It has to draw into floating
+    // point pictures, which is what a world lit in `hdr` is drawn into. Tried
+    // on a canvas of its own: the game's can only ever hold one kind.
+    const hasWebGL2 = () => {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      const draws = Boolean(gl?.getExtension("EXT_color_buffer_float") ??
+                            gl?.getExtension("EXT_color_buffer_half_float"));
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      return draws;
+    };
+
+    // The player that draws with WebGL2 is a download of its own, larger than
+    // the usual one, so only a browser that needs it fetches it. An export
+    // made without it answers with something that is not a program, and the
+    // page then says what it would have said about WebGPU.
+    const start = async (folder, missing) => {
       try {
         // Imported here rather than at the top, so a host that is missing or
         // broken is a failure this reports rather than a script that never
@@ -709,8 +724,12 @@
         // from its cache: the assets are content-addressed and always fresh, so
         // a stale host runs new content and every symptom looks like a live bug
         // in code that was already fixed.
-        const { default: init } = await import("./pkg/{{host}}.js{{cachebust}}");
-        await init({ module_or_path: await counted("./pkg/{{host}}_bg.wasm{{cachebust}}") });
+        const program = await counted(`${folder}{{host}}_bg.wasm{{cachebust}}`);
+        if (missing && (program.status === 404 || /html/.test(program.headers.get("content-type")))) {
+          return void fail(missing);
+        }
+        const { default: init } = await import(`${folder}{{host}}.js{{cachebust}}`);
+        await init({ module_or_path: program });
         dispatchEvent(new Event("sindri:downloaded"));
       } catch (error) {
         console.error(error);
@@ -722,6 +741,25 @@
           detail: String(error?.stack ?? error?.message ?? error),
         });
       }
+    };
+
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      fail({
+        reason: "canvas",
+        title: "The game couldn't start",
+        message: "This page is missing the canvas Sindri draws into.",
+        detail: "No <canvas id=\"sindri-canvas\"> element was found on the page.",
+      });
+    } else if (await navigator.gpu?.requestAdapter().catch(() => null)) {
+      // An adapter, because `navigator.gpu` existing is not the same as WebGPU
+      // working: Chrome on Android exposes the interface more widely than its
+      // drivers can serve.
+      await start("./pkg/");
+    } else {
+      const missing = !navigator.gpu ? NO_WEBGPU
+        : /Android/i.test(navigator.userAgent) ? NO_ADAPTER_ANDROID : NO_ADAPTER;
+      if (hasWebGL2()) await start("{{webgl}}", missing);
+      else fail(missing);
     }
   </script>
 </body>

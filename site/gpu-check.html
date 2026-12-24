@@ -59,7 +59,7 @@ pre { margin: 0; padding: 14px; background: var(--panel); border-radius: 9px; fo
   </div>
   <ul id="routes">
     <li id="core"><canvas width="176" height="176"></canvas><div>
-      <h2>WebGPU</h2><p class="state">Checking…</p><p class="detail">What Sindri games use today.</p></div></li>
+      <h2>WebGPU</h2><p class="state">Checking…</p><p class="detail">What Sindri games use first.</p></div></li>
     <li id="compatibility"><canvas width="176" height="176"></canvas><div>
       <h2>WebGPU Compatibility Mode</h2><p class="state">Checking…</p><p class="detail">A reduced WebGPU for older graphics drivers.</p></div></li>
     <li id="webgl2"><canvas width="176" height="176"></canvas><div>
@@ -243,10 +243,11 @@ pre { margin: 0; padding: 14px; background: var(--panel); border-radius: 9px; fo
         ? ['flagged', 'This device can run Sindri games, with the unsafe flag on', 'The hardware is capable. What other players get is the result with the flag off.']
         : ['core', 'This device can run Sindri games', 'Normal WebGPU works, which is what they need.'];
     }
-    if (compatibility.pass) return ['compatibility', 'Compatibility Mode would reach this device', 'Sindri games don’t run here yet. Normal WebGPU isn’t available, but the reduced version is.'];
     const old = device.android && device.chromium > 0 && device.chromium < 146
       ? ' This browser is older than Chrome 146, the first with Compatibility Mode on Android. Update it and run this again.' : '';
-    if (webgl2.pass) return ['webgl2', 'Only WebGL2 works on this device', `Sindri games don’t run here yet. Neither kind of WebGPU is available.${old}`];
+    if (webgl2.pass) return [compatibility.pass ? 'compatibility' : 'webgl2', 'This device can run Sindri games, with WebGL2',
+      'Normal WebGPU isn’t available here, so a game draws with WebGL2 instead. A game exported before Sindri could do that says it can’t run until it is exported again.'];
+    if (compatibility.pass) return ['compatibility', 'Compatibility Mode would reach this device', 'Sindri games don’t run here yet. Neither normal WebGPU nor WebGL2 is available, but the reduced WebGPU is.'];
     return ['none', 'No graphics route works here', `Hardware acceleration may be off, or this browser may be blocked from the graphics chip.${old}`];
   }
 

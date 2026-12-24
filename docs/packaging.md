@@ -116,6 +116,7 @@ In a checkout of the engine they are built once:
 ```bash
 cargo build --release -p sindri-player
 wasm-pack build crates/sindri-player --release --target web --out-dir pkg
+wasm-pack build crates/sindri-player --release --target web --out-dir pkg/webgl -- --features webgl
 python3 scripts/build-android-player.py --out players/android   # needs the NDK
 ```
 

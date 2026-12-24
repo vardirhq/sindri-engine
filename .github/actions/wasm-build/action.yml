@@ -1,7 +1,9 @@
 name: Browser build, cached by its sources
 description: >
   Builds one crate with wasm-pack into <crate>/pkg, or restores that output
-  from the cache when nothing the crate compiles from has changed.
+  from the cache when nothing the crate compiles from has changed. A crate with
+  a `webgl` feature is built a second time with it, into <crate>/pkg/webgl, for
+  browsers without WebGPU.
 
 inputs:
   crate:
@@ -38,7 +40,12 @@ runs:
         CRATE: ${{ inputs.crate }}
         OPTIMIZE: ${{ inputs.optimize }}
       run: |
-        hash="$(python3 scripts/wasm_cache_key.py "$CRATE" --salt "wasm-pack 0.13.1 --target web --release")"
+        salt="wasm-pack 0.13.1 --target web --release"
+        if grep -q '^webgl = ' "$CRATE/Cargo.toml"; then
+          salt="$salt, webgl"
+          echo "webgl=true" >>"$GITHUB_OUTPUT"
+        fi
+        hash="$(python3 scripts/wasm_cache_key.py "$CRATE" --salt "$salt")"
         prefix="wasm-$(basename "$CRATE")-$hash-"
         if [[ "$OPTIMIZE" == true ]]; then variant=opt; else variant=noopt; fi
         echo "key=$prefix$variant" >>"$GITHUB_OUTPUT"
@@ -56,7 +63,12 @@ runs:
       env:
         CRATE: ${{ inputs.crate }}
         WASM_OPT: ${{ inputs.optimize != 'true' && '--no-opt' || '' }}
-      run: wasm-pack build "$CRATE" --target web --release --out-dir pkg $WASM_OPT
+        WEBGL: ${{ steps.key.outputs.webgl }}
+      run: |
+        wasm-pack build "$CRATE" --target web --release --out-dir pkg $WASM_OPT
+        if [[ "$WEBGL" == true ]]; then
+          wasm-pack build "$CRATE" --target web --release --out-dir pkg/webgl $WASM_OPT -- --features webgl
+        fi
     - if: inputs.save == 'true' && steps.restore.outputs.cache-matched-key == ''
       uses: actions/cache/save@v4
       with:
