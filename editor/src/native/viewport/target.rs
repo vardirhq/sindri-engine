@@ -144,6 +144,7 @@ impl RuntimeViewport {
                 camera,
                 source.textures.bindings(),
                 SceneRuntime {
+                    meshes: source.meshes,
                     model_animations: source.model_animations,
                     ..SceneRuntime::default()
                         .with_animations(source.animations)

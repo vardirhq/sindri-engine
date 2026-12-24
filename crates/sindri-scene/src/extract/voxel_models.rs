@@ -128,6 +128,7 @@ fn batch(source: &Arc<RenderModel>, offsets: &[Vec3]) -> Result<RenderModel, Mod
                         .normalize_or_zero()
                         .to_array(),
                     uv: vertex.uv,
+                    color: vertex.color,
                 })
                 .collect();
             let mut indices = match &primitive.indices {

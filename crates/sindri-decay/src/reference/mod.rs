@@ -20,6 +20,7 @@ mod environment;
 mod game;
 mod input;
 mod lighting;
+mod mesh;
 mod physics;
 mod physics3d;
 mod spatial;
@@ -194,6 +195,7 @@ pub const TYPES: &[&[TypeEntry]] = &[
     physics3d::TYPES,
     lighting::TYPES,
     debug::TYPES,
+    mesh::TYPES,
     character3d::TYPES,
 ];
 

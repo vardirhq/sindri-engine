@@ -7,6 +7,7 @@
 mod animation;
 mod assets;
 mod baked_volume;
+mod built_meshes;
 mod cameras;
 mod canvas;
 mod culling;

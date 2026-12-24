@@ -31,6 +31,7 @@ mod profiles;
 mod saves;
 mod scatter;
 mod scenes;
+mod views;
 mod walls;
 
 /// The gameplay, which is the scripts and nothing else.
@@ -82,6 +83,8 @@ pub struct Session {
     saves: sindri_core::SaveStore,
     /// The live flecks a script has thrown.
     effects: sindri_scene::Effects2d,
+    /// The meshes scripts have built.
+    meshes: sindri_scene::BuiltMeshes,
     /// What the person just did, read from the presses each frame.
     ///
     /// Lives here rather than being made per frame because recognising a
@@ -152,6 +155,7 @@ impl Session {
             random: sindri_core::Rng::default(),
             saves: sindri_core::SaveStore::default(),
             effects: sindri_scene::Effects2d::default(),
+            meshes: sindri_scene::BuiltMeshes::default(),
             gestures: sindri_core::Gestures::new(sindri_core::GestureLimits::default()),
             surfaces: sindri_scene::GridSurfaces::default(),
             scattered: scatter::Scattered::default(),
@@ -312,6 +316,19 @@ impl Session {
         sindri_scene::LightField2d::gather(world, &self.components)
     }
 
+    /// Works out where everything standing on a grid now draws.
+    fn settle_on_grids(&mut self, world: &mut World, problems: &mut Vec<String>) {
+        let tile_sets = (!self.tile_sets.is_empty()).then_some(&self.tile_sets);
+        if let Err(error) = sindri_scene::resolve_grid_placements(
+            world,
+            &self.components,
+            tile_sets,
+            &mut self.surfaces,
+        ) {
+            problems.push(error.to_string());
+        }
+    }
+
     /// One fixed step: physics, the screen UI, effects, the scripts, then
     /// what moves after them. Every host runs this, and only this, so a
     /// scene steps the same in each.
@@ -404,7 +421,8 @@ impl Session {
             })
             .with_animations(&mut self.animations)
             .with_model_animations(&mut self.model_animations)
-            .with_sequences(&mut self.sequences);
+            .with_sequences(&mut self.sequences)
+            .with_meshes(&mut self.meshes);
         frame = frame.with_gestures(&self.gestures).with_camera_pan(pan);
         if let Some(aim) = aim {
             frame = frame.with_aim(aim);
@@ -431,6 +449,7 @@ impl Session {
             frame = frame.with_scenes(channel);
         }
         let scripts = self.scripts.advance(world, &self.components, frame);
+        self.meshes.forget_despawned(world);
         self.collect_pointer_lock(&scripts);
         self.pending_audio
             .extend(self.scripts.take_audio_commands());
@@ -446,15 +465,7 @@ impl Session {
         // After the scripts, because a walker's depth is a consequence of where
         // this step left it, and before anything draws. Props settle on the
         // first pass and never move again; only what moved costs anything.
-        let tile_sets = (!self.tile_sets.is_empty()).then_some(&self.tile_sets);
-        if let Err(error) = sindri_scene::resolve_grid_placements(
-            world,
-            &self.components,
-            tile_sets,
-            &mut self.surfaces,
-        ) {
-            problems.push(error.to_string());
-        }
+        self.settle_on_grids(world, &mut problems);
         // Last, so a script's request is performed with no script mid-call in
         // the scene it is leaving.
         self.follow_scene_request(world)?;
@@ -479,18 +490,6 @@ impl Session {
     /// to be gained, a boss about to appear -- without playing it there.
     pub fn set_board(&mut self, name: &str, value: f32) {
         self.scripts.blackboard_mut().set(name, f64::from(value));
-    }
-
-    /// The screen UI as the last step read it: what is focused, where each
-    /// element was laid out.
-    #[must_use]
-    pub const fn screen_ui(&self) -> &ScreenUi {
-        &self.screen_ui
-    }
-
-    /// The live flecks, for whatever draws the frame.
-    pub const fn effects(&self) -> &sindri_scene::Effects2d {
-        &self.effects
     }
 }
 

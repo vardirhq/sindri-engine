@@ -40,6 +40,7 @@ pub fn prepare(asset: ModelAsset) -> Result<PreparedModel, ModelRenderError> {
                     position,
                     normal,
                     uv,
+                    color: ModelVertex::PLAIN,
                 })
                 .collect();
             primitives.push(ModelGeometry {

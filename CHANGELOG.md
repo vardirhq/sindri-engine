@@ -2,6 +2,10 @@
 
 # Changelog
 
+- Decay scripts build 3D meshes while the game runs. `Mesh.begin()`, then `paint`, `triangle`, `quad`, `shaded_quad`, `box` and `lathe`, then `Mesh.finish(entity)` gives an entity geometry no model file could hold in advance; `Mesh.glow` changes how brightly its glowing parts shine without building it again (`docs/built-meshes.md`).
+
+- Model vertices carry a color: `ModelVertex` gains `color`, linear RGB multiplied into the surface's and an alpha that scales its emission. Code that builds one passes `ModelVertex::PLAIN` to leave the surface as it is.
+
 - The website lists Family Fighter, Stillwater, Borough, Underhold and Tiny Worlds, and every game but Low Tide has a new picture and an up-to-date description. `scripts/capture-games.sh` retakes the pictures from the games' own checkouts.
 
 - Sindri comes as two downloads: the whole of it, and *Sindri command line* without the editor, for making games with an AI agent or your own code editor. `sindri --version` says which release you have.

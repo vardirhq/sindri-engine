@@ -248,6 +248,7 @@ fn resource(positions: [[f32; 3]; 4], emissive: [f32; 3]) -> Arc<RenderModel> {
                         position: p,
                         normal: [0.0, 0.0, 1.0],
                         uv: [0.5; 2],
+                        color: ModelVertex::PLAIN,
                     })
                     .collect(),
                 indices: ModelIndexData::U16(vec![0, 1, 2, 0, 2, 3]),

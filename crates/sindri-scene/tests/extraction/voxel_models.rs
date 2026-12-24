@@ -28,6 +28,7 @@ fn vent_model(depth: f32) -> std::sync::Arc<sindri_render::RenderModel> {
                         position,
                         normal: [0.0, 0.0, 1.0],
                         uv: [0.0; 2],
+                        color: ModelVertex::PLAIN,
                     })
                     .collect(),
                 indices: ModelIndexData::U16(vec![0, 1, 2]),

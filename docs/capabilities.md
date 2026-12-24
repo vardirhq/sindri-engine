@@ -41,7 +41,7 @@ correct it or delete it.
 | [Engine core](capabilities/core.md) | 7 | 1 | 0 |
 | [Input and audio](capabilities/input-and-audio.md) | 9 | 2 | 0 |
 | [Physics](capabilities/physics.md) | 37 | 8 | 0 |
-| [Effects, saves and randomness](capabilities/runtime.md) | 4 | 1 | 0 |
+| [Effects, saves and randomness](capabilities/runtime.md) | 5 | 1 | 0 |
 | [Screen UI and Weave](capabilities/ui.md) | 7 | 1 | 0 |
 | [Grids and voxels](capabilities/grids-and-voxels.md) | 11 | 3 | 0 |
 | [Hosts and rendering](capabilities/rendering.md) | 42 | 2 | 0 |
@@ -49,4 +49,4 @@ correct it or delete it.
 | [The editor](capabilities/editor.md) | 40 | 6 | 1 |
 | [Decay](capabilities/decay.md) | 25 | 8 | 0 |
 | [Games, labs and tooling](capabilities/projects.md) | 10 | 0 | 0 |
-| **All** | **197** | **32** | **1** |
+| **All** | **198** | **32** | **1** |

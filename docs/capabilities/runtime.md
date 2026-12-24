@@ -12,6 +12,8 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | **Effects** | | | | |
 | [Pooled fleck bursts, batched with sprites](#fleck-bursts) | ✅ | 🟡 | ✅ | ✅ |
 | [Particle system (emitters, curves, shapes)](#particle-emitters) | ✅ | 🟡 | ✅ | ✅ |
+| **Meshes** | | | | |
+| [Meshes built by scripts](#built-meshes) | ✅ | 🟡 | ✅ | ❌ |
 | **Game saves** | | | | |
 | [Game saves](#game-saves) | ✅ | ✅ | ✅ | ✅ |
 | **Randomness** | | | | |
@@ -90,6 +92,30 @@ stops and emits a handful at once (`Effects.play`, `Effects.stop`,
 `Effects.emit`); the editor runs the selected emitter in the Scene view while
 nothing plays. The platformer's coins sparkle and its hero trails dust; Low
 Tide's treads kick up dust and its engine smokes while it drives.
+
+</details>
+
+## Meshes
+
+<a id="built-meshes"></a>
+
+### Meshes built by scripts
+
+`Mesh.*` turns boxes, turned profiles and faces into a lit, shadowed, culled mesh on an entity while the game runs.
+
+Engine ✅ · Editor 🟡 · Decay ✅ · Proof ❌ — parity row *Procedural meshes at runtime*
+
+**Tested by:** [`crates/sindri-scene/src/built_mesh_tests.rs`](../../crates/sindri-scene/src/built_mesh_tests.rs), [`crates/sindri-scene/tests/extraction/built_meshes.rs`](../../crates/sindri-scene/tests/extraction/built_meshes.rs), [`crates/sindri-gpu/tests/imported_models/vertex_colors.rs`](../../crates/sindri-gpu/tests/imported_models/vertex_colors.rs), [`crates/sindri-decay/tests/a_script_builds_a_mesh.rs`](../../crates/sindri-decay/tests/a_script_builds_a_mesh.rs), [`crates/sindri-runtime/tests/a_built_mesh_lives_with_a_run.rs`](../../crates/sindri-runtime/tests/a_built_mesh_lives_with_a_run.rs)
+
+**See:** [`docs/built-meshes.md`](../../docs/built-meshes.md)
+
+<details markdown="1">
+<summary>Evidence</summary>
+
+A mesh is flat-shaded triangles with a linear color at each corner and a glow
+that changes without building it again. It is runtime state, never saved into a
+scene. It has no texture coordinates, no collision, and no preview in the
+editor outside Play, and no in-tree game uses it yet.
 
 </details>
 

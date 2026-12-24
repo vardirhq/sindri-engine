@@ -69,6 +69,7 @@ impl Session {
             random: self.random.clone(),
             saves: self.saves.clone(),
             effects: self.effects.clone(),
+            meshes: self.meshes.clone(),
             gestures: self.gestures.clone(),
             surfaces: self.surfaces.clone(),
             scattered: self.scattered.clone(),

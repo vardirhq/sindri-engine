@@ -72,7 +72,8 @@ fn resource_rejects_bad_indices_materials_and_images() {
                 ModelVertex {
                     position: [0.0; 3],
                     normal: [0.0, 1.0, 0.0],
-                    uv: [0.0; 2]
+                    uv: [0.0; 2],
+                    color: ModelVertex::PLAIN
                 };
                 3
             ],

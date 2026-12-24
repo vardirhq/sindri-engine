@@ -8,6 +8,7 @@
 
 mod animation;
 mod audio;
+mod built_mesh;
 mod camera_control;
 mod camera_math;
 mod camera_orbit;
@@ -119,6 +120,7 @@ pub const PART_KINDS: [&str; 2] = [
     <Light2dComponent as sindri_core::SceneComponent>::TYPE_NAME,
     <ParticlesComponent as sindri_core::SceneComponent>::TYPE_NAME,
 ];
+pub use built_mesh::{BuiltMeshes, MeshBuildError, MeshBuilder};
 pub use light_field::LightField2d;
 pub use model_collision3d::{
     ModelCollider3dComponent, ModelCollisionBindings3d, ModelCollisionGeometry3d,
@@ -185,6 +187,7 @@ pub use voxel_collision3d::{
     SceneVoxelCollision3d, VoxelCollisionBudget3d, VoxelCollisionError3d, VoxelCollisionReport3d,
     VoxelCollisionSection3d, VoxelCollisionSettings3d, VoxelCollisionWorld3d,
 };
+
 pub mod picking;
 pub mod voxel;
 pub use voxel::{VoxelError, VoxelFace, VoxelHit, cube_faces, face_quad, pick};

@@ -38,6 +38,8 @@ struct Vertex {
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
     @location(3) @interpolate(flat) facing_sign: f32,
+    // Multiplies the surface's color, and its alpha the surface's emission.
+    @location(4) color: vec4<f32>,
 }
 struct ModelInstance {
     @location(3) w0: vec4<f32>, @location(4) w1: vec4<f32>,
@@ -46,17 +48,17 @@ struct ModelInstance {
     @location(9) n2: vec4<f32>, @location(10) n3: vec4<f32>,
 }
 @vertex fn vs_main(@location(0) position: vec3<f32>, @location(1) normal: vec3<f32>,
-    @location(2) uv: vec2<f32>, instance: ModelInstance) -> Vertex {
-    return place(position, normal, uv, instance);
+    @location(2) uv: vec2<f32>, @location(13) color: vec4<f32>, instance: ModelInstance) -> Vertex {
+    return place(position, normal, uv, color, instance);
 }
 @vertex fn vs_skinned(@location(0) position: vec3<f32>, @location(1) normal: vec3<f32>,
-    @location(2) uv: vec2<f32>, instance: ModelInstance, influence: Influence) -> Vertex {
+    @location(2) uv: vec2<f32>, @location(13) color: vec4<f32>, instance: ModelInstance, influence: Influence) -> Vertex {
     let skin = skin_matrix(influence);
-    var v = place((skin * vec4(position, 1.0)).xyz, skin_normal(skin, normal), uv, instance);
+    var v = place((skin * vec4(position, 1.0)).xyz, skin_normal(skin, normal), uv, color, instance);
     v.facing_sign *= skin_facing(skin);
     return v;
 }
-fn place(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>, instance: ModelInstance) -> Vertex {
+fn place(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>, color: vec4<f32>, instance: ModelInstance) -> Vertex {
     var v: Vertex;
     let world = mat4x4(instance.w0, instance.w1, instance.w2, instance.w3);
     let normal_matrix = mat4x4(instance.n0, instance.n1, instance.n2, instance.n3);
@@ -65,6 +67,7 @@ fn place(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>, instance: ModelI
     v.position = p.xyz;
     v.normal = (normal_matrix * vec4(normal, 0.0)).xyz;
     v.uv = uv;
+    v.color = color;
     v.facing_sign = instance.n3.w;
     return v;
 }
@@ -92,14 +95,18 @@ fn mapped_normal(v: Vertex, n: vec3<f32>) -> vec3<f32> {
     return normalize(mapped);
 }
 
+fn surface_color(v: Vertex) -> vec4<f32> {
+    return u.base_color * textureSample(color_texture, color_sampler, v.uv) * vec4(v.color.rgb, 1.0);
+}
+
 // Nothing dropped: what is not to be seen was culled, or both sides are.
 @fragment fn fs_main(v: Vertex, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-    return shade(v, front, u.base_color * textureSample(color_texture, color_sampler, v.uv));
+    return shade(v, front, surface_color(v));
 }
 
 // For a surface with holes, or one no single culling fits. See `faces.rs`.
 @fragment fn fs_cut(v: Vertex, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-    let base = u.base_color * textureSample(color_texture, color_sampler, v.uv);
+    let base = surface_color(v);
     if u.surface.w < 0.5 && front != (v.facing_sign > 0.0) { discard; }
     if base.a < u.surface.z { discard; }
     return shade(v, front, base);
@@ -116,7 +123,7 @@ fn shade(v: Vertex, front: bool, base: vec4<f32>) -> vec4<f32> {
     // Sampled only where they count: most surfaces neither glow nor carry one.
     var glow = vec3<f32>(0.0);
     if any(u.emissive.rgb > vec3<f32>(0.0)) {
-        glow = u.emissive.rgb * textureSample(emissive_texture, emissive_sampler, v.uv).rgb;
+        glow = u.emissive.rgb * textureSample(emissive_texture, emissive_sampler, v.uv).rgb * v.color.a;
     }
     var open = 1.0;
     if u.emissive.w > 0.0 {

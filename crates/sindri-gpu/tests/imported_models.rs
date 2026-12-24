@@ -14,6 +14,8 @@ mod occlusion;
 mod sidedness;
 #[path = "imported_models/skinning.rs"]
 mod skinning;
+#[path = "imported_models/vertex_colors.rs"]
+mod vertex_colors;
 
 use std::sync::Arc;
 
@@ -31,6 +33,7 @@ fn resource() -> Arc<RenderModel> {
             position: [x, y, 0.0],
             normal: [0.0, 0.0, 1.0],
             uv: [0.5, 0.5],
+            color: ModelVertex::PLAIN,
         })
         .to_vec();
     let primitive = |indices, material| ModelGeometry {

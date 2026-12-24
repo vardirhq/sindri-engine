@@ -54,6 +54,10 @@ impl WorldHost<'_> {
             return named(crate::surface::debug::CALLS, name)
                 .map(|call| self.debug_call(call, path, args));
         }
+        if namespace == crate::surface::mesh::MESH {
+            return named(crate::surface::mesh::CALLS, name)
+                .map(|call| self.mesh_call(call, path, args));
+        }
         if namespace == crate::surface::physics3d::PHYSICS3D {
             return named(crate::surface::physics3d::CALLS, name)
                 .map(|call| self.physics3d_call(call, path, args));

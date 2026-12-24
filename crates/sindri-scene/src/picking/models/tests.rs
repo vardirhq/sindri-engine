@@ -22,6 +22,7 @@ fn wedge() -> Arc<RenderModel> {
         position: [x, y, 0.0],
         normal: [0.0, 0.0, -1.0],
         uv: [0.0; 2],
+        color: ModelVertex::PLAIN,
     };
     let data = ModelData {
         nodes: vec![ModelHierarchyNode {

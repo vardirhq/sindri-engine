@@ -5,6 +5,7 @@
 //! order those run in. A new drawable component is a file beside them
 //! and one `push_` call here.
 
+mod built_mesh;
 mod camera;
 mod clip_runs;
 mod effects;
@@ -258,6 +259,7 @@ impl SceneExtractor {
             animations,
             model_animations,
             effects,
+            meshes,
             canvas,
             tile_sets,
             seconds,
@@ -290,6 +292,7 @@ impl SceneExtractor {
             model_animations,
             &mut frame,
         )?;
+        self.push_built_meshes(world, &cameras, culling.as_ref(), meshes, &mut frame)?;
         self.push_voxel_worlds(world, &cameras, textures, tile_sets, seconds, &mut frame)?;
         let resting = SpriteAnimations::new();
         let animations = animations.unwrap_or(&resting);
@@ -337,6 +340,7 @@ impl SceneExtractor {
             animations,
             model_animations,
             effects,
+            meshes,
             canvas,
             tile_sets,
             seconds,
@@ -375,6 +379,7 @@ impl SceneExtractor {
             model_animations,
             &mut frame,
         )?;
+        self.push_built_meshes(world, &cameras, culling.as_ref(), meshes, &mut frame)?;
         self.push_voxel_worlds(world, &cameras, textures, tile_sets, seconds, &mut frame)?;
         let resting = SpriteAnimations::new();
         let animations = animations.unwrap_or(&resting);
@@ -421,6 +426,8 @@ pub struct SceneRuntime<'a> {
     pub model_animations: Option<&'a crate::ModelAnimations>,
     /// The live flecks, when a host is running any.
     pub effects: Option<&'a Effects2d>,
+    /// The meshes scripts have built, when a host is running any.
+    pub meshes: Option<&'a crate::BuiltMeshes>,
     /// Reusable semantic tiles used by stackable volumes.
     pub tile_sets: Option<&'a TileSetBindings>,
     /// How long the scene has been running, in seconds: where animated block
@@ -472,6 +479,13 @@ impl<'a> SceneRuntime<'a> {
     #[must_use]
     pub const fn with_effects(mut self, effects: &'a Effects2d) -> Self {
         self.effects = Some(effects);
+        self
+    }
+
+    /// The runtime with the meshes its scripts have built.
+    #[must_use]
+    pub const fn with_meshes(mut self, meshes: &'a crate::BuiltMeshes) -> Self {
+        self.meshes = Some(meshes);
         self
     }
 

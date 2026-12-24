@@ -271,6 +271,7 @@ impl EditorApp {
                 },
                 effects,
                 lines,
+                meshes: self.session.as_ref().map(sindri_runtime::Session::meshes),
                 textures: &self.textures,
                 studio_lighting: editing && self.preferences.studio_lighting,
             },

@@ -1,12 +1,13 @@
 use std::{collections::BTreeSet, sync::Arc};
 
-use sindri_core::{AssetId, SceneComponent, World};
+use sindri_core::{AssetId, EntityId, SceneComponent, World};
 use sindri_render::{
     ExtractedFrame, FrameCamera, FrameCommand, FramePass, ModelPose, RenderLayer, RenderModel,
     RenderStage,
 };
 
 use super::{SceneExtractError, SceneExtractor, camera::ResolvedCameras, transform_matrix};
+use crate::built_mesh::BUILT_SURFACE;
 use crate::{ModelCollider3dComponent, ModelComponent, ModelConvexCollider3dComponent};
 
 /// Every render or collision model named by the world, including inactive entities.
@@ -73,65 +74,110 @@ impl SceneExtractor {
                 }
                 return Err(error);
             };
-            let camera = cameras.world.ok_or(SceneExtractError::MissingWorldCamera)?;
-            let model = transform_matrix(world.world_transform(entity).unwrap_or_default());
-            if !model.is_finite() || model.determinant().abs() < 1e-12 {
-                let error = sindri_render::ModelRenderError::InvalidTransform;
-                if self.tolerant() {
-                    self.record(entity, ModelComponent::TYPE_NAME, &error);
-                    continue;
-                }
-                return Err(error.into());
-            }
             let pose = self.model_pose(world, entity, asset, animations)?;
-            let bounds = match &pose {
-                Some(pose) => asset.posed_bounds(Some(pose)),
-                None => asset.bounds(),
-            };
-            // A model wholly out of view, and out of the light's while shadows
-            // are on, is not drawn. Its silhouette goes with it.
-            let culled = match (culling, bounds) {
-                (Some(culling), Some((min, max))) => culling.decide(model, min, max),
-                _ => super::frustum::Culled::Seen,
-            };
-            if culled == super::frustum::Culled::Dropped {
-                continue;
-            }
-            let mut pass = FramePass::new(
-                RenderStage::Opaque3d,
-                RenderLayer(component.layer),
-                FrameCamera {
-                    view_projection: camera.view_projection,
-                    position: camera.view.inverse().transform_point3(glam::Vec3::ZERO),
+            self.push_model(
+                world,
+                DrawnModel {
+                    entity,
+                    named: ModelComponent::TYPE_NAME,
+                    asset,
+                    pose,
+                    layer: component.layer,
+                    occluded_color: component.occluded_color,
+                    glow: None,
                 },
-                FrameCommand::Model {
-                    model,
-                    asset: Arc::clone(asset),
-                    pose: pose.map(Arc::new),
-                },
-            );
-            if !self.apply_material(world, entity, &mut pass)? {
-                continue;
-            }
-            if culled == super::frustum::Culled::ShadowOnly {
-                // Out of sight: it only casts, and has no silhouette to draw.
-                pass.shadow_only = true;
-                frame.push(pass);
-                continue;
-            }
-            if let Some(color) = component.occluded_color {
-                // Draw against terrain depth before any subject writes its own
-                // depth: limbs and overlapping primitives cannot outline themselves.
-                let mut silhouette = pass.clone();
-                silhouette.stage = RenderStage::Occluded3d;
-                silhouette.occluded_color = Some(color);
-                frame.push(silhouette);
-                pass.stage = RenderStage::Visible3d;
-            }
-            frame.push(pass);
+                cameras,
+                culling,
+                frame,
+            )?;
         }
         Ok(())
     }
+
+    /// Draws one model where its entity is, whether it came from a file or a
+    /// script built it.
+    pub(super) fn push_model(
+        &self,
+        world: &World,
+        drawn: DrawnModel<'_>,
+        cameras: &ResolvedCameras,
+        culling: Option<&super::frustum::Culling>,
+        frame: &mut ExtractedFrame,
+    ) -> Result<(), SceneExtractError> {
+        let camera = cameras.world.ok_or(SceneExtractError::MissingWorldCamera)?;
+        let model = transform_matrix(world.world_transform(drawn.entity).unwrap_or_default());
+        if !model.is_finite() || model.determinant().abs() < 1e-12 {
+            let error = sindri_render::ModelRenderError::InvalidTransform;
+            if self.tolerant() {
+                self.record(drawn.entity, drawn.named, &error);
+                return Ok(());
+            }
+            return Err(error.into());
+        }
+        // A model wholly out of view, and out of the light's while shadows
+        // are on, is not drawn. Its silhouette goes with it.
+        let bounds = match &drawn.pose {
+            Some(pose) => drawn.asset.posed_bounds(Some(pose)),
+            None => drawn.asset.bounds(),
+        };
+        let culled = match (culling, bounds) {
+            (Some(culling), Some((min, max))) => culling.decide(model, min, max),
+            _ => super::frustum::Culled::Seen,
+        };
+        if culled == super::frustum::Culled::Dropped {
+            return Ok(());
+        }
+        let mut pass = FramePass::new(
+            RenderStage::Opaque3d,
+            RenderLayer(drawn.layer),
+            FrameCamera {
+                view_projection: camera.view_projection,
+                position: camera.view.inverse().transform_point3(glam::Vec3::ZERO),
+            },
+            FrameCommand::Model {
+                model,
+                asset: Arc::clone(drawn.asset),
+                pose: drawn.pose.map(Arc::new),
+            },
+        );
+        if !self.apply_material(world, drawn.entity, &mut pass)? {
+            return Ok(());
+        }
+        if let Some(glow) = drawn.glow {
+            pass.material.get_or_insert(BUILT_SURFACE).emissive = glow;
+        }
+        if culled == super::frustum::Culled::ShadowOnly {
+            // Out of sight: it only casts, and has no silhouette to draw.
+            pass.shadow_only = true;
+            frame.push(pass);
+            return Ok(());
+        }
+        if let Some(color) = drawn.occluded_color {
+            // Draw against terrain depth before any subject writes its own
+            // depth: limbs and overlapping primitives cannot outline themselves.
+            let mut silhouette = pass.clone();
+            silhouette.stage = RenderStage::Occluded3d;
+            silhouette.occluded_color = Some(color);
+            frame.push(silhouette);
+            pass.stage = RenderStage::Visible3d;
+        }
+        frame.push(pass);
+        Ok(())
+    }
+}
+
+/// One model to draw, and what about it is not the model's own.
+pub(super) struct DrawnModel<'a> {
+    pub entity: EntityId,
+    /// What a problem with it is reported against.
+    pub named: &'static str,
+    pub asset: &'a Arc<RenderModel>,
+    /// How it stands, for a model with a rig.
+    pub pose: Option<ModelPose>,
+    pub layer: i32,
+    pub occluded_color: Option<[f32; 4]>,
+    /// Emission in place of the material's.
+    pub glow: Option<[f32; 3]>,
 }
 
 impl SceneExtractor {

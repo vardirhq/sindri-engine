@@ -163,6 +163,11 @@ impl<'a> WorldHost<'a> {
         self
     }
 
+    pub(crate) fn with_meshes(mut self, meshes: Option<&'a mut sindri_scene::BuiltMeshes>) -> Self {
+        self.inner.meshes = meshes;
+        self
+    }
+
     pub(crate) fn with_sequences(
         mut self,
         sequences: Option<&'a mut sindri_scene::Sequences>,
