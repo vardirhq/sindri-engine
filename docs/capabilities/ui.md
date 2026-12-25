@@ -186,7 +186,7 @@ CSS selectors, cascade, custom properties, media queries and transitions, applie
 
 Engine 🟡 · Editor 🟡 · Decay — · Proof ✅ — parity row *Weave responsive stylesheets*
 
-**Tested by:** [`crates/sindri-weave/src/tests.rs`](../../crates/sindri-weave/src/tests.rs), [`crates/sindri-weave/tests/web_style.rs`](../../crates/sindri-weave/tests/web_style.rs), [`crates/sindri-weave/tests/structural.rs`](../../crates/sindri-weave/tests/structural.rs), [`crates/sindri-export/tests/weave_assets.rs`](../../crates/sindri-export/tests/weave_assets.rs), [`weave/crates/weave/tests/smoke.rs`](../../weave/crates/weave/tests/smoke.rs)
+**Tested by:** [`crates/sindri-weave/src/tests.rs`](../../crates/sindri-weave/src/tests.rs), [`crates/sindri-weave/tests/web_style.rs`](../../crates/sindri-weave/tests/web_style.rs), [`crates/sindri-weave/tests/structural.rs`](../../crates/sindri-weave/tests/structural.rs), [`crates/sindri-weave/tests/classes.rs`](../../crates/sindri-weave/tests/classes.rs), [`crates/sindri-export/tests/weave_assets.rs`](../../crates/sindri-export/tests/weave_assets.rs), [`weave/crates/weave/tests/smoke.rs`](../../weave/crates/weave/tests/smoke.rs)
 
 **Exercised in:** [`games/weave-poc`](../../games/weave-poc), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 

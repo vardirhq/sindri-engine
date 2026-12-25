@@ -5,6 +5,7 @@ mod bloom;
 mod camera;
 mod color;
 mod cube;
+mod culling;
 mod depth;
 mod downlevel;
 mod encode;
@@ -51,6 +52,7 @@ pub use color::{
     require_srgb_target,
 };
 pub use cube::CubeRenderer;
+pub use culling::{aabb_in_view, light_reaches_view, placed_aabb};
 pub use depth::DepthTarget;
 pub use encode::{
     FrameEncodeError, FrameRenderers, FrameTarget, Lighting, encode_lit_frame,

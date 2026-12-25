@@ -42,6 +42,10 @@ shoot causeway causeway "" \
   "wait:1 key:Enter wait:7 key:Enter wait:2 key:E wait:5"
 shoot orbital orbital "" \
   "wait:1 click:title-rush wait:3"
+# Christmas Eve, and Mom wants to know what Agnes is doing up.
+shoot dont-wake-dad dont-wake-dad "" \
+  "wait:0.4 set:Won.doors=8 set:Night.n=7 set:Night.kid=0 key:Enter wait:0.5 key:Enter wait:0.5
+   key:Enter wait:1.2 set:Night.x=7.4 set:Night.z=5.5 wait:4.4"
 # Agnes the bee, with a donut, sends Dad flying.
 shoot fighting fighting "" \
   "wait:0.3 key:J wait:1 key:ArrowDown key:ArrowDown key:J wait:1.4 key:F wait:0.1

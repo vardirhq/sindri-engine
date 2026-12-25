@@ -228,6 +228,13 @@ impl Transitions {
         !self.running.is_empty() || self.animations.animating(self.now)
     }
 
+    /// Whether anything is easing on an element `shown` says is on screen.
+    /// What is not keeps its place on the clock, and shows it when it is.
+    pub(crate) fn animating_on(&self, shown: impl Fn(EntityId) -> bool) -> bool {
+        self.running.keys().any(|(_, entity, _)| shown(*entity))
+            || self.animations.animating_on(self.now, shown)
+    }
+
     /// Replaces each declaration that is easing with where it has got to,
     /// and starts easing any transitioned property whose value changed.
     /// Then lays the element's `@keyframes` animation, if it plays one, over

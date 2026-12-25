@@ -420,7 +420,8 @@ is clicked where it is drawn. `:focus` follows the keyboard in the same hosts.
 `:disabled` and `:checked` come from the entity's own data, and follow it as it
 changes: a script that disables a button (`Ui.set_disabled`), checks a toggle or
 gives it a class (`Ui.set_class`) restyles it, and everything inside it, on the
-next frame.
+next frame. Taking the class away takes its values away too: a property no
+other rule declares returns to what the scene, or a script, gave it.
 
 A running game has two layers, as a page in a browser does. The stylesheet's
 rules are settled into the game's world when it starts and whenever the
@@ -428,7 +429,9 @@ screen changes shape, so scripts read styled values, and a value a script
 then writes stays written, as an inline style beats a stylesheet. Each frame
 only what pointer states and running transitions change is laid over that for
 the draw, and taken off again before the scripts run; with nothing hovered
-and nothing easing, a frame does no styling work at all.
+and nothing easing, a frame does no styling work at all. An animation on an
+element that is switched off costs nothing until it is switched on again, and
+is then as far along as if it had been showing.
 
 ## Inspecting styles in the editor
 

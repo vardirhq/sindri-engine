@@ -51,7 +51,7 @@ Play them, and the rest, at [sindri.vardir.no](https://sindri.vardir.no/#games).
 - **Causeway** is the showcase: a game worth playing that pushes 3D rendering, model import, UI, scripting and audio.
 - **Orbital Last Stand** is the forcing function described above.
 - **Genre showcases** prove ordinary workflows: the platformer for plain 2D, **Scorchball** for local multiplayer, player-slot input, prefabs, animation and AI, and **Low Tide** for moving homes and tile reads and writes from Decay.
-- **Games in their own right** show how far it goes: Family Fighter, Stillwater, Borough, Underhold, Tiny Worlds, Lamplighter and DRIFT.
+- **Games in their own right** show how far it goes: Don't Wake Dad, Family Fighter, Stillwater, Borough, Underhold, Tiny Worlds, Lamplighter and DRIFT.
 - **Feature examples and labs** isolate cameras, Weave, graphics and voxels where isolation is the honest way to test them.
 
 Exact proof status for each capability lives in [`docs/parity.md`](docs/parity.md), with the evidence in [`docs/capabilities.md`](docs/capabilities.md). Every image in this README is produced by a capture tool in the repository, not a screen grab; see [`site/screenshots`](site/screenshots/README.md).

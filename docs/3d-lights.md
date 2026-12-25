@@ -44,7 +44,9 @@ an extra pass. Raw invalid renderer inputs pack as disabled lights.
 
 When authored world shadows are enabled, the first selected valid spotlight has a
 separate 1024×1024 shadow map. Its projection follows the composed light transform;
-off-screen casters are retained for its frustum. Other local lights, including
+off-screen casters are retained for its frustum. Only casters inside that
+frustum are drawn into the map, and none are while the whole cone is out of the
+camera's view. Other local lights, including
 all point lights, remain unshadowed and may illuminate through walls. One
 spotlight shadow map is supported per frame; an atlas and point-light shadows
 are future work.

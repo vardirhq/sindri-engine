@@ -1103,7 +1103,7 @@ Cubes and imported models wholly out of the camera's view, and out of the light'
 
 Engine 🟡 · Editor — · Decay — · Proof ✅ — parity row *3D view culling*
 
-**Tested by:** [`crates/sindri-scene/tests/extraction/culling.rs`](../../crates/sindri-scene/tests/extraction/culling.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs)
+**Tested by:** [`crates/sindri-scene/tests/extraction/culling.rs`](../../crates/sindri-scene/tests/extraction/culling.rs), [`crates/sindri-gpu/tests/imported_models/casting.rs`](../../crates/sindri-gpu/tests/imported_models/casting.rs), [`sindri-games/drift/tests/culling.rs`](https://github.com/sindri-games/drift/blob/main/tests/culling.rs)
 
 **Exercised in:** [`sindri-games/drift`](https://github.com/sindri-games/drift)
 
@@ -1126,6 +1126,11 @@ it is kept as a shadow-only pass (`FramePass::shadow_only`), drawn into the
 shadow map and skipped by the colour pass, so it still casts into the view. The test is conservative: a box is
 dropped only when all its corners lie beyond one plane. A frame whose
 environment or light cannot be read culls nothing.
+
+Each shadow map is then drawn from only what its own light reaches: the
+renderer tests the same boxes against the sun's shadow view and the
+spotlight's separately. A shadowed spotlight whose whole cone is out of the
+camera's view gets no casters.
 
 DRIFT is the proof. Its ship and wreckage are 165 drawn pieces; looking out of
 the cargo hatch draws 32 of them, and facing aft in the cabin fewer than a

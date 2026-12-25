@@ -155,3 +155,36 @@ fn a_function_not_marked_shared_stays_in_its_own_file() {
         "{failures:?}"
     );
 }
+
+#[test]
+fn a_shared_function_can_call_what_its_file_keeps_to_itself() {
+    let mut world = World::default();
+    let shows = scripted(&mut world, "shows.decay", "Shows");
+    let mut sources = sources();
+    // `third` is reached through `sixth`, which is reached through `quarter`;
+    // the caller has a `third` of its own, which is another function.
+    sources.insert(
+        "view.decay",
+        "const PARTS: f32 = 3.0;
+         fn third(size: f32) -> f32 { return size / PARTS; }
+         fn sixth(size: f32) -> f32 {
+             if size < 0.0 { return sixth(-size); }
+             return third(size) * 0.5;
+         }
+         shared fn quarter(size: f32) -> f32 { return sixth(size); }",
+    );
+    sources.insert(
+        "shows.decay",
+        "fn third(size: f32) -> f32 { return 100.0; }
+         script Shows {
+             fn update(dt: f32) { this.transform.position.x = quarter(12.0) + third(1.0); }
+         }",
+    );
+    let failures = frame(&mut Scripts::new(), &mut world, &sources);
+    assert!(failures.is_empty(), "{failures:?}");
+    assert!(
+        (x(&world, shows) - 102.0).abs() < 1e-6,
+        "{}",
+        x(&world, shows)
+    );
+}

@@ -122,6 +122,13 @@ impl Animations {
         self.running.values().any(|run| run.ends() > now)
     }
 
+    /// Whether any is still playing on an element `shown` accepts.
+    pub(crate) fn animating_on(&self, now: f32, shown: impl Fn(EntityId) -> bool) -> bool {
+        self.running
+            .iter()
+            .any(|((_, entity), run)| run.ends() > now && shown(*entity))
+    }
+
     /// Lays the element's animation, if it has one, over its declarations:
     /// each property its keyframes name takes the value it has reached.
     pub(crate) fn play(
