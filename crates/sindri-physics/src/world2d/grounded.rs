@@ -17,7 +17,9 @@ impl PhysicsWorld2d {
     /// Snapping defaults off. Requested upward motion suppresses snapping and
     /// grounded state, even if a ceiling blocks ascent. Steep support never
     /// snaps. Does not mutate a body, store prior grounded state or recover
-    /// initial overlap. One-way support-side/cone policy applies to all phases;
+    /// initial overlap with ordinary solids. A probe just inside a one-way
+    /// support face is first moved onto it, unless leaving or dropping; the
+    /// returned translation includes that. One-way support-side/cone policy applies to all phases;
     /// drop-through ignores only one-way solids for this request.
     /// Opt-in support snapshots add swept carry first. Steps require starting support
     /// and clear lift/forward/landing sweeps. Steep contacts cannot
@@ -65,20 +67,29 @@ impl PhysicsWorld2d {
         let carry = platform
             .as_ref()
             .map_or([0.0; 2], |carry| carry.motion.translation);
-        let carried_pose = PhysicsPose2d {
-            position: [pose.position[0] + carry[0], pose.position[1] + carry[1]],
+        let moved = |by: [f32; 2]| PhysicsPose2d {
+            position: [pose.position[0] + by[0], pose.position[1] + by[1]],
             rotation: pose.rotation,
         };
+        // After the carry: a rising platform has already brought its rider out.
+        let settle = self.settle_on_one_way(
+            SlideRequest2d {
+                pose: moved(carry),
+                ..request
+            },
+            &mut include,
+        )?;
+        let first = [carry[0] + settle[0], carry[1] + settle[1]];
         let mut result = self.grounded_slide(
             SlideRequest2d {
-                pose: carried_pose,
+                pose: moved(first),
                 ..request
             },
             options,
             &mut include,
         )?;
-        result.translation[0] += carry[0];
-        result.translation[1] += carry[1];
+        result.translation[0] += first[0];
+        result.translation[1] += first[1];
         finite2("platform_total_translation", result.translation)?;
         finite2(
             "platform_total_destination",

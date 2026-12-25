@@ -15,6 +15,7 @@ mod movement_policy;
 mod one_way;
 mod platforms;
 mod query;
+mod settle;
 mod slide;
 mod slope;
 mod spatial;
