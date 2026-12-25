@@ -2,11 +2,12 @@
 import unittest
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 
-from scripts.ci_game_scope import classify
+from scripts.ci_game_scope import classify, docs_only
 
 
 class ScopeTests(unittest.TestCase):
@@ -28,6 +29,46 @@ class ScopeTests(unittest.TestCase):
                       ['fixtures/causeway/assets/causeway.scene'], ['tools/level.py']]:
             with self.subTest(paths=paths):
                 self.assertIsNone(classify(paths))
+
+    def test_documentation_and_website(self):
+        for paths in [['docs/parity.md'], ['CHANGELOG.md'], ['docs/capabilities/physics.toml'],
+                      ['site/directory.json', 'site/build_play.py', 'site/screenshots/a.jpg'],
+                      ['README.md', 'AGENTS.md', 'fixtures/platformer/README.md']]:
+            with self.subTest(paths=paths):
+                self.assertTrue(docs_only(paths))
+
+    def test_anything_else_with_documentation_is_full(self):
+        for path in ['crates/sindri-render/src/lib.rs', 'docs/generated/decay-api.md',
+                     'decay/LANGUAGE.md', 'scripts/capture-games.sh', 'Cargo.toml',
+                     '.github/workflows/ci.yml', 'examples/ui/assets/main.scene',
+                     'fixtures/platformer/assets/level-1.scene', 'docs.rs', 'sites/a.md']:
+            with self.subTest(path=path):
+                self.assertFalse(docs_only([path]))
+                self.assertFalse(docs_only(['docs/parity.md', path]))
+        self.assertFalse(docs_only([]))
+
+    def test_documents_compiled_into_rust_are_tested_by_the_docs_job(self):
+        root = Path(__file__).resolve().parent.parent
+        workflow = (root / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+        job = re.search(r'(?ms)^  docs_tests:$.*?(?=^  \S)', workflow).group()
+        sources = subprocess.run(['git', 'ls-files', '-z', '*.rs'], cwd=root, check=True,
+                                 capture_output=True, text=True).stdout.split('\0')
+        found = 0
+        for source in filter(None, sources):
+            text = (root / source).read_text(encoding='utf-8')
+            for name in re.findall(r'include_(?:str|bytes)!\(\s*"([^"]+)"', text):
+                target = os.path.normpath(os.path.join(os.path.dirname(source), name))
+                if not docs_only([target]):
+                    continue
+                found += 1
+                package = re.split(r'/(?:src|tests|benches|examples)/', source)[0].rsplit('/', 1)[-1]
+                # The whole package's tests, or the one test that reads it.
+                runs = [line for line in job.splitlines() if f'--package {package} ' in line]
+                stem = Path(source).stem if '/tests/' in source else None
+                with self.subTest(source=source, document=target):
+                    self.assertTrue(any('--test ' not in line or line.endswith(f'--test {stem}')
+                                        for line in runs))
+        self.assertGreater(found, 0)
 
     def test_rename_across_boundaries_is_full(self):
         self.assertIsNone(classify(['games/weave-poc/assets/a', 'games/voxel-lab/assets/b']))
@@ -55,6 +96,7 @@ class ScopeTests(unittest.TestCase):
                 result = subprocess.run([sys.executable, str(script), base], cwd=root, env=env,
                                         check=True, capture_output=True, text=True)
                 self.assertIn('light=false', result.stdout)
+                self.assertIn('docs=false', result.stdout)
 
 
 if __name__ == '__main__':

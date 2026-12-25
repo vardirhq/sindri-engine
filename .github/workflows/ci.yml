@@ -80,8 +80,8 @@ jobs:
             --repo-id "$GITHUB_REPOSITORY_ID" --tree "$(git rev-parse 'HEAD^{tree}')" \
             --changed "$changed"
 
-  # Only a single known game with no shared or dependency changes gets the
-  # focused path. Main and merge queue always retain full integration coverage.
+  # Only a single known game with no shared or dependency changes, or a change
+  # to nothing but documentation and the website, gets a focused path. Main and merge queue always retain full integration coverage.
   scope:
     name: What changed
     runs-on: ubuntu-latest
@@ -89,6 +89,7 @@ jobs:
       light: ${{ steps.scope.outputs.light }}
       game: ${{ steps.scope.outputs.game }}
       package: ${{ steps.scope.outputs.package }}
+      docs: ${{ steps.scope.outputs.docs }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -103,7 +104,7 @@ jobs:
             base="$(git merge-base origin/main HEAD)" || base=invalid
             python3 scripts/ci_game_scope.py "$base"
           else
-            printf 'light=false\ngame=\npackage=\n' >>"$GITHUB_OUTPUT"
+            printf 'light=false\ngame=\npackage=\ndocs=false\n' >>"$GITHUB_OUTPUT"
           fi
 
   # Nothing here compiles anything, so it reports in well under a minute. It
@@ -293,21 +294,21 @@ jobs:
       # which reads model files there. Without it the tests that read real model
       # files report themselves skipped rather than passing.
       - name: Install the page's model reader
-        if: ${{ needs.scope.outputs.light != 'true' }}
+        if: ${{ needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
         run: npm ci --ignore-scripts --prefix tools/isometric-baker/web
       - name: Test
-        if: ${{ needs.scope.outputs.light != 'true' }}
+        if: ${{ needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
         working-directory: tools/isometric-baker
         run: node --test test/*.test.ts
       - name: Check the fixture is still what its recipe bakes
-        if: ${{ needs.scope.outputs.light != 'true' }}
+        if: ${{ needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
         working-directory: tools/isometric-baker
         run: node src/cli.ts fixtures/project/prefabs/standing-stone.isobake --out fixtures/project --check
 
   clippy:
     name: Clippy
     needs: [reuse, scope]
-    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' }}
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.docs != 'true' }}
     runs-on: ubuntu-latest
     outputs:
       failure: ${{ steps.clippy.outputs.failure }}
@@ -368,7 +369,7 @@ jobs:
   test:
     name: Test and render captures
     needs: [reuse, scope]
-    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' }}
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
     runs-on: ubuntu-latest
     # Both jobs take 20 to 25 minutes, so at 25 a slow runner was cancelled
     # partway through, with nothing failed.
@@ -619,7 +620,7 @@ jobs:
   wasm:
     name: Browser target
     needs: [reuse, scope]
-    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' }}
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -682,7 +683,7 @@ jobs:
   android:
     name: Android app
     needs: [reuse, scope]
-    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' }}
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -796,7 +797,7 @@ jobs:
   browser_shard:
     name: Browser shard ${{ matrix.shard }}/3
     needs: [reuse, scope]
-    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' }}
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -1316,7 +1317,7 @@ jobs:
   browser:
     name: Run the engine in a browser
     needs: [reuse, scope, browser_shard]
-    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' }}
+    if: ${{ !cancelled() && needs.reuse.outputs.verified != 'true' && needs.scope.outputs.light != 'true' && needs.scope.outputs.docs != 'true' }}
     runs-on: ubuntu-latest
     outputs:
       failure: ${{ needs.browser_shard.outputs.failure }}
@@ -1357,12 +1358,37 @@ jobs:
           SINDRI_REQUIRE_GPU_TIMESTAMPS: 1
         run: cargo nextest run --package "$GAME_PACKAGE" --all-features --no-fail-fast
 
+  # What a documentation or website pull request runs in place of the engine's
+  # tests: those that read the documents. The capability pages match their
+  # sources and name evidence that exists, and the scripting guide lists what
+  # the host offers. The Sindri Pages workflow builds and opens the site.
+  docs_tests:
+    name: Docs tests
+    needs: scope
+    if: ${{ needs.scope.outputs.docs == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: ./.github/actions/linux-deps
+        with:
+          packages: libasound2-dev libudev-dev
+      - name: Test the capability pages and generated references
+        run: cargo test --package sindri-capabilities --all-features
+      - name: Test the scripting guide against the host
+        if: ${{ !cancelled() }}
+        run: cargo test --package sindri-decay --all-features --test documented_surface
+
   # The record the reuse job looks for: an artifact named after the tree this
   # run tested, left only when every job passed. Runs from forks never leave
   # one, and the reuse job would not trust one from a fork anyway.
   record:
     name: Record the verified tree
-    needs: [reuse, scope, quick, decay_preflight, baker, clippy, test, wasm, android, browser, game_tests]
+    needs: [reuse, scope, quick, decay_preflight, baker, clippy, test, wasm, android, browser, game_tests, docs_tests]
     if: >-
       ${{ !cancelled() && needs.reuse.outputs.verified != 'true'
       && needs.quick.result == 'success' && needs.decay_preflight.result == 'success'
@@ -1370,6 +1396,7 @@ jobs:
       && needs.test.result == 'success' && needs.wasm.result == 'success'
       && needs.android.result == 'success'
       && needs.browser.result == 'success' && needs.scope.outputs.light != 'true'
+      && needs.scope.outputs.docs != 'true'
       && (github.event_name != 'pull_request'
           || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
@@ -1389,8 +1416,8 @@ jobs:
 
   diagnostics_summary:
     name: CI failure summary
-    if: ${{ always() && (needs.quick.result == 'failure' || needs.decay_preflight.result == 'failure' || needs.clippy.result == 'failure' || needs.test.result == 'failure' || needs.wasm.result == 'failure' || needs.android.result == 'failure' || needs.browser.result == 'failure' || needs.game_tests.result == 'failure') }}
-    needs: [quick, decay_preflight, clippy, test, wasm, android, browser, game_tests]
+    if: ${{ always() && (needs.quick.result == 'failure' || needs.decay_preflight.result == 'failure' || needs.clippy.result == 'failure' || needs.test.result == 'failure' || needs.wasm.result == 'failure' || needs.android.result == 'failure' || needs.browser.result == 'failure' || needs.game_tests.result == 'failure' || needs.docs_tests.result == 'failure') }}
+    needs: [quick, decay_preflight, clippy, test, wasm, android, browser, game_tests, docs_tests]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
