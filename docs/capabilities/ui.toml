@@ -163,6 +163,7 @@ tests = [
   "crates/sindri-weave/src/tests.rs",
   "crates/sindri-weave/tests/web_style.rs",
   "crates/sindri-weave/tests/structural.rs",
+  "crates/sindri-weave/tests/classes.rs",
   "crates/sindri-export/tests/weave_assets.rs",
   "weave/crates/weave/tests/smoke.rs",
 ]

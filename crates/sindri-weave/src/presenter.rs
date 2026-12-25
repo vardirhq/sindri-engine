@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use sindri_core::{EntityId, World};
 use weave::{States, Stylesheet, Viewport};
 
+use crate::base::Bases;
 use crate::tree::component_states;
 use crate::{ApplyError, Declared, MAX_HIERARCHY_DEPTH, Pass, Transitions, UiStates, Undo, apply};
 
@@ -37,6 +38,9 @@ pub struct Presenter {
     /// states it put it in (disabled, checked, open) and its classes. Only
     /// elements with either are kept.
     data_states: BTreeMap<EntityId, (States, Vec<String>)>,
+    /// What each element was before its rules were settled into it, for when
+    /// one of them stops matching.
+    bases: Bases,
     /// Whether the last frame had nothing to lay over, so this one, if it has
     /// nothing either, can be skipped.
     idle: bool,
@@ -120,6 +124,9 @@ impl Presenter {
         stylesheets: &[Stylesheet],
         viewport: Viewport,
     ) -> Result<(), ApplyError> {
+        let current = world.entities().map(|(entity, _)| entity).collect();
+        self.bases.retain(&current);
+        let own = self.bases.take_off(world, &current, None);
         self.settled = vec![Declared::new(); stylesheets.len()];
         for ((sheet, stylesheet), settled) in stylesheets.iter().enumerate().zip(&mut self.settled)
         {
@@ -131,7 +138,8 @@ impl Presenter {
             };
             apply(world, stylesheet, viewport, &UiStates::new(), pass)?;
         }
-        self.known = world.entities().map(|(entity, _)| entity).collect();
+        self.bases.settled(world, own);
+        self.known = current;
         self.data_states = data_states(world);
         self.idle = true;
         Ok(())
@@ -145,6 +153,8 @@ impl Presenter {
     /// The world is styled where it stands and every entity that was there
     /// before is put back, so only the new ones keep their styling: an
     /// existing entity keeps script-written values, as an inline style would.
+    /// One settled again first loses what its rules had written, so a value
+    /// only a class gave it goes when the class does.
     /// Styling a copy instead cost a copy of the world on every frame that
     /// spawned anything. An invalid declaration puts everything back.
     fn settle_spawned(
@@ -162,6 +172,7 @@ impl Presenter {
         for settled in &mut self.settled {
             settled.retain(|entity, _| current.contains(entity));
         }
+        self.bases.retain(&current);
         let mut spawned: BTreeSet<_> = current.difference(&self.known).copied().collect();
         let changed: BTreeSet<EntityId> = current
             .intersection(&self.known)
@@ -186,6 +197,7 @@ impl Presenter {
         self.idle = false;
 
         let mut undo = Undo::default();
+        let own = self.bases.take_off(world, &spawned, Some(&mut undo));
         let mut recorded = vec![Declared::new(); stylesheets.len()];
         for (stylesheet, declarations) in stylesheets.iter().zip(&mut recorded) {
             let pass = Pass {
@@ -199,6 +211,7 @@ impl Presenter {
             }
         }
         undo.undo_except(world, &spawned);
+        self.bases.settled(world, own);
 
         for (settled, declarations) in self.settled.iter_mut().zip(recorded) {
             for entity in &spawned {
@@ -225,7 +238,12 @@ impl Presenter {
     ) -> Result<Undo, ApplyError> {
         self.settle_spawned(world, stylesheets, viewport)?;
         let mut undo = Undo::default();
-        if states.is_empty() && self.idle && !self.transitions.animating() {
+        // An animation on an element that is switched off is not drawn, and
+        // an endless one there would restyle the whole screen every frame.
+        let easing = self
+            .transitions
+            .animating_on(|entity| world.is_active(entity));
+        if states.is_empty() && self.idle && !easing {
             return Ok(undo);
         }
         for (sheet, stylesheet) in stylesheets.iter().enumerate() {

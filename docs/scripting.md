@@ -2654,7 +2654,9 @@ Neither kind has a `this`, so what it needs, it is passed; either can call
 the engine and other top-level functions.
 
 Each script that calls a shared function runs its own copy, linked in when
-it is compiled, so editing one recompiles everything that calls it. A shared
+it is compiled, so editing one recompiles everything that calls it. It can call
+the functions its own file keeps to itself, which stay unknown to the caller.
+A shared
 function in a file that does not compile fails the scripts that call it, with
 that file's errors, and no others. Declaring one twice, or with a name a
 script, event, state or engine function already has, is refused.

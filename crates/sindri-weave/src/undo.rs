@@ -16,7 +16,7 @@ use sindri_core::{EntityId, Transform3D, World};
 
 /// The components styling writes to. Anything else on an element is left
 /// alone by Weave, and so is not saved.
-const WRITTEN: [&str; 7] = [
+pub(crate) const WRITTEN: [&str; 7] = [
     "sindri.ui.shape",
     "sindri.ui.text",
     "sindri.ui.image",

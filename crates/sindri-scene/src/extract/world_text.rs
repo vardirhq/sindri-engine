@@ -34,10 +34,11 @@ impl SceneExtractor {
             return Ok(());
         }
         let camera = cameras.world.ok_or(SceneExtractError::MissingWorldCamera)?;
-        // A perspective projection leaves w as the depth, so its last column
-        // has no constant term; an orthographic one keeps w at 1.
-        let projection = camera.view_projection * camera.view.inverse();
-        if projection.w_axis.w.abs() < 1.0e-6 {
+        // A perspective projection makes w the depth, which changes with where
+        // a point is; an orthographic one keeps w at 1 everywhere. Read off
+        // the matrix as it is: taking the view back out of it first left
+        // rounding that took some perspective cameras for orthographic ones.
+        if camera.view_projection.row(3).truncate() != glam::Vec3::ZERO {
             return Self::push_world_text_3d(
                 world,
                 texts,

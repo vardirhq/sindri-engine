@@ -175,16 +175,12 @@ impl ScriptSources {
                 let lowered = lower_with_environment(source, self.environment());
                 match lowered.program {
                     Some(program) => {
-                        // Only what it shares: its other top-level functions
-                        // are its own scripts' business.
                         if let Some(functions) = program.functions() {
-                            shared.functions.extend(
-                                functions
-                                    .functions
-                                    .iter()
-                                    .filter(|function| declared.contains(&function.name))
-                                    .cloned(),
-                            );
+                            shared.functions.extend(super::sharing::shared_with_helpers(
+                                id,
+                                &functions.functions,
+                                &declared,
+                            ));
                         }
                     }
                     None => shared.broken.push((

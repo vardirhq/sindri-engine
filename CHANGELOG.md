@@ -2,6 +2,18 @@
 
 # Changelog
 
+- A model scaled to zero is left out of the frame. It stopped the whole game with "imported model transform must be finite and invertible".
+
+- World text no longer flickers under a moving perspective camera. In about one camera position in seven, rounding made the camera look orthographic for that frame, and labels were drawn flat, over everything and in the wrong place.
+
+- A class taken off a UI element takes its values with it. A property only that class declared used to keep the class's value for the rest of the game; so did one from a media query the screen no longer matches. What a script wrote meanwhile stays.
+
+- An endless Weave animation on an element that is switched off costs nothing. It restyled the whole UI every frame.
+
+- Shadows cost less. Each light's shadow map is drawn from only the models and cubes that light reaches, and a shadowed spotlight out of view draws none. Pictures are unchanged.
+
+- A `shared fn` can call the private functions of its own file. The project check accepted that, and the game then failed with `FunctionNotFound`.
+
 - Web exports play where the browser has no WebGPU, as on phones Chrome withholds it from: the page then loads a second player, in `pkg/webgl/`, that draws with WebGL2. Nobody else downloads it. It has no screen-space occlusion or 4x multisampling, and skins at most 256 joints. A Sindri download carries both players; if you build your own, build it twice. Export a game again to give it the fallback. `sindri-export --webgl <folder>` lets a site share one copy, and `page_with_splash` takes that folder. See `docs/webgl2.md`.
 
 - An exported game that can reach neither WebGPU nor WebGL2 on an Android device says so plainly and suggests another device, in place of desktop advice about graphics drivers. The website has a GPU check at `/gpu-check/`, which tries WebGPU, WebGPU Compatibility Mode and WebGL2 and writes a report to send on.

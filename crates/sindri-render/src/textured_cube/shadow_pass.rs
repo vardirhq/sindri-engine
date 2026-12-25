@@ -25,6 +25,11 @@ impl TexturedCubeRenderer {
         encoder.clear_shadow("Sindri spotlight shadow", self.local_shadow_map.view());
     }
 
+    /// The light's view the current shadow pass draws through.
+    pub(crate) const fn shadow_view(&self) -> Mat4 {
+        self.shadow_view_projection
+    }
+
     pub(crate) fn finish_local_shadow_pass(&mut self, camera: Mat4) {
         self.local_shadow_pass = false;
         self.shadow_view_projection =

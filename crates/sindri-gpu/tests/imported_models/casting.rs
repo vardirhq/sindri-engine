@@ -199,6 +199,59 @@ fn a_caster_scaled_to_nothing_casts_nothing_and_stops_nothing() {
     assert_eq!(darkened(&clear, &shadow), 0, "nothing is there to cast");
 }
 
+/// What lies outside a light's reach is left out of that light's shadow map,
+/// and a spotlight that lights nothing in view has no casters at all. Neither
+/// changes the picture.
+#[test]
+fn only_what_a_light_reaches_is_drawn_into_its_shadow_map() {
+    let Some(gpu) = gpu() else {
+        return;
+    };
+    let shadow_draws = |scene: &mut Scene| {
+        let before = scene.cubes.draw_stats();
+        let picture = scene.draw(&gpu, true, 256, FogSettings::default());
+        (scene.cubes.draw_stats().since(before).draw_calls, picture)
+    };
+    let mut scene = Scene::new(&gpu);
+    let (both, _) = shadow_draws(&mut scene);
+    scene.edit_caster(|pass| {
+        if let sindri_render::FrameCommand::TexturedCube { model, .. } = &mut pass.command {
+            *model = Mat4::from_translation(Vec3::X * 500.0);
+        }
+    });
+    let (one, without_spot) = shadow_draws(&mut scene);
+    assert_eq!(one, both - 1, "the far cube casts into nothing on the map");
+
+    let spot = |position: [f32; 3], direction: [f32; 3]| sindri_render::LocalLight {
+        point: sindri_render::PointLight {
+            position,
+            color: [1.0; 3],
+            intensity: 3.0,
+            range: 6.0,
+        },
+        spot: Some(sindri_render::SpotCone {
+            direction,
+            inner_angle: 0.3,
+            outer_angle: 0.5,
+        }),
+    };
+    let lit = |scene: &mut Scene, light| {
+        scene.cubes.set_lighting(sindri_render::WorldLighting {
+            ambient_intensity: 0.2,
+            directional_intensity: 2.0,
+            directional_direction: [1.0, 0.0, -2.0],
+            local_lights: std::array::from_fn(|index| (index == 0).then_some(light)),
+            ..Default::default()
+        });
+        shadow_draws(scene)
+    };
+    let (seen, _) = lit(&mut scene, spot([0.0, 0.0, 3.0], [0.0, 0.0, -1.0]));
+    assert!(seen > one, "a spotlight on the model casts its shadow");
+    let (unseen, picture) = lit(&mut scene, spot([40.0, 0.0, 3.0], [1.0, 0.0, 0.0]));
+    assert_eq!(unseen, one, "one pointing away casts nothing");
+    assert!(picture == without_spot, "and lights nothing");
+}
+
 #[test]
 fn a_caster_whose_transform_is_not_finite_returns_the_frame_error() {
     let Some(gpu) = gpu() else {

@@ -206,3 +206,31 @@ fn occluded_models_share_geometry_and_draw_after_terrain() {
     assert!(frame.passes()[1].occluded_color.is_some());
     assert!(frame.passes()[2].occluded_color.is_none());
 }
+
+/// A figure shrunk away has nothing to draw; it must not stop the frame that
+/// holds everything else.
+#[test]
+fn a_model_scaled_to_nothing_is_left_out_of_the_frame() {
+    let world = world_from(&scene(
+        r#",
+    { "id": "gone", "transform_3d": { "scale": [0,0,0] },
+      "components": { "sindri.model": { "asset": "models/test.glb" } } },
+    { "id": "flat", "transform_3d": { "scale": [1,0,1] },
+      "components": { "sindri.model": { "asset": "models/test.glb" } } },
+    { "id": "there", "components": { "sindri.model": { "asset": "models/test.glb" } } }"#,
+    ));
+    let mut extractor = SceneExtractor::new().unwrap();
+    extractor.bind_model(
+        AssetId::new("models/test.glb").unwrap(),
+        Arc::new(RenderModel::new(ModelData::default()).unwrap()),
+    );
+    let frame = extractor
+        .extract(
+            &world,
+            VIEWPORT,
+            CameraView::default(),
+            &TextureBindings::new(),
+        )
+        .expect("the frame is drawn without them");
+    assert_eq!(frame.passes().len(), 1);
+}

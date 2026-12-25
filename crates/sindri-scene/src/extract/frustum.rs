@@ -1,31 +1,7 @@
 //! Conservative bounds tests shared by cached scene geometry.
 
 use glam::{Mat4, Vec3};
-
-/// Whether any part of an axis-aligned box could be inside the camera frustum.
-///
-/// A box is rejected only when all eight corners lie beyond the same clip
-/// plane. That can retain a box which does not really intersect the frustum,
-/// but it cannot cut a visible piece out of the world.
-pub(super) fn aabb_in_view(min: Vec3, max: Vec3, view_projection: Mat4) -> bool {
-    let corners = [
-        Vec3::new(min.x, min.y, min.z),
-        Vec3::new(max.x, min.y, min.z),
-        Vec3::new(min.x, max.y, min.z),
-        Vec3::new(max.x, max.y, min.z),
-        Vec3::new(min.x, min.y, max.z),
-        Vec3::new(max.x, min.y, max.z),
-        Vec3::new(min.x, max.y, max.z),
-        Vec3::new(max.x, max.y, max.z),
-    ];
-    let clip = corners.map(|corner| view_projection * corner.extend(1.0));
-    !(clip.iter().all(|point| point.x < -point.w)
-        || clip.iter().all(|point| point.x > point.w)
-        || clip.iter().all(|point| point.y < -point.w)
-        || clip.iter().all(|point| point.y > point.w)
-        || clip.iter().all(|point| point.z < 0.0)
-        || clip.iter().all(|point| point.z > point.w))
-}
+pub(super) use sindri_render::aabb_in_view;
 
 /// The view sprites are culled against: the world camera's.
 ///
@@ -114,7 +90,7 @@ impl Culling {
     /// Conservative: the test is on the world-space box around the placed
     /// one, against each view's planes.
     pub(super) fn decide(&self, model: Mat4, min: Vec3, max: Vec3) -> Culled {
-        let Some((low, high)) = world_box(model, min, max) else {
+        let Some((low, high)) = sindri_render::placed_aabb(model, min, max) else {
             return Culled::Seen;
         };
         if aabb_in_view(low, high, self.camera) {
@@ -133,23 +109,6 @@ impl Culling {
     }
 }
 
-/// The world-space box around a local box placed by `model`, or `None` when
-/// the placement is not finite and the caller should keep the object.
-fn world_box(model: Mat4, min: Vec3, max: Vec3) -> Option<(Vec3, Vec3)> {
-    let mut low = Vec3::splat(f32::INFINITY);
-    let mut high = Vec3::splat(f32::NEG_INFINITY);
-    for x in [min.x, max.x] {
-        for y in [min.y, max.y] {
-            for z in [min.z, max.z] {
-                let point = model.transform_point3(Vec3::new(x, y, z));
-                low = low.min(point);
-                high = high.max(point);
-            }
-        }
-    }
-    (low.is_finite() && high.is_finite()).then_some((low, high))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,25 +125,6 @@ mod tests {
             ),
             Culled::ShadowOnly
         );
-    }
-
-    #[test]
-    fn rejects_only_boxes_wholly_beyond_one_clip_plane() {
-        assert!(aabb_in_view(
-            Vec3::new(-0.5, -0.5, 0.25),
-            Vec3::new(0.5, 0.5, 0.75),
-            Mat4::IDENTITY,
-        ));
-        assert!(!aabb_in_view(
-            Vec3::new(2.0, -0.5, 0.25),
-            Vec3::new(3.0, 0.5, 0.75),
-            Mat4::IDENTITY,
-        ));
-        assert!(aabb_in_view(
-            Vec3::new(0.5, -0.5, 0.25),
-            Vec3::new(2.0, 0.5, 0.75),
-            Mat4::IDENTITY,
-        ));
     }
 
     #[test]

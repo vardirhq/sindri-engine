@@ -3,7 +3,16 @@
 use sindri_render::{FrameCommand, RenderStage};
 use sindri_scene::{CameraView, SceneExtractor, TextureBindings};
 
-use crate::support::{VIEWPORT, close, scene, world_from};
+use crate::support::{VIEWPORT, close, document, scene, world_from};
+
+/// A scene seen flat, as a 2D game sees it.
+fn flat(entities: &str) -> String {
+    document(&format!(
+        r#"{{ "id": "camera", "transform_3d": {{ "position": [0.0, 0.0, 10.0] }},
+             "components": {{ "sindri.camera": {{ "projection": "orthographic",
+               "vertical_size": 20.0, "near": 0.1, "far": 100.0 }} }} }}{entities}"#
+    ))
+}
 
 /// The text lands where its entity is, ancestors and all, in the world
 /// camera's stage and over the sprite that shares its layer.
@@ -12,7 +21,7 @@ fn world_text_is_placed_at_its_entity_over_its_layer() {
     let frame = SceneExtractor::new()
         .unwrap()
         .extract(
-            &world_from(&scene(
+            &world_from(&flat(
                 r#",
         { "id": "enemy", "transform_3d": { "position": [3.0, 1.0, 0.0] },
           "components": { "sindri.sprite": { "texture": "enemy.png", "layer": 2 } } },
@@ -73,7 +82,7 @@ fn world_text_turns_with_its_entity_only_when_asked() {
     let frame = SceneExtractor::new()
         .unwrap()
         .extract(
-            &world_from(&scene(&format!(
+            &world_from(&flat(&format!(
                 r#",
         {{ "id": "crate", "transform_3d": {{ "position": [1.0, 0.0, 0.0],
             "rotation": [0.0, 0.0, {quarter}, {quarter}] }} }},
@@ -192,4 +201,48 @@ fn world_text_in_3d_is_hidden_by_walls_and_dropped_behind_the_camera() {
         sindri_render::SpriteDepth::Test,
         "and walls hide it"
     );
+}
+
+/// Wherever a perspective camera stands and however it is turned, a label is
+/// one in the world: hidden by nearer walls, and drawn through its own place.
+/// Some camera poses used to be read as orthographic for a frame.
+#[test]
+fn a_perspective_camera_is_one_from_every_pose() {
+    let extractor = SceneExtractor::new().unwrap();
+    for step in 0_u8..200 {
+        let along = f32::from(step);
+        let turn = glam::Quat::from_euler(
+            glam::EulerRot::YXZ,
+            (along * 0.7).sin() * 0.6,
+            (along * 1.3).cos() * 0.4,
+            along * 0.1,
+        );
+        let eye = glam::Vec3::new(37.0 + along * 0.13, 14.0 - along * 0.07, 13.0);
+        let at = eye + turn * glam::Vec3::new(0.0, 0.0, -10.0);
+        let document = format!(
+            r#"{{ "format_version": 10, "metadata": {{ "name": "poses" }}, "entities": [
+                {{ "id": "camera", "transform_3d": {{ "position": {:?}, "rotation": {:?} }},
+                   "components": {{ "sindri.camera": {{ "projection": "perspective",
+                     "vertical_fov_degrees": 30.0, "near": 2.4, "far": 80.0 }} }} }},
+                {{ "id": "label", "transform_3d": {{ "position": {:?} }},
+                   "components": {{ "sindri.text": {{
+                     "text": "HI", "font": "fonts/a.ttf", "font_size": 1.0 }} }} }} ] }}"#,
+            eye.to_array(),
+            turn.to_array(),
+            at.to_array(),
+        );
+        let frame = extractor
+            .extract(
+                &world_from(&document),
+                VIEWPORT,
+                CameraView::default(),
+                &TextureBindings::new(),
+            )
+            .expect("the scene extracts");
+        let depth = frame.passes().iter().find_map(|pass| match pass.command {
+            FrameCommand::Text { depth, .. } => Some(depth),
+            _ => None,
+        });
+        assert_eq!(depth, Some(sindri_render::SpriteDepth::Test), "step {step}");
+    }
 }

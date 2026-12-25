@@ -106,7 +106,12 @@ impl SceneExtractor {
     ) -> Result<(), SceneExtractError> {
         let camera = cameras.world.ok_or(SceneExtractError::MissingWorldCamera)?;
         let model = transform_matrix(world.world_transform(drawn.entity).unwrap_or_default());
-        if !model.is_finite() || model.determinant().abs() < 1e-12 {
+        // Shrunk to nothing, it has nothing to draw, as in the renderer. A
+        // transform that is not finite is still an error.
+        if model.is_finite() && model.determinant().abs() < 1e-12 {
+            return Ok(());
+        }
+        if !model.is_finite() {
             let error = sindri_render::ModelRenderError::InvalidTransform;
             if self.tolerant() {
                 self.record(drawn.entity, drawn.named, &error);
@@ -225,7 +230,9 @@ impl SceneExtractor {
             .then(|| {
                 sindri_render::spotlight_view_projection(&settings.lighting).map(|(_, view)| view)
             })
-            .flatten();
+            .flatten()
+            // One that lights nothing on screen keeps nothing for its shadow.
+            .filter(|light| sindri_render::light_reaches_view(*light, camera));
         Some(super::frustum::Culling::new(camera, shadow).with_local_shadow(local))
     }
 }
