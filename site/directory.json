@@ -131,6 +131,66 @@
   },
   {
     "category": "games",
+    "title": "Don't Wake Dad",
+    "path": "examples/dont-wake-dad/",
+    "url": "https://sindri-games.github.io/dont-wake-dad/",
+    "source": "https://github.com/sindri-games/dont-wake-dad",
+    "description": "Shake the Christmas presents. Be back in bed before anybody knows.",
+    "tags": [
+      "stealth",
+      "3d",
+      "christmas",
+      "puzzle",
+      "gamepads",
+      "game"
+    ],
+    "play": {
+      "kind": "Game",
+      "shot": "dont-wake-dad.jpg",
+      "input": [
+        "touch",
+        "keyboard",
+        "gamepad"
+      ],
+      "about": [
+        "It is almost Christmas, and everybody is asleep except one of you. Tiptoe through the dark house, shake the presents and get back to bed. Dad snores by the fire, Mom walks round with a torch, the dog wears a bell, and a robot vacuum takes passengers. Every night on the calendar adds something new, up to Christmas Eve, when somebody else is in the house as well.",
+        "Three children sneak in three ways: one talks her way out of trouble, one throws rubber ducks, one slides in her socks. There is no game code: it is a scene, a stylesheet and Decay scripts, with every model, picture and sound generated in its repository, and the family from Family Fighter."
+      ],
+      "proves": [
+        "Light and sight you can read: what a torch lights is what its owner sees",
+        "Noises that carry a set distance, and whoever is inside it comes to look",
+        "Grown-ups that search, doubt and give up, in Decay",
+        "Moonlight and a moving torch, both casting shadows",
+        "World text and speech bubbles through a perspective camera",
+        "One-thumb play in both orientations"
+      ],
+      "controls": [
+        [
+          "Drag · arrows / WASD · left stick",
+          "Tiptoe"
+        ],
+        [
+          "Long drag · Shift · stick all the way",
+          "Run, which is loud"
+        ],
+        [
+          "Duck button · Space / E · south button",
+          "Throw a duck"
+        ],
+        [
+          "Stand still",
+          "Shake a present, pet the dog, stay hidden"
+        ],
+        [
+          "Esc · Start",
+          "Pause"
+        ]
+      ],
+      "note": "Made for a phone, held either way. Sound on."
+    }
+  },
+  {
+    "category": "games",
     "title": "Family Fighter",
     "path": "examples/fighting/",
     "url": "https://sindri-games.github.io/fighting/",

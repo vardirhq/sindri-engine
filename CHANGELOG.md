@@ -2,6 +2,8 @@
 
 # Changelog
 
+- The website lists Don't Wake Dad, a Christmas stealth game for a phone, a keyboard or a controller.
+
 - A model scaled to zero is left out of the frame. It stopped the whole game with "imported model transform must be finite and invertible".
 
 - World text no longer flickers under a moving perspective camera. In about one camera position in seven, rounding made the camera look orthographic for that frame, and labels were drawn flat, over everything and in the wrong place.
