@@ -2,6 +2,10 @@
 
 # Changelog
 
+- A browser game's loading screen no longer holds up a returning player. It plays through once, on the first visit; after that the game appears the moment it is ready, whatever the loading screen or the project's `[web.splash]` brand is showing.
+
+- Six more loading screens, each a small game played with the Sindri mark: a d20, a rhythm lane, snake, fishing, a roguelike and a runner. All twenty now vary from visit to visit, in colour, in what chance decides and in what the bar says it is doing, and every one is shown before any repeats.
+
 - Full page play on the website no longer covers a game's own corner buttons. Its restart and close buttons are now in a menu behind a slim handle on the top edge, which slides aside and stays where it is put for each game.
 
 - A character whose feet end up just inside a one-way platform stands on it. It used to be stuck there, unable to do anything but rise: a jump that peaked within 0.05 units of the top was enough.

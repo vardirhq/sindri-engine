@@ -5,9 +5,10 @@
 // the screen: there is nothing to wait for before the first frame, which is
 // the whole of the wait the screen covers.
 //
-// Four files, one function: this one opens it and holds the renderer,
-// `concepts.js` the Sindri concepts, `brand.js` the handoff and entrances, and
-// `play.js` chooses, plays and closes it. `page.rs` joins them in that order.
+// Six files, one function: this one opens it and holds the renderer,
+// `variation.js` what differs from one visit to the next, `concepts.js` the
+// Sindri concepts and `games.js` those that play a small game, `brand.js` the
+// handoff and entrances, and `play.js` chooses, plays and closes it. `page.rs` joins them in that order.
 //
 // Each scene is a pure function of where it is in time, so the last frame of a
 // loop meets the first. The concepts were designed as JSX and are kept as the

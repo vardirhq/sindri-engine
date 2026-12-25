@@ -147,15 +147,25 @@ maximum number of textures, scripts, or other assets in an exported game.
 
 ## What a player sees while it loads
 
-The page opens on the Sindri loading screen: one of fourteen animated
-concepts of the Sindri mark and wordmark — forge, blueprint, pixel, cube,
-arcade, diorama, boss, loot, puzzle, achievement, level-up, fog, speedrun and
-torch — chosen at random each time the page opens, and never the one that
-browser showed last. Each is a four-second loop. They are drawn by a script
-inlined in the page (`crates/sindri-export/src/loading/`) as it is parsed,
-so the screen is there the moment the page is, before any wasm or asset has
-arrived. That covers the whole wait a browser build has: the host downloading,
-WebGPU starting, and the project's assets arriving.
+The page opens on the Sindri loading screen: one of twenty animated concepts of
+the Sindri mark and wordmark. Fourteen show it being made or won — forge,
+blueprint, pixel, cube, arcade, diorama, boss, loot, puzzle, achievement,
+level-up, fog, speedrun and torch — and six play a small game with it: d20,
+rhythm, snake, fishing, roguelike and runner. They are dealt like a shuffled
+deck, so a browser sees every one before it sees any again. Each is a
+four-second loop. They are drawn by a script inlined in the page
+(`crates/sindri-export/src/loading/`) as it is parsed, so the screen is there
+the moment the page is, before any wasm or asset has arrived. That covers the
+whole wait a browser build has: the host downloading, WebGPU starting, and the
+project's assets arriving.
+
+A concept seen again is not quite the same one. Each time the page opens it
+picks a tint (the forge's own gold half the time, otherwise frost, verdant,
+arcane or rose), a seed, and where to start in a list of things the bar says it
+is busy with, which moves on with every loop. The seed is behind what a concept
+leaves to chance: the die's roll, the tune, the catch, the monster in the
+dungeon, the hurdles, the boss's damage, how the puzzle is scattered. All of it
+is in `loading/variation.js`; `prefers-reduced-motion` gets none of it.
 
 The concepts are written in Pixelify Sans and JetBrains Mono, both OFL-1.1,
 which the export writes beside the page in `fonts/` rather than fetching from
@@ -179,10 +189,15 @@ It stays until the host announces the game is on screen. The host dispatches
 `sindri:ready` on `window` once, on the first frame it presents while the
 application says it is ready (`DesktopApp::ready`; the browser game is ready
 once its project is installed, not while it is still clearing the screen
-waiting for assets). The animation plays through at least one whole loop, so
-even a fast load sees it finish rather than a flash of its first second; the
-still mark shown under reduced motion stays at least 0.9 seconds. A failure
-removes it at once and shows the reason.
+waiting for assets). A failure removes it at once and shows the reason.
+
+The first time a browser opens a game, the animation plays through at least one
+whole loop, so even a fast load sees it finish rather than a flash of its first
+second; the still mark shown under reduced motion stays at least 0.9 seconds. A
+browser that has seen a game's screen through once is not held to that again:
+the game is revealed the moment it is ready, whatever the screen is showing.
+This is remembered in `localStorage` per game, by the address it is served at,
+and a browser that keeps nothing is always a first visit.
 
 A project may follow the Sindri mark with its own brand, in `sindri.toml`:
 
@@ -192,7 +207,7 @@ image = "brand/logo.png"   # relative to the project: png, jpg, webp, svg or gif
 title = "Vardir Games"     # under the image, or in its place
 caption = "presents"       # optional, smaller
 background = "#101820"     # optional, #rrggbb; the Sindri ink otherwise
-seconds = 1.5              # the least it shows, 0 to 10 (default 1.5)
+seconds = 1.5              # the least it shows on a first visit, 0 to 10 (default 1.5)
 entrance = "random"        # how it comes on screen (default random)
 ```
 
@@ -211,12 +226,15 @@ rises behind them. Then the brand makes its entrance, one of:
 | `random` | One of the five above, picked each time the page opens, never the one that browser showed last |
 
 The brand's time, `seconds`, starts after the handoff and is never shorter
-than its entrance, so the game cannot cut one off halfway.
+than its entrance, so on a first visit the game cannot cut one off halfway. A
+returning player waits for neither, and on a fast load may not see the brand at
+all; one whose image, title or caption has changed since counts as a first
+visit again.
 
 It needs an image, a title or both. The image is written beside the page,
 named by its contents so a changed image is never served from a cache. The
-game is revealed once it is ready *and* the brand has had its time. A setting
-that is not one — an unknown key, a colour that is not `#rrggbb`, a time
+game is revealed, on a first visit, once it is ready *and* the brand has had its
+time. A setting that is not one — an unknown key, a colour that is not `#rrggbb`, a time
 outside 0 to 10 seconds — fails the export with the reason. With
 `prefers-reduced-motion`, no concept, handoff or entrance plays: the screen is
 the still forge mark, wordmark and bar in the page's own markup, then the

@@ -1,14 +1,14 @@
 
   // ---- Which concept, and the loop that plays it. ----
 
-  // At random each time, and never the one this browser showed last, so a
-  // reload is always something new.
+  // Dealt like a shuffled deck: at random, but every concept is seen once
+  // before any is seen again, and a new deal never opens with the last one.
   const names = Object.keys(CONCEPTS);
-  let last = null;
-  try { last = localStorage.getItem("sindri-loading-concept"); } catch {}
-  const choices = names.filter((name) => name !== last);
-  const chosen = choices[Math.floor(Math.random() * choices.length)];
-  try { localStorage.setItem("sindri-loading-concept", chosen); } catch {}
+  let dealt = [];
+  try { dealt = (localStorage.getItem("sindri-loading-concept") || "").split(",").filter((name) => names.includes(name)); } catch {}
+  if (dealt.length >= names.length) dealt = dealt.slice(-1);
+  const chosen = oneOf(names.filter((name) => !dealt.includes(name)));
+  try { localStorage.setItem("sindri-loading-concept", [...dealt, chosen].join(",")); } catch {}
   const Concept = CONCEPTS[chosen];
 
   const brandStage = screen.querySelector(".stage.brand");
@@ -16,6 +16,9 @@
 
   const stage = document.createElement("div");
   stage.className = "motion";
+  // The screen around it is a live region: the words and the percentage here
+  // would be read out again at every change.
+  stage.setAttribute("aria-hidden", "true");
   screen.prepend(stage);
   screen.dataset.motion = chosen;
   // What the page's own script times the screen by: one whole loop before
@@ -38,9 +41,10 @@
     const horizontal = w / h >= 1.25;
     const p = (((now - opened) % LOOP_MS) + LOOP_MS) % LOOP_MS / LOOP_MS;
     if (brand && brandAt === null && screen.dataset.stage === "brand") brandAt = now;
+    const label = labelAt(now - opened);
     const tree = brandAt === null
-      ? node(Concept, { p, S, w, h, horizontal, showNext: true, showProgress: true, label: "Loading.." })
-      : node(BrandScreen, { t: now - brandAt, p, S, w, h, horizontal, brand, Concept });
+      ? node(Concept, { p, S, w, h, horizontal, showNext: true, showProgress: true, label })
+      : node(BrandScreen, { t: now - brandAt, p, S, w, h, horizontal, brand, Concept, label });
     patch(stage, stage.firstChild, tree, false);
     requestAnimationFrame(frame);
   };

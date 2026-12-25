@@ -153,7 +153,7 @@
 
   // ENGINE flips to PRESENTS, the mark and letters fall, the brand's
   // background rises, and PRESENTS is the last thing to go.
-  function Handoff({ k: h, S, w, horizontal, brand, height }) {
+  function Handoff({ label, k: h, S, w, horizontal, brand, height }) {
     const M = (horizontal ? 420 : 470) * S;
     const font = (horizontal ? 150 : 124) * S;
     const flip = clamp(h / 0.24);
@@ -179,7 +179,7 @@
         S, horizontal, showProgress: true, bare: true,
         mark: node(HandoffMark, { k: h, M }),
         word: node(Wordmark, { S, font, iColor: GOLD, showNext: true, tag, letterStyle: letterFall }),
-        progress: node(Progress, { p: h, S, w, color: GOLD, label: "Loading.." }),
+        progress: node(Progress, { p: h, S, w, color: GOLD, label }),
       }));
   }
 
@@ -366,7 +366,7 @@
       style: {
         position: "relative", display: "flex", alignItems: "center", gap: 28 * S, padding: 24 * S, width: panelW,
         background: PANEL, overflow: "hidden", borderRadius: 6 * S,
-        boxShadow: `inset 0 0 0 ${Math.max(1, 2 * S)}px ${pulse >= 0 ? rgb([240, 192, 80], 1 - pulse * 0.7) : LINE}, 0 ${20 * S}px ${60 * S}px rgba(0,0,0,0.5)`,
+        boxShadow: `inset 0 0 0 ${Math.max(1, 2 * S)}px ${pulse >= 0 ? rgb(GOLD_RGB, 1 - pulse * 0.7) : LINE}, 0 ${20 * S}px ${60 * S}px rgba(0,0,0,0.5)`,
         transform: `translateY(${(1 - drop) * -(h / 2 + 200 * S)}px)`,
       },
     },
@@ -381,7 +381,7 @@
         node("div", { style: { fontFamily: MONO, fontSize: 18 * S, letterSpacing: "0.28em", color: GOLD, textTransform: "uppercase" } }, "Achievement unlocked"),
         brand.title ? node("div", { style: { ...titleStyle, textAlign: "left" } }, brand.title) : null,
         brand.caption ? node("div", { style: { ...captionStyle, textAlign: "left", opacity: 0.75 * clamp((e - 0.45) / 0.2) } }, brand.caption) : null),
-      sheen >= 0 ? node("div", { style: { position: "absolute", top: 0, bottom: 0, width: "30%", left: `${-30 + 140 * sheen}%`, background: "linear-gradient(100deg, transparent, rgba(240,192,80,0.28), transparent)", pointerEvents: "none" } }) : null);
+      sheen >= 0 ? node("div", { style: { position: "absolute", top: 0, bottom: 0, width: "30%", left: `${-30 + 140 * sheen}%`, background: `linear-gradient(100deg, transparent, ${rgb(GOLD_RGB, 0.28)}, transparent)`, pointerEvents: "none" } }) : null);
     return node(BrandColumn, { brand, S, w, h, parts: { image: panel, title: null, caption: null } });
   }
 
@@ -390,8 +390,8 @@
   // The brand's side of the screen, `t` milliseconds after the page turned to
   // it: the concept's last frame giving way, the handoff, then the entrance,
   // with the bar under it all the way.
-  function BrandScreen({ t, p, S, w, h, horizontal, brand, Concept }) {
-    const props = { S, w, h, horizontal, brand, height: h };
+  function BrandScreen({ t, p, S, w, h, horizontal, brand, Concept, label }) {
+    const props = { S, w, h, horizontal, brand, label, height: h };
     let scene;
     if (t < HANDOFF_MS) {
       const hh = t / HANDOFF_MS;
@@ -399,13 +399,13 @@
       scene = node("div", { style: { position: "absolute", inset: 0 } },
         node(Handoff, { ...props, k: hh }),
         fadeConcept > 0 ? node("div", { style: { position: "absolute", inset: 0, opacity: fadeConcept } },
-          node(Concept, { p: 0, S, w, h, horizontal, showNext: true, showProgress: true, label: "Loading.." })) : null);
+          node(Concept, { p: 0, S, w, h, horizontal, showNext: true, showProgress: true, label })) : null);
     } else {
       const e = clamp((t - HANDOFF_MS) / ENTRANCE_MS);
       scene = node("div", { style: { position: "absolute", inset: 0 } },
         node(ENTRANCE[brand.entrance] || FadeIn, { ...props, e }),
         node("div", { style: { position: "absolute", left: 0, right: 0, bottom: 110 * S, display: "flex", justifyContent: "center" } },
-          node(Progress, { p, S, w, color: GOLD, label: "Loading.." })));
+          node(Progress, { p, S, w, color: GOLD, label })));
     }
     return scene;
   }
