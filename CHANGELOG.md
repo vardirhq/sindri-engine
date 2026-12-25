@@ -2,6 +2,8 @@
 
 # Changelog
 
+- Full page play on the website no longer covers a game's own corner buttons. Its restart and close buttons are now in a menu behind a slim handle on the top edge, which slides aside and stays where it is put for each game.
+
 - A character whose feet end up just inside a one-way platform stands on it. It used to be stuck there, unable to do anything but rise: a jump that peaked within 0.05 units of the top was enough.
 
 - The website lists Tinderfoot, a metroidvania about a hare with embers for feet, in place of the old platformer, Dusk Road, whose level stays in `fixtures/platformer` for the engine's checks. Play pages say they need WebGPU or WebGL2, not WebGPU alone.

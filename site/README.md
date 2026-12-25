@@ -51,9 +51,11 @@ A `play` block holds:
 The game loads only when **Play** is pressed. It then plays inline, or over
 the whole window when **Full page** is on. The switch defaults to on for a
 phone-sized or touch screen and off on a desktop, and is remembered per
-browser. **Expand** enters full page at any time; full page shows only a
-restart and a close button over the game, asks a phone for real fullscreen
-where the browser allows it, and Back leaves full page rather than the page.
+browser. **Expand** enters full page at any time. All it puts over the game is
+a slim handle on the top edge, which opens a menu to restart or leave and
+slides aside where it covers something; each game remembers where. Full page
+asks a phone for real fullscreen where the browser allows it, and Back leaves
+full page rather than the page.
 A directory entry with a `play` block links to its play page.
 
 `node scripts/browser/play.mjs target/pages` checks the landing page links

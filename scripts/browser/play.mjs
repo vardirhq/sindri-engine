@@ -93,8 +93,49 @@ try {
     const box = await stage.boundingBox();
     const size = options.viewport;
     assert.deepEqual([box.x, box.y, box.width, box.height], [0, 0, size.width, size.height], 'full page fills the window');
-    assert.equal(await page.locator('.stage-controls [data-action="exit"]').isVisible(), true);
+    const handle = page.locator('.stage-handle');
+    const menu = page.locator('.stage-menu');
+    assert.equal(await handle.isVisible(), true);
+    assert.equal(await menu.isVisible(), false, 'the menu waits to be asked for');
+    // Only the handle lies over the game: its corners are the game's own.
+    for (const x of [20, size.width / 4, size.width * 3 / 4, size.width - 20]) {
+      assert.equal(await page.evaluate(x => document.elementFromPoint(x, 12).tagName, x), 'IFRAME', `the game is covered at ${x}`);
+    }
     await page.screenshot({ path: join(captures, `play-${name}-full.png`) });
+
+    // It slides along the edge without opening, no further than the edge.
+    const held = await handle.boundingBox();
+    await page.mouse.move(held.x + 20, held.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(size.width + 200, held.y + 10, { steps: 4 });
+    await page.mouse.up();
+    const slid = await handle.boundingBox();
+    assert.equal(Math.round(slid.x + slid.width), size.width, 'the handle stops at the edge');
+    assert.equal(await menu.isVisible(), false, 'sliding does not open the menu');
+
+    // A finger slides it too, and a tap right after still opens the menu.
+    if (options.hasTouch) {
+      const touch = await context.newCDPSession(page);
+      const send = (type, ...at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(x => ({ x, y: slid.y + 10 })) });
+      await send('touchStart', slid.x + 20);
+      for (let x = slid.x; x > 100; x -= 20) await send('touchMove', x);
+      await send('touchEnd');
+      assert.ok((await handle.boundingBox()).x < 150, 'a finger slides the handle');
+      assert.equal(await menu.isVisible(), false, 'sliding does not open the menu');
+      await handle.tap();
+    } else {
+      await handle.click();
+    }
+    await menu.waitFor({ timeout: 2000 });
+    const put = await handle.evaluate(node => node.parentElement.style.getPropertyValue('--at'));
+
+    // The menu is whole on the screen, and a press beside it closes it.
+    const open = await menu.boundingBox();
+    assert.ok(open.x >= 0 && open.x + open.width <= size.width, 'the menu fits');
+    await page.screenshot({ path: join(captures, `play-${name}-full-menu.png`) });
+    await page.mouse.click(size.width / 2, size.height / 2);
+    assert.equal(await menu.isVisible(), false);
+    assert.equal(await stage.evaluate(node => node.classList.contains('full')), true);
 
     // Back leaves full page and stays on the page, with the game still there.
     await page.goBack();
@@ -104,7 +145,9 @@ try {
 
     // The exit button does the same, and the switch is remembered.
     await page.locator('.stage-actions [data-action="fullpage"]').click();
-    await page.locator('.stage-controls [data-action="exit"]').click();
+    assert.equal(await handle.evaluate(node => node.parentElement.style.getPropertyValue('--at')), put, 'the handle stays where it was put');
+    await handle.click();
+    await page.locator('.stage-menu [data-action="exit"]').click();
     assert.equal(await stage.evaluate(node => node.classList.contains('full')), false);
     await page.locator('.switch').click();
     await page.reload();

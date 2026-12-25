@@ -112,33 +112,71 @@
   background: #12161f;
 }
 html.is-full, html.is-full body { overflow: hidden; overscroll-behavior: none }
+/* Every game keeps its own buttons somewhere along the edges, so no corner is
+   free. What stays over the game is one slim handle on the top edge: a tap
+   opens the menu, and it slides along the edge if it covers something. */
 .stage.full .stage-controls {
-  display: flex;
+  --at: .5;
+  display: block;
+  width: max-content;
   position: absolute;
   z-index: 2;
-  top: max(10px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
-  gap: 6px;
-  opacity: .55;
-  transition: opacity .2s;
+  top: env(safe-area-inset-top);
+  left: calc(var(--at) * 100%);
+  transform: translateX(calc(var(--at) * -100%));
 }
-.stage.full .stage-controls:hover, .stage.full .stage-controls:focus-within { opacity: 1 }
-.stage-controls button {
+.stage-handle {
   display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
+  place-items: start center;
+  width: 64px;
+  height: 24px;
+  padding: 5px 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  opacity: .5;
+  transition: opacity .2s;
+  animation: stage-handle-shown 4s ease-out;
+}
+.stage-handle::before {
+  content: "";
+  width: 40px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(11, 13, 17, .7), 0 1px 6px rgba(0, 0, 0, .5);
+}
+.stage-handle:hover, .stage-handle:focus-visible, .stage-handle.dragged { opacity: 1 }
+@keyframes stage-handle-shown { 0%, 70% { opacity: 1 } }
+.stage-menu {
+  display: flex;
+  gap: 4px;
+  margin: 8px;
+  padding: 5px;
   border: 1px solid rgba(255, 255, 255, .18);
-  border-radius: 50%;
-  background: rgba(11, 13, 17, .6);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  background: rgba(11, 13, 17, .9);
+}
+.stage-menu button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
   color: #fff;
+  font: 500 15px/1 var(--sans);
+  white-space: nowrap;
   cursor: pointer;
 }
-.stage-controls button svg { width: 18px; height: 18px }
-.stage:not(.playing) .stage-controls [data-action="restart"] { display: none }
+.stage-menu button:hover { background: rgba(255, 255, 255, .12) }
+.stage-menu button svg { width: 18px; height: 18px }
+.stage-shade { position: absolute; inset: 0; z-index: 1; background: rgba(0, 0, 0, .35) }
+.stage-handle[hidden], .stage-menu[hidden], .stage-shade[hidden],
+.stage:not(.playing) .stage-menu [data-action="restart"] { display: none }
 
 /* ------------------------------------------------------------------- info */
 
