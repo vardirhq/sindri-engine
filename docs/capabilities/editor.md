@@ -158,7 +158,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-authoring/src/scene_file.rs`](../../crates/sindri-authoring/src/scene_file.rs), [`editor/src/native/tests/scene.rs`](../../editor/src/native/tests/scene.rs), [`editor/src/native/tests/shortcuts.rs`](../../editor/src/native/tests/shortcuts.rs), [`editor/tests/fixture_scene.rs`](../../editor/tests/fixture_scene.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -806,7 +806,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`editor/tests/play_matches_the_build.rs`](../../editor/tests/play_matches_the_build.rs), [`editor/src/native/tests/runtime.rs`](../../editor/src/native/tests/runtime.rs), [`crates/sindri-platform/tests/game_loop.rs`](../../crates/sindri-platform/tests/game_loop.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -815,8 +815,8 @@ Play runs **the session a shipped game runs**: `sindri_runtime::Session`, the
 one the browser host, `sindri-player` and every game's test harness step. The
 editor owns a `FixedStepClock`, advances it with the real frame delta, and
 steps the session a whole number of times per frame, on a world styled by the
-project's stylesheets as a build's is. `play_matches_the_build.rs` opens the
-platformer, Scorchball, Low Tide and Orbital the way the editor does and the
+project's stylesheets as a build's is. `play_matches_the_build.rs` opens
+Dusk Road, Scorchball, Low Tide and Orbital the way the editor does and the
 way a build does, steps both with the same scripted input, and requires the
 same world at the end.
 
@@ -1040,7 +1040,7 @@ counters, browser timestamps and performance targets remain pending.
 `BatchDrawStats` now records physical sprite/shape/glyph batches and queue
 buffer payloads, excluding initialization/atlas uploads. Standalone and editor
 reports carry primary and extra Scene scopes. Real GPU empty/reuse tests,
-Platformer reports and rebuilt browser smoke exercise the shared path; the
+Dusk Road reports and rebuilt browser smoke exercise the shared path; the
 fixed 3D CI workload records measured zeroes for 2D batches. The
 [baseline record](../3d-benchmark-baseline.md) records the hardware/profile context,
 short editor/standalone sample and native/browser shadow comparisons.
@@ -1141,7 +1141,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅ — parity row *Project brows
 
 **Tested by:** [`editor/src/native/tests/project_browser.rs`](../../editor/src/native/tests/project_browser.rs), [`editor/src/project/ops/tests.rs`](../../editor/src/project/ops/tests.rs), [`editor/src/preview/tests.rs`](../../editor/src/preview/tests.rs), [`editor/src/audition.rs`](../../editor/src/audition.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>

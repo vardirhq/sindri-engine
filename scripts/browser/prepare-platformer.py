@@ -13,7 +13,7 @@ import shutil
 import sys
 
 repository = Path(__file__).resolve().parents[2]
-# The engine's frozen copy; the game is sindri-games/platformer.
+# Dusk Road, frozen here when Tinderfoot replaced it in sindri-games/platformer.
 project = repository / "fixtures/platformer"
 arguments = [argument for argument in sys.argv[1:] if not argument.startswith("--")]
 observe = "--without-observer" not in sys.argv[1:]

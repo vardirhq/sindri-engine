@@ -1432,7 +1432,7 @@ changing physics. Before the first step or spawn synchronization the list is
 empty; absent physics and active entities without bodies fail. Inactive and
 despawned others are filtered immediately. Runtime teleports/removal invalidate
 contacts; scene transform writes reach physics at the next synchronization.
-Platformer uses this for support grounding and the crate's hard-landing flash.
+Dusk Road uses this for support grounding and the crate's hard-landing flash.
 
 Forces and torques add together for the next fixed step, then clear. Impulses
 act immediately and do not scale with dt. All points/vectors are world-space;
@@ -1444,7 +1444,7 @@ call order after collider mass is known; the angular getter before that returns
 the latest queued setter or authored initial value. Removal/abandonment discards
 pending work. A host with its own driver can control live bodies without scene
 body components; only spawn-window requests require an authored body.
-Platformer's wind crate is the gameplay proof.
+Dusk Road's wind crate is the gameplay proof.
 
 `Physics.drop_through(entity, seconds) -> unit` ignores only one-way solid
 platforms for an authored dynamic body or Character 2D. Characters queue the
@@ -1462,7 +1462,7 @@ or its authored setting before a newly spawned body is synchronized.
 `Physics.set_continuous_collision(entity, enabled) -> unit` requires an authored
 dynamic body and updates its live state and runtime payload without replacing
 it. Velocity, joints and contacts survive CCD-only edits. Hosts without physics
-and missing authored bodies report errors. The platformer wind crate uses this control.
+and missing authored bodies report errors. Dusk Road's wind crate uses this control.
 Sensors stay discrete; swept bullet-versus-bullet collision is not guaranteed.
 
 This is **Sindri physics, never Rapier**. `docs/physics.md` makes the backend a
@@ -1494,14 +1494,14 @@ and a finite positive length are required. Creation validates before mutation,
 including owner conflicts, stale/unstable/out-of-scope and identical endpoints.
 It works before bodies exist; the next fixed synchronization creates the owned
 constraint without replacing bodies or legacy connections. Other owner components
-are retained. Platformer C repairs its cut cord at the selected hook and length.
+are retained. Dusk Road C repairs its cut cord at the selected hook and length.
 
 `Physics.create_hinge_joint(joint, first, second, first_anchor, second_anchor)`
 uses the same owner, physics and scoped endpoint contract. Its finite `Vec2`
 anchors are body-local world units without transform scale. The enabled hinge
 starts with angular limits and motor disabled; `set_hinge_motor` drives it after
 creation, even before initial body synchronization. Invalid anchors fail before
-mutation. Platformer H rebuilds the placed windmill hinge and restarts its motor,
+mutation. Dusk Road H rebuilds the placed windmill hinge and restarts its motor,
 without affecting the separately spawned windmill.
 
 `Physics.create_spring_joint(joint, first, second, first_anchor, second_anchor,
@@ -1510,7 +1510,7 @@ Finite `Vec2` anchors use body-local world units without transform scale. Rest
 length must be finite and positive; stiffness and damping finite and non-negative,
 including zero. Validation precedes mutation; next fixed synchronization creates
 the enabled spring, preserving other components, body motion and legacy constraints.
-`set_spring` can retune it before synchronization. Platformer B rebuilds the light's
+`set_spring` can retune it before synchronization. Dusk Road B rebuilds the light's
 spring while retaining its current rest-length phase and subsequent tuning.
 
 `Physics.create_slider_joint(joint, first, second, first_anchor, second_anchor,
@@ -1520,7 +1520,7 @@ units without transform scale; axes must be finite unit `Vec2` vectors. Bounds
 must be finite even when disabled, and enabled lower distance cannot exceed upper
 distance. The new slider is enabled with its motor disabled; `set_slider_motor`
 can configure drive before synchronization. Invalid settings fail before mutation.
-Platformer J rebuilds its trolley slider with bounded travel, restoring the current
+Dusk Road J rebuilds its trolley slider with bounded travel, restoring the current
 motor direction while retaining the separately owned lantern spring.
 
 `Physics.remove_joint(joint)` removes exactly one valid authored distance, hinge,
@@ -1552,7 +1552,7 @@ works before newly spawned endpoints are built, and survives their rebuilds.
 It needs a physics host and an authored `sindri.physics2d.hinge_joint` component;
 invalid requests leave the payload unchanged. Full prefab endpoint references
 remain incomplete; see [the physics contract](physics.md).
-Platformer's windmill uses this typed control to reverse its powered axle.
+Dusk Road's windmill uses this typed control to reverse its powered axle.
 
 `Physics.set_hinge_position_motor(joint, target_angle, stiffness, damping, max_torque)`
 selects a damped force-based position drive on the authored hinge owner. The
@@ -1560,7 +1560,7 @@ relative target is finite radians within `[-pi, pi]`; gains and torque cap are
 finite and non-negative. Enabled angular limits still bound motion. Zero torque
 coasts. Validation is atomic, unknown fields and body motion are preserved, and
 settings apply at next synchronization, including before bodies exist and after
-suspension/rebuild. Platformer P holds both windmills at 0.6 radians or resumes
+suspension/rebuild. Dusk Road P holds both windmills at 0.6 radians or resumes
 velocity reversal. H recreation restores the selected drive through a typed
 `Windmill` message. Slider position drive follows the same mode-switching contract below.
 
@@ -1571,7 +1571,7 @@ axis in unscaled world units; gains and force cap are finite and non-negative.
 Enabled travel limits still bound motion, including targets outside their range.
 Zero force coasts. Validation is atomic, unknown fields and body motion remain,
 and the next synchronization applies settings even before bodies exist or after
-suspension/rebuild. The velocity setter switches back explicitly. Platformer O
+suspension/rebuild. The velocity setter switches back explicitly. Dusk Road O
 parks/releases its trolley and J retains its selected drive through recreation.
 
 `Physics.set_slider_motor(joint, velocity, max_force)` tunes an authored slider
@@ -1583,7 +1583,7 @@ All values must be finite. Both validate before modifying runtime component
 fields, preserve unknown fields, apply at the next fixed synchronization and
 survive endpoint rebuilds, including calls before the bodies are built. Wrong
 components or missing physics fail; invalid values leave the payload unchanged.
-Platformer's lantern trolley reverses and retunes its suspended light with these
+Dusk Road's lantern trolley reverses and retunes its suspended light with these
 calls. Joint creation/removal and full prefab references remain incomplete.
 
 `Physics.connect_distance` creates a maximum-distance connection between two
@@ -1666,7 +1666,7 @@ collider or a spawn is reflected at the next fixed-step synchronization;
 inactive/despawned entities are skipped immediately. A held result stays a
 snapshot after a later step or despawn; check `World.exists(hit.entity)` before
 acting on that entity. Queries currently scan collider pieces, with no separate
-spatial index. The platformer displays clearance below its hero, preserving its
+spatial index. Dusk Road displays clearance below its hero, preserving its
 foot-sensor jump rules; the Physics Playground's probe makes masks, hits,
 misses, hit points and normals visible.
 
@@ -1681,7 +1681,7 @@ the existing solver timer for dynamic bodies. Gameplay owns speed, gravity,
 jumps and recovery; the engine supplies collision movement. See
 [the character contract](character-movement.md#typed-decay-requests-and-motion-snapshots)
 for validation, copied fields, filtering, spawn-window behavior and solver timing.
-The platformer has not yet adopted the character API.
+Dusk Road's hero and Tinderfoot's hare both move through it.
 
 `Physics.overlap_circle` and `Physics.overlap_box` are area checks: every
 entity with a piece overlapping a circle, or a box `half_size` from its centre
@@ -1712,7 +1712,7 @@ query's `mask` argument; a name the world does not give is an error naming the
 ones it does, so a misspelt layer is heard about rather than masking nothing.
 Colliders still store their memberships and filters as masks, which is what
 physics reads, and the editor's inspector shows a mask as the layers it holds
-by name. The platformer names its layers, and its hero's ground probe asks for
+by name. Dusk Road names its layers, and its hero's ground probe asks for
 `Physics.layer("ground")`.
 
 `Physics.gravity()` is which way is down, from the first active
@@ -1997,7 +1997,7 @@ holds. A clip can name moments in it, `"events": [{ "frame": 1, "name":
 "step" }]`, authored under the clip's frames in the inspector; `fired` is true
 for the one step after such a frame is shown, however far a long step jumped,
 so a footfall or a blade's strike is heard where the art puts it rather than
-counted out in a script. The platformer's hero plays a footstep on its run's
+counted out in a script. Dusk Road's hero plays a footstep on its run's
 widest strides this way. A script picks from what the scene authored and cannot build one, which
 is what keeps the editor's clip list the whole record of what an entity can do.
 
@@ -2169,7 +2169,7 @@ Play shows it. `last_pressed` names the key, mouse button or pad button pressed
 this step, for a screen that waits for the key to rebind to. A rebinding
 lasts as long as the scene unless the game keeps its text with `Save.set_text`
 and restores it with `Save.text` and `Action.rebind` at startup. Orbital's burst
-key does this. The platformer's hero runs and jumps by actions, and the Input
+key does this. Dusk Road's hero runs and jumps by actions, and the Input
 example rebinds them.
 
 ### The keyboard
@@ -2875,7 +2875,7 @@ fallback is — Orbital Last Stand reads `hp` with five different ones.
   the engine offers only as `Game` does: without redefining its members.
 
 Like the board, state is runtime state and goes when a run does. Scorchball's,
-the platformer's and Orbital's shared values are declared this way.
+Dusk Road's and Orbital's shared values are declared this way.
 Each Orbital game keeps its declarations in `game-state.decay` and still reads a
 few values with `Game.get`: keys built at runtime, and eight values whose
 callers disagree about the fallback, which need a starting value chosen before

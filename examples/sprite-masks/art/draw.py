@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draws the sprite-mask example's art: a meadow, a keyhole and a gem.
 
-Writes into ../assets/textures. Deterministic and pure Python, like the
-platformer's art script.
+Writes into ../assets/textures. Deterministic and pure Python, like Dusk Road's
+art script.
 """
 
 import pathlib

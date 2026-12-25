@@ -107,7 +107,7 @@ Chromium over software Vulkan.
 The element-per-sound backend had one more fault, which only a phone showed: it
 unlocked on a key or a mouse press, never a touch, and iOS Safari lets a new
 `<audio>` element play only from inside a gesture's own handler, never from the
-frame loop that starts a game's sounds. The platformer, played with a finger on
+frame loop that starts a game's sounds. Dusk Road, played with a finger on
 its stick, made no sound at all. The backend is now Web Audio: each clip is
 decoded once, every sound is a buffer source on one `AudioContext`, and the
 backend resumes that context from document-level tap, click and key listeners,

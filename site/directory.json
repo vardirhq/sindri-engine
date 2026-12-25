@@ -777,58 +777,67 @@
   },
   {
     "category": "games",
-    "title": "Platformer",
+    "title": "Tinderfoot",
     "path": "examples/platformer/",
     "url": "https://sindri-games.github.io/platformer/",
     "source": "https://github.com/sindri-games/platformer",
-    "description": "Run and jump along Dusk Road, lighting the lanterns on the way to the beacon.",
+    "description": "One warm hare, six cold hearths, and a valley of ice to run, dash and climb through.",
     "tags": [
       "2d",
-      "tilemap",
+      "platformer",
+      "metroidvania",
       "physics",
-      "camera",
+      "gamepads",
       "genre"
     ],
     "play": {
       "kind": "Genre showcase",
-      "shot": "platformer.jpg",
+      "shot": "tinderfoot.jpg",
       "input": [
         "keyboard",
         "touch",
         "gamepad"
       ],
       "about": [
-        "Guide Wick, a courier, across Dusk Road at nightfall. Light the three lanterns, gather embers and reach the beacon at the end; a fall sends Wick back to the last lantern lit. Along the way: a plank ferry, one-way planks, a crate the wind pushes, a lantern on a tether and windmills on powered hinges.",
-        "The platformer is the side-view genre showcase, the game Lamplighter started as before it became a different game. It is where Sindri's plain 2D path is proven: tilemap collision, gravity, collider authoring, camera follow and the 2D Scene view. It is also the project to copy when you start a side-view game of your own."
+        "The fires of the valley have gone out, and one hare still has embers for feet. Run, jump and dash through seven connected areas, relight six hearths, and find the four things that open the way on: what was a wall on the way in is a road on the way back. Twenty-one hearts are hidden for anyone who looks.",
+        "Tinderfoot is the side-view genre showcase, and all of its rules, menus and map are Decay scripts. Its controls are measured by tests, and a solver plays the whole game through, key by key, so every area can always be finished."
       ],
       "proves": [
-        "Tilemap collision and one-way platforms",
-        "Coyote time and jump buffering in Decay",
-        "Distance joints, hinges and motors",
-        "Reusable physics materials",
-        "Lit caves and sliced UI panels",
-        "Sounds made in the Sound Lab"
+        "A character controller tuned in Decay: held jumps, coyote time, jump buffering and corner rounding",
+        "One-way ledges and moving platforms",
+        "One world across several scenes, with a map, saves and travel between hearths",
+        "2D lights on normal-mapped ground",
+        "Particles, sprite clips and custom sprite shaders",
+        "Playable by keyboard, controller or thumb"
       ],
       "controls": [
         [
-          "A / D · arrows · left stick",
+          "Arrows / A D · left stick · left thumb",
           "Run"
         ],
         [
-          "Space / W / Up · south button",
-          "Jump"
+          "Space · south button · larger button",
+          "Jump; hold it to go higher"
         ],
         [
-          "S / Down",
-          "Drop through planks"
+          "X / J / Shift · west button · smaller button",
+          "Dash, once found"
         ],
         [
-          "K · west button",
-          "Toss the crate"
+          "Down + jump",
+          "Drop through a ledge"
         ],
         [
-          "Left thumb · jump button",
-          "Touch: steer · jump, either first"
+          "Up at a lit hearth",
+          "Travel to another"
+        ],
+        [
+          "M · Select",
+          "Map"
+        ],
+        [
+          "Esc · Start",
+          "Pause"
         ]
       ]
     }
@@ -1449,7 +1458,7 @@
       ],
       "needs": "Web Audio",
       "about": [
-        "Make a game's coin, jump, laser and explosion sounds, or a chiptune song, then download them. From the desktop, the same tool sends them straight into a Sindri project; the platformer's sounds were made with it."
+        "Make a game's coin, jump, laser and explosion sounds, or a chiptune song, then download them. From the desktop, the same tool sends them straight into a Sindri project; Causeway's sounds were made with it."
       ],
       "proves": [
         "Sound effect design",

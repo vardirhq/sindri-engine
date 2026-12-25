@@ -3,7 +3,7 @@
 The 2D update gave sprites and tilemaps a `normal_map` and gave lights a
 `height`, so a low light rakes across the art and shows its relief
 (`docs/2d-lights.md`). What it did not give anybody is a way to make a normal
-map. The platformer's `tiles_n.png` was written by a Python script from height
+map. Dusk Road's `tiles_n.png` was written by a Python script from height
 functions typed out by hand, which is fine for a worked example and is not how
 an artist works.
 
@@ -58,7 +58,7 @@ scaled by **strength**:
 normal = normalize(-dh/dx * strength, dh/drow * strength, 1)
 ```
 
-which is the convention the renderer reads and the one the platformer's
+which is the convention the renderer reads and the one Dusk Road's
 `art/draw.py` already writes: red is right, green is up the world (rows run
 down the picture, so a height rising down the rows faces up), blue is out of
 the picture. Encoded as `(n * 0.5 + 0.5) * 255`, so flat is `(128, 128, 255)`.
@@ -174,13 +174,13 @@ reads it.
 
 ## Proof
 
-The platformer's hero is lit through `textures/hero_n.png`, made in the
+Dusk Road's hero is lit through `textures/hero_n.png`, made in the
 studio from `hero.png` with the General preset and saved with
-`hero_n.normalmap`. `sindri-games/platformer/tests/studio_normal_map.rs` makes the
+`hero_n.normalmap`. [`studio_normal_map.rs`](https://github.com/sindri-games/platformer/blob/ab63ecc/tests/studio_normal_map.rs) makes the
 map again from those settings and requires the shipped file, so the map cannot
 drift from the art unnoticed. The studio was also tried, without writing
 anything into the game, on copies of Low Tide's `terrain.png`, `ground.png`,
-`ship.png` and `wreck.png`, and on the platformer's `tiles.png`, whose
+`ship.png` and `wreck.png`, and on Dusk Road's `tiles.png`, whose
 hand-made `tiles_n.png` comes from designed shapes rather than brightness, so
 the two differ by design.
 
@@ -193,7 +193,7 @@ the two differ by design.
 - [x] 3D inspection.
 - [x] Save, the settings sidecar, reopening it, and pointing sprites at it.
 - [x] Presets and polish; validated on Low Tide and platformer textures.
-- [x] A game drawing a studio-made map: the platformer's hero.
+- [x] A game drawing a studio-made map: Dusk Road's hero.
 
 ## Browser tool
 

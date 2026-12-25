@@ -126,7 +126,7 @@ A scene declares named actions; scripts read them by name and rebind them while 
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Action mapping (named actions, rebindable)*
 
-**Tested by:** [`crates/sindri-platform/src/input/action/map.rs`](../../crates/sindri-platform/src/input/action/map.rs), [`crates/sindri-platform/src/input/action/state.rs`](../../crates/sindri-platform/src/input/action/state.rs), [`sindri-games/platformer/tests/a_run_reaches_the_flag.rs`](https://github.com/sindri-games/platformer/blob/main/tests/a_run_reaches_the_flag.rs), [`crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs`](../../crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs)
+**Tested by:** [`crates/sindri-platform/src/input/action/map.rs`](../../crates/sindri-platform/src/input/action/map.rs), [`crates/sindri-platform/src/input/action/state.rs`](../../crates/sindri-platform/src/input/action/state.rs), [`crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs`](../../crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs), [`sindri-games/platformer/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_hare_handles_well.rs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`examples/input`](../../examples/input), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
@@ -144,7 +144,7 @@ declaration when it changes and every action's value from the step's input
 before any script runs; `Action.held`, `pressed`, `released`, `axis` and
 `vector` answer by name, and `Action.bindings`, `Action.rebind` and
 `Action.last_pressed` rebind one while the game runs, written back into the
-component. The platformer's hero runs and jumps by actions, and
+component. Dusk Road's hero runs and jumps by actions, and
 `examples/input` rebinds its boost (also covered by the browser smoke).
 Orbital Last Stand rebinds burst in its settings and saves the chosen binding
 through `Save.text`, restoring it when the next session opens.
@@ -174,7 +174,7 @@ with an `AudioBackend`. Native hosts use Rodio/CPAL; browser hosts decode each
 clip once into a Web Audio buffer and play it through one `AudioContext`,
 unlocked by the first key, click or touch — resumed inside the gesture's own
 handler, which iOS Safari requires, and on a finger lifting as well as landing,
-so a phone player holding the platformer's stick still hears it. Headless tests
+so a phone player holding a game's stick still hears it. Headless tests
 use a silent backend that records every request without needing a sound device. The
 shared boundary supports one-shot and looping playback plus per-voice stop and
 global pause, resume, and stop.
@@ -232,9 +232,9 @@ A standalone tool designs seeded game sound effects and delivers each into a pro
 
 Engine — · Editor ❌ · Decay — · Proof ✅ — parity row *Sound effect authoring (Sound Lab)*
 
-**Tested by:** [`tools/sindri-chiptune/src/lab/sfx/tests.rs`](../../tools/sindri-chiptune/src/lab/sfx/tests.rs), [`tools/sindri-chiptune/src/lab/project.rs`](../../tools/sindri-chiptune/src/lab/project.rs), [`sindri-games/platformer/tests/a_run_reaches_the_flag.rs`](https://github.com/sindri-games/platformer/blob/main/tests/a_run_reaches_the_flag.rs)
+**Tested by:** [`tools/sindri-chiptune/src/lab/sfx/tests.rs`](../../tools/sindri-chiptune/src/lab/sfx/tests.rs), [`tools/sindri-chiptune/src/lab/project.rs`](../../tools/sindri-chiptune/src/lab/project.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/causeway`](https://github.com/sindri-games/causeway), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter), [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`tools/sindri-chiptune/README.md`](../../tools/sindri-chiptune/README.md)
 
@@ -256,9 +256,9 @@ Every parameter is a slider with a unit, a change replays the sound, and
 `Audio.play("audio/<name>.wav", 0.5);` to paste. Without that include line a
 clip a script plays is found by the editor and silently left out of an
 export. The same delivery runs headless:
-`sindri-chiptune sfx coin --seed 5 --project ../platformer --name coin`.
+`sindri-chiptune sfx coin --seed 5 --project ../my-game --name coin`.
 
-The platformer's hero plays four sounds made this way — jump, landing, coin
+Dusk Road's hero plays four sounds made this way — jump, landing, coin
 and the flag — and its scripted run to the flag asserts it heard each one and
 that each is listed for export. The tool's own tests re-render every committed
 `.sindrisfx` and compare it with the WAV beside it, so reopening one edits

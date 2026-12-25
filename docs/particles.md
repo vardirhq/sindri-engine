@@ -69,9 +69,9 @@ together; past that the oldest go first and the overflow is counted.
 
 ## Proof
 
-The platformer: every coin sparkles from `prefabs/coin.prefab`, and the hero
+Dusk Road: every coin sparkles from `prefabs/coin.prefab`, and the hero
 trails dust while it runs and puffs on a hard landing, switched by
-`scripts/hero.decay`. `sindri-games/platformer/tests/sparkle_and_dust.rs` checks both. Low Tide's treads throw
+`scripts/hero.decay`. [`sparkle_and_dust.rs`](https://github.com/sindri-games/platformer/blob/ab63ecc/tests/sparkle_and_dust.rs) checks both. Tinderfoot's snow, embers and paw dust are emitters too. Low Tide's treads throw
 dust and its engine smokes while the crawler drives, and a swimmer and a diver
 throw spray and bubbles ([`tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs) in `sindri-games/low-tide`).
 

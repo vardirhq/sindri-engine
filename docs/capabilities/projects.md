@@ -15,7 +15,7 @@ Each entry links its tests and the projects that exercise it. Surface marks matc
 | **Games** | | | | |
 | [Causeway](#causeway) | — | — | ✅ | ✅ |
 | [Orbital Last Stand](#orbital-last-stand) | — | — | ✅ | ✅ |
-| [The platformer](#platformer) | — | — | ✅ | ✅ |
+| [Tinderfoot](#tinderfoot) | — | — | ✅ | ✅ |
 | [Scorchball](#scorchball) | — | — | ✅ | ✅ |
 | [Low Tide](#low-tide) | — | — | ✅ | ✅ |
 | **Labs and feature examples** | | | | |
@@ -105,46 +105,43 @@ found by the callsign and flight log.
 
 </details>
 
-<a id="platformer"></a>
+<a id="tinderfoot"></a>
 
-### The platformer
+### Tinderfoot
 
-The first genre showcase: a painted, solid tilemap level, a controller-driven hero, ten coins and a flag, with no Rust of its own.
+The platformer genre showcase: seven connected areas, four abilities, six hearths and a map, with every rule in Decay.
 
 Engine — · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`sindri-games/platformer/tests/a_run_reaches_the_flag.rs`](https://github.com/sindri-games/platformer/blob/main/tests/a_run_reaches_the_flag.rs), [`sindri-games/platformer/tests/painted_ground.rs`](https://github.com/sindri-games/platformer/blob/main/tests/painted_ground.rs), [`sindri-games/platformer/tests/character_gameplay.rs`](https://github.com/sindri-games/platformer/blob/main/tests/character_gameplay.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs)
+**Tested by:** [`sindri-games/platformer/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_hare_handles_well.rs), [`sindri-games/platformer/tests/the_shell_works.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_shell_works.rs), [`sindri-games/platformer/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_world_can_be_finished.rs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
-
-**Limits:**
-
-- No enemies or hazards.
-- No level after the first, no pause and no restart without Stop.
 
 <details markdown="1">
 <summary>Evidence</summary>
 
-A side-view level painted as a tilemap and made solid by a Tilemap Collider 2D,
-a hero who runs and jumps, ten coins and a flag, a HUD, and a camera that
-follows. The scene and its Decay scripts are the game, and it exports to the
-site.
+A hare with embers for feet relights the hearths of a frozen valley. The world
+is seven scenes that lead into each other; a dash, claws, a second jump and a
+coat, each found along the way, open what was shut. Braziers save, lit hearths
+are a way to any other, and a map shows where the hare has been.
 
-Its hero uses the scene-owned Character 2D controller. Decay integrates
-velocity and gravity, queues displacement and reads cached walkable support.
-One capsule probe checks ground obstacles; body and foot sensors preserve
-pickups independently. Walls, ceilings and one-way undersides never grant
-standing. It gives the jump a buffer for a press just before landing and coyote
-time for one just after running off a ledge. Letting go early cuts the rise
-short.
+The hare is a scene-owned Character 2D controller. Decay owns how it feels:
+held jumps, coyote time, jump buffering, corner rounding, softer falls at the
+top of a held jump, wall slides and a dash that comes back with the ground.
+Tests measure the jumps, the dash and the claws.
 
-It found three gaps, all closed as general capabilities: a script moving a
-body's transform was undone by the next physics step, so a respawn did nothing;
-a frictionless hero clung to walls because friction averaged; and camera
-behaviors ran only in the camera example. Its tests stand the hero on the
-painted ground, have a scripted player reach the flag without falling, and hold
-the camera to following it inside the level. Its joints, materials, one-way
-planks, ferry, forces and lighting are listed with those capabilities.
+The same rules are written a second time in Rust, fast enough to search. A
+solver finds a way through the whole game with them and checks every step
+against the engine; the tests then play those ways key by key, so an area that
+can no longer be finished fails the build.
+
+It found that a character whose feet stopped just inside a one-way ledge was
+stuck there, which the engine now settles on top.
+
+It replaced Dusk Road, the first showcase in this repository, whose level is
+frozen in `fixtures/platformer`. That level is still the proof for joints,
+physics materials, contacts and the capabilities that name it, and
+`scripts/browser/platformer-goal.mjs` still plays it to its flag in a browser.
 
 </details>
 

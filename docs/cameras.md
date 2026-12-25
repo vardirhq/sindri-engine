@@ -61,7 +61,7 @@ changes camera state.
 
 Every host that runs gameplay advances it after the scripts, so the camera
 follows where that step left its target: the editor's Play, the browser host
-that runs exported games, the camera example and the platformer's test harness.
+that runs exported games, the camera example and Dusk Road's test harness.
 
 ### Camera Lab acceptance surface
 

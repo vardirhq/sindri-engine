@@ -114,11 +114,11 @@ angle alone, as a sprite is, flat ground would go dark wherever a low light
 asks for this on any sprite. Lamplighter's `art/blocks.py` writes the wilds'
 `blocks_n.png` from each ground's brightness and lumps of its own.
 
-The platformer's `art/draw.py` writes `textures/tiles_n.png` from the same
+Dusk Road's `art/draw.py` writes `textures/tiles_n.png` from the same
 brick, plank and dirt layouts as `tiles.png`, as a worked example. A map need
 not be drawn: the editor's Normal map tab makes one from a sprite and lights it
-with these same lights as it is tuned (`docs/normal-map-studio.md`); the
-platformer's `hero_n.png` was made there.
+with these same lights as it is tuned (`docs/normal-map-studio.md`); Dusk Road's
+`hero_n.png` was made there.
 
 ## Shadows
 
@@ -290,9 +290,10 @@ switched off with its entity's `set_active`.
 
 ## Proof
 
-Lamplighter uses a carried lantern in a dark level, with lit roadside lanterns
+Dusk Road uses a carried lantern in a dark level, with lit roadside lanterns
 and two hanging cave lanterns. The level tiles are normal-mapped, and the cave
-pillar casts a shadow from the lanterns. `sindri-games/platformer/tests/cave_lights.rs` checks the shadows,
+pillar casts a shadow from the lanterns. Dusk Road's
+[`cave_lights.rs`](https://github.com/sindri-games/platformer/blob/ab63ecc/tests/cave_lights.rs) checks the shadows,
 `crates/sindri-gpu/tests/sprite_lights.rs` reads the pixels back.
 
 Low Tide lights a voxel map (a genre showcase using a capability that existed;

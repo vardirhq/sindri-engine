@@ -263,7 +263,7 @@ agreed document remain unchanged. Save is still refused during Play.
 
 Tests exercise two isolated instances of every joint kind through Save As,
 Save, reopen and saved-subtree reuse, plus invalid-reference failure atomicity.
-The platformer's real Decay setup script spawns its nested windmill and the
+Dusk Road's real Decay setup script spawns its nested windmill and the
 editor save path reopens it with a fixed axle and reversing motor. This is
 editor authoring serialization; Decay's progress store holds numbers/flags and
 has no scene snapshot operation.

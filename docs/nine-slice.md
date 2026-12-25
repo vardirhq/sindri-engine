@@ -41,8 +41,8 @@ image's own space, so a sliced image turns, flips and anchors as a whole one
 does, and they share one draw call. An image smaller than its two borders
 squeezes them in proportion rather than letting them cross.
 
-The sprite default draws sixteen art pixels to a world unit, the size the
-platformer's tiles are drawn at. The UI default draws one art pixel per screen
+The sprite default draws sixteen art pixels to a world unit, the size Dusk Road's
+tiles are drawn at. The UI default draws one art pixel per screen
 pixel on a 720-pixel-tall window and grows with the window as the rest of the UI
 does.
 
@@ -60,6 +60,6 @@ since renamed is not written.
 
 ## Proof
 
-The platformer's HUD frame and its signboard by the first gap are both
+Dusk Road's HUD frame and its signboard by the first gap are both
 `textures/panel.png`, a 24-pixel panel with a six-pixel frame, drawn at very
-different sizes. `sindri-games/platformer/tests/sliced_panels.rs` checks both slice.
+different sizes. [`sliced_panels.rs`](https://github.com/sindri-games/platformer/blob/ab63ecc/tests/sliced_panels.rs) checks both slice.

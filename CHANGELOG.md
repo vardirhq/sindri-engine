@@ -4,6 +4,8 @@
 
 - A character whose feet end up just inside a one-way platform stands on it. It used to be stuck there, unable to do anything but rise: a jump that peaked within 0.05 units of the top was enough.
 
+- The website lists Tinderfoot, a metroidvania about a hare with embers for feet, in place of the old platformer, Dusk Road, whose level stays in `fixtures/platformer` for the engine's checks. Play pages say they need WebGPU or WebGL2, not WebGPU alone.
+
 - The website lists Don't Wake Dad, a Christmas stealth game for a phone, a keyboard or a controller.
 
 - A model scaled to zero is left out of the frame. It stopped the whole game with "imported model transform must be finite and invertible".

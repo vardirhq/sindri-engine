@@ -99,7 +99,7 @@ joints; ordinary collider/kind edits retain their existing rebuild lifecycle.
 Decay. The setter requires an authored dynamic body, updates both the live
 backend and runtime payload, and works before a spawned body is synchronized.
 The getter uses live state when present and authored state during that window.
-Missing authored bodies and hosts without physics report errors. The platformer
+Missing authored bodies and hosts without physics report errors. Dusk Road
 hero opts in, with its existing run-to-flag regression exercising the setting.
 
 ### One-way platforms
@@ -129,7 +129,7 @@ requests before synchronization start when the spawned body materializes.
 Abandoned requests are discarded at the end of synchronization.
 
 Geometric rays/overlaps/casts still see the pieces from either side and during
-drop-through. They do not themselves grant grounding. The platformer uses a
+drop-through. They do not themselves grant grounding. Dusk Road uses a
 downward support normal, clearance and descending velocity in Decay, suppresses
 jump permission while dropping, and keeps sensors for coins/the flag. Its
 visible plank tilemap exercises ascent, landing, Down/S/d-pad drop to an ordinary
@@ -165,7 +165,7 @@ A host with its own physics driver can control live bodies without scene body
 components. An authored body is required only to validate requests before
 materialization. Missing bodies and hosts without physics fail explicitly.
 
-The platformer's wooden crate is pushed by wind and tossed by K or the west
+Dusk Road's wooden crate is pushed by wind and tossed by K or the west
 controller button. Decay reapplies force each update, applies torque while it is
 airborne, bounds its angular velocity and gives kicks an off-centre and angular
 impulse. The native input regression checks its launch and scene rotation
@@ -208,7 +208,7 @@ Script updates observe the preceding fixed solve, as they do collision events.
 Scene transforms synchronize at the next step, so a script teleport is reflected
 in snapshots after synchronization, not midway through a script pass.
 
-This capability is added for the platformer genre showcase: the wind crate
+This capability is added for Dusk Road, the first platformer genre showcase: the wind crate
 flashes amber on a hard landing based on normal impulse. The hero now uses
 controller support for jump permission and a geometric ray for HUD clearance.
 Gameplay policy and thresholds remain in Decay. Browser interaction and editor Play
@@ -419,7 +419,7 @@ waits for initial delivery before physics runs. Export walks scene and prefab
 material references, including inactive entities, and validates physics profiles
 before producing output; native and browser hosts use the same scene resolver.
 
-Added for the platformer: its wind crate and one-way planks share
+Added for Dusk Road: its wind crate and one-way planks share
 `materials/wood.profile`, with an explicit zero-bounce override on the planks.
 Native and browser delivery expand placed prefabs during scene entry from the
 original library, retaining root aliases for authored references. Native regressions verify sharing, precedence and a changed crate rebound when
@@ -453,7 +453,7 @@ kinds share this path. After stable IDs are assigned,
 `World::to_scene_with_references` remaps their registered endpoint fields for
 save/reopen, preserving settings and unknown fields without editing the live world.
 All four kinds exercise reopened endpoint isolation, inactivity and removal;
-platformer proves motor reversal and a fixed axle after reopening its Decay spawn.
+Dusk Road proves motor reversal and a fixed axle after reopening its Decay spawn.
 Flattening into a plain expanded document discards aliases; see `prefabs.md`.
 
 Constraints synchronize after all bodies, so endpoint collider/body rebuilds
@@ -478,7 +478,7 @@ inactive targets are marked; unresolved text remains editable. Choices obey the
 same scene/prefab scope as runtime resolution. Real picker-click regressions
 retarget/clear all four joint kinds through commands, then undo restores each
 constraint and its unknown fields. Visual editor review remains in final integration.
-This foundation is added for the platformer: a physical lantern hangs from an
+This foundation is added for Dusk Road: a physical lantern hangs from an
 anchor while Decay wind drives it and Decay stretches/turns its visible cord.
 The game regression observes movement, bounded distance and tether removal.
 Additional typed owned-joint controls and complete prefab references remain incomplete;
@@ -508,7 +508,7 @@ distance tuning requires the distance kind and a finite positive maximum.
 Invalid, missing, conflicting or wrong-kind calls leave payloads unchanged.
 Unknown fields are preserved. Legacy `Physics.connect_distance` is unchanged.
 
-Platformer adds these capabilities to let the player reel the hanging lantern
+Dusk Road adds these capabilities to let the player reel the hanging lantern
 in/out with T and release/reconnect it with L. Decay hides the cord while
 suspended or after its owner is removed. Runtime regressions observe length,
 free fall, reconnection and return to the original length.
@@ -518,13 +518,13 @@ clears either endpoint. Both handles validate before mutation; stale, unstable,
 out-of-scope or identical endpoints fail. Inactive references remain authored,
 with the constraint suspended until active. Settings, enabled flags, unknown
 fields and body motion are preserved. No runtime handles are serialized.
-Platformer switches its lantern between two hooks with R, including while released.
+Dusk Road switches its lantern between two hooks with R, including while released.
 `Physics.remove_joint(owner)` removes the authored joint component and releases
 its solver constraint at the next fixed synchronization. The owner, other
 components and endpoint bodies/motion remain; legacy `connect_distance`
 constraints are unaffected. Exactly one valid authored joint and a physics host
 are required, including while suspended or before initial body synchronization.
-Subsequent joint controls fail until a joint is authored again. Platformer Z cuts
+Subsequent joint controls fail until a joint is authored again. Dusk Road Z cuts
 its lantern cord; Decay hides the cord and ignores tether controls until repaired.
 
 `Physics.create_distance_joint(owner, first, second, max_distance)` authors an
@@ -535,15 +535,15 @@ The maximum length must be finite and positive. Physics is required, but endpoin
 bodies need not be synchronized yet. Next fixed synchronization creates the
 constraint, preserving other owner components, bodies/motion and legacy connections.
 Existing joints, invalid handles/references and invalid lengths fail before mutation.
-Platformer C repairs the cut cord using its selected hook and length.
+Dusk Road C repairs the cut cord using its selected hook and length.
 Script-triggered world snapshots remain absent.
 
 Editor scene Save/Save As and subtree prefab authoring now use the active
 component registry for stable-reference remapping automatically. All entities
 must already have stable IDs. Invalid local targets/types or unstable endpoints
 fail before writing/adopting a path, without changing the live world. Tests reopen
-two isolated instances of all four joint kinds and reuse saved subtrees. The
-platformer's real Decay-spawned nested windmill reopens through editor Save As,
+two isolated instances of all four joint kinds and reuse saved subtrees. Dusk Road's
+real Decay-spawned nested windmill reopens through editor Save As,
 retaining its fixed axle and motor reversal. Save is refused during Play; Decay's
 number/flag progress store does not save world snapshots. Script-triggered world
 save/load remains a separate absent capability.
@@ -596,7 +596,7 @@ solver ownership; suspension and endpoint rebuilds retain the authored mode.
 selects position mode, validates the complete settings before mutation and
 preserves unknown fields. Zero torque disables drive. The next synchronization
 applies it, including calls before endpoint bodies exist. `set_hinge_motor`
-explicitly selects velocity mode again. Platformer P switches both placed and
+explicitly selects velocity mode again. Dusk Road P switches both placed and
 spawned windmills between holding 0.6 radians and their reversing drive; H
 recreates the placed hinge and asks its script to restore its current mode.
 Checked command edits, undo/redo and scene serialization exercise the new fields;
@@ -618,13 +618,13 @@ null/unbound or inactive targets and pre-body synchronization. Finite `Vec2`
 anchors use body-local world units without transform scale; angular limits and
 motor start disabled. All validation precedes mutation. The next fixed step
 creates the owned constraint while retaining other owner components and bodies.
-`set_hinge_motor` can configure drive immediately after creation. Platformer H
+`set_hinge_motor` can configure drive immediately after creation. Dusk Road H
 rebuilds its placed windmill hinge and restores its selected drive while the spawned
 windmill remains independently owned.
 
 The generic checked inspector authors hinge settings and command undo reverses
 motor edits. Native visual review is exercised; script-triggered world snapshots
-remain absent. This general capability is added for the platformer: Decay reverses
+remain absent. This general capability is added for Dusk Road: Decay reverses
 its powered windmill axle every two seconds while physics keeps the rotor on its
 anchor. Native tests exercise offset anchors, limits, torque caps, coast/reverse,
 invalid atomic edits, command undo, endpoint rebuilds and gameplay removal.
@@ -666,9 +666,9 @@ solver ownership, including suspension/rebuild.
 selects position mode and validates before patching the runtime component,
 retaining unknown fields. Zero force disables drive. It applies at next fixed
 synchronization, including before bodies exist. `set_slider_motor` explicitly
-returns to velocity mode. Platformer O parks its trolley at signed distance 0.5
+returns to velocity mode. Dusk Road O parks its trolley at signed distance 0.5
 or resumes reversal; J recreation restores the selected drive and direction.
-This general capability is added for the platformer. Tests exercise rotated rails
+This general capability is added for Dusk Road. Tests exercise rotated rails
 with offset anchors, signed retargeting, caps, enabled limits, coasting, atomic
 rejection, lifecycle, checked command undo/redo and canonical save/reopen.
 
@@ -714,7 +714,7 @@ owner under the same scoped endpoint and physics contract as distance/hinge crea
 must be finite and positive, stiffness/damping finite and non-negative (zero is
 valid). All validation precedes mutation. Next fixed synchronization creates the
 owned constraint, preserving other components, body motion and legacy connections.
-`set_spring` can retune the new component before synchronization. Platformer B
+`set_spring` can retune the new component before synchronization. Dusk Road B
 rebuilds its light's spring at its current rest length and continues tuning while
 the trolley remains on its independent rail.
 
@@ -727,11 +727,11 @@ enabled lower distance cannot exceed upper distance. Its motor starts disabled;
 `set_slider_motor` can configure the new component before synchronization.
 Invalid settings fail before mutation. Next fixed synchronization creates the
 owned constraint while retaining other components, body motion and legacy
-connections. Platformer J rebuilds its trolley slider, restores its selected
+connections. Dusk Road J rebuilds its trolley slider, restores its selected
 drive and keeps the separately owned spring attached. Native visual review is
 exercised; script-triggered world snapshots remain absent.
 
-These general capabilities are added for the platformer: Decay reverses a
+These general capabilities are added for Dusk Road: Decay reverses a
 powered lantern trolley near its rail ends, retunes its suspended light's spring
 and draws the cord from solved positions. Its regression observes both travel
 directions, bounded rail motion, changed light height and independent removal.
@@ -811,7 +811,7 @@ and normal (0, 0). Other hits report the world-space surface normal.
 
 `RayHit2d` is a snapshot. Scene transform writes and new colliders take effect
 at the next synchronization. Decay skips inactive/despawned entities even during
-a script pass. The platformer proves ground clearance against tilemap geometry;
+a script pass. Dusk Road proves ground clearance against tilemap geometry;
 the Physics Playground's probe visualizes filtering, hits and normals.
 
 2D overlaps and shape casts are implemented for circles, boxes and capsules.
