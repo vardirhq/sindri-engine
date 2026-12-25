@@ -2,6 +2,8 @@
 
 # Changelog
 
+- A browser game's loading screen no longer jumps out of place part way through, with its mark and wordmark half off the screen. It could happen in the arcade screen and as any screen handed over to a project's brand.
+
 - A browser game's loading screen no longer holds up a returning player. It plays through once, on the first visit; after that the game appears the moment it is ready, whatever the loading screen or the project's `[web.splash]` brand is showing.
 
 - Six more loading screens, each a small game played with the Sindri mark: a d20, a rhythm lane, snake, fishing, a roguelike and a runner. All twenty now vary from visit to visit, in colour, in what chance decides and in what the bar says it is doing, and every one is shown before any repeats.
