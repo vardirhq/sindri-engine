@@ -6,7 +6,7 @@
 
 - A model scaled to zero is left out of the frame. It stopped the whole game with "imported model transform must be finite and invertible".
 
-- World text no longer flickers under a moving perspective camera. In about one camera position in seven, rounding made the camera look orthographic for that frame, and labels were drawn flat, over everything and in the wrong place.
+- World text no longer flickers under a moving perspective camera. In up to one camera position in fourteen, rounding made the camera look orthographic for that frame, and every label was drawn flat, in the wrong place or not at all. DRIFT's wall and wrist displays blinked on the way into its airlock.
 
 - A class taken off a UI element takes its values with it. A property only that class declared used to keep the class's value for the rest of the game; so did one from a media query the screen no longer matches. What a script wrote meanwhile stays.
 
