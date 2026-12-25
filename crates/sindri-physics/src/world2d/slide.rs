@@ -179,8 +179,12 @@ impl PhysicsWorld2d {
                 else {
                     return;
                 };
+                // A one-way piece the policy admits is support, not a solid the
+                // probe is inside: the sweep still stops motion into it.
+                let one_way = probe.one_way.is_some() && policy.is_some();
                 if first.is_none()
                     && contact.dist < 0.0
+                    && !one_way
                     && probe.allows(piece, pose, policy, direction, contact.normal2)
                 {
                     first = Some(ShapeHit2d {

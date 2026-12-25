@@ -91,14 +91,6 @@ fn underside_and_deep_overlap_never_grant_support_or_block_escape() {
             !result.grounded && !result.slide.started_penetrating && result.ground.hit.is_none()
         );
     }
-    // Front-side shallow penetration is still an explicit obstruction.
-    let result = movement(
-        &world,
-        pose(0.0, 0.59),
-        [0.0, -0.1],
-        GroundedSlideOptions2d::default(),
-    );
-    assert!(result.slide.started_penetrating && !result.grounded);
 }
 
 #[test]

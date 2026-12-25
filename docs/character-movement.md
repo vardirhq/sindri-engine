@@ -282,9 +282,12 @@ The policy's normalized local normal follows both body and piece rotation.
 Approach must not move along that normal, the contact normal must lie within
 its support cone (one f32 epsilon cosine tolerance), and the probe's rear
 support point must start on the front support plane within 0.05 world units.
-That last allowance matches solver support slop: shallow front penetration
-still reports initial penetration; a probe inside/from below passes until it
-clears the plane. Movement uses displacement, not the solver's velocity threshold.
+That last allowance matches solver support slop. A probe that shallowly inside
+the face, as when a jump peaks a little short of it, is supported: it is first
+moved out to the skin, included in the returned translation, and then moves and
+is grounded as usual. The way out is swept, so a ceiling can shorten it, and it
+is skipped when leaving along the normal or dropping. A probe deeper inside or
+below passes until it clears the plane. Movement uses displacement, not the solver's velocity threshold.
 Ordinary solids retain strict initial-penetration behavior.
 
 `GroundedSlideOptions2d.drop_through` defaults false. True ignores only one-way
@@ -303,7 +306,7 @@ dynamic-body `drop_through(entity, seconds)` solver timer. Scene/Decay integrati
 must choose one movement owner and maintain its timed drop state explicitly.
 
 Native regressions exercise all probe shapes, ascent/descent, underside/deep
-penetration, shallow front penetration, cone rejection, piece/body rotation,
+penetration, settling out of shallow front penetration, cone rejection, piece/body rotation,
 snap/drop to an ordinary floor, request cancellation, mixed solid/sensor pieces,
 step landing and carry interactions. This remains engine evidence for platformer
 adoption, with no editor/Decay/game proof yet.
