@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Select a safe single-game PR scope; unknown or shared changes run in full."""
+"""Select a safe narrow PR scope: one game, or documentation and the website.
+
+Unknown or shared changes run in full.
+"""
 import os
 import subprocess
 import sys
@@ -30,6 +33,22 @@ def classify(paths):
     return game, GAMES[game][1]
 
 
+def docs_only(paths):
+    """Whether every path is prose or the website, which no engine check reads.
+
+    `docs/generated/` is compiled into the editor and the `sindri` command, so
+    it runs in full. The documents that tests compile in are covered by the
+    tests CI's docs job runs; `test_ci_game_scope.py` holds the two together.
+    """
+    def prose(path):
+        if path.startswith('docs/generated/'):
+            return False
+        return (path.startswith(('docs/', 'site/'))
+                or path.rsplit('/', 1)[-1] == 'README.md'
+                or ('/' not in path and path.endswith('.md')))
+    return bool(paths) and all(prose(path) for path in paths)
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit('usage: ci_game_scope.py BASE')
@@ -39,11 +58,11 @@ def main():
             check=True, stdout=subprocess.PIPE,
         )
         paths = [os.fsdecode(path) for path in result.stdout.split(b'\0') if path]
-        selected = classify(paths)
+        selected, docs = classify(paths), docs_only(paths)
     except (OSError, subprocess.CalledProcessError):
-        selected = None
+        selected, docs = None, False
     game, package = selected if selected else ('', '')
-    values = f'light={str(bool(selected)).lower()}\ngame={game}\npackage={package}\n'
+    values = f'light={str(bool(selected)).lower()}\ngame={game}\npackage={package}\ndocs={str(docs).lower()}\n'
     print(values, end='')
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a', encoding='utf-8') as out:

@@ -230,7 +230,7 @@ separately from 3D counters and CPU/GPU timings. Old reports stay readable.
 
 A real GPU regression encodes empty and nonempty sprite, shape and glyph batches
 through two submissions, reads the target and verifies exact draw/write/byte
-counts and slot reuse. Platformer's native editor/standalone reports exercise
+counts and slot reuse. Dusk Road's native editor/standalone reports exercise
 batch counters in a game; their check allows transient sprite variation between
 different simulation times while verifying the exact per-batch payload
 accounting against the stable non-sprite workload. Rebuilt browser smoke checks

@@ -119,8 +119,18 @@ remain with Orbital Last Stand.
 
 - [Lamplighter plan](https://github.com/sindri-games/lamplighter/blob/main/docs/plan.md) (in the game's repository)
 
-The platformer genre showcase, becoming a short real game: its premise, levels,
-art, the engine capabilities it leans on, and the stages of work.
+The survival game: its premise, art, the engine capabilities it leans on, and
+the stages of work.
+
+## Dusk Road and Tinderfoot
+
+Dusk Road was the first platformer genre showcase. Most 2D physics, joints,
+nine-slice panels, terrains and 2D lights were built for it, and these documents
+name it as their proof. Its level is kept, frozen, in
+[`fixtures/platformer`](../fixtures/platformer/README.md), where the engine's
+checks still play it. The game itself was replaced by
+[Tinderfoot](https://github.com/sindri-games/platformer), today's platformer
+showcase.
 
 ## Orbital Last Stand
 

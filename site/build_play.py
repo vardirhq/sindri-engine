@@ -174,7 +174,7 @@ def page(template: str, entry: dict, more: list) -> str:
         "role_class": "flagship" if group == "flagship" else ("tool" if play["kind"] == "Tool" else ""),
         "group_label": label,
         "group_anchor": anchor,
-        "needs": escape(play.get("needs", "WebGPU")),
+        "needs": escape(play.get("needs", "WebGPU or WebGL2")),
         "inputs": escape(", ".join(INPUTS[i] for i in play.get("input", [])) or "None, it plays by itself"),
         "input_hint": input_hint(play),
         "og_image": (

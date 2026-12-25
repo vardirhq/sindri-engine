@@ -125,9 +125,9 @@ Single-root reusable entity definitions in the scene document shape, spawned who
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Prefabs*
 
-**Tested by:** [`crates/sindri-core/src/prefab/tests.rs`](../../crates/sindri-core/src/prefab/tests.rs), [`crates/sindri-core/src/world/tests/prefab_identity.rs`](../../crates/sindri-core/src/world/tests/prefab_identity.rs), [`sindri-games/platformer/tests/coins_are_one_prefab.rs`](https://github.com/sindri-games/platformer/blob/main/tests/coins_are_one_prefab.rs)
+**Tested by:** [`crates/sindri-core/src/prefab/tests.rs`](../../crates/sindri-core/src/prefab/tests.rs), [`crates/sindri-core/src/world/tests/prefab_identity.rs`](../../crates/sindri-core/src/world/tests/prefab_identity.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/causeway`](https://github.com/sindri-games/causeway)
 
 **See:** [`docs/prefabs.md`](../../docs/prefabs.md)
 
@@ -158,7 +158,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Nested prefab
 
 **Tested by:** [`crates/sindri-core/tests/prefab_instances.rs`](../../crates/sindri-core/tests/prefab_instances.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`docs/prefabs.md`](../../docs/prefabs.md)
 
@@ -175,7 +175,7 @@ override reaches inside by path. The editor keeps instances linked: an edit to
 the prefab reaches each one as a single undoable reconciliation that keeps its
 overrides, and the inspector reverts, applies and unpacks them. Hosts that play
 a scene expand it once with `SceneDocument::expanded`; the exporter ships every
-prefab a scene places. The platformer's ten coins are instances of
+prefab a scene places. Dusk Road's ten coins are instances of
 `prefabs/coin.prefab`. An instance can do without some of its prefab's
 entities (`removed`), patch a list by index, and keep its inner entities'
 editor state.

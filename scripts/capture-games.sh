@@ -76,6 +76,7 @@ shoot drift drift "" \
   "wait:1 hold:A wait:0.45 release:A wait:0.4"
 shoot flappy flappy "" \
   "wait:0.4 key:Space wait:0.85 key:Space wait:0.5 key:Space wait:0.9 key:Space wait:0.12"
-shoot platformer platformer level-1.scene \
-  "wait:0.5 hold:D wait:1.5 key:Space wait:0.3"
+# Out of the hearth in Glass Hollow, over the ghosts.
+shoot platformer tinderfoot hollow.scene \
+  "wait:4.5 hold:D wait:0.45 hold:Space wait:0.28"
 exit "$failed"

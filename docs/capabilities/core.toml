@@ -98,9 +98,8 @@ parity = "Prefabs"
 tests = [
   "crates/sindri-core/src/prefab/tests.rs",
   "crates/sindri-core/src/world/tests/prefab_identity.rs",
-  "sindri-games/platformer/tests/coins_are_one_prefab.rs",
 ]
-proof = ["sindri-games/platformer"]
+proof = ["sindri-games/orbital", "sindri-games/causeway"]
 docs = ["docs/prefabs.md"]
 limits = ["An entity spawned at runtime is not linked to its prefab, by design; only a scene's instances are."]
 detail = """
@@ -121,7 +120,7 @@ summary = "Scenes place prefab instances with per-component overrides; prefabs n
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "Nested prefabs"
 tests = ["crates/sindri-core/tests/prefab_instances.rs"]
-proof = ["sindri-games/platformer"]
+proof = ["fixtures/platformer"]
 docs = ["docs/prefabs.md"]
 detail = """
 A scene places a prefab as an **instance**: an entity naming the prefab, with
@@ -134,7 +133,7 @@ override reaches inside by path. The editor keeps instances linked: an edit to
 the prefab reaches each one as a single undoable reconciliation that keeps its
 overrides, and the inspector reverts, applies and unpacks them. Hosts that play
 a scene expand it once with `SceneDocument::expanded`; the exporter ships every
-prefab a scene places. The platformer's ten coins are instances of
+prefab a scene places. Dusk Road's ten coins are instances of
 `prefabs/coin.prefab`. An instance can do without some of its prefab's
 entities (`removed`), patch a list by index, and keep its inner entities'
 editor state.

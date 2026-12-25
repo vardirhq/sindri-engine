@@ -150,7 +150,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Named collisi
 A scene's `sindri.physics2d.world` names its collision layers bit by bit.
 `Physics.layer` and `Physics.mask` turn names into masks and refuse an unknown
 name, and the editor's inspector draws every collision mask as a menu of the
-named layers, keeping unnamed bits. The platformer names ground, hero and
+named layers, keeping unnamed bits. Dusk Road names ground, hero and
 pickups; its hero's ground probe asks for `ground`.
 
 </details>
@@ -165,14 +165,14 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Compound coll
 
 **Tested by:** [`editor/tests/inspector_field_meanings.rs`](../../editor/tests/inspector_field_meanings.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`fixtures/platformer`](../../fixtures/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
 
 The generic inspector exposes the body and collider payloads — a compound's
 pieces are added, removed, reordered, and edited down to each piece's shape.
-The platformer's hero is one body of two pieces, a capsule and a box.
+Dusk Road's hero is one body of two pieces, a capsule and a box.
 
 </details>
 
@@ -184,9 +184,9 @@ Painted tiles become solid, merged into as few rectangles as cover them so nothi
 
 Engine ✅ · Editor 🟡 · Decay — · Proof ✅ — parity row *Tilemap collision*
 
-**Tested by:** [`crates/sindri-scene/src/tilemap_collision.rs`](../../crates/sindri-scene/src/tilemap_collision.rs), [`sindri-games/platformer/tests/painted_ground.rs`](https://github.com/sindri-games/platformer/blob/main/tests/painted_ground.rs)
+**Tested by:** [`crates/sindri-scene/src/tilemap_collision.rs`](../../crates/sindri-scene/src/tilemap_collision.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/underhold`](https://github.com/sindri-games/underhold), [`fixtures/platformer`](../../fixtures/platformer)
 
 **Limits:**
 
@@ -242,7 +242,7 @@ Engine ✅ · Editor — · Decay ✅ · Proof ✅ — parity row *Moving a body
 
 **Tested by:** [`crates/sindri-scene/src/physics_sync/tests.rs`](../../crates/sindri-scene/src/physics_sync/tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -270,9 +270,9 @@ Additive world force and torque, immediate and off-centre impulses, angular velo
 
 Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *Forces and rotation (2D)*
 
-**Tested by:** [`crates/sindri-physics/tests/forces_and_rotation.rs`](../../crates/sindri-physics/tests/forces_and_rotation.rs), [`crates/sindri-decay/tests/forces_and_rotation.rs`](../../crates/sindri-decay/tests/forces_and_rotation.rs), [`sindri-games/platformer/tests/forces_and_rotation.rs`](https://github.com/sindri-games/platformer/blob/main/tests/forces_and_rotation.rs)
+**Tested by:** [`crates/sindri-physics/tests/forces_and_rotation.rs`](../../crates/sindri-physics/tests/forces_and_rotation.rs), [`crates/sindri-decay/tests/forces_and_rotation.rs`](../../crates/sindri-decay/tests/forces_and_rotation.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`docs/physics.md`](../../docs/physics.md)
 
@@ -286,7 +286,7 @@ Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof 🟡 — parity row *Forces an
 Additive world force and torque last one fixed step, impulses act immediately
 and off-centre kicks turn a body. Dynamic/velocity-kinematic rules, finite
 values and rotation locks are validated; spawn-window requests replay after
-collider mass is known and expire if never materialized. The platformer's wind
+collider mass is known and expire if never materialized. Dusk Road's wind
 crate exercises force, torque, angular velocity and impulses through its real
 kick input, with scene rotation writeback. Native, WASM and browser CI passed
 on the forces/rotation head.
@@ -301,12 +301,13 @@ Copied solver contacts: other entity, world point, push normal, normal and frict
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Solid contact snapshots (2D)*
 
-**Tested by:** [`crates/sindri-physics/tests/contacts.rs`](../../crates/sindri-physics/tests/contacts.rs), [`crates/sindri-decay/tests/contact_snapshots.rs`](../../crates/sindri-decay/tests/contact_snapshots.rs), [`crates/sindri-decay/tests/a_script_tells_its_collider_pieces_apart.rs`](../../crates/sindri-decay/tests/a_script_tells_its_collider_pieces_apart.rs), [`sindri-games/platformer/tests/contact_impacts.rs`](https://github.com/sindri-games/platformer/blob/main/tests/contact_impacts.rs)
+**Tested by:** [`crates/sindri-physics/tests/contacts.rs`](../../crates/sindri-physics/tests/contacts.rs), [`crates/sindri-decay/tests/contact_snapshots.rs`](../../crates/sindri-decay/tests/contact_snapshots.rs), [`crates/sindri-decay/tests/a_script_tells_its_collider_pieces_apart.rs`](../../crates/sindri-decay/tests/a_script_tells_its_collider_pieces_apart.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **Limits:**
 
+- Proven in the frozen Dusk Road level (`fixtures/platformer`); no published game uses it today.
 - Sensors are excluded.
 - Browser interaction and editor Play inspection remain in final integration.
 
@@ -322,7 +323,7 @@ with zero new impulse/force. Runtime teleports and removals invalidate
 contacts, and Decay filters inactive/despawned others. Spawn-window queries
 are empty; missing bodies/physics fail.
 
-The platformer's crate flashes on a hard landing; its hero grounds from
+Dusk Road's crate flashes on a hard landing; its hero grounds from
 controller results while keeping its ray for clearance. This is a general
 capability added for that genre showcase. Native regressions cover
 momentum/force balance, compound pieces, snapshot copies, lifecycle, ordering
@@ -338,7 +339,7 @@ A local support normal and contact cone on solid pieces, with timed drop-through
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *One-way platforms*
 
-**Tested by:** [`crates/sindri-physics/tests/one_way.rs`](../../crates/sindri-physics/tests/one_way.rs), [`crates/sindri-physics/tests/one_way_movement.rs`](../../crates/sindri-physics/tests/one_way_movement.rs), [`sindri-games/platformer/tests/one_way_platforms.rs`](https://github.com/sindri-games/platformer/blob/main/tests/one_way_platforms.rs)
+**Tested by:** [`crates/sindri-physics/tests/one_way.rs`](../../crates/sindri-physics/tests/one_way.rs), [`crates/sindri-physics/tests/one_way_movement.rs`](../../crates/sindri-physics/tests/one_way_movement.rs), [`sindri-games/platformer/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_world_can_be_finished.rs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
@@ -354,7 +355,7 @@ One-way support is authored with `sindri.physics2d.one_way`: a validated local
 normal and contact cone, applied to solid collider and tilemap pieces. Pair
 filtering also covers CCD ascent. `Physics.drop_through(entity, seconds)` uses
 fixed simulation time, preserves ordinary floors/sensors and works in the spawn
-window. Policy edits and undo keep live velocity/joints. The platformer's
+window. Policy edits and undo keep live velocity/joints. Dusk Road's
 visible planks prove ascent, landing, input-driven dropping to painted ground
 and landing again; native regressions cover rotated normals, kinematic geometry
 and timer cancellation. Chromium export/load smoke passed.
@@ -369,12 +370,13 @@ Reusable `physics_material` profile assets applied to every collider piece of an
 
 Engine ✅ · Editor 🟡 · Decay — · Proof ✅ — parity row *Physics materials as assets (2D)*
 
-**Tested by:** [`crates/sindri-scene/src/physics_material/tests.rs`](../../crates/sindri-scene/src/physics_material/tests.rs), [`crates/sindri-export/tests/physics_materials.rs`](../../crates/sindri-export/tests/physics_materials.rs), [`sindri-games/platformer/tests/physics_materials.rs`](https://github.com/sindri-games/platformer/blob/main/tests/physics_materials.rs)
+**Tested by:** [`crates/sindri-scene/src/physics_material/tests.rs`](../../crates/sindri-scene/src/physics_material/tests.rs), [`crates/sindri-export/tests/physics_materials.rs`](../../crates/sindri-export/tests/physics_materials.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **Limits:**
 
+- Proven in the frozen Dusk Road level (`fixtures/platformer`); no published game uses it today.
 - Visual inspector review and browser gameplay interaction remain in final physics integration.
 - 3D waits for its runtime.
 
@@ -390,7 +392,7 @@ profile selection, asynchronous delivery and hot reload use the existing
 profile pipeline. Invalid reloads retain the previous valid edit; coefficient
 changes preserve solver bodies, velocities and joints. Export discovers
 material references and validates profiles, and the shared native/browser host
-resolves them before stepping. The platformer reuses wood for its wind crate
+resolves them before stepping. Dusk Road reuses wood for its wind crate
 and planks, explicitly disables plank bounce, and tests the effect of changed
 restitution.
 
@@ -433,7 +435,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Continuous c
 
 **Tested by:** [`crates/sindri-physics/tests/continuous_collision.rs`](../../crates/sindri-physics/tests/continuous_collision.rs), [`crates/sindri-decay/tests/continuous_collision.rs`](../../crates/sindri-decay/tests/continuous_collision.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter), [`fixtures/platformer`](../../fixtures/platformer)
 
 **Limits:**
 
@@ -444,8 +446,8 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Continuous c
 <summary>Evidence</summary>
 
 An opt-in 2D body flag, scene synchronization and typed Decay controls, with
-thin kinematic-wall and spawn-window/undo lifecycle regressions. The
-platformer's hero opts in; command-backed edits/undo preserve solver state.
+thin kinematic-wall and spawn-window/undo lifecycle regressions. Dusk Road's
+hero opts in; command-backed edits/undo preserve solver state.
 Native and WASM checks passed. This entry was missing from the hand-written
 inventory and is taken from its parity row.
 
@@ -512,11 +514,11 @@ filtering; hosts own duration and cancellation.
 
 ### Character controller (2D)
 
-`sindri.physics2d.character` owns a kinematic probe moved by queued Decay requests, adopted by the platformer's hero.
+`sindri.physics2d.character` owns a kinematic probe moved by queued Decay requests, adopted by Dusk Road's hero.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Character controller (2D)*
 
-**Tested by:** [`crates/sindri-scene/src/characters/tests.rs`](../../crates/sindri-scene/src/characters/tests.rs), [`crates/sindri-decay/tests/character_controllers.rs`](../../crates/sindri-decay/tests/character_controllers.rs), [`crates/sindri-decay/tests/character_controllers/motions.rs`](../../crates/sindri-decay/tests/character_controllers/motions.rs), [`crates/sindri-decay/tests/character_controllers/requests.rs`](../../crates/sindri-decay/tests/character_controllers/requests.rs), [`crates/sindri-capture/tests/the_character_controller_works.rs`](../../crates/sindri-capture/tests/the_character_controller_works.rs), [`sindri-games/platformer/tests/character_gameplay.rs`](https://github.com/sindri-games/platformer/blob/main/tests/character_gameplay.rs), [`sindri-games/platformer/tests/controller_terrain.rs`](https://github.com/sindri-games/platformer/blob/main/tests/controller_terrain.rs), [`sindri-games/platformer/tests/moving_platform.rs`](https://github.com/sindri-games/platformer/blob/main/tests/moving_platform.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs)
+**Tested by:** [`crates/sindri-scene/src/characters/tests.rs`](../../crates/sindri-scene/src/characters/tests.rs), [`crates/sindri-decay/tests/character_controllers.rs`](../../crates/sindri-decay/tests/character_controllers.rs), [`crates/sindri-decay/tests/character_controllers/motions.rs`](../../crates/sindri-decay/tests/character_controllers/motions.rs), [`crates/sindri-decay/tests/character_controllers/requests.rs`](../../crates/sindri-decay/tests/character_controllers/requests.rs), [`crates/sindri-capture/tests/the_character_controller_works.rs`](../../crates/sindri-capture/tests/the_character_controller_works.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs), [`sindri-games/platformer/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_hare_handles_well.rs), [`sindri-games/platformer/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_world_can_be_finished.rs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
@@ -548,18 +550,18 @@ or dynamic-body timers by authored movement ownership. Motion/support/carry
 fields and ordered hit lists filter inactive/despawned references without
 rewriting historical displacement. Missing controller context and invalid
 inputs fail explicitly; invalid requests preserve previous queued input. Shared
-game runtime, editor Play and platformer harness offer the same scene context.
+game runtime, editor Play and game test harnesses offer the same scene context.
 A rebuilt Chromium export of the shared-session fixture runs queued movement,
 observes grounded/copied results and renders the controller above its floor.
 
-The platformer adopts the controller through its real Hero script: native
+Dusk Road adopts the controller through its real Hero script: native
 regressions reach the flag with coins and no falls, traverse/drop through
 planks, and exercise variable jump height, acceleration/braking and respawn.
 Two authored stone risers and an inclined boardwalk exercise accepted steps,
 walkable ascent and downhill snap without jumping; control tests disable
 stepping or lower the slope limit to show the same terrain blocks walking.
 
-The platformer's one-way plank ferry crosses the first gap using ordinary
+Dusk Road's one-way plank ferry crosses the first gap using ordinary
 kinematic velocity set by Decay. Hero adds no platform motion: scene support
 snapshots supply each actual solved displacement once. Native game regressions
 ride across and back with fixed relative position, board through a running
@@ -569,10 +571,10 @@ initially aboard and renders riding in both directions and a keyboard jump.
 
 Native Character 2D editor review exercises every setting, snap undo/redo,
 save/reopen, add/remove through checked commands and restoring custom settings.
-The reopened platformer runs/jumps in Play with a read-only inspector; Save
+The reopened Dusk Road runs/jumps in Play with a read-only inspector; Save
 refuses during Play and file hashes confirm Stop restores the document.
 
-The exported platformer has a CI browser goal regression. A scratch copy adds
+The exported Dusk Road level has a CI browser goal regression. A scratch copy adds
 one read-only Decay observer and retains the shipped starting pose and scripts.
 Playwright drives ordinary movement/jump keyboard events, waiting for an
 observed release between jumps. The gate asserts the flag, at least three coins
@@ -593,7 +595,7 @@ Engine ✅ · Editor — · Decay ✅ · Proof ✅ — parity row *2D closest-hi
 
 **Tested by:** [`crates/sindri-physics/tests/raycast.rs`](../../crates/sindri-physics/tests/raycast.rs), [`crates/sindri-decay/tests/a_script_casts_a_ray.rs`](../../crates/sindri-decay/tests/a_script_casts_a_ray.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`examples/physics`](../../examples/physics)
+**Exercised in:** [`examples/physics`](../../examples/physics), [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`docs/physics-playground.md`](../../docs/physics-playground.md)
 
@@ -608,7 +610,7 @@ have zero distance/normal; exact ties prefer entity handle then piece order.
 Decay returns `null` on a miss and skips inactive/despawned entities
 immediately, while scene geometry changes are synchronized at the next step.
 
-The platformer displays ground clearance through jumps against painted tilemap
+Dusk Road displays ground clearance through jumps against painted tilemap
 colliders. `examples/physics`, the Physics Playground, has a probe that drags
 rays, circle and box casts and area queries through a layer mask and reads out
 what they hit, how far and the surface normal, with desktop/touch controls.
@@ -680,14 +682,15 @@ Scene-authored distance, hinge, slider and spring joints, each owned by its own 
 
 Engine 🟡 · Editor 🟡 · Decay 🟡 · Proof ✅ — parity row *Joints and constraints*
 
-**Tested by:** [`crates/sindri-physics/tests/distance_joint.rs`](../../crates/sindri-physics/tests/distance_joint.rs), [`crates/sindri-physics/tests/hinges.rs`](../../crates/sindri-physics/tests/hinges.rs), [`crates/sindri-physics/tests/sliders.rs`](../../crates/sindri-physics/tests/sliders.rs), [`crates/sindri-physics/tests/springs.rs`](../../crates/sindri-physics/tests/springs.rs), [`crates/sindri-scene/src/physics_joints/tests.rs`](../../crates/sindri-scene/src/physics_joints/tests.rs), [`sindri-games/platformer/tests/distance_joints.rs`](https://github.com/sindri-games/platformer/blob/main/tests/distance_joints.rs), [`sindri-games/platformer/tests/hinge_motor.rs`](https://github.com/sindri-games/platformer/blob/main/tests/hinge_motor.rs), [`sindri-games/platformer/tests/slider_spring.rs`](https://github.com/sindri-games/platformer/blob/main/tests/slider_spring.rs)
+**Tested by:** [`crates/sindri-physics/tests/distance_joint.rs`](../../crates/sindri-physics/tests/distance_joint.rs), [`crates/sindri-physics/tests/hinges.rs`](../../crates/sindri-physics/tests/hinges.rs), [`crates/sindri-physics/tests/sliders.rs`](../../crates/sindri-physics/tests/sliders.rs), [`crates/sindri-physics/tests/springs.rs`](../../crates/sindri-physics/tests/springs.rs), [`crates/sindri-scene/src/physics_joints/tests.rs`](../../crates/sindri-scene/src/physics_joints/tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`docs/physics-joint-editor-review.md`](../../docs/physics-joint-editor-review.md)
 
 **Limits:**
 
+- Proven in the frozen Dusk Road level (`fixtures/platformer`); no published game uses it today.
 - The 2D slice is complete; 3D joints are absent, which is why the family is 🟡.
 
 <details markdown="1">
@@ -699,18 +702,18 @@ inside the containing scene; unchanged frames retain one constraint, edits/undo
 preserve body motion, and endpoint rebuilds reconnect after body
 synchronization. Inactive/missing endpoints suspend the constraint; removing
 its entity/component releases it independently of legacy script-created joints.
-The platformer's lantern sways under Decay wind within its authored tether and
+Dusk Road's lantern sways under Decay wind within its authored tether and
 renders its cord in Decay.
 
 `sindri.physics2d.hinge_joint` adds body-local anchors, bounded relative angles
 and torque-capped velocity motors. Unchanged frames keep the constraint;
-setting edits wake its endpoints without resetting body motion. The
-platformer's Decay-driven windmill reverses its axle motor; native tests
+setting edits wake its endpoints without resetting body motion. Dusk Road's
+Decay-driven windmill reverses its axle motor; native tests
 exercise limits, caps, coasting, atomic validation, undo and rebuilds.
 
 `sindri.physics2d.slider_joint` adds aligned local axes, signed travel limits
 and force-capped velocity drive; `sindri.physics2d.spring_joint` adds radial
-force-based stiffness/damping. The platformer's powered lantern trolley
+force-based stiffness/damping. Dusk Road's powered lantern trolley
 reverses along its rail while Decay retunes the hanging light's rest length.
 Native tests measure rotated rail motion/limits, force caps, coasting/braking,
 spring damping and weight support; scene edits/undo, suspension, rebuilds and
@@ -736,9 +739,13 @@ Scripts tune, enable, retarget, remove and create all four 2D joint kinds, valid
 
 Engine ✅ · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`crates/sindri-decay/tests/hinge_motor.rs`](../../crates/sindri-decay/tests/hinge_motor.rs), [`crates/sindri-decay/tests/linear_joint_controls.rs`](../../crates/sindri-decay/tests/linear_joint_controls.rs), [`crates/sindri-decay/tests/joint_state_controls.rs`](../../crates/sindri-decay/tests/joint_state_controls.rs), [`crates/sindri-decay/tests/joint_state_controls/endpoints.rs`](../../crates/sindri-decay/tests/joint_state_controls/endpoints.rs), [`crates/sindri-decay/tests/joint_state_controls/removal.rs`](../../crates/sindri-decay/tests/joint_state_controls/removal.rs), [`crates/sindri-decay/tests/joint_state_controls/creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/creation.rs), [`crates/sindri-decay/tests/joint_state_controls/hinge_creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/hinge_creation.rs), [`crates/sindri-decay/tests/joint_state_controls/spring_creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/spring_creation.rs), [`crates/sindri-decay/tests/joint_state_controls/slider_creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/slider_creation.rs), [`sindri-games/platformer/tests/joint_controls.rs`](https://github.com/sindri-games/platformer/blob/main/tests/joint_controls.rs)
+**Tested by:** [`crates/sindri-decay/tests/hinge_motor.rs`](../../crates/sindri-decay/tests/hinge_motor.rs), [`crates/sindri-decay/tests/linear_joint_controls.rs`](../../crates/sindri-decay/tests/linear_joint_controls.rs), [`crates/sindri-decay/tests/joint_state_controls.rs`](../../crates/sindri-decay/tests/joint_state_controls.rs), [`crates/sindri-decay/tests/joint_state_controls/endpoints.rs`](../../crates/sindri-decay/tests/joint_state_controls/endpoints.rs), [`crates/sindri-decay/tests/joint_state_controls/removal.rs`](../../crates/sindri-decay/tests/joint_state_controls/removal.rs), [`crates/sindri-decay/tests/joint_state_controls/creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/creation.rs), [`crates/sindri-decay/tests/joint_state_controls/hinge_creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/hinge_creation.rs), [`crates/sindri-decay/tests/joint_state_controls/spring_creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/spring_creation.rs), [`crates/sindri-decay/tests/joint_state_controls/slider_creation.rs`](../../crates/sindri-decay/tests/joint_state_controls/slider_creation.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
+
+**Limits:**
+
+- Proven in the frozen Dusk Road level (`fixtures/platformer`); no published game uses it today.
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -751,20 +758,20 @@ suspends/reconnects the constraint at next fixed synchronization without
 rebuilding endpoint bodies. `Physics.set_distance` tunes owned maximum-distance
 constraints, including before initial sync and while suspended. Validation
 rejects missing/conflicting/invalid owners, wrong kinds/types, missing physics
-and non-positive/non-finite lengths before mutation. The platformer reels its
+and non-positive/non-finite lengths before mutation. Dusk Road reels its
 lantern tether with T and releases/reconnects it with L.
 
 `Physics.set_joint_endpoints` retargets any of the four kinds. It accepts
 scoped entity handles or null to clear an endpoint, storing stable scene
 IDs/canonical prefab paths. Invalid scope, stale/unstable handles and identical
 endpoints fail before mutation; inactive targets suspend until active.
-Settings, enabled state, unknown payloads and body motion are retained. The
-platformer switches its lantern between two hooks with R, including while
+Settings, enabled state, unknown payloads and body motion are retained. Dusk Road
+switches its lantern between two hooks with R, including while
 released.
 
 `Physics.remove_joint` removes exactly one valid authored joint component,
 releasing its owned constraint at the next fixed synchronization; the owner,
-other components and bodies/motion survive. The platformer's Z cuts its lantern
+other components and bodies/motion survive. Dusk Road's Z cuts its lantern
 cord.
 
 `Physics.create_distance_joint`, `create_hinge_joint`, `create_spring_joint`
@@ -772,7 +779,7 @@ and `create_slider_joint` author an enabled component on an existing owner with
 no joint of any kind. Scoped stable references and finite local
 anchors/axes/lengths validate before mutation; null/inactive endpoints suspend.
 Tests cover pre-sync creation, repeated removal/recreation, invalid arguments,
-inactive/unbound targets and isolated runtime prefabs. The platformer repairs
+inactive/unbound targets and isolated runtime prefabs. Dusk Road repairs
 its cut cord with C, rebuilds its windmill hinge with H, its lantern spring
 with B and its trolley slider with J.
 
@@ -788,9 +795,13 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅
 
 **Tested by:** [`crates/sindri-decay/tests/joint_state_controls/hinge_position.rs`](../../crates/sindri-decay/tests/joint_state_controls/hinge_position.rs), [`crates/sindri-decay/tests/joint_state_controls/slider_position.rs`](../../crates/sindri-decay/tests/joint_state_controls/slider_position.rs), [`crates/sindri-scene/src/physics_joints/position_tests.rs`](../../crates/sindri-scene/src/physics_joints/position_tests.rs), [`crates/sindri-scene/src/physics_joints/slider_position_tests.rs`](../../crates/sindri-scene/src/physics_joints/slider_position_tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`docs/physics-joint-editor-review.md`](../../docs/physics-joint-editor-review.md)
+
+**Limits:**
+
+- Proven in the frozen Dusk Road level (`fixtures/platformer`); no published game uses it today.
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -801,8 +812,8 @@ stiffness/damping and a torque cap; `Physics.set_slider_position_motor` sets a
 finite signed anchor separation along the first local axis with a force cap,
 and travel limits still apply. The velocity setters switch back explicitly.
 Native tests exercise holding, retargeting, caps, limits, atomic rejection,
-command undo/redo, scene round trips, suspension and collider rebuilds. The
-platformer's P holds both windmills and resumes their reversal; O parks and
+command undo/redo, scene round trips, suspension and collider rebuilds. Dusk Road's
+P holds both windmills and resumes their reversal; O parks and
 releases its trolley. Added for that showcase.
 
 </details>
@@ -815,12 +826,13 @@ Joint endpoints inside prefabs resolve to their own instance, across spawning, p
 
 Engine 🟡 · Editor — · Decay 🟡 · Proof ✅ — parity row *Authored joint references in prefabs*
 
-**Tested by:** [`crates/sindri-scene/src/physics_joints/prefab_tests.rs`](../../crates/sindri-scene/src/physics_joints/prefab_tests.rs), [`crates/sindri-scene/src/physics_joints/placed_tests.rs`](../../crates/sindri-scene/src/physics_joints/placed_tests.rs), [`sindri-games/platformer/tests/spawned_joints.rs`](https://github.com/sindri-games/platformer/blob/main/tests/spawned_joints.rs), [`editor/src/prefab/joint_tests.rs`](../../editor/src/prefab/joint_tests.rs)
+**Tested by:** [`crates/sindri-scene/src/physics_joints/prefab_tests.rs`](../../crates/sindri-scene/src/physics_joints/prefab_tests.rs), [`crates/sindri-scene/src/physics_joints/placed_tests.rs`](../../crates/sindri-scene/src/physics_joints/placed_tests.rs), [`editor/src/prefab/joint_tests.rs`](../../editor/src/prefab/joint_tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **Limits:**
 
+- Proven in the frozen Dusk Road level (`fixtures/platformer`); no published game uses it today.
 - Flattened plain documents discard the alias metadata.
 
 <details markdown="1">
@@ -836,7 +848,7 @@ aliases through library-aware scene entry on native/browser hosts, scene
 namespaces, editor reload/duplication and command undo. Qualified scene IDs
 take precedence over relative namespace lookup when an exact match exists.
 
-The platformer's reusable windmill nests its powered mechanism in
+Dusk Road's reusable windmill nests its powered mechanism in
 `windmill-kit.prefab`; Decay spawns and removes it, and the level places the
 same nested assembly.
 
@@ -855,12 +867,13 @@ Saving a world remaps registered entity references to stable IDs, so spawned joi
 
 Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Saved spawned-prefab reference remapping*
 
-**Tested by:** [`crates/sindri-core/tests/saved_prefab_references.rs`](../../crates/sindri-core/tests/saved_prefab_references.rs), [`crates/sindri-scene/src/physics_joints/saved_tests.rs`](../../crates/sindri-scene/src/physics_joints/saved_tests.rs), [`editor/tests/scene_joint_saves.rs`](../../editor/tests/scene_joint_saves.rs), [`sindri-games/platformer/tests/saved_joints.rs`](https://github.com/sindri-games/platformer/blob/main/tests/saved_joints.rs)
+**Tested by:** [`crates/sindri-core/tests/saved_prefab_references.rs`](../../crates/sindri-core/tests/saved_prefab_references.rs), [`crates/sindri-scene/src/physics_joints/saved_tests.rs`](../../crates/sindri-scene/src/physics_joints/saved_tests.rs), [`editor/tests/scene_joint_saves.rs`](../../editor/tests/scene_joint_saves.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **Limits:**
 
+- Proven in the frozen Dusk Road level (`fixtures/platformer`); no published game uses it today.
 - Stable IDs remain a prerequisite.
 - Save is unavailable during Play.
 
@@ -877,7 +890,7 @@ registry automatically. Invalid references fail before file writes/path
 adoption while unknown fields and the live world remain intact. Existing placed
 instances still save as prefab references. Native editor tests reopen two
 isolated instances of every joint kind, reuse saved subtrees and reject invalid
-saves without changing disk or the agreed document. The platformer's real Decay
+saves without changing disk or the agreed document. Dusk Road's real Decay
 setup script spawns a nested windmill that editor Save As reopens with its
 fixed axle and reversing motor.
 

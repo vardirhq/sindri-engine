@@ -1,4 +1,18 @@
-# Focused game pull request checks
+# Focused pull request checks
+
+## Documentation and the website
+
+A pull request that changes only `docs/`, `site/`, Markdown at the root and
+`README.md` files anywhere skips the engine's lints, tests, captures, WASM,
+Android and browser jobs. It runs the format, file-size and site unit checks,
+the Sindri Pages build with its browser checks, and the tests that read the
+documents: `sindri-capabilities`, and `sindri-decay`'s check of the scripting
+guide against the host. One other file, `docs/generated/` included because it
+is compiled into the editor, and the pull request runs in full. A test in
+`scripts/test_ci_game_scope.py` fails when Rust code starts to compile in a
+document the docs job does not test.
+
+## One game
 
 A pull request changing one supported game can use a focused path. It runs
 format and repository checks, typed Decay checks for changed scripts, Clippy

@@ -93,7 +93,7 @@ tests = [
   "editor/src/native/tests/shortcuts.rs",
   "editor/tests/fixture_scene.rs",
 ]
-proof = ["sindri-games/platformer"]
+proof = ["fixtures/platformer"]
 detail = """
 Opens a scene from a command-line argument or **File → Open scene**, saves it
 back canonically, reloads from disk, and discards changes — including a scene
@@ -624,14 +624,14 @@ tests = [
   "editor/src/native/tests/runtime.rs",
   "crates/sindri-platform/tests/game_loop.rs",
 ]
-proof = ["sindri-games/platformer", "sindri-games/scorchball", "sindri-games/low-tide", "sindri-games/orbital"]
+proof = ["fixtures/platformer", "sindri-games/scorchball", "sindri-games/low-tide", "sindri-games/orbital"]
 detail = """
 Play runs **the session a shipped game runs**: `sindri_runtime::Session`, the
 one the browser host, `sindri-player` and every game's test harness step. The
 editor owns a `FixedStepClock`, advances it with the real frame delta, and
 steps the session a whole number of times per frame, on a world styled by the
-project's stylesheets as a build's is. `play_matches_the_build.rs` opens the
-platformer, Scorchball, Low Tide and Orbital the way the editor does and the
+project's stylesheets as a build's is. `play_matches_the_build.rs` opens
+Dusk Road, Scorchball, Low Tide and Orbital the way the editor does and the
 way a build does, steps both with the same scripted input, and requires the
 same world at the end.
 
@@ -816,7 +816,7 @@ counters, browser timestamps and performance targets remain pending.
 `BatchDrawStats` now records physical sprite/shape/glyph batches and queue
 buffer payloads, excluding initialization/atlas uploads. Standalone and editor
 reports carry primary and extra Scene scopes. Real GPU empty/reuse tests,
-Platformer reports and rebuilt browser smoke exercise the shared path; the
+Dusk Road reports and rebuilt browser smoke exercise the shared path; the
 fixed 3D CI workload records measured zeroes for 2D batches. The
 [baseline record](../3d-benchmark-baseline.md) records the hardware/profile context,
 short editor/standalone sample and native/browser shadow comparisons.
@@ -899,7 +899,7 @@ tests = [
   "editor/src/preview/tests.rs",
   "editor/src/audition.rs",
 ]
-proof = ["sindri-games/platformer"]
+proof = ["fixtures/platformer"]
 detail = """
 A Project dock lists the real contents of the directory the open scene lives
 in, with a list/grid toggle, a search that filters it, a refresh, and a double

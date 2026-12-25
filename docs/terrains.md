@@ -87,7 +87,7 @@ with `Grid.set_terrain_corner`, and [`tests/the_ground_is_painted.rs`](https://g
 in [sindri-games/lamplighter](https://github.com/sindri-games/lamplighter)
 reads the tiles back.
 
-The platformer's level is painted with the `ground` terrain of
+Dusk Road's level is painted with the `ground` terrain of
 `textures/tiles.sheet`: grass grows on every open top and the earth shows a rim
-at every gap. `sindri-games/platformer/tests/painted_ground.rs` repaints every ground
+at every gap. [`painted_ground.rs`](https://github.com/sindri-games/platformer/blob/ab63ecc/tests/painted_ground.rs) repaints every ground
 cell and requires that nothing changes.

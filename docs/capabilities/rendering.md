@@ -404,7 +404,7 @@ A `sliced` sprite or UI image keeps its sheet-recorded border and stretches only
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Nine-slice sprites*
 
-**Tested by:** [`crates/sindri-scene/tests/extraction/nine_slice.rs`](../../crates/sindri-scene/tests/extraction/nine_slice.rs), [`sindri-games/platformer/tests/sliced_panels.rs`](https://github.com/sindri-games/platformer/blob/main/tests/sliced_panels.rs)
+**Tested by:** [`crates/sindri-scene/tests/extraction/nine_slice.rs`](../../crates/sindri-scene/tests/extraction/nine_slice.rs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 
@@ -416,8 +416,8 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Nine-slice sp
 A sprite or UI image drawn `sliced` keeps the border its sheet records, in
 pixels by sprite name, and stretches only the middle: nine quads in the image's
 own space, sharing one draw. `border_scale` sets how big a border pixel is
-drawn. The sheet slicer drags the border's guides on the image. The
-platformer's HUD frame and signboard are one 24-pixel panel.
+drawn. The sheet slicer drags the border's guides on the image. Dusk Road's
+HUD frame and signboard are one 24-pixel panel.
 
 </details>
 
@@ -600,7 +600,7 @@ Engine — · Editor ✅ · Decay — · Proof ✅ — parity row *Clip authorin
 
 **Tested by:** [`editor/src/slicer/tests.rs`](../../editor/src/slicer/tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -679,7 +679,7 @@ Ambient plus point lights, normal maps and exact visibility shadows from occlude
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *2D lights and shadows*
 
-**Tested by:** [`crates/sindri-render/src/light2d/tests.rs`](../../crates/sindri-render/src/light2d/tests.rs), [`crates/sindri-gpu/tests/sprite_lights.rs`](../../crates/sindri-gpu/tests/sprite_lights.rs), [`crates/sindri-scene/tests/extraction/lights_2d.rs`](../../crates/sindri-scene/tests/extraction/lights_2d.rs), [`crates/sindri-scene/tests/extraction/shadows_2d.rs`](../../crates/sindri-scene/tests/extraction/shadows_2d.rs), [`crates/sindri-scene/src/components/shadow2d.rs`](../../crates/sindri-scene/src/components/shadow2d.rs), [`crates/sindri-scene/src/light_field.rs`](../../crates/sindri-scene/src/light_field.rs), [`crates/sindri-decay/tests/a_script_asks_the_light.rs`](../../crates/sindri-decay/tests/a_script_asks_the_light.rs), [`sindri-games/platformer/tests/cave_lights.rs`](https://github.com/sindri-games/platformer/blob/main/tests/cave_lights.rs), [`sindri-games/low-tide/tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs)
+**Tested by:** [`crates/sindri-render/src/light2d/tests.rs`](../../crates/sindri-render/src/light2d/tests.rs), [`crates/sindri-gpu/tests/sprite_lights.rs`](../../crates/sindri-gpu/tests/sprite_lights.rs), [`crates/sindri-scene/tests/extraction/lights_2d.rs`](../../crates/sindri-scene/tests/extraction/lights_2d.rs), [`crates/sindri-scene/tests/extraction/shadows_2d.rs`](../../crates/sindri-scene/tests/extraction/shadows_2d.rs), [`crates/sindri-scene/src/components/shadow2d.rs`](../../crates/sindri-scene/src/components/shadow2d.rs), [`crates/sindri-scene/src/light_field.rs`](../../crates/sindri-scene/src/light_field.rs), [`crates/sindri-decay/tests/a_script_asks_the_light.rs`](../../crates/sindri-decay/tests/a_script_asks_the_light.rs), [`sindri-games/low-tide/tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
@@ -715,7 +715,7 @@ degrees round, fading at its edge by `cone_softness`. An `offset` places a light
 intensity, radius, falloff, height and beam, and
 asks the lighting with `Lighting.visible(from, to)` for line of sight past the
 occluders and `Lighting.level(point)` for how bright a place is. The Scene
-view draws light radii and occluder outlines with handles. The platformer's
+view draws light radii and occluder outlines with handles. Dusk Road's
 cave is the proof. A voxel world viewed as a map is lit too, and its
 `normal_maps` name a normal map for each texture its squares draw from: Low
 Tide's Basin is lit by a sun that follows the tide from noon through a golden
@@ -732,9 +732,9 @@ The Normal map tab derives a sprite's normal map and previews it under the game'
 
 Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
-**Tested by:** [`crates/sindri-assets/src/normal_map/tests.rs`](../../crates/sindri-assets/src/normal_map/tests.rs), [`tools/normal-map-web/src/lib.rs`](../../tools/normal-map-web/src/lib.rs), [`editor/src/normal_studio/tests.rs`](../../editor/src/normal_studio/tests.rs), [`editor/src/native/normal_studio/scene/tests.rs`](../../editor/src/native/normal_studio/scene/tests.rs), [`sindri-games/platformer/tests/studio_normal_map.rs`](https://github.com/sindri-games/platformer/blob/main/tests/studio_normal_map.rs)
+**Tested by:** [`crates/sindri-assets/src/normal_map/tests.rs`](../../crates/sindri-assets/src/normal_map/tests.rs), [`tools/normal-map-web/src/lib.rs`](../../tools/normal-map-web/src/lib.rs), [`editor/src/normal_studio/tests.rs`](../../editor/src/normal_studio/tests.rs), [`editor/src/native/normal_studio/scene/tests.rs`](../../editor/src/native/normal_studio/scene/tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`docs/normal-map-studio.md`](../../docs/normal-map-studio.md)
 
@@ -752,8 +752,8 @@ and ambient are a `sindri.sprite`, a `sindri.light2d` and a
 view draws, and a test requires the frame to equal the one a scene using the
 saved map extracts. It shows the map per channel, splits it against the sprite
 lit without a map, and orbits a plane in 3D. Saving writes the map and a
-`.normalmap` of the settings, so the map is made again from changed art; the
-platformer's hero is lit through one made this way.
+`.normalmap` of the settings, so the map is made again from changed art; Dusk Road's
+hero is lit through one made this way.
 
 </details>
 
@@ -769,7 +769,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Tilemaps (ort
 
 **Tested by:** [`crates/sindri-scene/tests/extraction/tilemap.rs`](../../crates/sindri-scene/tests/extraction/tilemap.rs), [`editor/src/tilemap/tests.rs`](../../editor/src/tilemap/tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter), [`fixtures/platformer`](../../fixtures/platformer)
 
 **Limits:**
 
@@ -805,13 +805,13 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Autotiling /
 
 **Tested by:** [`crates/sindri-core/src/terrain.rs`](../../crates/sindri-core/src/terrain.rs), [`crates/sindri-scene/src/terrain_paint_tests.rs`](../../crates/sindri-scene/src/terrain_paint_tests.rs), [`crates/sindri-scene/src/terrain_corners_tests.rs`](../../crates/sindri-scene/src/terrain_corners_tests.rs), [`crates/sindri-decay/tests/a_script_paints_terrain.rs`](../../crates/sindri-decay/tests/a_script_paints_terrain.rs), [`crates/sindri-decay/tests/a_script_paints_corners.rs`](../../crates/sindri-decay/tests/a_script_paints_corners.rs), [`sindri-games/lamplighter/tests/the_ground_is_painted.rs`](https://github.com/sindri-games/lamplighter/blob/main/tests/the_ground_is_painted.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
+**Exercised in:** [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter), [`fixtures/platformer`](../../fixtures/platformer)
 
 **See:** [`docs/terrains.md`](../../docs/terrains.md)
 
 **Limits:**
 
-- Corners terrains are proven only by Lamplighter's one ground terrain; the platformer proves edge and blob terrains.
+- Corners terrains are proven only by Lamplighter's one ground terrain; Dusk Road proves edge and blob terrains.
 - The editor brush does not offer a corners terrain.
 - No random variants, probabilities or custom rules, and no Tiled map import.
 
@@ -821,7 +821,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Autotiling /
 A sheet can declare terrains: the sixteen `edges` or forty-seven `blob`
 sprites a cell draws for each pattern of same-terrain neighbors. The tilemap
 brush and `Grid.set_terrain` paint a terrain and redraw every neighbor whose
-picture depends on the cell, erasing included. The platformer's level is
+picture depends on the cell, erasing included. Dusk Road's level is
 painted with its ground terrain.
 
 A `corners` terrain is sixteen sprites chosen by which of a tile's four corners
@@ -951,7 +951,7 @@ Orthographic 2D camera confinement keeps the view within level edges and can loo
 
 Engine ✅ · Editor 🟡 · Decay 🟡 · Proof ✅ — parity row *Camera follow / confine / shake*
 
-**Tested by:** [`crates/sindri-scene/src/components/camera_confine.rs`](../../crates/sindri-scene/src/components/camera_confine.rs), [`sindri-games/platformer/tests/the_shell.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_shell.rs)
+**Tested by:** [`crates/sindri-scene/src/components/camera_confine.rs`](../../crates/sindri-scene/src/components/camera_confine.rs)
 
 **Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
 

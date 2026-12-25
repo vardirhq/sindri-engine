@@ -1,9 +1,11 @@
-# Platformer fixture
+# Dusk Road, the platformer fixture
 
-A frozen copy of [Dusk Road](https://github.com/sindri-games/platformer)'s
+A frozen copy of
+[Dusk Road](https://github.com/sindri-games/platformer/tree/ab63ecc)'s
 manifest and assets (and the browser goal observer, `browser_goal.decay`),
-taken when the game moved to its own repository. It is not the game: change
-the game there.
+taken when the game moved to its own repository. That repository now holds
+[Tinderfoot](https://github.com/sindri-games/platformer), a different game that
+replaced it, so this is the only level of Dusk Road still played.
 
 It stays because the engine's own checks lean on a real 2D level:
 
@@ -17,5 +19,5 @@ It stays because the engine's own checks lean on a real 2D level:
   check its physics profiles and debug views;
 - `sindri-chiptune` re-renders its committed `.sindrisfx` sounds.
 
-Change it only for the engine check that needs the change. It does not follow
-the game, and nothing here should be kept in step with it.
+Change it only for the engine check that needs the change. It follows no
+game, and nothing here should be kept in step with one.

@@ -126,7 +126,7 @@ Stable IDs must already exist; failed reference validation leaves disk, the
 adopted path and the agreed document unchanged. Existing placed instances still
 collapse to prefab references. Save remains unavailable during Play, and Decay's
 `Save` number/flag store is separate from world snapshots; script-triggered world
-save/load is not implemented. The platformer's real Decay-spawned nested windmill
+save/load is not implemented. Dusk Road's real Decay-spawned nested windmill
 exercises editor Save As, reopen and reversal around its fixed axle.
 Runtime spawning preserves nested root aliases through the original prefab library, including repeated expansion.
 Canonical paths take precedence over aliases, including inactive targets; competing
@@ -145,7 +145,7 @@ are never serialized. `SceneDocument::expanded` remains useful for validation,
 but its plain entities discard reference metadata and should not replace
 library-aware loading when prefab-root references are needed.
 
-The platformer uses this engine capability in a reusable powered windmill:
+Dusk Road uses this engine capability in a reusable powered windmill:
 Decay places/removes it with V, and its authored hinge resolves its own axle and
 rotor, including the prefab root renamed inside `windmill-kit.prefab`. The level
 windmill is a placed instance of that same nested assembly.
@@ -215,7 +215,7 @@ under a prefab's child by naming `coin-3/sparkle` as its parent.
 This is the one way a prefab changes a scene after it was placed: the scene
 holds the reference, so an edit to `coin.prefab` is an edit to every coin the
 next time the scene is opened, and at once in an editor that has it open.
-`sindri-games/platformer` places its ten coins this way.
+Dusk Road (`fixtures/platformer`) places its ten coins this way.
 
 ### Overrides
 

@@ -96,16 +96,22 @@ A new gameplay capability is proven there first. It lives in
 version it replaced. Engine tests that need a dense real project use the
 frozen copy in `fixtures/orbital-baked`.
 
-**The platformer is the first genre showcase.** A side-view game in
-[sindri-games/platformer](https://github.com/sindri-games/platformer) (engine
-tests use its frozen copy in `fixtures/platformer`): Wick lights lanterns along Dusk Road, with a title, level
-select, settings, pause and saved progress around it. It started as the game
-Lamplighter was going to be, before that became a different game, and it
-stays as the proof of the plain 2D platformer path: tilemap collision, scene
-gravity, collider authoring, the character controller, one-way planks, joints,
-springs and hinges as level pieces, 2D lights, camera follow and bounds, scene
-changes and saves. It is not growing into a campaign; it finds gaps by being a
-platformer rather than a recreation, which are closed generally.
+**Tinderfoot is the platformer genre showcase, and the first of them.** A
+side-view game in
+[sindri-games/platformer](https://github.com/sindri-games/platformer): a hare
+with embers for feet relights the hearths of a frozen valley, seven connected
+areas opened up by four abilities found along the way, with a map, saves,
+settings and pause around it. It is larger than a genre showcase should usually
+be, on purpose, and is held to how good it feels to play. It proves the plain
+2D platformer path: the character controller and its feel in Decay, one-way
+ledges and moving platforms, 2D lights, particles, camera follow and bounds,
+scene changes and saves. It finds gaps by being a platformer rather than a
+recreation, and they are closed generally.
+
+It replaced **Dusk Road**, for which tilemap collision, joints, physics
+materials, nine-slice panels and terrains were first built. Dusk Road's level is
+frozen in `fixtures/platformer` and still played by the engine's checks; it is
+the proof of what Tinderfoot does not use.
 
 **Lamplighter is the survival game, and a game rather than a showcase.**
 Wick, a wandering lamplighter with a sword and a lantern, keeps a light alive in

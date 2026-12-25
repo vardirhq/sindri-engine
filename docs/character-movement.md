@@ -3,12 +3,12 @@
 2D status: geometric sweep/slide, ground probing, grounded snapping, slope
 limits, optional steps, synchronized platform carry, one-way controller policy
 and scene runtime ownership implemented; 2D acceptance is complete in
-`physics-update.md`. Added for the platformer genre showcase, whose Hero script
+`physics-update.md`. Added for Dusk Road, the first platformer genre showcase, whose Hero script
 now uses the controller. Authored low steps and an inclined boardwalk exercise
 step selection, walkable ascent and downhill snap. A one-way plank ferry across
 the first gap exercises solved translation carry, reversal, boarding, jump/landing
 and drop-through. Native editor authoring/undo/save/reopen/Play is exercised in
-[the editor review](physics-character-editor-review.md). The exported platformer
+[the editor review](physics-character-editor-review.md). The exported Dusk Road level
 reaches its flag through real Chromium keyboard input with five coins and no falls.
 
 ## Ownership
@@ -171,11 +171,11 @@ optional snap distance; requests that leave its reach become airborne. Vertical
 walls and ceilings retain ordinary sliding. No autonomous gravity or downhill
 acceleration is applied. Up is world-space and independent of probe rotation.
 
-This general policy is exercised by the platformer's inclined boardwalk through
+This general policy is exercised by Dusk Road's inclined boardwalk through
 its real Hero script. Native tests climb and snap down it without jumping, then
 lower the slope limit and disable steps to show the same incline blocks walking.
 Native editor authoring/undo/save/reopen/Play is exercised in
-[the editor review](physics-character-editor-review.md). The exported platformer
+[the editor review](physics-character-editor-review.md). The exported Dusk Road level
 reaches its flag through real Chromium keyboard input with five coins and no falls.
 
 ## Implemented steps and clearance
@@ -263,7 +263,7 @@ it does not sweep the circular arc or rotate the probe. Large rotations can miss
 obstacles on that arc or leave a non-circular probe intersecting the support.
 Use smaller synchronized steps and inspect the returned penetration/support
 state. Continuous arc carry and rotating-probe sweeps remain absent and have
-explicit parity gaps. The platformer's authored kinematic ferry now proves
+explicit parity gaps. Dusk Road's authored kinematic ferry now proves
 translation carry through its real Ferry and Hero scripts: a stationary rider
 follows each solved displacement once across the first gap and back, a running
 jump boards it from the starting field, jump/landing clears and resumes support,
@@ -430,7 +430,7 @@ and respawn. The dynamic crate retains CCD and contact-impulse proof.
 
 ## Browser goal proof
 
-The CI browser job copies the shipped platformer with
+The CI browser job copies the frozen Dusk Road level with
 `scripts/browser/prepare-platformer.py`, exports it through `sindri-export`, then
 runs `scripts/browser/smoke.mjs` with `SINDRI_PLATFORMER_GOAL=1`,
 `SINDRI_EXPECT_ASSETS=1` and `SINDRI_BASE_PATH=/examples/platformer/`.
@@ -450,7 +450,7 @@ no game-state writes or browser-only gameplay rules were added.
 ## Remaining limitations
 
 The 2D controller slice is exercised in the engine, native editor, typed Decay
-hosts and the platformer on native and browser targets. Gravity, coyote time,
+hosts and Dusk Road on native and browser targets. Gravity, coyote time,
 jump buffering and player input remain Decay policy. Compound solid probes,
 same-step solver response, swept trigger events and curved/rotating-probe carry
 remain explicit gaps in parity. The 3D scene controller below is a foundation;
