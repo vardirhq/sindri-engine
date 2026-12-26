@@ -170,14 +170,13 @@ impl Project {
         let mut private = private::PrivateNames::default();
         for (id, source) in sources {
             for item in parse(source).program.items {
+                let Some(item) = private.keep(item, id) else {
+                    continue;
+                };
                 let container = match item {
                     Item::Script(container) => container,
                     Item::Event(event) => {
-                        let params: Vec<Type> = event
-                            .params
-                            .iter()
-                            .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
-                            .collect();
+                        let params = param_types(&event.params);
                         if events.insert(event.name.clone(), params).is_some() {
                             ambiguous_events.insert(event.name);
                         }
@@ -185,11 +184,6 @@ impl Project {
                     }
                     Item::State(state) => {
                         read_state(&state, &mut states, &mut ambiguous_fields);
-                        continue;
-                    }
-                    // A plain one is its own file's, not the project's.
-                    Item::Function(function) if !function.shared => {
-                        private.add(function.name, "fn", id);
                         continue;
                     }
                     Item::Function(function) => {
@@ -209,11 +203,7 @@ impl Project {
                         continue;
                     }
                     Item::Const(constant) => {
-                        if constant.shared {
-                            constants.read(constant);
-                        } else {
-                            private.add(constant.name, "const", id);
-                        }
+                        constants.read(constant);
                         continue;
                     }
                     Item::Component(_) => continue,
@@ -403,11 +393,7 @@ impl Declared {
                         && function.name != UPDATE
                         && function.handles.is_none() =>
                 {
-                    let params = function
-                        .params
-                        .iter()
-                        .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
-                        .collect();
+                    let params = param_types(&function.params);
                     declared.messages.push((function.name.clone(), params));
                 }
                 Member::Function(_) => {}
@@ -417,14 +403,18 @@ impl Declared {
     }
 }
 
+/// What each parameter takes, as far as its declaration says.
+fn param_types(params: &[decay_syntax::Param]) -> Vec<Type> {
+    params
+        .iter()
+        .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
+        .collect()
+}
+
 /// A shared function's type, as a call to it is checked against.
 fn signature_of(function: &decay_syntax::FunctionDecl) -> FunctionType {
     FunctionType {
-        params: function
-            .params
-            .iter()
-            .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
-            .collect(),
+        params: param_types(&function.params),
         return_type: function
             .return_type
             .as_ref()

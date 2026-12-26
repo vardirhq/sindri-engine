@@ -2,6 +2,7 @@
 //! them from another file can be told where it is.
 
 use decay_semantic::Environment;
+use decay_syntax::Item;
 
 /// Every plain top-level `fn` and `const`, as `(name, keyword, file)`.
 ///
@@ -11,11 +12,18 @@ use decay_semantic::Environment;
 pub(super) struct PrivateNames(Vec<(String, &'static str, String)>);
 
 impl PrivateNames {
-    /// Notes a name declared in the source `id`. It is told apart by its
-    /// file's own name, because a host may use a whole path as the ID.
-    pub(super) fn add(&mut self, name: String, keyword: &'static str, id: &str) {
+    /// Notes an item the source `id` keeps to itself, and hands back one that
+    /// is the project's. The file is told apart by its own name, because a
+    /// host may use a whole path as the ID.
+    pub(super) fn keep(&mut self, item: Item, id: &str) -> Option<Item> {
+        let (name, keyword) = match item {
+            Item::Function(function) if !function.shared => (function.name, "fn"),
+            Item::Const(constant) if !constant.shared => (constant.name, "const"),
+            item => return Some(item),
+        };
         let file = id.rsplit(['/', '\\']).next().unwrap_or(id);
         self.0.push((name, keyword, file.to_owned()));
+        None
     }
 
     pub(super) fn describe(&self, environment: &mut Environment) {
