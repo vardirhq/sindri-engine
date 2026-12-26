@@ -154,17 +154,17 @@ def main() -> int:
 
     scopes = [None] if workspace_wide else rust_packages
     for package in scopes:
-        check = ["cargo", "check"]
+        lint = ["cargo", "clippy"]
         test = ["cargo", "test"]
         if package is None:
-            check += ["--workspace"]
+            lint += ["--workspace"]
             test += ["--workspace"]
         else:
-            check += ["-p", package]
+            lint += ["-p", package]
             test += ["-p", package]
-        check += ["--all-targets", "--all-features"]
+        lint += ["--all-targets", "--all-features", "--", "-D", "warnings"]
         test += ["--all-features"]
-        ok = run(root, check) and ok
+        ok = run(root, lint) and ok
         ok = run(root, test) and ok
 
     if not ok:
