@@ -363,3 +363,44 @@ fn pressing_into_a_wall_while_sliding_along_it_never_creeps_into_the_skin() {
         }
     }
 }
+
+#[test]
+fn walking_a_flat_floor_neither_lifts_nor_sinks_the_probe() {
+    let mut world = PhysicsWorld2d::new([0.0; 2]).unwrap();
+    insert(
+        &mut world,
+        1,
+        pose(97.5, 37.0),
+        &[Collider2d::rectangle([87.5, 1.0])],
+    );
+    let half_extents = [0.3, 0.42];
+    let options = GroundedSlideOptions2d {
+        snap_distance: 0.12,
+        ..GroundedSlideOptions2d::default()
+    };
+    // From a little over the floor, so that each walk begins with a landing.
+    for start in 0_u8..40 {
+        let mut at = pose(12.0 + f32::from(start) * 0.037, 38.5);
+        for step in 0..1000 {
+            let result = world
+                .move_and_slide_grounded(
+                    ColliderShape2d::Box { half_extents },
+                    at,
+                    [0.133_333, if step == 0 { -0.2 } else { 0.0 }],
+                    options,
+                    RaycastFilter2d::default(),
+                )
+                .unwrap();
+            assert!(result.grounded, "{start}, {step}: {at:?}");
+            if step > 0 {
+                assert!(
+                    result.translation[1].abs() < 0.000_01,
+                    "{start}, {step}: {result:?}"
+                );
+            }
+            at.position[0] += result.translation[0];
+            at.position[1] += result.translation[1];
+        }
+        near(at.position[1] - 38.42, options.slide.skin);
+    }
+}

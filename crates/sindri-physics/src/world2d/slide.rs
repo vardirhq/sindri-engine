@@ -7,6 +7,7 @@ use sindri_core::EntityId;
 use super::movement_policy::MovementProbe2d;
 use super::slope::SlopeLimit2d;
 use super::sweep::{query_pose, query_shape, swept_bounds};
+use super::touching::touching;
 use super::{PhysicsWorld2d, r2};
 use crate::validate::finite2;
 use crate::{
@@ -214,17 +215,18 @@ impl PhysicsWorld2d {
             probe.filter,
             include,
             |entity, piece, pose, policy| {
-                // What is already within the skin is met here and now. The cast
-                // cannot be trusted that near: it can creep into the skin a
-                // little each call and then miss the surface altogether.
-                if let Ok(Some(contact)) =
-                    query::contact(&at, probe.shape, &pose, piece, options.target_distance)
-                    && direction.dot(contact.normal2) < -f32::EPSILON
-                    && probe.allows(piece, pose, policy, direction, contact.normal2)
-                {
-                    if closest
-                        .as_ref()
-                        .is_none_or(|old| (0.0, entity) < (old.distance, old.entity))
+                // What is touched already is settled by contact geometry alone:
+                // every piece is convex, so motion into it is met here and now,
+                // and any other motion can never meet it. A cast cannot be
+                // trusted this near. It can creep into the skin a little each
+                // call, and then miss the surface altogether.
+                let within = contact_prediction(options.target_distance);
+                if let Some(contact) = touching(probe.shape, &at, piece, &pose, within) {
+                    if direction.dot(contact.normal2) < -f32::EPSILON
+                        && probe.allows(piece, pose, policy, direction, contact.normal2)
+                        && closest
+                            .as_ref()
+                            .is_none_or(|old| (0.0, entity) < (old.distance, old.entity))
                     {
                         closest = Some(ShapeHit2d {
                             entity,
@@ -250,15 +252,7 @@ impl PhysicsWorld2d {
                 // Contact geometry at impact is more stable for touching features.
                 let mut impact = at;
                 impact.translation += direction * hit.time_of_impact;
-                let contact = query::contact(
-                    &impact,
-                    probe.shape,
-                    &pose,
-                    piece,
-                    contact_prediction(options.target_distance),
-                )
-                .ok()
-                .flatten();
+                let contact = touching(probe.shape, &impact, piece, &pose, within);
                 let normal = contact.as_ref().map_or_else(
                     || pose.rotation.transform_vector(hit.normal2),
                     |contact| contact.normal2,
