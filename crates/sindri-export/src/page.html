@@ -410,7 +410,9 @@
     // a fast load sees it through, or a moment when it is still because the
     // player asked for less motion; a project's brand, when it has one,
     // follows it and shows for as long as the project asked, and the game is
-    // revealed after whichever is later.
+    // revealed after whichever is later. All of that is for a player's first
+    // time: one who has seen this game's screen through gets the game the
+    // moment it is ready, because by then the animation is the only wait.
     const loading = document.querySelector("#sindri-loading");
     const opened = performance.now();
     const SINDRI_AT_LEAST = Number(loading?.dataset.motionMs ?? 900);
@@ -423,9 +425,20 @@
     const hasBrand = Boolean(loading?.querySelector(".stage.brand"));
     let brandSince = null;
     let ready = false;
+    // Kept per game, as many can share an origin, and with the brand it
+    // showed, so a brand that is new is seen through once too. A browser that
+    // keeps nothing makes every visit the first.
+    const seenKey = `sindri-loading-seen:${new URL(".", document.baseURI).pathname}`;
+    const brandShown = loading?.querySelector(".stage.brand");
+    const seenValue = brandShown
+      ? [brandShown.querySelector("img")?.getAttribute("src"), brandShown.textContent.trim()].join(" ")
+      : "sindri";
+    let returning = false;
+    try { returning = localStorage.getItem(seenKey) === seenValue; } catch {}
     const reveal = () => {
       if (!loading || loading.dataset.done === "true") return;
       loading.dataset.done = "true";
+      try { localStorage.setItem(seenKey, seenValue); } catch {}
       // Gone, and only then said so: the host keeps the game paused while
       // the screen is over it, so a game's first seconds are ones a player
       // sees rather than ones that played under the fade.
@@ -436,6 +449,7 @@
     };
     const settle = () => {
       if (!ready || !loading) return;
+      if (returning) return void reveal();
       const now = performance.now();
       if (hasBrand) {
         if (brandSince === null) return;

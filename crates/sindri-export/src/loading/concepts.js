@@ -4,12 +4,16 @@
   };
   const INK = '#0d1117';
   const CREAM = '#e6e1d4';
-  const GOLD = '#f0c050';
+  const [, EMBER_RGB, GOLD_RGB, HOT_RGB] = TINT;
+  const css = c => `rgb(${c.join(',')})`;
+  const EMBER = css(EMBER_RGB);
+  const GOLD = css(GOLD_RGB);
+  const HOT = css(HOT_RGB);
   const LINE = '#2a3038';
   const MUTED = '#8a8580';
   const frac = x => x - Math.floor(x);
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  const rnd = (i, k) => frac(Math.sin(i * 127.1 + k * 311.7) * 43758.5453);
+  const rnd = (i, k) => frac(Math.sin(i * 127.1 + k * 311.7 + SEED) * 43758.5453);
   const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
   const since01 = (p, t, len) => {
     const d = p - t;
@@ -24,8 +28,8 @@
   const OUTER = '16,3 27.26,9.5 27.26,22.5 16,29 4.74,22.5 4.74,9.5';
   const INNER = '16,9 22.06,12.5 22.06,19.5 16,23 9.94,19.5 9.94,12.5';
   const CORE = '16,13.2 18.42,14.6 18.42,17.4 16,18.8 13.58,17.4 13.58,14.6';
-  // ember -> orange -> gold -> white-gold
-  const STOPS = [[0, [74, 28, 14]], [0.45, [212, 84, 30]], [0.78, [240, 192, 80]], [1, [255, 244, 214]]];
+  // ember -> orange -> gold -> white-gold, in whichever metal this is
+  const STOPS = [0, 0.45, 0.78, 1].map((at, i) => [at, TINT[i]]);
   function heatRGB(t) {
     t = clamp(t);
     for (let i = 1; i < STOPS.length; i++) {
@@ -48,7 +52,8 @@
     showNext,
     guides,
     hideTag,
-    tag
+    tag,
+    letterExtra
   }) {
     const tg = tag || {};
     const letters = ['S', 'I', 'N', 'D', 'R', 'I'];
@@ -92,7 +97,7 @@
           position: 'relative',
           ...(letterStyle ? letterStyle(i) : null)
         }
-      }, ch);
+      }, ch, letterExtra ? letterExtra(i) : null);
     })), showNext ? node("div", {
       style: {
         display: 'flex',
@@ -831,7 +836,7 @@
         right: M * 0.15,
         bottom: -M * 0.08,
         height: M * 0.08,
-        background: `radial-gradient(closest-side, rgba(240,192,80,${0.16 * (1 - outer.m * 0.7)}), rgba(240,192,80,0))`,
+        background: `radial-gradient(closest-side, ${rgb(GOLD_RGB, 0.16 * (1 - outer.m * 0.7))}, ${rgb(GOLD_RGB, 0)})`,
         transform: `scaleX(${1 - 0.35 * outer.m + 0.12 * land})`
       }
     }), node("svg", {
@@ -1227,7 +1232,7 @@
       style: {
         filter: `drop-shadow(0 0 ${M * 0.02 * pulse}px ${rgb(glow, 0.8 * pulse)})`
       }
-    }, prism('core', 0, 0, H0, coreH, coreR, rgb(glow), 'none', [200, 140, 40], 0.02, 1)), front.map(tileEl));
+    }, prism('core', 0, 0, H0, coreH, coreR, rgb(glow), 'none', GOLD_RGB.map(c => Math.round(c * 0.82)), 0.02, 1)), front.map(tileEl));
   }
   function Diorama({
     p,
@@ -1363,7 +1368,6 @@
       }
     }, progress) : null);
   }
-  const EMBER = '#d4541e';
   const PANEL = '#12171e';
   const TILE = '#1b2028';
   const MONO = "'JetBrains Mono', monospace";
@@ -1438,7 +1442,8 @@
 
   // ---------- Boss: SINDRI is the boss. Four hits drain the bar, then it heals.
   const HITS = [0.14, 0.28, 0.42, 0.56];
-  const DMG = ['312', '287', '451', '199'];
+  const DMG = HITS.map((_, i) => String(140 + Math.floor(rnd(i, 20) * 360)));
+  const CRIT = Math.floor(rnd(1, 21) * HITS.length);
   function Boss(P) {
     const {
       p,
@@ -1485,13 +1490,13 @@
           top: M * (0.02 + 0.06 * i) - u * M * 0.28,
           fontFamily: PIX,
           fontWeight: 700,
-          fontSize: (i === 2 ? 92 : 68) * S,
-          color: i === 2 ? EMBER : GOLD,
+          fontSize: (i === CRIT ? 92 : 68) * S,
+          color: i === CRIT ? EMBER : GOLD,
           opacity: 1 - u * u,
           transform: `scale(${1 + 0.4 * Math.max(0, 1 - u * 6)})`,
           textShadow: `0 ${4 * S}px 0 ${INK}`
         }
-      }, i === 2 ? 'CRIT ' : '', DMG[i]);
+      }, i === CRIT ? 'CRIT ' : '', DMG[i]);
     });
     return node(Base, {
       ...P,
@@ -1601,7 +1606,7 @@
       return node("polygon", {
         key: i,
         points: `${x},${yy - r * 1.6} ${x + r * 0.4},${yy} ${x},${yy + r * 1.6} ${x - r * 0.4},${yy}`,
-        fill: "#fff4d6",
+        fill: HOT,
         opacity: tw
       });
     });
@@ -1623,7 +1628,7 @@
           width: M * 0.28,
           bottom: M * 0.5,
           height: M * 1.6,
-          background: `linear-gradient(0deg, ${rgb([240, 192, 80], 0.5)}, ${rgb([240, 192, 80], 0)})`,
+          background: `linear-gradient(0deg, ${rgb(GOLD_RGB, 0.5)}, ${rgb(GOLD_RGB, 0)})`,
           opacity: b,
           transform: `scaleX(${0.3 + 0.7 * b})`,
           transformOrigin: '50% 100%'
@@ -1670,7 +1675,7 @@
           fillColor: GOLD,
           chip: {
             background: b > 0.5 ? GOLD : CREAM,
-            boxShadow: `0 0 ${font * 0.4 * b}px ${rgb([240, 192, 80], 0.8 * b)}`,
+            boxShadow: `0 0 ${font * 0.4 * b}px ${rgb(GOLD_RGB, 0.8 * b)}`,
             transform: `scale(${1 + 0.08 * b})`
           }
         }
@@ -1696,7 +1701,7 @@
       dx: nx * dist + -ny * (rnd(i, 2) - 0.5) * 6,
       dy: ny * dist + nx * (rnd(i, 2) - 0.5) * 6,
       rot: (rnd(i, 3) < 0.5 ? -1 : 1) * (100 + 140 * rnd(i, 4)),
-      solve: 0.1 + 0.08 * [3, 0, 4, 1, 5, 2][i]
+      solve: 0.1 + 0.08 * [3, 0, 4, 1, 5, 2][(i + SEED) % 6]
     };
   });
   function Puzzle(P) {
@@ -1811,6 +1816,7 @@
   }
 
   // ---------- Achievement: a toast rises, the badge flips in, a shine passes, it slides away
+  const PRAISE = ['Achievement unlocked', 'Quest complete', 'Secret found', 'New high score', 'Trophy earned'][SEED % 5];
   function Achievement(P) {
     const {
       p,
@@ -1886,7 +1892,7 @@
           color: GOLD,
           textTransform: 'uppercase'
         }
-      }, "Achievement unlocked"), node(Wordmark, {
+      }, PRAISE), node(Wordmark, {
         S: S,
         font: fb,
         iColor: GOLD,
@@ -1969,7 +1975,7 @@
         y1: 16 + r0 * Math.sin(a),
         x2: 16 + r1 * Math.cos(a),
         y2: 16 + r1 * Math.sin(a),
-        stroke: "#fff4d6",
+        stroke: HOT,
         strokeWidth: "0.5",
         strokeLinecap: "round",
         opacity: 1 - burst
@@ -2018,7 +2024,7 @@
           color: GOLD,
           opacity: lu > 0.7 ? 1 - (lu - 0.7) / 0.3 : 1,
           transform: `scale(${lu < 0.25 ? easeInOutBack(lu / 0.25) : 1})`,
-          textShadow: `0 ${5 * S}px 0 ${INK}, 0 0 ${30 * S}px rgba(240,192,80,0.5)`
+          textShadow: `0 ${5 * S}px 0 ${INK}, 0 0 ${30 * S}px ${rgb(GOLD_RGB, 0.5)}`
         }
       }, "LEVEL UP!") : null),
       word: node(Wordmark, {
@@ -2031,9 +2037,9 @@
           fill: charge,
           fillColor: GOLD,
           chip: burst >= 0 && burst < 0.4 ? {
-            background: '#fff4d6',
+            background: HOT,
             transform: `scale(${1 + 0.25 * Math.sin(Math.PI * burst / 0.4)})`,
-            boxShadow: `0 0 ${font * 0.4}px rgba(240,192,80,0.7)`
+            boxShadow: `0 0 ${font * 0.4}px ${rgb(GOLD_RGB, 0.7)}`
           } : {}
         }
       })
@@ -2056,7 +2062,7 @@
     }
     const path = t => {
       const rr = 14.5 * (1 - t),
-        th = 3.6 + 2.6 * Math.PI * t;
+        th = 3.6 + SEED + 2.6 * Math.PI * t;
       return [rr * Math.cos(th), rr * Math.sin(th)];
     };
     cells.forEach((c, i) => {
@@ -2205,7 +2211,7 @@
   }
 
   // ---------- Speedrun: a splits timer runs while each part of the mark locks in
-  const SPLITS = [['Outer', 0.2, '-0.42'], ['Inner', 0.34, '-0.18'], ['Core', 0.48, '+0.07'], ['Sindri', 0.6, '-0.31']];
+  const SPLITS = [['Outer', 0.2], ['Inner', 0.34], ['Core', 0.48], ['Sindri', 0.6]].map(([name, at], i) => [name, at, `${rnd(i, 22) < 0.7 ? '-' : '+'}0.${String(5 + Math.floor(rnd(i, 23) * 60)).padStart(2, '0')}`]);
   const runTime = p => Math.max(0, (Math.min(p, 0.6) - 0.05) * 11);
   const fmt = t => `0:${t < 10 ? '0' : ''}${t.toFixed(3)}`;
   function Speedrun(P) {
@@ -2485,7 +2491,7 @@
       style: {
         position: 'absolute',
         inset: 0,
-        background: `radial-gradient(circle ${Rl}px at ${tx}px ${ty}px, rgba(255,160,70,0.16) 0%, rgba(13,17,23,0.35) 45%, rgba(4,5,7,0.97) 100%)`
+        background: `radial-gradient(circle ${Rl}px at ${tx}px ${ty}px, ${rgb(heatRGB(0.68), 0.16)} 0%, rgba(13,17,23,0.35) 45%, rgba(4,5,7,0.97) 100%)`
       }
     }), node(Layout, {
       bare: true,
@@ -2514,26 +2520,10 @@
           chip: {
             background: 'transparent',
             color: rgb(heatRGB(0.45 + 0.4 * ember), ember),
-            boxShadow: `inset 0 0 0 ${Math.max(1, 2 * S)}px ${rgb(heatRGB(0.45 + 0.4 * ember), 0.7 * ember)}, 0 0 ${font * 0.25 * ember}px ${rgb([212, 84, 30], 0.6 * ember)}`,
+            boxShadow: `inset 0 0 0 ${Math.max(1, 2 * S)}px ${rgb(heatRGB(0.45 + 0.4 * ember), 0.7 * ember)}, 0 0 ${font * 0.25 * ember}px ${rgb(EMBER_RGB, 0.6 * ember)}`,
             textShadow: `0 0 ${font * 0.12 * ember}px ${EMBER}`
           }
         }
       })
     }));
   }
-  const CONCEPTS = {
-    forge: Forge,
-    blueprint: Blueprint,
-    pixel: Pixel,
-    cube: Cube,
-    arcade: Arcade,
-    diorama: Diorama,
-    boss: Boss,
-    loot: Loot,
-    puzzle: Puzzle,
-    achievement: Achievement,
-    levelup: LevelUp,
-    fog: Fog,
-    speedrun: Speedrun,
-    torch: Torch
-  };

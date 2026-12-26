@@ -5,9 +5,10 @@
 // the screen: there is nothing to wait for before the first frame, which is
 // the whole of the wait the screen covers.
 //
-// Four files, one function: this one opens it and holds the renderer,
-// `concepts.js` the Sindri concepts, `brand.js` the handoff and entrances, and
-// `play.js` chooses, plays and closes it. `page.rs` joins them in that order.
+// Six files, one function: this one opens it and holds the renderer,
+// `variation.js` what differs from one visit to the next, `concepts.js` the
+// Sindri concepts and `games.js` those that play a small game, `brand.js` the
+// handoff and entrances, and `play.js` chooses, plays and closes it. `page.rs` joins them in that order.
 //
 // Each scene is a pure function of where it is in time, so the last frame of a
 // loop meets the first. The concepts were designed as JSX and are kept as the
@@ -90,14 +91,17 @@
       if (!(key in vnode.props)) dom.removeAttribute(attributeName(key, svg));
     }
     dom.sindriProps = vnode.props;
-    const style = vnode.props.style || {};
+    // What is gone is cleared before anything is set, and then everything is
+    // set again: `left` and `inset` are the same property to a browser, so
+    // clearing one after setting the other would undo it.
     const was = dom.sindriStyle;
-    for (const [key, value] of Object.entries(style)) {
-      const text = styleValue(key, value);
-      if (was[key] !== text) dom.style[key] = text;
+    const style = Object.fromEntries(Object.entries(vnode.props.style || {}).map(([k, v]) => [k, styleValue(k, v)]));
+    const gone = Object.keys(was).filter((key) => !(key in style));
+    for (const key of gone) dom.style[key] = "";
+    for (const [key, text] of Object.entries(style)) {
+      if (gone.length || was[key] !== text) dom.style[key] = text;
     }
-    for (const key of Object.keys(was)) if (!(key in style)) dom.style[key] = "";
-    dom.sindriStyle = Object.fromEntries(Object.entries(style).map(([k, v]) => [k, styleValue(k, v)]));
+    dom.sindriStyle = style;
     const children = dom.childNodes;
     vnode.children.forEach((child, i) => patch(dom, children[i], child, svg && vnode.type !== "foreignObject"));
     while (children.length > vnode.children.length) dom.removeChild(dom.lastChild);

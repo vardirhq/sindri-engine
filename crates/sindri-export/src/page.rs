@@ -8,11 +8,13 @@
 pub const PAGE_TEMPLATE: &str = include_str!("page.html");
 
 /// The loading screen's animations, inlined into the page where `{{loading}}`
-/// stands: one function across four files, opened by the first and closed by
+/// stands: one function across six files, opened by the first and closed by
 /// the last.
 pub const LOADING_SCRIPT: &str = concat!(
     include_str!("loading/runtime.js"),
+    include_str!("loading/variation.js"),
     include_str!("loading/concepts.js"),
+    include_str!("loading/games.js"),
     include_str!("loading/brand.js"),
     include_str!("loading/play.js"),
 );
@@ -426,6 +428,12 @@ mod build_stamp_tests {
             "fog",
             "speedrun",
             "torch",
+            "d20",
+            "rhythm",
+            "snake",
+            "fishing",
+            "roguelike",
+            "runner",
         ] {
             assert!(
                 page.contains(&format!("  {concept}: ")),
@@ -441,6 +449,20 @@ mod build_stamp_tests {
             assert!(page.contains(&format!(r#"url("{path}")"#)), "{path}");
             assert!(bytes.starts_with(b"wOF2"), "{path} is not woff2");
         }
+    }
+
+    #[test]
+    fn a_player_who_has_seen_the_screen_through_does_not_wait_for_it() {
+        let page = page_for("Orbital", "/");
+        // Remembered as the screen gives way, not when it opens, so a visit
+        // that never got that far does not count as having seen it.
+        let done = page.find(r#"loading.dataset.done = "true""#);
+        let kept = page.find("localStorage.setItem(seenKey, seenValue)");
+        assert!(done.is_some() && done < kept, "{page}");
+        // And it is asked before any of the least times are.
+        let skipped = page.find("if (returning) return void reveal();");
+        let waited = page.find("if (hasBrand) {\n        if (brandSince === null)");
+        assert!(skipped.is_some() && skipped < waited, "{page}");
     }
 
     #[test]
