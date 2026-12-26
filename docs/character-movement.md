@@ -34,7 +34,9 @@ motion into its outward normal and sweeps the remaining tangent. Rotated
 surfaces use world normals; impact contact queries refine skin-cast geometry to
 avoid false upward motion from tilted cast normals on flat box faces. Contact
 prediction uses the same skin-relative allowance as support probing; when no
-contact is available the cast geometry is retained. Small numerical normal error
+contact is available the cast geometry is retained. A surface already within the
+skin is met at zero distance from contact geometry and never cast at: that near,
+a cast can creep inwards a little each call and then miss the surface. Small numerical normal error
 can still require more than one hit on the same surface. Sub-epsilon remaining
 movement is discarded.
 

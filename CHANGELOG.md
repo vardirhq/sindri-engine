@@ -2,6 +2,8 @@
 
 # Changelog
 
+- A 2D character pressed against a wall while it slides along it stays at its skin. It used to creep in a little each step until the sweep missed the wall, and then it was inside it and could not move at all.
+
 - Full page play on the website no longer covers a game's own corner buttons. Its restart and close buttons are now in a menu behind a slim handle on the top edge, which slides aside and stays where it is put for each game.
 
 - A character whose feet end up just inside a one-way platform stands on it. It used to be stuck there, unable to do anything but rise: a jump that peaked within 0.05 units of the top was enough.
