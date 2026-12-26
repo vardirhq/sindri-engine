@@ -2,6 +2,8 @@
 
 # Changelog
 
+- A 2D character pressed against a wall while it slides along it stays at its skin. It used to creep in a little each step until the sweep missed the wall, and then it was inside it and could not move at all.
+
 - A browser game's loading screen no longer jumps out of place part way through, with its mark and wordmark half off the screen. It could happen in the arcade screen and as any screen handed over to a project's brand.
 
 - A browser game's loading screen no longer holds up a returning player. It plays through once, on the first visit; after that the game appears the moment it is ready, whatever the loading screen or the project's `[web.splash]` brand is showing.

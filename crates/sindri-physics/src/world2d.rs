@@ -21,6 +21,7 @@ mod slope;
 mod spatial;
 mod steps;
 mod sweep;
+mod touching;
 
 pub use motion::BodyControl2d;
 pub use sweep::ShapeHit2d;
