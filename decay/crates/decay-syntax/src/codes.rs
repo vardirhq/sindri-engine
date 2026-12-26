@@ -21,11 +21,12 @@ pub enum SyntaxCode {
     HandlerReturnsValue,
     ConstructNeedsStructName,
     FieldAfterMethod,
+    MisplacedDeclaration,
 }
 
 impl SyntaxCode {
     /// Every code, its stable name, and what it means.
-    pub const ALL: [(Self, &'static str, &'static str); 14] = [
+    pub const ALL: [(Self, &'static str, &'static str); 15] = [
         (
             Self::UnexpectedCharacter,
             "unexpected-character",
@@ -95,6 +96,11 @@ impl SyntaxCode {
             Self::FieldAfterMethod,
             "field-after-method",
             "A struct's field written after one of its methods; fields come first.",
+        ),
+        (
+            Self::MisplacedDeclaration,
+            "misplaced-declaration",
+            "A const, enum, struct, event, state or shared function written inside a script; it belongs at the top of the file.",
         ),
     ];
 

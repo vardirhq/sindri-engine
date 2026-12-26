@@ -74,6 +74,8 @@ pub struct FoldError {
     pub code: Code,
     pub span: Span,
     pub message: String,
+    /// The name it used that is no constant, when that is what went wrong.
+    pub name: Option<String>,
 }
 
 /// Works out every declared constant.
@@ -277,11 +279,12 @@ impl Folder<'_, '_> {
         if let Some(value) = self.known.get(name) {
             return Some((*value).clone());
         }
-        self.error(
-            Code::ConstantNotFixed,
+        self.errors.push(FoldError {
+            code: Code::ConstantNotFixed,
             span,
-            format!("`{name}` is not a constant, so a constant's value cannot use it"),
-        );
+            message: format!("`{name}` is not a constant, so a constant's value cannot use it"),
+            name: Some(name.to_owned()),
+        });
         None
     }
 
@@ -376,6 +379,7 @@ impl Folder<'_, '_> {
             code,
             span,
             message,
+            name: None,
         });
     }
 }

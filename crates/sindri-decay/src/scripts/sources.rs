@@ -207,7 +207,12 @@ impl ScriptSources {
     fn project(&self) -> &(Project, Environment) {
         self.project.get_or_init(|| {
             let mut environment = super::environment::environment();
-            let project = Project::read(self.sources.values().map(String::as_str), &environment);
+            let project = Project::read(
+                self.sources
+                    .iter()
+                    .map(|(id, source)| (id.as_str(), source.as_str())),
+                &environment,
+            );
             project.describe(&mut environment);
             (project, environment)
         })

@@ -53,6 +53,10 @@ impl Analyzer<'_, '_> {
                 let (folded, errors) =
                     fold_constants(std::iter::once(default), &self.constants, &variants);
                 for error in errors {
+                    let hint = error
+                        .name
+                        .as_deref()
+                        .map_or_else(String::new, |name| self.environment.private_name_hint(name));
                     let message = error
                         .message
                         .replace("a constant holds", "a field's default holds")
@@ -61,7 +65,7 @@ impl Analyzer<'_, '_> {
                     self.error(
                         error.code,
                         error.span,
-                        format!("`{}.{}`: {message}", declared.name, default.name),
+                        format!("`{}.{}`: {message}{hint}", declared.name, default.name),
                     );
                 }
                 if let Some(value) = folded.get(&default.name) {

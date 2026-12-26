@@ -53,6 +53,10 @@ pub struct Environment {
     pub(crate) constants: HashMap<String, crate::constant::ConstValue>,
     /// Shared constants declared more than once, which nothing may use.
     pub(crate) ambiguous_constants: HashSet<String>,
+    /// What other files declare for themselves alone, by name: never usable
+    /// here, but an unknown name that is one of these can say where it is and
+    /// how to share it.
+    pub(crate) private_names: HashMap<String, PrivateName>,
     /// Enums declared somewhere the host can see, with their variants in
     /// order. A program's own are added to these when it is analysed.
     pub(crate) enums: HashMap<String, Vec<String>>,
@@ -67,6 +71,14 @@ pub struct Environment {
     pub(crate) struct_methods: HashMap<String, HashMap<String, FunctionType>>,
     /// Structs declared more than once, which nothing may use.
     pub(crate) ambiguous_structs: HashSet<String>,
+}
+
+/// A top-level name another file keeps to itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PrivateName {
+    /// The word it was declared with, `const` or `fn`.
+    keyword: String,
+    file: String,
 }
 
 /// One field of a `state`: what it holds, and whether scripts may change it.
@@ -172,6 +184,35 @@ impl Environment {
     /// A shared constant declared in more than one file.
     pub fn add_ambiguous_constant(&mut self, name: impl Into<String>) {
         self.ambiguous_constants.insert(name.into());
+    }
+
+    /// Says `file` declares `name` for itself alone, with `keyword`: a plain
+    /// `const` or `fn` at its top. The first file to say so is the one named.
+    pub fn add_private_name(
+        &mut self,
+        name: impl Into<String>,
+        keyword: impl Into<String>,
+        file: impl Into<String>,
+    ) {
+        self.private_names
+            .entry(name.into())
+            .or_insert_with(|| PrivateName {
+                keyword: keyword.into(),
+                file: file.into(),
+            });
+    }
+
+    /// What to add to a message about an unknown `name`: where it is, when
+    /// another file declares it for itself alone, and how to share it.
+    pub(crate) fn private_name_hint(&self, name: &str) -> String {
+        self.private_names
+            .get(name)
+            .map_or_else(String::new, |private| {
+                let PrivateName { keyword, file } = private;
+                format!(
+                    "; `{file}` declares it for itself alone: write `shared {keyword} {name}` there to use it here"
+                )
+            })
     }
 
     /// Every shared constant this environment knows, with its value.

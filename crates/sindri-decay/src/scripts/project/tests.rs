@@ -19,7 +19,10 @@ const BOLT: &str = "script Bolt {
 
 fn diagnostics(sources: &[&str], source: &str) -> Vec<String> {
     let mut environment = environment();
-    let project = Project::read(sources.iter().copied(), &environment);
+    let project = Project::read(
+        sources.iter().map(|source| ("a.decay", *source)),
+        &environment,
+    );
     project.describe(&mut environment);
     lower_with_environment(source, &environment)
         .analysis
@@ -31,7 +34,7 @@ fn diagnostics(sources: &[&str], source: &str) -> Vec<String> {
 
 #[test]
 fn a_script_s_fields_and_messages_are_declared_with_their_types() {
-    let project = Project::read([BOLT], &environment());
+    let project = Project::read([("a.decay", BOLT)], &environment());
     let bolt = &project.scripts["Bolt"];
     assert_eq!(
         bolt.fields,
@@ -82,7 +85,10 @@ fn a_mistake_about_another_script_is_a_compile_error() {
 /// meant would be a guess.
 #[test]
 fn a_name_declared_twice_or_taken_by_the_engine_is_left_out() {
-    let project = Project::read([BOLT, BOLT, "script World {}"], &environment());
+    let project = Project::read(
+        [BOLT, BOLT, "script World {}"].map(|source| ("a.decay", source)),
+        &environment(),
+    );
     assert!(!project.scripts.contains_key("Bolt"));
     assert!(!project.scripts.contains_key("World"));
 }
@@ -92,7 +98,11 @@ fn a_name_declared_twice_or_taken_by_the_engine_is_left_out() {
 #[test]
 fn the_key_follows_declarations_not_bodies() {
     let reserved = environment();
-    let key = |source: &str| Project::read([source], &reserved).key().to_owned();
+    let key = |source: &str| {
+        Project::read([("a.decay", source)], &reserved)
+            .key()
+            .to_owned()
+    };
     let first = key("script A { var x: f32 = 1.0; fn f() { let y = 1.0; } }");
     let body_changed = key("script A { var x: f32 = 1.0; fn f() { let y = 2.0; } }");
     let field_added = key("script A { var x: f32 = 1.0; var z: f32 = 0.0; fn f() {} }");

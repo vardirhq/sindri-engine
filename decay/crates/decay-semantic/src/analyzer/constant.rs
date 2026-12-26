@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use decay_syntax::{ConstDecl, Item, Program, Span};
 
 use crate::codes::Code;
-use crate::constant::fold_constants;
+use crate::constant::{FoldError, fold_constants};
 use crate::types::Type;
 
 use super::Analyzer;
@@ -59,7 +59,7 @@ impl Analyzer<'_, '_> {
         let variants = |name: &str| enums.get(name).cloned();
         let (folded, errors) = fold_constants(declarations, &known, &variants);
         for error in errors {
-            self.error(error.code, error.span, error.message);
+            self.fold_error(error);
         }
         self.constants = known;
         self.constants.extend(
@@ -72,6 +72,15 @@ impl Analyzer<'_, '_> {
             .filter(|name| !folded.contains_key(name))
             .collect();
         self.own_constants = folded;
+    }
+
+    /// Reports why a constant could not be worked out, and where the name it
+    /// used is when another file keeps that to itself.
+    fn fold_error(&mut self, error: FoldError) {
+        let hint = error.name.map_or_else(String::new, |name| {
+            self.environment.private_name_hint(&name)
+        });
+        self.error(error.code, error.span, format!("{}{hint}", error.message));
     }
 
     /// Whether a constant of this name would hide something else a script

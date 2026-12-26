@@ -40,6 +40,10 @@ pub(super) struct Parser<'a> {
     tokens: Vec<Token>,
     cursor: usize,
     diagnostics: Vec<Diagnostic>,
+    /// Declarations written inside a script that belong at the top of the
+    /// file. Each is reported where it stands and kept as an item, so that
+    /// what uses it is not reported as well.
+    misplaced: Vec<Item>,
 }
 
 impl<'a> Parser<'a> {
@@ -49,6 +53,7 @@ impl<'a> Parser<'a> {
             tokens,
             cursor: 0,
             diagnostics,
+            misplaced: Vec::new(),
         }
     }
 
@@ -95,6 +100,7 @@ impl<'a> Parser<'a> {
             if let Some(item) = item {
                 items.push(item);
             }
+            items.append(&mut self.misplaced);
         }
         Program { items }
     }

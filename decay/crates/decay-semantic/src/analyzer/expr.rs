@@ -199,11 +199,7 @@ impl Analyzer<'_, '_> {
                     );
                     Type::Unknown
                 } else {
-                    self.error(
-                        Code::UnknownName,
-                        target.span,
-                        format!("unknown name `{name}`"),
-                    );
+                    self.unknown_name(name, target.span);
                     Type::Unknown
                 }
             }

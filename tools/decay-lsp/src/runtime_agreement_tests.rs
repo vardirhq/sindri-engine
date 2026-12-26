@@ -13,11 +13,12 @@ use sindri_decay::{ScriptComponent, ScriptSources, Scripts};
 const GUARD: &str = "let hit = Physics3d.raycast(\
     Vec3(0.0, 0.0, 0.0), Vec3(0.0, -1.0, 0.0), 5.0, 1.0, false, null);";
 
-/// What `--check` says of a file in a project of its own.
-fn preflight(name: &str, source: &str) -> Vec<String> {
+/// What `--check` says of a file in a project of its own, beside `helpers.decay`.
+fn preflight(name: &str, helpers: &str, source: &str) -> Vec<String> {
     let root = std::env::temp_dir().join(format!("decay-agree-{}-{name}", std::process::id()));
     fs::create_dir_all(&root).unwrap();
     fs::write(root.join("sindri.toml"), "").unwrap();
+    fs::write(root.join("helpers.decay"), helpers).unwrap();
     fs::write(root.join("probe.decay"), source).unwrap();
     let environment = crate::check::environment_for(Some(&root));
     fs::remove_dir_all(&root).unwrap();
@@ -29,7 +30,7 @@ fn preflight(name: &str, source: &str) -> Vec<String> {
 }
 
 /// What a game says when it loads a scene with the script on an entity.
-fn runtime(source: &str) -> Vec<String> {
+fn runtime(helpers: &str, source: &str) -> Vec<String> {
     let mut components = ComponentSchemaRegistry::default();
     components.register::<ScriptComponent>("Script").unwrap();
     let mut world = World::default();
@@ -43,6 +44,7 @@ fn runtime(source: &str) -> Vec<String> {
         ..EntityData::default()
     });
     let mut sources = ScriptSources::new();
+    sources.insert("scripts/helpers.decay", helpers);
     sources.insert("probe.decay", source);
     Scripts::new()
         .compile(&world, &components, &sources)
@@ -63,7 +65,7 @@ fn null_checks_narrow_the_same_in_preflight_and_at_load() {
         let source = format!(
             "script Probe {{ fn update(dt: number) {{ {GUARD} if {condition} {{ return; }} }} }}"
         );
-        let (checked, loaded) = (preflight(name, &source), runtime(&source));
+        let (checked, loaded) = (preflight(name, "", &source), runtime("", &source));
         assert_eq!(checked.is_empty(), accepted, "{condition}: {checked:?}");
         assert_eq!(loaded.is_empty(), accepted, "{condition}: {loaded:?}");
         for message in checked {
@@ -72,5 +74,28 @@ fn null_checks_narrow_the_same_in_preflight_and_at_load() {
                 "{condition}: preflight said {message:?}, loading said {loaded:?}"
             );
         }
+    }
+}
+
+/// A host may name a file by its whole path, so the message names the file
+/// alone and reads the same in both.
+#[test]
+fn another_files_own_name_is_found_the_same_in_preflight_and_at_load() {
+    let helpers = "const FAR: f32 = 8.0; fn twice(x: f32) -> f32 { return x * 2.0; }";
+    let source = "script Probe { fn update(dt: number) { let far = twice(FAR); } }";
+    let (checked, loaded) = (
+        preflight("private", helpers, source),
+        runtime(helpers, source),
+    );
+    assert_eq!(checked.len(), 2, "{checked:?}");
+    for message in checked {
+        assert!(
+            message.contains("`helpers.decay` declares it for itself alone"),
+            "{message}"
+        );
+        assert!(
+            loaded.iter().any(|failure| failure.contains(&message)),
+            "preflight said {message:?}, loading said {loaded:?}"
+        );
     }
 }

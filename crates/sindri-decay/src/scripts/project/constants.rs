@@ -13,12 +13,8 @@ pub(super) struct SharedConstants {
 }
 
 impl SharedConstants {
-    /// Keeps a shared constant; like a function, a plain `const` is its own
-    /// file's and not the project's.
+    /// Keeps a shared constant.
     pub(super) fn read(&mut self, constant: decay_syntax::ConstDecl) {
-        if !constant.shared {
-            return;
-        }
         let name = constant.name.clone();
         if self.declared.insert(name.clone(), constant).is_some() {
             self.ambiguous.insert(name);
