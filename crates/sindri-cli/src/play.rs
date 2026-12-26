@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use sindri_capture::{OpenedProject, Photographer, open, open_scene};
-use sindri_core::SceneEntityId;
+use sindri_core::{SaveValue, SceneEntityId};
 
 use crate::debug_view::{self, Layers, Probe};
 use crate::expect::{self, Checked};
@@ -38,6 +38,9 @@ pub struct PlayReport {
     /// Everything the scripts left on the shared board (`Game.score` is
     /// `score`), at the end.
     pub board: BTreeMap<String, f64>,
+    /// Everything in the game's save at the end: what `save:` steps put there
+    /// and what the scripts kept.
+    pub saved: BTreeMap<String, SaveValue>,
     /// Where each tracked entity was at the end, by stable ID.
     pub tracked: BTreeMap<String, Option<[f32; 2]>>,
     /// Each tracked screen-UI element's laid-out box at the end, in pixels
@@ -102,9 +105,9 @@ pub struct Play<'a> {
 
 /// The verbs a step may start with; checked before anything is opened, so a
 /// typo is a usage error rather than a run that stops halfway.
-const VERBS: [&str; 13] = [
+const VERBS: [&str; 14] = [
     "wait", "key", "hold", "release", "set", "click", "wheel", "type", "move", "down", "up",
-    "place", "near",
+    "place", "near", "save",
 ];
 
 /// Plays the project.
@@ -127,6 +130,9 @@ pub fn play(request: &Play<'_>) -> Result<PlayReport, String> {
             }
             "probe" => {
                 debug_view::parse_pixel(rest)?;
+            }
+            "save" => {
+                sindri_capture::parse_save(rest)?;
             }
             verb if VERBS.contains(&verb) => {}
             _ => {
@@ -197,6 +203,7 @@ pub fn play(request: &Play<'_>) -> Result<PlayReport, String> {
         frames: player.frame(),
         seconds: player.seconds,
         board,
+        saved: player.session.saves().to_document().values,
         tracked,
         boxes,
         shots: run.shots,
@@ -497,6 +504,19 @@ impl PlayReport {
                 .collect::<Vec<_>>()
                 .join(" ");
             let _ = writeln!(out, "  board: {board}");
+        }
+        if !self.saved.is_empty() {
+            let saved = self
+                .saved
+                .iter()
+                .map(|(name, value)| match value {
+                    SaveValue::Flag(flag) => format!("{name}={flag}"),
+                    SaveValue::Number(number) => format!("{name}={number}"),
+                    SaveValue::Text(text) => format!("{name}={text}"),
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
+            let _ = writeln!(out, "  saved: {saved}");
         }
         if let Some(why) = &self.stopped {
             let _ = writeln!(out, "  stopped: {why}");

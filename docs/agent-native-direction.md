@@ -317,7 +317,7 @@ also shows whether the MCP adapter above is worth building.
 3. *Done:* `sindri play run [PATH] [--scene] [--steps "wait:1 hold:D … shot"]
    [--track ID] [--shots DIR] [--size WxH]`, headless at a fixed step with
    scripted input (keys, clicks on laid-out elements, typing, board values,
-   moving an entity), styled and laid out as it is drawn, reporting the shared
+   progress already in the save, moving an entity), styled and laid out as it is drawn, reporting the shared
    board, where tracked entities ended up, the pictures `shot` steps took, and
    what scripts printed and failed, per frame; `expect:` steps make a run a
    test the agent wrote, and `film:` steps show motion as one sheet of frames.
