@@ -2648,7 +2648,9 @@ that file call it by name, and no other file sees it. Declared `shared fn`,
 it belongs to the project: every script calls it by name, checked across
 files, with no `import` line — as every script already sees the others'
 types, events and state. Sharing is a decision the author writes down, so a
-helper one file keeps for itself never collides with another file's.
+helper one file keeps for itself never collides with another file's. A
+script that uses another file's own function or constant is told which file it
+is in and to write `shared` there.
 
 Neither kind has a `this`, so what it needs, it is passed; either can call
 the engine and other top-level functions.

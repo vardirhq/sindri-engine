@@ -56,6 +56,15 @@ impl Parser<'_> {
         if self.at(&TokenKind::LeftBrace) {
             return self.parse_block().map(Stmt::Block);
         }
+        if self.at_word(crate::vocabulary::CONST) {
+            let start = self.current().span;
+            self.parse_misplaced_item("; `let` names a value inside a function")?;
+            // Nothing is left of it here, so that what follows still parses.
+            return Some(Stmt::Block(Block {
+                statements: Vec::new(),
+                span: start,
+            }));
+        }
 
         let expr = self.parse_expression()?;
         let end = self.expect_simple(&TokenKind::Semicolon, "expected `;` after expression")?;

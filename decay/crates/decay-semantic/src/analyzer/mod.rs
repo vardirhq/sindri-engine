@@ -247,8 +247,19 @@ impl<'a, 'd> Analyzer<'a, 'd> {
             return state;
         }
 
-        self.error(Code::UnknownName, span, format!("unknown name `{name}`"));
+        self.unknown_name(name, span);
         Type::Unknown
+    }
+
+    /// Reports a name that means nothing here, and where it is when another
+    /// file keeps it to itself.
+    fn unknown_name(&mut self, name: &str, span: Span) {
+        let hint = self.environment.private_name_hint(name);
+        self.error(
+            Code::UnknownName,
+            span,
+            format!("unknown name `{name}`{hint}"),
+        );
     }
 
     pub(super) fn lookup(&self, name: &str) -> Option<&Symbol> {

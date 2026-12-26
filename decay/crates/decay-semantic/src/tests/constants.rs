@@ -137,3 +137,47 @@ fn a_shared_constant_from_another_file_is_known_and_this_file_wins() {
         "{found:?}"
     );
 }
+
+#[test]
+fn a_name_another_file_keeps_to_itself_says_where_it_is() {
+    let mut environment = Environment::new();
+    environment.add_private_name("FAR", "const", "one.decay");
+    environment.add_private_name("twice", "fn", "one.decay");
+    let found = messages(
+        "const EDGE: f32 = FAR; script S { fn f() -> f32 { let near = other; return twice(FAR); } }",
+        &environment,
+    );
+    let share = |name: &str, keyword: &str| {
+        format!(
+            "; `one.decay` declares it for itself alone: write `shared {keyword} {name}` there to use it here"
+        )
+    };
+    assert!(
+        found.contains(&format!("unknown name `FAR`{}", share("FAR", "const"))),
+        "{found:?}"
+    );
+    assert!(
+        found.contains(&format!("unknown name `twice`{}", share("twice", "fn"))),
+        "{found:?}"
+    );
+    assert!(
+        found.contains(&format!(
+            "`FAR` is not a constant, so a constant's value cannot use it{}",
+            share("FAR", "const")
+        )),
+        "{found:?}"
+    );
+    assert!(
+        found.contains(&"unknown name `other`".to_owned()),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn a_constant_inside_a_script_is_one_mistake() {
+    let found = messages(
+        "script S { const WIDE: f32 = 2.0; fn f() -> f32 { return WIDE * 2.0; } }",
+        &Environment::new(),
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+}

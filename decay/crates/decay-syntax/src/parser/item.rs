@@ -67,6 +67,21 @@ impl Parser<'_> {
                 } else {
                     self.synchronize_member();
                 }
+            } else if self.at_shared_fn() {
+                self.error_here(
+                    crate::codes::SyntaxCode::MisplacedDeclaration,
+                    "a `shared fn` is declared at the top of a file, outside any script, where it has no `this`",
+                );
+                self.advance();
+                if let Some(function) = self.parse_function() {
+                    members.push(Member::Function(function));
+                } else {
+                    self.synchronize_member();
+                }
+            } else if self.at_misplaced_item() {
+                if self.parse_misplaced_item("").is_none() {
+                    self.synchronize_member();
+                }
             } else {
                 self.error_here(
                     crate::codes::SyntaxCode::ExpectedMember,
@@ -92,6 +107,43 @@ impl Parser<'_> {
         } else {
             Item::Component(decl)
         })
+    }
+
+    /// Whether a declaration that belongs at the top of a file starts here,
+    /// inside a script.
+    fn at_misplaced_item(&self) -> bool {
+        self.at_shared_const()
+            || [CONST, ENUM, STRUCT, EVENT, STATE]
+                .iter()
+                .any(|word| self.at_word(word))
+    }
+
+    /// Reports a declaration written inside a script and reads it all the
+    /// same, as if it stood where it belongs. `instead` is what else the
+    /// writer may have meant there.
+    pub(super) fn parse_misplaced_item(&mut self, instead: &str) -> Option<()> {
+        let shared = self.at_shared_const();
+        let word = match &self.current().kind {
+            _ if shared => "shared const".to_owned(),
+            TokenKind::Identifier(word) => word.clone(),
+            _ => return None,
+        };
+        self.error_here(
+            crate::codes::SyntaxCode::MisplacedDeclaration,
+            &format!("`{word}` is declared at the top of a file, outside any script{instead}"),
+        );
+        if shared {
+            self.advance();
+        }
+        let item = match word.as_str() {
+            ENUM => self.parse_enum(),
+            STRUCT => self.parse_struct(),
+            EVENT => self.parse_event(),
+            STATE => self.parse_state(),
+            _ => self.parse_const(shared),
+        }?;
+        self.misplaced.push(item);
+        Some(())
     }
 
     pub(super) fn parse_attributes(&mut self) -> Vec<Attribute> {

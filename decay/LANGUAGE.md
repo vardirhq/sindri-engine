@@ -735,7 +735,9 @@ script Enemy {
   a name a container, an event, a state, an enum, a struct, a function or the
   host already has. A local of the same name hides it, as it hides a field.
 - `const` is special only at the start of an item or right after `shared`
-  there.
+  there. Written inside a script or a function it is a diagnostic saying it
+  belongs at the top of the file; the same goes for an `enum`, `struct`,
+  `event`, `state` or `shared fn` inside a script.
 
 **Across files is the host's decision**, as for shared functions. A host that
 works out every file's `shared const` together (`fold_constants`) and

@@ -301,8 +301,9 @@ Prefer small, reviewable feature slices over giant implementation commits. For a
 large subsystem, establish the architecture and dependency boundary before
 writing the implementation.
 
-Do not use CI as the primary debugger. Before pushing code, run every relevant
-check that can reasonably be reproduced locally. When a check fails, inspect the
+Do not use CI as the primary debugger: pass
+[the pre-push gate](#mandatory-pre-push-gate) first, and reproduce a CI failure
+locally where that is possible. When a check fails, inspect the
 whole affected path rather than patching only the first diagnostic and pushing
 again.
 
@@ -333,42 +334,31 @@ is not evidence that a construct exists in current Decay.
 
 ### Mandatory pre-push gate
 
-Do not push a code change merely because the edited code looks correct. Before
-every push, including a small CI-fix commit, perform the cheapest applicable
-checks first and inspect the changed files for warning-level problems.
+CI builds and tests everything on every pull request, so a push does not have to
+repeat that here. What it does have to do is catch the mistakes that would waste
+a whole CI run. Before every push of a code change, CI fixes included, run:
 
-For the common case, run `scripts/preflight.py` first. It discovers changes against
-`origin/main`, includes committed, staged, working-tree, and untracked edits, runs formatting and file-size
-checks, typed Decay preflight for changed scripts, and check/tests the affected
-workspace crates. Use `--base <ref>` for another integration branch and `--list`
-to inspect the discovered scope without running checks.
+1. Formatting: `cargo fmt --all --check`, and the same in `decay/` when it
+   changed.
+2. The linter on the crates that changed:
+   `cargo clippy -p <changed-crate> --all-targets -- -D warnings`.
+3. The tests for the change itself: the ones written for it and the ones that
+   cover the code it touches, by name or by test file. Not every test of every
+   affected crate.
+4. For a changed `.decay` file, the typed check:
+   `cargo run --quiet --package decay-lsp -- --check <file>`.
 
-The command is the shortest route through the cheap gates, not a substitute for
-surface-specific checks below. For Rust changes, the minimum pre-push sequence is:
+Then read the final diff once, for generated files that need regenerating and
+the documentation the capability rule asks for. A change to documentation alone
+needs none of the four.
 
-1. Run or reproduce `cargo fmt --all --check`.
-2. Compile/check every changed crate with warnings denied:
-   `RUSTFLAGS="-D warnings" cargo check -p <changed-crate> --all-targets --all-features`.
-3. Run the changed crate's tests:
-   `cargo test -p <changed-crate> --all-features`.
-4. If the crate is part of the WASM graph, check it for
-   `wasm32-unknown-unknown`.
-5. Before pushing, inspect the final diff for:
-   - unused imports, variables, functions, and dependencies;
-   - formatting changes still required;
-   - exhaustive matches affected by new enum variants;
-   - generated artifacts that need regeneration;
-   - documentation/parity changes required by the capability rules;
-   - files approaching repository size limits.
+`scripts/preflight.py` finds what changed and runs these and more, up to every
+test of each affected crate. It is there for a change wide enough to want that,
+not required.
 
-When local command execution is unavailable, do not silently substitute CI for
-this gate. Work through
-[Working without local execution](#working-without-local-execution), explicitly
-checking the items above, and treat the subsequent CI run as unverified until it
-completes.
-
-A CI-fix commit must pass the same gate. "Only one line changed" is not an
-exemption.
+Without local command execution, work through
+[Working without local execution](#working-without-local-execution) instead, and
+treat the CI run as unverified until it completes.
 
 ### CI failure triage
 
@@ -417,11 +407,14 @@ Before declaring a PR ready:
 1. Review the final diff from `main`, not just the latest commit.
 2. Re-check dependency direction and target-specific `cfg` behaviour.
 3. Verify the documentation and game integration the capability rule requires.
-4. Run the required native, Decay, WASM, browser, render, or dependency checks
-   that the touched code can affect.
-5. Confirm CI is green on the final head.
+4. Confirm CI is green on the final head.
 
 ## Required checks
+
+What has to pass before a change merges. CI runs these on the pull request;
+[the pre-push gate](#mandatory-pre-push-gate) says which to run first. Run one of
+the others yourself when it is the quickest way to see whether the work in hand
+is right, such as a capture for a change to how something is drawn.
 
 For the main workspace:
 

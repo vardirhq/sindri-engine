@@ -53,6 +53,8 @@ pub struct Project {
     pub(crate) constants: BTreeMap<String, decay_semantic::ConstValue>,
     /// Shared constants declared more than once, which nothing may use.
     ambiguous_constants: BTreeSet<String>,
+    /// What each file declares for itself alone.
+    private: private::PrivateNames,
     key: String,
 }
 
@@ -142,13 +144,16 @@ fn unreserved(reserved: &Environment, name: &str) -> bool {
 }
 
 impl Project {
-    /// Reads every source's declarations.
+    /// Reads every source's declarations, each source with its asset ID.
     ///
     /// A name declared twice is left out: which one `Bolt` meant would be a
     /// guess, and a guess that compiles is worse than a name that does not. So
     /// is a name the engine already uses, which a script type must never
     /// shadow.
-    pub fn read<'a>(sources: impl IntoIterator<Item = &'a str>, reserved: &Environment) -> Self {
+    pub fn read<'a>(
+        sources: impl IntoIterator<Item = (&'a str, &'a str)>,
+        reserved: &Environment,
+    ) -> Self {
         let mut scripts: BTreeMap<String, Declared> = BTreeMap::new();
         let mut twice = BTreeSet::new();
         let mut events = BTreeMap::new();
@@ -162,16 +167,16 @@ impl Project {
         // A caller links a copy of each shared function it can reach, so it
         // must recompile when one's body changes, not only its signature.
         let mut bodies = String::new();
-        for source in sources {
+        let mut private = private::PrivateNames::default();
+        for (id, source) in sources {
             for item in parse(source).program.items {
+                let Some(item) = private.keep(item, id) else {
+                    continue;
+                };
                 let container = match item {
                     Item::Script(container) => container,
                     Item::Event(event) => {
-                        let params: Vec<Type> = event
-                            .params
-                            .iter()
-                            .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
-                            .collect();
+                        let params = param_types(&event.params);
                         if events.insert(event.name.clone(), params).is_some() {
                             ambiguous_events.insert(event.name);
                         }
@@ -181,9 +186,6 @@ impl Project {
                         read_state(&state, &mut states, &mut ambiguous_fields);
                         continue;
                     }
-                    // A plain top-level `fn` is its own file's; only a
-                    // `shared fn` is the project's.
-                    Item::Function(function) if !function.shared => continue,
                     Item::Function(function) => {
                         if let Some(text) = source.get(function.span.start..function.span.end) {
                             bodies.push_str(text);
@@ -253,6 +255,7 @@ impl Project {
             ambiguous_functions,
             constants,
             ambiguous_constants,
+            private,
             key,
         }
     }
@@ -351,6 +354,7 @@ impl Project {
         for name in &self.ambiguous_constants {
             environment.add_ambiguous_constant(name.clone());
         }
+        self.private.describe(environment);
     }
 }
 
@@ -389,11 +393,7 @@ impl Declared {
                         && function.name != UPDATE
                         && function.handles.is_none() =>
                 {
-                    let params = function
-                        .params
-                        .iter()
-                        .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
-                        .collect();
+                    let params = param_types(&function.params);
                     declared.messages.push((function.name.clone(), params));
                 }
                 Member::Function(_) => {}
@@ -403,14 +403,18 @@ impl Declared {
     }
 }
 
+/// What each parameter takes, as far as its declaration says.
+fn param_types(params: &[decay_syntax::Param]) -> Vec<Type> {
+    params
+        .iter()
+        .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
+        .collect()
+}
+
 /// A shared function's type, as a call to it is checked against.
 fn signature_of(function: &decay_syntax::FunctionDecl) -> FunctionType {
     FunctionType {
-        params: function
-            .params
-            .iter()
-            .map(|param| param.ty.as_ref().map_or(Type::Unknown, Type::from_ref))
-            .collect(),
+        params: param_types(&function.params),
         return_type: function
             .return_type
             .as_ref()
@@ -558,6 +562,7 @@ fn literal_type(initializer: Option<&decay_syntax::Expr>) -> Type {
 
 mod constants;
 mod kinds;
+mod private;
 /// A field's starting value when its initializer is a plain literal: a
 /// number (negated or not), text, true or false, or `null`. Anything else is
 /// worked out when the script starts.

@@ -137,6 +137,10 @@ STEPS
   hold:<Key>            press a key until its release
   release:<Key>
   set:<name>=<number>   write a shared board value (set:wood=4)
+  save:<name>=<value>   progress already made, in the game's save: true or
+                        false, a number, or text (save:found_dash=true).
+                        Plays nothing, so put it first and it is there
+                        before any script starts
   click:<entity>        press and release over a laid-out element, by ID
   type:<text>           type characters into whatever has focus
   place:<entity>=<x>,<y>  move an entity, by ID, to a place in the world

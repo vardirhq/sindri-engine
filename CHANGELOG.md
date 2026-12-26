@@ -1,6 +1,10 @@
-- Put the dusk art in Lamplighter's playable Dusk Road: the meadow tiles and normal map, scattered decorations, parallax sky and hills, dusk lighting, and Wick's baked side-view sprite. The level keeps its existing collision layout while the old showcase mechanisms are moved into their planned levels.
-
 # Changelog
+
+- `sindri play run` and `sindri render capture` can begin partway through a game: a `save:<name>=<value>` step puts progress in its save, and plays nothing, so written first it is there before any script starts. The report lists the save at the end under `saved`. Tinderfoot found it: a picture of a later area needed a patched copy of the game.
+
+- Decay says where a name is when it is another file's own: "unknown name `FAR`; `one.decay` declares it for itself alone: write `shared const FAR` there to use it here". A `const`, `enum`, `struct`, `event`, `state` or `shared fn` written inside a script is told it belongs at the top of the file, and no longer makes every use of it an error too.
+
+- Put the dusk art in Lamplighter's playable Dusk Road: the meadow tiles and normal map, scattered decorations, parallax sky and hills, dusk lighting, and Wick's baked side-view sprite. The level keeps its existing collision layout while the old showcase mechanisms are moved into their planned levels.
 
 - A 2D character pressed against a wall while it slides along it stays at its skin. It used to creep in a little each step until the sweep missed the wall, and then it was inside it and could not move at all.
 

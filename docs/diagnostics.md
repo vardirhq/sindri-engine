@@ -176,11 +176,12 @@ Sindri-specific direction.
 
 ## Agent preflight
 
-`scripts/preflight.py` is the one-command cheap gate for coding agents and local
-development. It diffs the merge base with `origin/main` through the current
+`scripts/preflight.py` is the one-command check of everything a change
+affects, for a change wide enough to want more than the short pre-push gate in
+`AGENTS.md`. It diffs the merge base with `origin/main` through the current
 working tree, including untracked files, maps changed files to Cargo workspace
 packages, then runs global rustfmt/file-size checks, typed checking for changed
-`.decay` scripts, and `cargo check` plus tests for affected packages. Changes
+`.decay` scripts, and Clippy plus tests for affected packages. Changes
 inside the separate Decay workspace run its fmt, Clippy, and test gates too.
 Root workspace/toolchain changes expand Rust checking to the whole workspace.
 `--list` exposes discovered scope without executing it.
@@ -191,7 +192,7 @@ but CI remains authoritative for checks the local/agent environment cannot run.
 
 ## Command reference
 
-Run the cheap changed-scope preflight before pushing ordinary changes:
+Check everything a wide change affects before pushing it:
 
 ```bash
 python3 scripts/preflight.py

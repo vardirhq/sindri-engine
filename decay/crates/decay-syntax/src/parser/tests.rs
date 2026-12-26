@@ -176,3 +176,59 @@ fn parses_a_top_level_function_shared_or_not() {
         .collect();
     assert_eq!(shared, vec![("third", false), ("half", true)]);
 }
+
+/// A declaration written inside a script is one mistake, said as what it is,
+/// and is read anyway so that nothing using it is reported too.
+#[test]
+fn a_declaration_inside_a_script_is_told_where_it_belongs() {
+    for (word, source) in [
+        ("const", "const WIDE: f32 = 2.0;"),
+        ("shared const", "shared const WIDE: f32 = 2.0;"),
+        ("enum", "enum Phase { Lobby, Play }"),
+        ("struct", "struct Card { cost: f32 }"),
+        ("event", "event Hit(amount: f32);"),
+        ("state", "state Game { var score: f32 = 0.0; }"),
+    ] {
+        let parsed = parse(&format!(
+            "script S {{ {source} var after: f32 = 1.0; fn f() {{ }} }}"
+        ));
+        let messages: Vec<&str> = parsed
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.message.as_str())
+            .collect();
+        assert_eq!(
+            messages,
+            [format!(
+                "`{word}` is declared at the top of a file, outside any script"
+            )]
+        );
+        assert_eq!(parsed.program.items.len(), 2, "{word}");
+        let Some(Item::Script(script)) = parsed.program.items.first() else {
+            panic!("the script comes first");
+        };
+        assert_eq!(script.members.len(), 2, "{word}: what follows still reads");
+    }
+}
+
+#[test]
+fn a_constant_inside_a_function_is_pointed_at_let() {
+    let parsed = parse("script S { fn f() -> f32 { const WIDE: f32 = 2.0; return WIDE; } }");
+    let [diagnostic] = parsed.diagnostics.as_slice() else {
+        panic!("one mistake: {:?}", parsed.diagnostics);
+    };
+    assert!(diagnostic.message.contains("`let`"), "{diagnostic:?}");
+}
+
+#[test]
+fn a_shared_function_inside_a_script_is_told_where_it_belongs() {
+    let parsed = parse("script S { shared fn half(x: f32) -> f32 { return x; } fn f() { } }");
+    let [diagnostic] = parsed.diagnostics.as_slice() else {
+        panic!("one mistake: {:?}", parsed.diagnostics);
+    };
+    assert!(diagnostic.message.contains("no `this`"), "{diagnostic:?}");
+    let Some(Item::Script(script)) = parsed.program.items.first() else {
+        panic!("a script");
+    };
+    assert_eq!(script.members.len(), 2);
+}

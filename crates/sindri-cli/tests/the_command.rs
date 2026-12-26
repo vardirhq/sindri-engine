@@ -134,6 +134,72 @@ fn a_step_that_does_not_read_is_a_usage_error() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("a step is one of"));
 }
 
+/// `save:` steps written first are there when a script starts, so a run can
+/// begin partway through a game; one written later is there from then on.
+#[test]
+fn saved_progress_is_there_before_the_first_script_starts() {
+    let folder = tempfile::tempdir().unwrap();
+    std::fs::write(
+        folder.path().join("sindri.toml"),
+        "format_version = 1\n[project]\nname = \"late\"\nmain_scene = \"main.scene\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        folder.path().join("main.scene"),
+        serde_json::json!({
+            "format_version": 10,
+            "metadata": { "name": "Main" },
+            "entities": [{
+                "id": "keeper",
+                "name": "Keeper",
+                "components": { "sindri.script": {
+                    "source": "keeper.decay", "script": "Keeper", "properties": {}
+                } }
+            }]
+        })
+        .to_string(),
+    )
+    .unwrap();
+    std::fs::write(
+        folder.path().join("keeper.decay"),
+        "state Seen { var dash: bool = false; var level: f32 = 0.0; var home: bool = false; \
+                      var later: bool = false; }
+         script Keeper {
+             fn start() {
+                 Seen.dash = Save.flag(\"found_dash\", false);
+                 Seen.level = Save.number(\"level\", 1.0);
+                 Seen.home = Save.text(\"at\", \"\") == \"home\";
+                 Save.set_flag(\"begun\", true);
+             }
+             fn update(dt: f32) { Seen.later = Save.flag(\"later\", false); }
+         }",
+    )
+    .unwrap();
+    let run = |steps: &str| {
+        Command::new(env!("CARGO_BIN_EXE_sindri"))
+            .args(["play", "run"])
+            .arg(folder.path())
+            .args(["--format", "json", "--steps", steps])
+            .output()
+            .expect("sindri runs")
+    };
+    let output = run("save:found_dash=true save:level=4 save:at=home wait:0.1 \
+         expect:Seen.dash=1 expect:Seen.level=4 expect:Seen.home=1 expect:Seen.later=0 \
+         save:later=true wait:0.1 expect:Seen.later=1");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(output.status.success(), "{report}");
+    assert_eq!(
+        report["saved"],
+        serde_json::json!({
+            "at": "home", "begun": true, "found_dash": true, "later": true, "level": 4.0
+        }),
+        "what was put there, beside what the script kept"
+    );
+
+    let output = run("save:found_dash");
+    assert_eq!(output.status.code(), Some(2), "a usage error");
+}
+
 /// `render capture` writes the picture a player would see, at the size
 /// asked, and says where.
 #[test]

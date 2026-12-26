@@ -211,6 +211,13 @@ shared foundation instead of re-rendering the same compiler result repeatedly.
       `decay_semantic::codes`), reported as `decay-semantic/<name>` in LSP,
       `--check` and `--check --json`, carried by `sindri_decay::SourceDiagnostic`,
       and listed in `docs/generated/decay-language.json`.
+- [x] Say where an unknown name is when another file declares it for itself
+      alone, and how to share it, and say where a declaration written inside a
+      script belongs. Found in Tinderfoot, where both were bare "unknown name"
+      or "expected a field" messages. The hint is part of the compiler's
+      message (`Environment::add_private_name`, filled by `ScriptSources`), so
+      LSP, `--check` and the runtime say the same;
+      `runtime_agreement_tests.rs` holds them to it.
 - [ ] Add related spans/information for diagnostics involving two declarations
       or conflicting symbols where the compiler has enough context.
 - [ ] Add suggested fixes only where they are mechanically trustworthy.

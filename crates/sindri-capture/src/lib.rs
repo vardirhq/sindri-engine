@@ -24,8 +24,10 @@ use sindri_runtime::Session;
 
 mod draw;
 mod models;
+mod saved;
 
 pub use draw::{DrawTimes, ProjectRenderer};
+pub use saved::parse_save;
 
 use sindri_gpu::{GpuContext, GpuRequestOptions};
 
@@ -292,6 +294,12 @@ impl ProjectPlayer {
                 let (name, value) = rest.split_once('=').ok_or("set:<name>=<value>")?;
                 self.session.set_board(name, value.parse()?);
                 self.step()?;
+            }
+            // Progress already made. No step is played, so that written first
+            // it is there when the first script starts.
+            "save" => {
+                let (name, value) = parse_save(rest)?;
+                self.remember(name, value);
             }
             // An entity put at a place in the world: somewhere a walk would
             // take too long to reach.
