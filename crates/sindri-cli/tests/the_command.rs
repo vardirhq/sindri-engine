@@ -141,7 +141,7 @@ fn saved_progress_is_there_before_the_first_script_starts() {
     let folder = tempfile::tempdir().unwrap();
     std::fs::write(
         folder.path().join("sindri.toml"),
-        "name = \"late\"\nentry_scene = \"main.scene\"\n",
+        "format_version = 1\n[project]\nname = \"late\"\nmain_scene = \"main.scene\"\n",
     )
     .unwrap();
     std::fs::write(

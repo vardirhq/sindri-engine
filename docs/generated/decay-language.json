@@ -167,6 +167,12 @@
       "summary": "A struct's field written after one of its methods; fields come first."
     },
     {
+      "code": "decay-syntax/misplaced-declaration",
+      "id": "misplaced-declaration",
+      "phase": "decay-syntax",
+      "summary": "A const, enum, struct, event, state or shared function written inside a script; it belongs at the top of the file."
+    },
+    {
       "code": "decay-semantic/unknown-name",
       "id": "unknown-name",
       "phase": "decay-semantic",
