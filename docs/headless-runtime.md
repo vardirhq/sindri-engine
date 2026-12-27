@@ -1,27 +1,28 @@
 # A runtime without a GPU
 
-**Status: scoped, not built.** Scoped on 2026-12-27 by making the change in a
-throwaway worktree and compiling it. The numbers below come from that trial.
+**Status: step 1 of 5 is done;** the runtime no longer compiles `rodio` or
+`gilrs`, and still compiles `wgpu`. Scoped on 2026-12-27 by making the change in
+a throwaway worktree and compiling it. The numbers below come from that trial.
 
 `sindri-runtime` is one run of a scene. It opens no window and touches no
-device, but it cannot be compiled without the crates that do:
+device, but it compiles crates that do:
 
 ```text
 sindri-runtime  -> sindri-scene    -> sindri-render -> wgpu, glyphon
-sindri-runtime  -> sindri-platform -> rodio (ALSA), gilrs (libudev)
+sindri-runtime  -> sindri-platform -> rodio (ALSA), gilrs (libudev)   # gone
 ```
 
 So a build that only steps a game, checks a script or answers an editor's
-question compiles a graphics stack, and on Linux needs `libasound2-dev` and
-`libudev-dev` installed. It is also the first thing any port to a platform
-`wgpu` does not reach would run into.
+question compiles a graphics stack, and until step 1 also needed
+`libasound2-dev` and `libudev-dev` installed on Linux. It is also the first
+thing any port to a platform `wgpu` does not reach would run into.
 
-| Crate | Crates compiled today | After |
-| --- | ---: | ---: |
-| `sindri-runtime` | 222 | 138 |
-| `sindri-authoring` | 223 | 139 |
-| `sindri-decay` | 149 | 87 |
-| `decay-lsp` | 150 | 88 |
+| Crate | Crates compiled at first | After step 1 | After all of it |
+| --- | ---: | ---: | ---: |
+| `sindri-runtime` | 222 | 195 | 138 |
+| `sindri-authoring` | 223 | 196 | 139 |
+| `sindri-decay` | 149 | 149 | 87 |
+| `decay-lsp` | 150 | 150 | 88 |
 
 `sindri-cli` does not shrink: it plays and captures, so it wants a GPU.
 
@@ -73,10 +74,10 @@ attribute on a `mod` line does the work. Do the split as part of the change.
 
 Each step is a pull request that leaves `main` working.
 
-1. **Platform features.** `sindri-runtime` takes `sindri-platform` without
-   defaults. One line. Sindri Mobile already asks for this and does not get it,
-   because the runtime turns both features back on for every crate that uses it.
-   Hosts that play sound or read pads already ask for the defaults themselves.
+1. **Platform features — done.** `sindri-runtime` takes `sindri-platform` without
+   defaults. Sindri Mobile already asked for this and did not get it, because the
+   runtime turned both features back on for every crate that used it. Hosts that
+   play sound or read pads ask for the defaults themselves.
 2. **The five changes above**, with `wgpu` still required. No behaviour changes.
 3. **Split the mixed files** in `sindri-render`, still without a feature.
 4. **Add the `gpu` feature** and turn it off in `sindri-scene`. Its
@@ -84,7 +85,7 @@ Each step is a pull request that leaves `main` working.
    its defaults becomes a dev-dependency there.
 5. **Hold it in CI**, and correct the note on `sindri-runtime` in `AGENTS.md`.
 
-Step 1 is worth doing alone. Steps 2 to 4 pay off together.
+Steps 2 to 4 pay off together.
 
 ## Holding it
 
