@@ -63,7 +63,7 @@ Five things are more than a `#[cfg]`:
    of `naga` in the tree means it did not.
 5. **`WorldSettings` and `RASTER_EM` sit in renderer modules.** They move out.
 
-The rest is gating. The trial touched 31 files, 273 lines added and 94 removed,
+The rest is gating. The trial touched 37 files, 306 lines added and 114 removed,
 with 138 `cfg` attributes across 18 files of `sindri-render`. That many
 attributes is a sign to split the mixed files (`mesh`, `sprite_batch`, `shape`,
 `shadow`, `bloom`, `texture`) into a data half and a GPU half, so that one
@@ -99,6 +99,17 @@ cargo check -p sindri-runtime
 It is done when that passes, the workspace's tests and the browser smoke tests
 pass unchanged, and a sprite shader that does not compile is still refused by
 `sindri project check` with its line.
+
+## What the trial showed
+
+- `sindri-scene`, `sindri-decay`, `sindri-runtime` and `sindri-authoring` compile
+  with no `wgpu`, `glyphon`, `rodio` or `gilrs` in their trees.
+- With the feature on, the player, capture, the CLI, the editor, Voxel Lab and
+  Sindri Mobile compile (on Linux), and all 922 tests of `sindri-scene` and
+  `sindri-render` pass.
+- Not tried: the browser build, the Android target, Clippy, and drawing a frame
+  on a real device. The trial's own code was thrown away, so treat it as proof
+  that the plan holds rather than as work already done.
 
 ## Not part of this
 
