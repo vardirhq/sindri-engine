@@ -1,5 +1,7 @@
 # Changelog
 
+- A browser game of many small files loads several times faster. Files are now asked for 32 of a kind at a time instead of two, which had held a game of six hundred pictures to a trickle on any connection: Tinderfoot took 52 seconds to reach its title. With 40 ms added to every request it now takes 7.7 seconds instead of 26.7.
+
 - `sindri play run` and `sindri render capture` can begin partway through a game: a `save:<name>=<value>` step puts progress in its save, and plays nothing, so written first it is there before any script starts. The report lists the save at the end under `saved`. Tinderfoot found it: a picture of a later area needed a patched copy of the game.
 
 - Decay says where a name is when it is another file's own: "unknown name `FAR`; `one.decay` declares it for itself alone: write `shared const FAR` there to use it here". A `const`, `enum`, `struct`, `event`, `state` or `shared fn` written inside a script is told it belongs at the top of the file, and no longer makes every use of it an error too.
