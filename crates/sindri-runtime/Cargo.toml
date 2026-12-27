@@ -15,7 +15,10 @@ log.workspace = true
 sindri-assets = { path = "../sindri-assets" }
 sindri-core = { path = "../sindri-core" }
 sindri-decay = { path = "../sindri-decay" }
-sindri-platform = { path = "../sindri-platform" }
+# Without the audio and gamepad backends, for the reason sindri-decay gives: a run
+# mixes sound through whatever `AudioBackend` its host hands it and reads input
+# the host gathered. Hosts that open a device turn the defaults back on.
+sindri-platform = { path = "../sindri-platform", default-features = false }
 sindri-scene = { path = "../sindri-scene" }
 sindri-weave = { path = "../sindri-weave" }
 serde.workspace = true

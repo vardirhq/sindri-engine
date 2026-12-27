@@ -42,7 +42,7 @@ contracts below; dated evidence should not override them.
 - [Tile System 2](tile-system-2.md)
 - [Physics architecture](physics.md)
 - [Platform host](platform-host.md)
-- [A runtime without a GPU](headless-runtime.md) — planned, not built
+- [A runtime without a GPU](headless-runtime.md) — planned, partly built
 - [Rendering frame pipeline](rendering-frame-pipeline.md)
 - [Retained inline meshes](retained-meshes.md)
 - [Presentation surfaces](rendering-surface.md)

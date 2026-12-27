@@ -230,10 +230,11 @@ Important constraints:
   — the shipped native and browser hosts, the editor's Play, and the test
   harnesses — rather than assembling the engine's parts into a loop of its
   own. It opens no window, touches no GPU device and never depends on the
-  editor. It does still *compile* `wgpu`, through `sindri-scene` and
-  `sindri-render`, and `rodio` and `gilrs`, through `sindri-platform`'s default
-  features. `docs/headless-runtime.md` is the plan for removing them; add
-  nothing that ties the runtime closer to a device in the meantime.
+  editor. It takes `sindri-platform` without its default `audio` and `gamepad`
+  features, and must keep doing so. It does still *compile* `wgpu`, through
+  `sindri-scene` and `sindri-render`. `docs/headless-runtime.md` is the plan for
+  removing it; add nothing that ties the runtime closer to a device in the
+  meantime.
 - `sindri-player` is the one host a project needs: the WebAssembly module
   every browser export ships, and `sindri-player <project>` natively. It knows
   nothing about any one game; a game crate that needs a native build of its
