@@ -203,7 +203,7 @@ sindri-platform   -> sindri-core
 sindri-desktop    -> sindri-platform + sindri-gpu
 sindri-assets     -> sindri-core
 sindri-gpu        -> wgpu only (render is dev-only)
-sindri-render     -> wgpu + glam + bytemuck only
+sindri-render     -> wgpu + glyphon + glam + bytemuck (nothing in-workspace)
 sindri            -> assets + core + grid + optional gpu/render/scene
 sindri-physics    -> sindri-core (+ sindri-grid only when a real integration needs it)
 sindri-scene      -> sindri-core + sindri-grid + sindri-render + sindri-physics + sindri-voxel
@@ -229,7 +229,11 @@ Important constraints:
   fixed step is written down. Every host steps gameplay through its `Session`
   — the shipped native and browser hosts, the editor's Play, and the test
   harnesses — rather than assembling the engine's parts into a loop of its
-  own. It has no window, GPU or editor dependency.
+  own. It opens no window, touches no GPU device and never depends on the
+  editor. It does still *compile* `wgpu`, through `sindri-scene` and
+  `sindri-render`, and `rodio` and `gilrs`, through `sindri-platform`'s default
+  features. `docs/headless-runtime.md` is the plan for removing them; add
+  nothing that ties the runtime closer to a device in the meantime.
 - `sindri-player` is the one host a project needs: the WebAssembly module
   every browser export ships, and `sindri-player <project>` natively. It knows
   nothing about any one game; a game crate that needs a native build of its

@@ -320,6 +320,7 @@ Exit gate: shared grid/gameplay logic supports both sprite isometric and orthogr
 - [ ] Add native packaging (`sindri project export` packages for Windows, Linux and the web from a ready-made player; macOS, installers, signing and players to download remain); the static-web export pipeline, content-hashed manifest, shared browser host, Pages deployment, and browser smoke suite are complete, and `sindri-player <project>` plays any project natively
 - [x] Add curated examples with CI build and browser smoke coverage
 - [ ] Complete the documentation set: Editor/Decay and web-export guides exist; CLI/Decay and Rust extension guidance wait on those public surfaces
+- [ ] Build `sindri-runtime` without `wgpu`, `rodio` or `gilrs`, held by CI ([plan](docs/headless-runtime.md))
 - [ ] Document supported browsers, GPUs, OSes, and MSRV
 - [ ] Add CPU, GPU, memory, startup, and WASM-size benchmarks
 - [ ] Add screenshot/render regression suite where stable
@@ -847,7 +848,8 @@ narrower tasks under the same checks.
 - [ ] Skeletal animation and animation editor
 - [x] WebGL2 fallback, brought forward because Chrome gives some phones no WebGPU (`docs/webgl2.md`)
 - [ ] Networking/multiplayer
-- [ ] Native mobile and consoles
+- [ ] Native mobile beyond the Android export: iOS, an on-screen keyboard and a Play Store bundle
+- [ ] Consoles, which need each maker's approval and a port kept outside this repository
 - [ ] Render graphs and general compute API
 - [ ] Visual scripting or shader graphs
 - [ ] Plugin marketplace
