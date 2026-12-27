@@ -102,10 +102,18 @@ pub(crate) struct ProjectLoaders {
     total_bytes: u64,
 }
 
+/// How many files of one kind are asked for at once.
+///
+/// The loaders are looked at once a frame, and a file takes several frames to
+/// arrive however small it is, so this is what decides how long a project of
+/// many small files takes to load. The queue's own default is a number of
+/// worker threads; a request in flight costs a browser next to nothing, and
+/// over HTTP/2 they share one connection.
+const REQUESTS_AT_ONCE: usize = 32;
+
 fn queue_config(manifest: &AssetManifest, kind: AssetKind) -> AssetLoadQueueConfig {
-    let defaults = AssetLoadQueueConfig::default();
     let capacity = manifest.ids_of(kind).count().max(1);
-    AssetLoadQueueConfig::new(defaults.max_concurrent, capacity)
+    AssetLoadQueueConfig::new(REQUESTS_AT_ONCE, capacity)
 }
 
 impl ProjectLoaders {
@@ -411,5 +419,7 @@ mod tests {
 
         assert_eq!(queue_config(&manifest, AssetKind::Texture).capacity, 65);
         assert_eq!(queue_config(&manifest, AssetKind::Scene).capacity, 1);
+        // Two at a time took a game of six hundred pictures most of a minute.
+        assert!(queue_config(&manifest, AssetKind::Texture).max_concurrent >= 16);
     }
 }
