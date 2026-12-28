@@ -1766,11 +1766,15 @@ for. A script that read back its own request would see the move happen a frame
 before it did.
 
 A scene that is left is switched off, not thrown away, so `Scene.go` back into
-it finds it as it was left: the hero where it stopped, the coins still taken.
+it finds it as it was left: the hero where it stopped, the coins still taken, and
+its scripts in the middle of what they were doing. Their fields and tweens are
+kept, `start` does not run again, and no event or call reaches them meanwhile.
 That is a pause screen for free, as a scene of its own with the level behind it
 frozen. `Scene.restart(name)` is the other half: it moves the same way, but
 throws away whatever the scene was first and loads it from its file, so a level
 begins again whether it is the scene being played or one visited an hour ago.
+An entity a script switches off by itself is another matter: its script is
+forgotten, and starts afresh when the entity is switched on again.
 
 Keeping every scene left behind has a cost that grows: each one is still in the
 world, and every frame walks it. A game that never goes back, one level after

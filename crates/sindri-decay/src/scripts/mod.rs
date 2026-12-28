@@ -21,6 +21,7 @@ mod sharing;
 mod slot;
 mod sources;
 mod timing;
+mod waiting;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -102,6 +103,8 @@ pub(crate) struct Message {
 pub struct Scripts {
     programs: BTreeMap<String, Compiled>,
     running: BTreeMap<ScriptSlot, Running>,
+    /// The scripts of scenes that were left, as they were: see `waiting`.
+    waiting: BTreeMap<ScriptSlot, Running>,
     /// Fields another script set on one that has not started yet, applied
     /// when it does. Held here rather than written into the scene's component:
     /// they are the running game's, not the author's, and can name things only
@@ -240,9 +243,12 @@ impl Scripts {
         if let Some(problem) = self.actions.update(world, input) {
             report.failures.push(ScriptFailure::Actions(problem));
         }
+        // Not running, but not forgotten either.
+        let mut live = self.take_up(world);
         let Self {
             programs,
             running,
+            waiting: _,
             starting,
             blackboard,
             tweens,
@@ -250,7 +256,6 @@ impl Scripts {
             actions,
             measuring,
         } = self;
-        let measuring = *measuring;
         blackboard.wipe_lines();
         let mut at = TickWorld {
             started: running.keys().map(|slot| slot.entity).collect(),
@@ -288,8 +293,6 @@ impl Scripts {
             spawned: Vec::new(),
             messages: Vec::new(),
         };
-        let mut live = BTreeSet::new();
-
         for (slot, component) in scripted {
             // The pass walks the entities that were scripted when it began, and
             // a script may despawn another before its turn comes. Running one
@@ -532,6 +535,7 @@ impl Scripts {
     pub fn clear(&mut self) {
         self.programs.clear();
         self.running.clear();
+        self.waiting.clear();
         self.blackboard.clear();
         self.tweens.clear();
         // Requests from the run being cleared belong to it. Carrying them over

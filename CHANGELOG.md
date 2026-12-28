@@ -1,5 +1,6 @@
 # Changelog
 
+- Going back to a scene with `Scene.go` finds its scripts as they were left. They used to be forgotten with everything they held and start over, so a pause screen began the fight behind it again. `Scene.restart` still starts a scene over. A script that counted on `start` running again after a pause has to notice the return in `update` instead.
 - Tinderfoot is called that everywhere: its repository is [sindri-games/tinderfoot](https://github.com/sindri-games/tinderfoot) and its page is `/play/tinderfoot/`. The page has a new picture, and says what the game has grown into.
 
 - A browser game of many small files loads several times faster. Files are now asked for 32 of a kind at a time instead of two, which had held a game of six hundred pictures to a trickle on any connection: Tinderfoot took 52 seconds to reach its title. With 40 ms added to every request it now takes 7.7 seconds instead of 26.7.
