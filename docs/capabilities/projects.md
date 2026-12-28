@@ -113,9 +113,9 @@ The platformer genre showcase: seven connected areas, four abilities, six hearth
 
 Engine — · Editor — · Decay ✅ · Proof ✅
 
-**Tested by:** [`sindri-games/platformer/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_hare_handles_well.rs), [`sindri-games/platformer/tests/the_shell_works.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_shell_works.rs), [`sindri-games/platformer/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_world_can_be_finished.rs)
+**Tested by:** [`sindri-games/tinderfoot/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/tinderfoot/blob/main/tests/the_hare_handles_well.rs), [`sindri-games/tinderfoot/tests/the_shell_works.rs`](https://github.com/sindri-games/tinderfoot/blob/main/tests/the_shell_works.rs), [`sindri-games/tinderfoot/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/tinderfoot/blob/main/tests/the_world_can_be_finished.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 <details markdown="1">
 <summary>Evidence</summary>

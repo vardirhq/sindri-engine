@@ -182,7 +182,7 @@ option. Linux builds need ALSA headers.
 
 Dusk Road's jump, landing, coin and flag sounds were made and sent with
 this tool (the first platformer showcase, before
-[Tinderfoot](https://github.com/sindri-games/platformer) took its place). Its scripted run to the flag asserted it heard all four and
+[Tinderfoot](https://github.com/sindri-games/tinderfoot) took its place). Its scripted run to the flag asserted it heard all four and
 that each is listed for export, and this crate's tests re-render every
 `.sindrisfx` in the engine's frozen copy (`fixtures/platformer/assets/audio/`)
 and compare it with the WAV beside it.

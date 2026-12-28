@@ -78,7 +78,7 @@ tests = [
   "editor/src/native/particle_lab.rs",
   "crates/sindri-decay/tests/a_script_drives_particles.rs",
 ]
-proof = ["sindri-games/platformer", "sindri-games/low-tide"]
+proof = ["sindri-games/tinderfoot", "sindri-games/low-tide"]
 docs = ["docs/particles.md"]
 detail = """
 Particle Lab exposes the emitter in the editor and browser with presets,

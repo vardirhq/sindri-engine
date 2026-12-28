@@ -49,7 +49,7 @@ represented by a type, a schema, or an editor control.
 
 **What counts as proof** follows the three kinds of project in `AGENTS.md`.
 For a gameplay capability, exercised means a game uses it: Causeway, Orbital
-Last Stand, or a genre showcase (Tinderfoot in `sindri-games/platformer`, Scorchball in
+Last Stand, or a genre showcase (Tinderfoot in `sindri-games/tinderfoot`, Scorchball in
 `sindri-games/scorchball` today). Rows that name **Dusk Road** mean the first
 platformer showcase, which Tinderfoot replaced: the engine's checks still play
 its frozen level in `fixtures/platformer`. A feature example (`examples/<feature>`) or a lab such as Voxel Lab

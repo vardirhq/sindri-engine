@@ -96,11 +96,11 @@ title = "Tinderfoot"
 summary = "The platformer genre showcase: seven connected areas, four abilities, six hearths and a map, with every rule in Decay."
 status = { engine = "n/a", editor = "n/a", decay = "yes", proof = "yes" }
 tests = [
-  "sindri-games/platformer/tests/the_hare_handles_well.rs",
-  "sindri-games/platformer/tests/the_shell_works.rs",
-  "sindri-games/platformer/tests/the_world_can_be_finished.rs",
+  "sindri-games/tinderfoot/tests/the_hare_handles_well.rs",
+  "sindri-games/tinderfoot/tests/the_shell_works.rs",
+  "sindri-games/tinderfoot/tests/the_world_can_be_finished.rs",
 ]
-proof = ["sindri-games/platformer"]
+proof = ["sindri-games/tinderfoot"]
 detail = """
 A hare with embers for feet relights the hearths of a frozen valley. The world
 is seven scenes that lead into each other; a dash, claws, a second jump and a

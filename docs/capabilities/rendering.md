@@ -82,7 +82,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Native deskto
 
 **Tested by:** [`crates/sindri-desktop/src/host/app.rs`](../../crates/sindri-desktop/src/host/app.rs), [`crates/sindri-platform/tests/game_loop.rs`](../../crates/sindri-platform/tests/game_loop.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **See:** [`docs/platform-host.md`](../../docs/platform-host.md)
 
@@ -114,7 +114,7 @@ Engine ✅ · Editor — · Decay — · Proof ✅ — parity row *Browser / WAS
 
 **Tested by:** [`scripts/browser/smoke.mjs`](../../scripts/browser/smoke.mjs), [`crates/sindri-export/tests/exports_a_project.rs`](../../crates/sindri-export/tests/exports_a_project.rs)
 
-**Exercised in:** [`examples/cube`](../../examples/cube), [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`examples/cube`](../../examples/cube), [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **See:** [`docs/browser.md`](../../docs/browser.md), [`docs/webgl2.md`](../../docs/webgl2.md)
 
@@ -171,7 +171,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-render/src/frame.rs`](../../crates/sindri-render/src/frame.rs), [`crates/sindri-scene/tests/extraction/passes.rs`](../../crates/sindri-scene/tests/extraction/passes.rs), [`crates/sindri-scene/tests/extraction/textures.rs`](../../crates/sindri-scene/tests/extraction/textures.rs), [`crates/sindri-scene/tests/extraction/assets.rs`](../../crates/sindri-scene/tests/extraction/assets.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **See:** [`docs/rendering-frame-pipeline.md`](../../docs/rendering-frame-pipeline.md), [`docs/scene-extraction.md`](../../docs/scene-extraction.md)
 
@@ -234,7 +234,7 @@ Engine ✅ · Editor ✅ · Decay 🟡 · Proof ✅ — parity row *Sprites, she
 
 **Tested by:** [`crates/sindri-gpu/tests/sprite_batches_are_independent.rs`](../../crates/sindri-gpu/tests/sprite_batches_are_independent.rs), [`crates/sindri-gpu/tests/sprite_uv_rect.rs`](../../crates/sindri-gpu/tests/sprite_uv_rect.rs), [`crates/sindri-gpu/tests/world_sprites.rs`](../../crates/sindri-gpu/tests/world_sprites.rs), [`crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs`](../../crates/sindri-gpu/tests/sprite_textures_follow_their_registry.rs), [`crates/sindri-render/src/sprite_batch/tests.rs`](../../crates/sindri-render/src/sprite_batch/tests.rs), [`crates/sindri-scene/tests/extraction/sprites.rs`](../../crates/sindri-scene/tests/extraction/sprites.rs), [`crates/sindri-scene/src/picking/tests.rs`](../../crates/sindri-scene/src/picking/tests.rs), [`crates/sindri-core/src/sheet/tests.rs`](../../crates/sindri-core/src/sheet/tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/lamplighter`](https://github.com/sindri-games/lamplighter)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -406,7 +406,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Nine-slice sp
 
 **Tested by:** [`crates/sindri-scene/tests/extraction/nine_slice.rs`](../../crates/sindri-scene/tests/extraction/nine_slice.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **See:** [`docs/nine-slice.md`](../../docs/nine-slice.md)
 
@@ -556,7 +556,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Sprite frame 
 
 **Tested by:** [`crates/sindri-scene/src/animation/tests.rs`](../../crates/sindri-scene/src/animation/tests.rs), [`crates/sindri-scene/tests/extraction/animation.rs`](../../crates/sindri-scene/tests/extraction/animation.rs), [`crates/sindri-decay/tests/a_script_plays_a_clip.rs`](../../crates/sindri-decay/tests/a_script_plays_a_clip.rs), [`sindri-games/low-tide/tests/a_crawler_looks_alive.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/a_crawler_looks_alive.rs)
 
-**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide), [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -681,7 +681,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *2D lights an
 
 **Tested by:** [`crates/sindri-render/src/light2d/tests.rs`](../../crates/sindri-render/src/light2d/tests.rs), [`crates/sindri-gpu/tests/sprite_lights.rs`](../../crates/sindri-gpu/tests/sprite_lights.rs), [`crates/sindri-scene/tests/extraction/lights_2d.rs`](../../crates/sindri-scene/tests/extraction/lights_2d.rs), [`crates/sindri-scene/tests/extraction/shadows_2d.rs`](../../crates/sindri-scene/tests/extraction/shadows_2d.rs), [`crates/sindri-scene/src/components/shadow2d.rs`](../../crates/sindri-scene/src/components/shadow2d.rs), [`crates/sindri-scene/src/light_field.rs`](../../crates/sindri-scene/src/light_field.rs), [`crates/sindri-decay/tests/a_script_asks_the_light.rs`](../../crates/sindri-decay/tests/a_script_asks_the_light.rs), [`sindri-games/low-tide/tests/the_basin_is_lit.rs`](https://github.com/sindri-games/low-tide/blob/main/tests/the_basin_is_lit.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
 **See:** [`docs/2d-lights.md`](../../docs/2d-lights.md)
 
@@ -953,7 +953,7 @@ Engine ✅ · Editor 🟡 · Decay 🟡 · Proof ✅ — parity row *Camera foll
 
 **Tested by:** [`crates/sindri-scene/src/components/camera_confine.rs`](../../crates/sindri-scene/src/components/camera_confine.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **See:** [`docs/cameras.md`](../../docs/cameras.md)
 

@@ -404,7 +404,7 @@ summary = "A script's exported fields are drawn from its declaration, without ru
 status = { engine = "yes", editor = "yes", decay = "yes", proof = "yes" }
 parity = "`@export` properties discovered and authored"
 tests = ["editor/src/scripts/tests.rs"]
-proof = ["sindri-games/platformer", "sindri-games/orbital"]
+proof = ["sindri-games/tinderfoot", "sindri-games/orbital"]
 detail = """
 The inspector draws the field's name, its type, and its default, without
 running anything. A field the scene has not set shows its default and says so,

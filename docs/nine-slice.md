@@ -62,4 +62,4 @@ since renamed is not written.
 
 Dusk Road's HUD frame and its signboard by the first gap are both
 `textures/panel.png`, a 24-pixel panel with a six-pixel frame, drawn at very
-different sizes. [`sliced_panels.rs`](https://github.com/sindri-games/platformer/blob/ab63ecc/tests/sliced_panels.rs) checks both slice.
+different sizes. [`sliced_panels.rs`](https://github.com/sindri-games/tinderfoot/blob/ab63ecc/tests/sliced_panels.rs) checks both slice.

@@ -19,7 +19,7 @@ tests = [
   "crates/sindri-platform/src/input/state_tests.rs",
   "crates/sindri-decay/tests/input_gathers_every_way_in.rs",
 ]
-proof = ["sindri-games/platformer"]
+proof = ["sindri-games/tinderfoot"]
 detail = """
 Keyboard, mouse, and touch input arrive as platform-independent events and
 accumulate into an `InputState` that answers held, pressed-this-frame, and
@@ -104,9 +104,9 @@ tests = [
   "crates/sindri-platform/src/input/action/state.rs",
   "crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs",
   "sindri-games/orbital/tests/the_complete_game.rs",
-  "sindri-games/platformer/tests/the_hare_handles_well.rs",
+  "sindri-games/tinderfoot/tests/the_hare_handles_well.rs",
 ]
-proof = ["sindri-games/platformer", "examples/input", "sindri-games/orbital"]
+proof = ["sindri-games/tinderfoot", "examples/input", "sindri-games/orbital"]
 limits = [
   "Actions are per scene, not per project or per player.",
   "No automatic binding persistence; a game can store and restore a binding with Save.text.",

@@ -541,7 +541,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *`@export` pro
 
 **Tested by:** [`editor/src/scripts/tests.rs`](../../editor/src/scripts/tests.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 <details markdown="1">
 <summary>Evidence</summary>

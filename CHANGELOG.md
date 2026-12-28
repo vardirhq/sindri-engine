@@ -1,5 +1,7 @@
 # Changelog
 
+- Tinderfoot is called that everywhere: its repository is [sindri-games/tinderfoot](https://github.com/sindri-games/tinderfoot) and its page is `/play/tinderfoot/`. The page has a new picture, and says what the game has grown into.
+
 - A browser game of many small files loads several times faster. Files are now asked for 32 of a kind at a time instead of two, which had held a game of six hundred pictures to a trickle on any connection: Tinderfoot took 52 seconds to reach its title. With 40 ms added to every request it now takes 7.7 seconds instead of 26.7.
 
 - `sindri play run` and `sindri render capture` can begin partway through a game: a `save:<name>=<value>` step puts progress in its save, and plays nothing, so written first it is there before any script starts. The report lists the save at the end under `saved`. Tinderfoot found it: a picture of a later area needed a patched copy of the game.
@@ -105,7 +107,7 @@
 
 - Causeway moved to its own repository, [sindri-games/causeway](https://github.com/sindri-games/causeway), with its history, tests, art and level generators, capture tool, browser rotation check and deployment; its play page embeds that deployment. `project-capture` and `project-benchmark` now ship with `sindri-capture` (`cargo run -p sindri-capture --bin project-capture`), and the tests that played the engine's example projects moved there too. Engine tests that need Causeway's fonts, models or export keep a frozen copy in `fixtures/causeway`.
 
-- The platformer (Dusk Road) moved to its own repository, [sindri-games/platformer](https://github.com/sindri-games/platformer), with its history, tests, art scripts and deployment; CI there redraws its art and plays the first level to the goal in a browser, and its play page embeds that deployment. The engine's batch benchmark, browser goal smoke, chiptune, physics, debug-view and editor tests keep a frozen copy in `fixtures/platformer`.
+- The platformer (Dusk Road) moved to its own repository, [sindri-games/tinderfoot](https://github.com/sindri-games/tinderfoot), with its history, tests, art scripts and deployment; CI there redraws its art and plays the first level to the goal in a browser, and its play page embeds that deployment. The engine's batch benchmark, browser goal smoke, chiptune, physics, debug-view and editor tests keep a frozen copy in `fixtures/platformer`.
 
 - Orbital Last Stand moved to its own repository, [sindri-games/orbital](https://github.com/sindri-games/orbital), with its history, tests, capture tool, baked-art check, release checklist, original plan and its whole-run browser check; its play page embeds that deployment. The editor, runtime, export and isometric-baker tests that need a dense real project keep a frozen copy in `fixtures/orbital-baked`, and CI still exports that copy and smokes it at phone width.
 

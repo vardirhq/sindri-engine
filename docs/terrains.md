@@ -89,5 +89,5 @@ reads the tiles back.
 
 Dusk Road's level is painted with the `ground` terrain of
 `textures/tiles.sheet`: grass grows on every open top and the earth shows a rim
-at every gap. [`painted_ground.rs`](https://github.com/sindri-games/platformer/blob/ab63ecc/tests/painted_ground.rs) repaints every ground
+at every gap. [`painted_ground.rs`](https://github.com/sindri-games/tinderfoot/blob/ab63ecc/tests/painted_ground.rs) repaints every ground
 cell and requires that nothing changes.

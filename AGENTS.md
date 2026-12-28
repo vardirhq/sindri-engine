@@ -98,7 +98,7 @@ frozen copy in `fixtures/orbital-baked`.
 
 **Tinderfoot is the platformer genre showcase, and the first of them.** A
 side-view game in
-[sindri-games/platformer](https://github.com/sindri-games/platformer): a hare
+[sindri-games/tinderfoot](https://github.com/sindri-games/tinderfoot): a hare
 with embers for feet relights the hearths of a frozen valley, seven connected
 areas opened up by four abilities found along the way, with a map, saves,
 settings and pause around it. It is larger than a genre showcase should usually

@@ -62,4 +62,4 @@ whatever comes back, so nothing is lost if a field is not where it was expected.
 Turning what comes back into a Sindri `.sheet` (a `blob` terrain from a tileset, a
 sprite sheet from a character) is the game's own art script, as
 Dusk Road's
-[`art/pixellab/wick.py`](https://github.com/sindri-games/platformer/blob/ab63ecc/art/pixellab/wick.py) does for a character exported by hand.
+[`art/pixellab/wick.py`](https://github.com/sindri-games/tinderfoot/blob/ab63ecc/art/pixellab/wick.py) does for a character exported by hand.
