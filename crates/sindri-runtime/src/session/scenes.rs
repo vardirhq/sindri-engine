@@ -67,8 +67,13 @@ impl Session {
             .scenes
             .get(&wanted)
             .ok_or_else(|| RuntimeError::UnknownScene(wanted.clone()))?;
+        // Asked before the move, and nothing if that scene was just thrown away.
+        let left = self.loaded.active().and_then(|name| self.loaded.root(name));
         self.loaded
             .enter_with(world, &wanted, document, &self.prefabs)?;
+        if let Some(root) = left {
+            self.scripts.set_aside(world, root);
+        }
         channel.now_playing(wanted);
         Ok(())
     }
