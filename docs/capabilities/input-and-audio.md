@@ -37,7 +37,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Keyboard, mou
 
 **Tested by:** [`crates/sindri-platform/src/input/state_tests.rs`](../../crates/sindri-platform/src/input/state_tests.rs), [`crates/sindri-decay/tests/input_gathers_every_way_in.rs`](../../crates/sindri-decay/tests/input_gathers_every_way_in.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -126,9 +126,9 @@ A scene declares named actions; scripts read them by name and rebind them while 
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Action mapping (named actions, rebindable)*
 
-**Tested by:** [`crates/sindri-platform/src/input/action/map.rs`](../../crates/sindri-platform/src/input/action/map.rs), [`crates/sindri-platform/src/input/action/state.rs`](../../crates/sindri-platform/src/input/action/state.rs), [`crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs`](../../crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs), [`sindri-games/platformer/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_hare_handles_well.rs)
+**Tested by:** [`crates/sindri-platform/src/input/action/map.rs`](../../crates/sindri-platform/src/input/action/map.rs), [`crates/sindri-platform/src/input/action/state.rs`](../../crates/sindri-platform/src/input/action/state.rs), [`crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs`](../../crates/sindri-capture/tests/the_mixer_and_input_demos_work.rs), [`sindri-games/orbital/tests/the_complete_game.rs`](https://github.com/sindri-games/orbital/blob/main/tests/the_complete_game.rs), [`sindri-games/tinderfoot/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/tinderfoot/blob/main/tests/the_hare_handles_well.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`examples/input`](../../examples/input), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`examples/input`](../../examples/input), [`sindri-games/orbital`](https://github.com/sindri-games/orbital)
 
 **Limits:**
 

@@ -83,7 +83,7 @@ Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Bodies, fixe
 
 **Tested by:** [`crates/sindri-decay/tests/a_script_drives_a_body.rs`](../../crates/sindri-decay/tests/a_script_drives_a_body.rs), [`crates/sindri-physics/tests/copies_go_on_as_the_original.rs`](../../crates/sindri-physics/tests/copies_go_on_as_the_original.rs)
 
-**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/orbital`](https://github.com/sindri-games/orbital), [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **See:** [`docs/physics.md`](../../docs/physics.md)
 
@@ -138,7 +138,7 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Named collisi
 
 **Tested by:** [`crates/sindri-decay/tests/a_script_names_its_layers.rs`](../../crates/sindri-decay/tests/a_script_names_its_layers.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`examples/physics`](../../examples/physics)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`examples/physics`](../../examples/physics)
 
 **Limits:**
 
@@ -165,7 +165,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Compound coll
 
 **Tested by:** [`editor/tests/inspector_field_meanings.rs`](../../editor/tests/inspector_field_meanings.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`fixtures/platformer`](../../fixtures/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`fixtures/platformer`](../../fixtures/platformer)
 
 <details markdown="1">
 <summary>Evidence</summary>
@@ -215,7 +215,7 @@ Engine ✅ · Editor ✅ · Decay — · Proof ✅ — parity row *Scene gravity
 
 **Tested by:** [`crates/sindri-physics/tests/gravity_changes.rs`](../../crates/sindri-physics/tests/gravity_changes.rs), [`crates/sindri-decay/tests/a_script_turns_gravity.rs`](../../crates/sindri-decay/tests/a_script_turns_gravity.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`examples/physics`](../../examples/physics)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`sindri-games/scorchball`](https://github.com/sindri-games/scorchball), [`examples/physics`](../../examples/physics)
 
 **Limits:**
 
@@ -339,9 +339,9 @@ A local support normal and contact cone on solid pieces, with timed drop-through
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *One-way platforms*
 
-**Tested by:** [`crates/sindri-physics/tests/one_way.rs`](../../crates/sindri-physics/tests/one_way.rs), [`crates/sindri-physics/tests/one_way_movement.rs`](../../crates/sindri-physics/tests/one_way_movement.rs), [`sindri-games/platformer/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_world_can_be_finished.rs)
+**Tested by:** [`crates/sindri-physics/tests/one_way.rs`](../../crates/sindri-physics/tests/one_way.rs), [`crates/sindri-physics/tests/one_way_movement.rs`](../../crates/sindri-physics/tests/one_way_movement.rs), [`sindri-games/tinderfoot/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/tinderfoot/blob/main/tests/the_world_can_be_finished.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **Limits:**
 
@@ -465,7 +465,7 @@ Engine ✅ · Editor — · Decay — · Proof ✅
 
 **Tested by:** [`crates/sindri-physics/tests/move_and_slide.rs`](../../crates/sindri-physics/tests/move_and_slide.rs), [`crates/sindri-physics/tests/ground_probe.rs`](../../crates/sindri-physics/tests/ground_probe.rs), [`crates/sindri-physics/tests/grounded_slide.rs`](../../crates/sindri-physics/tests/grounded_slide.rs), [`crates/sindri-physics/tests/slope_movement.rs`](../../crates/sindri-physics/tests/slope_movement.rs), [`crates/sindri-physics/tests/step_movement.rs`](../../crates/sindri-physics/tests/step_movement.rs), [`crates/sindri-physics/tests/platform_movement.rs`](../../crates/sindri-physics/tests/platform_movement.rs), [`crates/sindri-physics/tests/one_way_movement.rs`](../../crates/sindri-physics/tests/one_way_movement.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **See:** [`docs/character-movement.md`](../../docs/character-movement.md)
 
@@ -518,9 +518,9 @@ filtering; hosts own duration and cancellation.
 
 Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *Character controller (2D)*
 
-**Tested by:** [`crates/sindri-scene/src/characters/tests.rs`](../../crates/sindri-scene/src/characters/tests.rs), [`crates/sindri-decay/tests/character_controllers.rs`](../../crates/sindri-decay/tests/character_controllers.rs), [`crates/sindri-decay/tests/character_controllers/motions.rs`](../../crates/sindri-decay/tests/character_controllers/motions.rs), [`crates/sindri-decay/tests/character_controllers/requests.rs`](../../crates/sindri-decay/tests/character_controllers/requests.rs), [`crates/sindri-capture/tests/the_character_controller_works.rs`](../../crates/sindri-capture/tests/the_character_controller_works.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs), [`sindri-games/platformer/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_hare_handles_well.rs), [`sindri-games/platformer/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/platformer/blob/main/tests/the_world_can_be_finished.rs)
+**Tested by:** [`crates/sindri-scene/src/characters/tests.rs`](../../crates/sindri-scene/src/characters/tests.rs), [`crates/sindri-decay/tests/character_controllers.rs`](../../crates/sindri-decay/tests/character_controllers.rs), [`crates/sindri-decay/tests/character_controllers/motions.rs`](../../crates/sindri-decay/tests/character_controllers/motions.rs), [`crates/sindri-decay/tests/character_controllers/requests.rs`](../../crates/sindri-decay/tests/character_controllers/requests.rs), [`crates/sindri-capture/tests/the_character_controller_works.rs`](../../crates/sindri-capture/tests/the_character_controller_works.rs), [`scripts/browser/platformer-goal.mjs`](../../scripts/browser/platformer-goal.mjs), [`sindri-games/tinderfoot/tests/the_hare_handles_well.rs`](https://github.com/sindri-games/tinderfoot/blob/main/tests/the_hare_handles_well.rs), [`sindri-games/tinderfoot/tests/the_world_can_be_finished.rs`](https://github.com/sindri-games/tinderfoot/blob/main/tests/the_world_can_be_finished.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **See:** [`docs/character-movement.md`](../../docs/character-movement.md), [`docs/physics-character-editor-review.md`](../../docs/physics-character-editor-review.md)
 
@@ -654,7 +654,7 @@ Engine ✅ · Editor — · Decay ✅ · Proof ✅ — parity row *Accelerated 2
 
 **Tested by:** [`crates/sindri-physics/src/world2d/spatial/tests.rs`](../../crates/sindri-physics/src/world2d/spatial/tests.rs), [`crates/sindri-physics/src/world2d/spatial/tests/controllers.rs`](../../crates/sindri-physics/src/world2d/spatial/tests/controllers.rs)
 
-**Exercised in:** [`sindri-games/platformer`](https://github.com/sindri-games/platformer)
+**Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot)
 
 **Limits:**
 

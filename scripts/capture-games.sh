@@ -76,7 +76,8 @@ shoot drift drift "" \
   "wait:1 hold:A wait:0.45 release:A wait:0.4"
 shoot flappy flappy "" \
   "wait:0.4 key:Space wait:0.85 key:Space wait:0.5 key:Space wait:0.9 key:Space wait:0.12"
-# Out of the hearth in Glass Hollow, over the ghosts.
-shoot platformer tinderfoot hollow.scene \
-  "wait:4.5 hold:D wait:0.45 hold:Space wait:0.28"
+# On the Lamp Road, flaring at the last lamp before the bridge.
+shoot tinderfoot tinderfoot road.scene \
+  "save:woken=true save:found_flare=true save:told_flare=true save:been_1=true save:been_2=true save:been_3=true
+   place:hare=60,13 wait:2.5 hold:D wait:0.62 hold:Space hold:C wait:0.12"
 exit "$failed"

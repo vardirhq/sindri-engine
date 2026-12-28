@@ -130,7 +130,7 @@ nine-slice panels, terrains and 2D lights were built for it, and these documents
 name it as their proof. Its level is kept, frozen, in
 [`fixtures/platformer`](../fixtures/platformer/README.md), where the engine's
 checks still play it. The game itself was replaced by
-[Tinderfoot](https://github.com/sindri-games/platformer), today's platformer
+[Tinderfoot](https://github.com/sindri-games/tinderfoot), today's platformer
 showcase.
 
 ## Orbital Last Stand

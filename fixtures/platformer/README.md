@@ -1,10 +1,10 @@
 # Dusk Road, the platformer fixture
 
 A frozen copy of
-[Dusk Road](https://github.com/sindri-games/platformer/tree/ab63ecc)'s
+[Dusk Road](https://github.com/sindri-games/tinderfoot/tree/ab63ecc)'s
 manifest and assets (and the browser goal observer, `browser_goal.decay`),
 taken when the game moved to its own repository. That repository now holds
-[Tinderfoot](https://github.com/sindri-games/platformer), a different game that
+[Tinderfoot](https://github.com/sindri-games/tinderfoot), a different game that
 replaced it, so this is the only level of Dusk Road still played.
 
 It stays because the engine's own checks lean on a real 2D level:

@@ -778,10 +778,10 @@
   {
     "category": "games",
     "title": "Tinderfoot",
-    "path": "examples/platformer/",
-    "url": "https://sindri-games.github.io/platformer/",
-    "source": "https://github.com/sindri-games/platformer",
-    "description": "One warm hare, six cold hearths, and a valley of ice to run, dash and climb through.",
+    "path": "examples/tinderfoot/",
+    "url": "https://sindri-games.github.io/tinderfoot/",
+    "source": "https://github.com/sindri-games/tinderfoot",
+    "description": "One warm hare, a winter that got up, and one connected world to run, dash and climb through.",
     "tags": [
       "2d",
       "platformer",
@@ -799,7 +799,7 @@
         "gamepad"
       ],
       "about": [
-        "The fires of the valley have gone out, and one hare still has embers for feet. Run, jump and dash through seven connected areas, relight six hearths, and find the four things that open the way on: what was a wall on the way in is a road on the way back. Twenty-one hearts are hidden for anyone who looks.",
+        "The fires of the valley have gone out, and everybody has left. One hare wakes on a cold hearth with embers still in its feet. Light the lamps, see who used to stand under them, and find out what is lying out there under the snow, breathing. Eighteen places join up into one, seven bosses each want something, and nothing you meet is ever killed: it is warmed.",
         "Tinderfoot is the side-view genre showcase, and all of its rules, menus and map are Decay scripts. Its controls are measured by tests, and a solver plays the whole game through, key by key, so every area can always be finished."
       ],
       "proves": [
@@ -816,12 +816,20 @@
           "Run"
         ],
         [
-          "Space · south button · larger button",
+          "Space · A · larger button",
           "Jump; hold it to go higher"
         ],
         [
-          "X / J / Shift · west button · smaller button",
+          "C / L · X · flame button",
+          "Flare, any way: warm what is frozen, light what is dark"
+        ],
+        [
+          "X / J / Shift · right trigger · arrows button",
           "Dash, once found"
+        ],
+        [
+          "V / I · B · lantern button",
+          "Stand and hold to mend"
         ],
         [
           "Down + jump",
