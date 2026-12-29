@@ -67,8 +67,24 @@ try {
     await noOverflow(page, 'landing page');
     await page.screenshot({ path: join(captures, `landing-${name}.png`), fullPage: true });
 
+    for (const entry of playable.filter(entry => entry.play.page)) {
+      await context.route(url => url.href.startsWith(entry.url), request => request.fulfill({ contentType: 'text/html', body: '' }));
+    }
+
     // Every play page exists and waits to be asked before loading its game.
     for (const entry of playable) {
+      // One with a page of its own shows that, over the whole window. It lives
+      // with the game, so what it holds is not for this check to load.
+      if (entry.play.page) {
+        await page.goto(`${base}/play/${route(entry)}/#play`, { waitUntil: 'domcontentloaded' });
+        assert.equal(await page.title(), entry.title);
+        const own = page.locator('#own');
+        assert.equal(await own.getAttribute('src'), `${entry.play.page}#play`, `${entry.title} shows its own page`);
+        const { x, y, width, height } = await own.boundingBox();
+        assert.deepEqual([x, y, width, height], [0, 0, options.viewport.width, options.viewport.height], `${entry.title}'s page fills the window`);
+        await noOverflow(page, entry.title);
+        continue;
+      }
       await page.goto(`${base}/play/${route(entry)}/`);
       assert.equal(await page.locator('h1').textContent(), entry.title);
       assert.equal(await page.locator('#stage iframe').count(), 0, `${entry.title} loads before Play`);

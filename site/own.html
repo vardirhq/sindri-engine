@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070f">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+{{og_image}}
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #07070f; color: #e6e1d4; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<!-- The game's own page, made and hosted with the game. A frame rather than a
+     redirect, so the address stays, and the game keeps its saves: a browser
+     keeps those by the site in the address bar. -->
+<iframe id="own" title="{{title}}" src="{{page}}" allow="fullscreen; gamepad; autoplay; screen-wake-lock"></iframe>
+<script>
+  // A "Play" link here means the game, there as well.
+  const own = document.querySelector('#own');
+  if (location.hash) own.src += location.hash;
+  own.addEventListener('load', () => own.focus());
+</script>
+</body>
+</html>

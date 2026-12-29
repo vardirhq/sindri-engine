@@ -37,6 +37,15 @@ and `source`, the repository's GitHub address. Their play page embeds `url`,
 so a game update is live without rebuilding this site; `path` still names the
 play page's route, and the directory checks that no export exists for it here.
 
+A game like that can have a page of its own instead of the common one: `page` in
+its `play` block, an address under its `url` that ends in `/`. The game's
+repository makes and hosts it, and `/play/<route>/` shows it over the whole
+window, from `own.html`. The page brings everything the common one would, its
+own way in and out of the game included. It is told `#play` when the visitor
+followed a link that starts the game. The address stays this site's, so a save
+made before the game had a page of its own is still there. The catalog's text is
+still used by the landing page and the directory.
+
 A `play` block holds:
 
 - `kind`: `Flagship`, `Genre showcase`, `Game`, `Feature example`, `Lab` or
