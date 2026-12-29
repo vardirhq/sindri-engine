@@ -793,6 +793,7 @@
     "play": {
       "kind": "Genre showcase",
       "shot": "tinderfoot.jpg",
+      "page": "https://sindri-games.github.io/tinderfoot/home/",
       "input": [
         "keyboard",
         "touch",

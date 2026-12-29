@@ -1,5 +1,7 @@
 # Changelog
 
+- A game hosted by its own repository can have a page of its own at `/play/<route>/` on the website, in place of the common one: `page` in its `play` block in `site/directory.json`. Tinderfoot is the first with one.
+
 - A browser game can have a loading screen all its own. `[web.loading]` in `sindri.toml` names a folder with a `screen.html` in it, which is shown from the moment the page opens instead of the Sindri screen. It is told how much has loaded and when the game is ready, and can stay up for a last moment of its own. [How](docs/export.md#a-loading-screen-of-the-games-own).
 - Going back to a scene with `Scene.go` finds its scripts as they were left. They used to be forgotten with everything they held and start over, so a pause screen began the fight behind it again. `Scene.restart` still starts a scene over. A script that counted on `start` running again after a pause has to notice the return in `update` instead.
 - Tinderfoot is called that everywhere: its repository is [sindri-games/tinderfoot](https://github.com/sindri-games/tinderfoot) and its page is `/play/tinderfoot/`. The page has a new picture, and says what the game has grown into.

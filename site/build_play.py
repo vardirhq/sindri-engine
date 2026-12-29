@@ -5,7 +5,9 @@ Every entry in `directory.json` with a `play` block gets `/play/<route>/`,
 which embeds the exported project at `/examples/<route>/` and says what it is,
 how to play it and what it proves. An entry with a `url` is built and hosted
 elsewhere, as the games in the sindri-games organisation are: its page embeds
-that address instead, so the game updates without rebuilding this site. The landing page's game and example grids
+that address instead, so the game updates without rebuilding this site. One
+that also has `page` in its `play` block has a page of its own, made and hosted
+with the game, and that is what is shown at its address here. The landing page's game and example grids
 are written from the same catalog, so they cannot drift from what is
 published. Run after the exports and before `build_directory.py`.
 """
@@ -79,6 +81,10 @@ def playable(entries: list) -> list:
         ):
             raise SystemExit(f"{entry['title']}: an external game needs an https url ending in / "
                              "and its GitHub repository as source")
+        if "page" in play and not (
+            external(entry) and play["page"].startswith(entry["url"]) and play["page"].endswith("/")
+        ):
+            raise SystemExit(f"{entry['title']}: a page of its own is served under the game's url and ends in /")
         if not play.get("about") or not play.get("proves"):
             raise SystemExit(f"{entry['title']} needs about and proves")
         shot = play.get("shot")
@@ -199,6 +205,24 @@ def page(template: str, entry: dict, more: list) -> str:
     return out
 
 
+def own_page(template: str, entry: dict) -> str:
+    """The page a game has made for itself, filling the window at its address here."""
+    shot = entry["play"].get("shot")
+    values = {
+        "title": escape(entry["title"]),
+        "description": escape(entry["description"]),
+        "page": escape(entry["play"]["page"]),
+        "og_image": (
+            f'<meta property="og:image" content="../../assets/screenshots/{escape(shot)}">' if shot else ""
+        ),
+    }
+    for key, value in values.items():
+        template = template.replace("{{" + key + "}}", value)
+    if "{{" in template:
+        raise SystemExit(f"Unfilled placeholder in the page of {entry['title']}'s own")
+    return template
+
+
 def neighbours(entries: list, index: int, count: int = 4) -> list:
     """The next few entries of the same group, wrapping, then anything else."""
     group = KINDS[entries[index]["play"]["kind"]]
@@ -212,13 +236,17 @@ def build(root: Path, verify_exports: bool = True) -> None:
     entries = json.loads((SITE / "directory.json").read_text())
     games = playable(entries)
     template = (SITE / "play.html").read_text()
+    own = (SITE / "own.html").read_text()
     for index, entry in enumerate(games):
         route = route_of(entry)
         if verify_exports and not external(entry) and not (root / entry["path"] / "index.html").is_file():
             raise SystemExit(f"{entry['title']} has a play page but no export at {entry['path']}")
         destination = root / "play" / route / "index.html"
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(page(template, entry, neighbours(games, index)))
+        if "page" in entry["play"]:
+            destination.write_text(own_page(own, entry))
+        else:
+            destination.write_text(page(template, entry, neighbours(games, index)))
 
     landing = root / "index.html"
     html = landing.read_text()
