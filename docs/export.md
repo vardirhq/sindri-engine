@@ -240,6 +240,43 @@ outside 0 to 10 seconds — fails the export with the reason. With
 the still forge mark, wordmark and bar in the page's own markup, then the
 brand's still stage, and nothing on it moves but the bar filling.
 
+### A loading screen of the game's own
+
+A project can take the whole screen over instead, from the moment the page
+opens, and show nothing of Sindri's:
+
+```toml
+[web.loading]
+folder = "loading"   # relative to the project, with screen.html in it
+```
+
+`screen.html` is a piece of a page, put inside the game's: markup, a `<style>`
+and a `<script>`, with no `<html>`, `<head>` or `<body>`. It fills
+`#sindri-loading`, which covers the window. Everything else in the folder is
+written beside the page, and `{{files}}` in the screen is where: a picture is
+`<img src="{{files}}/hearth.png">`. That address changes when a file does, so no
+cache answers with an old one. `{{name}}` is the project's name.
+
+| What the screen can use | What it is |
+| --- | --- |
+| `--progress` | How much of the wait is over, 0 to 1, for its styles: `width: calc(var(--progress) * 100%)` |
+| `sindri:loading` | The same on `window` each time it changes, as `event.detail.progress` |
+| `sindri:ready` | On `window`, once the game is on screen behind it |
+| `sindriLoading.hold()` | Stay up when the game is ready, for a fire to catch or a key to be pressed |
+| `sindriLoading.done()` | Let go. It fades for half a second, and the game starts then |
+
+A screen that never calls `hold()` goes as soon as the game is ready, on a first
+visit too: nothing holds a player to it. One that does has to call `done()` on
+every path, because the page waits for it for as long as it takes. A failure
+takes the screen away whatever it asked for. `prefers-reduced-motion` is the
+screen's own to respect.
+
+A folder with no `screen.html`, a `screen.html` that is a whole page, and a
+project with both `[web.loading]` and `[web.splash]` each fail the export with
+the reason. It is a browser's screen: a desktop or Android build does not show
+it. [Tinderfoot's](https://github.com/sindri-games/tinderfoot/tree/main/loading)
+is a hare asleep in a hearth that warms as the game arrives.
+
 ## What a browser is told when it cannot run this
 
 The page checks for a canvas, and for a WebGPU adapter that actually answers or

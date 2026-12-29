@@ -4,6 +4,8 @@
 //! deployment and the next — what the game is called and where it is served
 //! from — are the two things a hand-copied page gets wrong.
 
+use crate::loading::LoadingScreen;
+
 /// The page, with `{{name}}`, `{{base}}` and `{{build}}` still in it.
 pub const PAGE_TEMPLATE: &str = include_str!("page.html");
 
@@ -18,6 +20,12 @@ pub const LOADING_SCRIPT: &str = concat!(
     include_str!("loading/brand.js"),
     include_str!("loading/play.js"),
 );
+
+/// The Sindri loading screen itself: its still markup with the script that
+/// animates it, and its styles. Left out of a page whose project has its own.
+const SINDRI_SCREEN: &str = include_str!("loading/screen.html");
+const SINDRI_SCREEN_STYLE: &str = include_str!("loading/screen.css");
+const WORDMARK: &str = include_str!("loading/wordmark.svg");
 
 /// How a brand may come on screen after the Sindri mark hands over to it.
 /// `random` picks one of the others each time the page opens, never the one
@@ -88,6 +96,15 @@ impl Splash {
     }
 }
 
+/// What a page shows while its game loads.
+#[derive(Clone, Copy, Debug)]
+pub enum Screen<'a> {
+    /// The Sindri screen, and the project's brand after it if it has one.
+    Sindri(Option<&'a Splash>),
+    /// The project's own, from the first moment.
+    Own(&'a LoadingScreen),
+}
+
 /// The `wasm-pack` module the site's one host is built as.
 ///
 /// Named here rather than spelled at each call, because the page and the writer
@@ -141,6 +158,20 @@ pub fn page_with_splash(
     build: &str,
     splash: Option<&Splash>,
 ) -> String {
+    let screen = Screen::Sindri(splash);
+    page_with_screen(name, base_path, host_module, webgl_host, build, screen)
+}
+
+/// The same page, showing `screen` while the game loads.
+#[must_use]
+pub fn page_with_screen(
+    name: &str,
+    base_path: &str,
+    host_module: &str,
+    webgl_host: &str,
+    build: &str,
+    screen: Screen<'_>,
+) -> String {
     let mut base = base_path.trim().to_owned();
     if base.is_empty() {
         base.push('/');
@@ -162,25 +193,45 @@ pub fn page_with_splash(
     } else {
         format!("?v={build}")
     };
+    let (style, screen) = match screen {
+        Screen::Sindri(splash) => (SINDRI_SCREEN_STYLE, sindri_screen(name, splash)),
+        Screen::Own(screen) => ("", screen.on_the_page(name)),
+    };
+    let fill = |part: &str| {
+        part.replace("{{screen_style}}", style)
+            .replace("{{wordmark}}", WORDMARK.trim_end())
+            .replace("{{name}}", &escape(name))
+            .replace("{{base}}", &escape(&base))
+            .replace("{{host}}", &escape(host_module))
+            .replace(
+                "{{webgl}}",
+                &format!("{}/", escape(webgl_host.trim_end_matches('/'))),
+            )
+            .replace("{{cachebust}}", &cachebust)
+            .replace("{{build}}", &build)
+    };
+    // Around the screen rather than through it, so nothing a project wrote
+    // there can spell one of the page's own placeholders.
+    let (before, after) = PAGE_TEMPLATE
+        .split_once("{{screen}}")
+        .unwrap_or((PAGE_TEMPLATE, ""));
+    format!("{}{screen}{}", fill(before), fill(after))
+}
+
+/// The Sindri loading screen, with the project's brand to follow it.
+fn sindri_screen(name: &str, splash: Option<&Splash>) -> String {
     let (brand, brand_attributes) = splash.map_or_else(
         || (String::new(), String::new()),
         |splash| brand_stage(name, splash),
     );
     // The script first, so nothing a project wrote -- a name, a title -- can
     // spell `{{loading}}` and be replaced by it.
-    PAGE_TEMPLATE
+    SINDRI_SCREEN
         .replace("{{loading}}", LOADING_SCRIPT)
+        .replace("{{wordmark}}", WORDMARK.trim_end())
         .replace("{{brand}}", &brand)
         .replace("{{brand_attributes}}", &brand_attributes)
         .replace("{{name}}", &escape(name))
-        .replace("{{base}}", &escape(&base))
-        .replace("{{host}}", &escape(host_module))
-        .replace(
-            "{{webgl}}",
-            &format!("{}/", escape(webgl_host.trim_end_matches('/'))),
-        )
-        .replace("{{cachebust}}", &cachebust)
-        .replace("{{build}}", &build)
 }
 
 /// The brand's stage on the loading screen, and the attributes that tell the
@@ -225,7 +276,7 @@ fn brand_stage(name: &str, splash: &Splash) -> (String, String) {
 ///
 /// A project's name comes from a file someone edited, and a name with a quote
 /// in it should be a name rather than a broken page.
-fn escape(text: &str) -> String {
+pub(crate) fn escape(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")

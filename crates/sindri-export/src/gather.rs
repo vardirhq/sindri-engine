@@ -9,6 +9,7 @@ use sindri_core::{PrefabDocument, SceneDocument, World};
 use sindri_decay::{ScriptSources, Scripts};
 use sindri_scene::{SceneExtractor, referenced_fonts, referenced_textures};
 
+use crate::loading::{LoadingSection, read_loading};
 use crate::prefabs::DiskPrefabs;
 use crate::splash::{SplashSection, read_splash};
 use crate::write::ExportError;
@@ -32,6 +33,8 @@ struct ProjectFile {
 struct WebSection {
     #[serde(default)]
     splash: Option<SplashSection>,
+    #[serde(default)]
+    loading: Option<LoadingSection>,
 }
 
 /// What a project ships that its scene does not mention.
@@ -86,6 +89,8 @@ pub struct ProjectExport {
     main_scene: String,
     /// The project's brand for the browser's loading screen, if it has one.
     pub splash: Option<crate::page::Splash>,
+    /// The project's own loading screen, in place of the Sindri one.
+    pub loading: Option<crate::loading::LoadingScreen>,
     /// Where the page finds the player that draws with WebGL2, relative to
     /// the base path: [`crate::WEBGL_HOST`] unless a site shares one.
     pub webgl_host: String,
@@ -350,6 +355,18 @@ impl ProjectExport {
         }
 
         super::models::validate(&assets)?;
+        if file.web.splash.is_some() && file.web.loading.is_some() {
+            return Err(ExportError::Project(
+                "[web.splash] follows the Sindri loading screen, and [web.loading] takes its \
+                 place: a project has one or the other"
+                    .to_owned(),
+            ));
+        }
+        let loading = file
+            .web
+            .loading
+            .map(|loading| read_loading(project, &loading))
+            .transpose()?;
         let splash = file
             .web
             .splash
@@ -366,6 +383,7 @@ impl ProjectExport {
             assets,
             main_scene: leaf(&file.project.main_scene),
             splash,
+            loading,
             webgl_host: crate::WEBGL_HOST.to_owned(),
             stylesheets: file
                 .assets
