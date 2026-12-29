@@ -27,6 +27,7 @@ mod archive;
 #[cfg(not(target_arch = "wasm32"))]
 mod desktop;
 mod gather;
+mod loading;
 mod models;
 #[cfg(not(target_arch = "wasm32"))]
 mod package;
@@ -46,13 +47,14 @@ pub use archive::zip_folder;
 #[cfg(not(target_arch = "wasm32"))]
 pub use desktop::{DesktopTarget, GAME_DIRECTORY, WrittenDesktop};
 pub use gather::{GatheredAsset, ProjectExport};
+pub use loading::LoadingScreen;
 #[cfg(not(target_arch = "wasm32"))]
 pub use package::{
     Instead, PackageTarget, Packaged, android_key_file, find_player, package, package_beside,
 };
 pub use page::{
-    HOST_MODULE, LOADING_FONTS, LOADING_SCRIPT, PAGE_TEMPLATE, Splash, WEBGL_HOST, page_for,
-    page_for_host, page_with_splash,
+    HOST_MODULE, LOADING_FONTS, LOADING_SCRIPT, PAGE_TEMPLATE, Screen, Splash, WEBGL_HOST,
+    page_for, page_for_host, page_with_screen, page_with_splash,
 };
 pub use write::{ExportError, WrittenExport};
 

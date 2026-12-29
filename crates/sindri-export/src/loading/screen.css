@@ -1,0 +1,119 @@
+    /* The Sindri loading screen: the mark from the moment the page opens,
+       then the project's own brand if it has one. The still mark is plain CSS
+       and SVG; an inline script replaces it with an animation as the page is
+       parsed, so either way it shows before any wasm has arrived. */
+    #sindri-loading[data-stage="brand"] { background: var(--brand-background, var(--ink)); }
+    #sindri-loading .grid {
+      position: absolute;
+      inset: -90px;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 90px 90px;
+      opacity: .35;
+      animation: sindri-drift var(--loop) linear infinite;
+    }
+    #sindri-loading .glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(60% 60% at 50% 46%, rgba(240, 192, 80, .07), rgba(13, 17, 23, 0) 70%);
+    }
+    #sindri-loading .stage {
+      grid-area: 1 / 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: min(4.8vmin, 52px);
+      width: min(74vw, 62vh, 760px);
+      transition: opacity .45s ease;
+    }
+    #sindri-loading .stage.brand { opacity: 0; gap: 1.2rem; text-align: center; }
+    #sindri-loading[data-stage="brand"] .stage.sindri,
+    #sindri-loading[data-stage="brand"] .grid,
+    #sindri-loading[data-stage="brand"] .glow { opacity: 0; }
+    #sindri-loading[data-stage="brand"] .stage.brand { opacity: 1; }
+    #sindri-loading .forge {
+      width: min(24.8vmin, 34vw, 268px);
+      overflow: visible;
+      animation: sindri-breathe var(--loop) ease-in-out infinite;
+    }
+    #sindri-loading .forge .chase { animation: sindri-chase var(--loop) linear infinite; }
+    #sindri-loading .forge .turn {
+      transform-box: view-box;
+      transform-origin: 16px 16px;
+      animation: sindri-turn var(--loop) linear infinite;
+    }
+    #sindri-loading .forge .inner-chase { animation: sindri-inner var(--loop) linear infinite; }
+    #sindri-loading .forge .core {
+      transform-box: view-box;
+      transform-origin: 16px 16px;
+      animation: sindri-core calc(var(--loop) / 2) ease-in-out infinite;
+    }
+    #sindri-loading .wordmark { width: 100%; overflow: visible; fill: var(--cream); }
+    #sindri-loading .wordmark .gold { fill: var(--accent); }
+    #sindri-loading .wordmark path { animation: sindri-sheen var(--loop) linear infinite; }
+    #sindri-loading .wordmark .l1 { animation-delay: calc(var(--loop) * 1 / 8); }
+    #sindri-loading .wordmark .l2 { animation-delay: calc(var(--loop) * 2 / 8); }
+    #sindri-loading .wordmark .l3 { animation-delay: calc(var(--loop) * 3 / 8); }
+    #sindri-loading .wordmark .l4 { animation-delay: calc(var(--loop) * 4 / 8); }
+    #sindri-loading .wordmark .l5 { animation-delay: calc(var(--loop) * 5 / 8); }
+    #sindri-loading .progress { width: 100%; display: flex; flex-direction: column; gap: min(1.5vmin, 16px); }
+    #sindri-loading .track { position: relative; height: 4px; overflow: hidden; background: #1b2028; }
+    #sindri-loading .sweep {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 25%;
+      height: 4px;
+      background: linear-gradient(90deg, rgba(240, 192, 80, 0), var(--accent), rgba(240, 192, 80, 0));
+      animation: sindri-sweep var(--loop) linear infinite;
+    }
+    #sindri-loading .label {
+      display: flex;
+      justify-content: space-between;
+      font: 500 min(1.7vmin, 18px)/1 ui-monospace, "JetBrains Mono", monospace;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    /* One, two, then three dots across a loop. */
+    #sindri-loading .dots span:nth-child(2) { animation: sindri-dot-two var(--loop) steps(1) infinite; }
+    #sindri-loading .dots span:nth-child(3) { animation: sindri-dot-three var(--loop) steps(1) infinite; }
+    /* One of the animated concepts, drawn by the script below over the whole
+       screen. While it plays, the still mark it replaces is not shown; with
+       reduced motion it never starts, and the still mark is the screen. */
+    #sindri-loading .motion { position: absolute; inset: 0; overflow: hidden; transition: opacity .45s ease; }
+    #sindri-loading[data-motion] > .grid,
+    #sindri-loading[data-motion] > .glow,
+    #sindri-loading[data-motion] > .stage.sindri,
+    #sindri-loading[data-motion] > .stage.brand { display: none; }
+    /* The still bar, once the wait has been measured, shows how much of it
+       is over rather than sweeping. */
+    #sindri-loading[data-progress] .sweep {
+      animation: none;
+      width: calc(var(--progress) * 100%);
+      background: var(--accent);
+      transition: width .2s ease;
+    }
+    #sindri-loading .brand img { max-width: 100%; max-height: 40vh; object-fit: contain; }
+    #sindri-loading .brand-title { font: 700 clamp(1.4rem, 5vmin, 3rem)/1.1 system-ui, sans-serif; }
+    #sindri-loading .brand-caption { font: 400 clamp(.85rem, 2vmin, 1.1rem)/1.4 system-ui, sans-serif; opacity: .75; }
+    @keyframes sindri-drift { to { transform: translate(90px, 90px); } }
+    @keyframes sindri-breathe { 50% { transform: scale(1.012); } }
+    @keyframes sindri-chase { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -78; } }
+    @keyframes sindri-turn { to { transform: rotate(60deg); } }
+    @keyframes sindri-inner { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 42; } }
+    @keyframes sindri-core {
+      0%, 100% { transform: scale(.88); opacity: .75; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+    @keyframes sindri-sheen {
+      0% { filter: drop-shadow(0 0 18px var(--accent)); }
+      20%, 100% { filter: drop-shadow(0 0 0 rgba(240, 192, 80, 0)); }
+    }
+    @keyframes sindri-sweep { from { transform: translateX(-100%); } to { transform: translateX(400%); } }
+    @keyframes sindri-dot-two { 0% { opacity: 0; } 33.3% { opacity: 1; } }
+    @keyframes sindri-dot-three { 0% { opacity: 0; } 66.6% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      #sindri-loading *, #sindri-loading *::before { animation: none !important; }
+    }

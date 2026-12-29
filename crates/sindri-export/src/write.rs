@@ -7,6 +7,7 @@ use sindri_assets::{AssetManifest, ContentHash, MANIFEST_FILE_NAME};
 use sindri_core::AssetId;
 
 use crate::gather::ProjectExport;
+use crate::page::Screen;
 use crate::{HOST_DIRECTORY, HOST_MODULE};
 
 /// What an export produced.
@@ -94,13 +95,34 @@ impl ProjectExport {
             std::fs::write(&image_path, image)
                 .map_err(|error| ExportError::unwritable(&image_path, &error))?;
         }
-        let page = crate::page::page_with_splash(
+        // Cleared first for the reason the assets are: its folder changes name
+        // with what is in it.
+        let loading_root = root.join(crate::loading::LOADING_DIRECTORY);
+        if self.loading.is_some() && loading_root.exists() {
+            std::fs::remove_dir_all(&loading_root)
+                .map_err(|error| ExportError::unwritable(&loading_root, &error))?;
+        }
+        let screen = match &self.loading {
+            Some(screen) => {
+                for (file, bytes) in &screen.files {
+                    let path = root.join(screen.directory()).join(file);
+                    if let Some(parent) = path.parent() {
+                        create(parent)?;
+                    }
+                    std::fs::write(&path, bytes)
+                        .map_err(|error| ExportError::unwritable(&path, &error))?;
+                }
+                Screen::Own(screen)
+            }
+            None => Screen::Sindri(self.splash.as_ref()),
+        };
+        let page = crate::page::page_with_screen(
             &self.name,
             base_path,
             HOST_MODULE,
             &self.webgl_host,
             build,
-            self.splash.as_ref(),
+            screen,
         );
         for (path, bytes) in crate::page::LOADING_FONTS {
             let font_path = root.join(path);

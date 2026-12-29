@@ -87,6 +87,12 @@ game loads: `image`, `title`, `caption`, `background`, `seconds` and
 `entrance`.
 `docs/export.md` has what each means and how long it shows.
 
+### `[web.loading]`
+
+A browser build's own loading screen, in place of the Sindri one: `folder`,
+which holds `screen.html` and what it shows. A project has this or
+`[web.splash]`. `docs/export.md` has what the screen can use.
+
 ### `[desktop]`
 
 How the game opens as a desktop program: `icon`, `width`, `height` and
