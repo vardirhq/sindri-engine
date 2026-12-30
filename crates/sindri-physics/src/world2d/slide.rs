@@ -7,7 +7,7 @@ use sindri_core::EntityId;
 use super::movement_policy::MovementProbe2d;
 use super::slope::SlopeLimit2d;
 use super::sweep::{query_pose, query_shape, swept_bounds};
-use super::touching::touching;
+use super::touching::{passes_by, touching};
 use super::{PhysicsWorld2d, r2};
 use crate::validate::finite2;
 use crate::{
@@ -215,6 +215,9 @@ impl PhysicsWorld2d {
             probe.filter,
             include,
             |entity, piece, pose, policy| {
+                if passes_by(probe.shape, &at, piece, &pose, direction) {
+                    return;
+                }
                 // What is touched already is settled by contact geometry alone:
                 // every piece is convex, so motion into it is met here and now,
                 // and any other motion can never meet it. A cast cannot be

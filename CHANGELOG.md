@@ -1,5 +1,7 @@
 # Changelog
 
+- A 2D character walks over the seam between two boxes laid flush. When it had landed a little closer than its skin, the corner of the next box was taken for a slope too steep to climb, and it stood there as at a wall that was not there.
+
 - A game hosted by its own repository can have a page of its own at `/play/<route>/` on the website, in place of the common one: `page` in its `play` block in `site/directory.json`. Tinderfoot is the first with one.
 
 - A browser game can have a loading screen all its own. `[web.loading]` in `sindri.toml` names a folder with a `screen.html` in it, which is shown from the moment the page opens instead of the Sindri screen. It is told how much has loaded and when the game is ready, and can stay up for a last moment of its own. [How](docs/export.md#a-loading-screen-of-the-games-own).

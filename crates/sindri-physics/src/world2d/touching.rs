@@ -36,6 +36,33 @@ pub(super) fn touching(
     Some(contact)
 }
 
+/// Whether motion this way can never bring the two convex shapes together.
+///
+/// It cannot if they lie on either side of a box face and it does not lead
+/// across that face. Where two boxes are laid flush, what moves along them comes
+/// to the corner of the next from less than a skin above it. The nearest points
+/// are then on a slant, which reads as a slope too steep to go up; and followed
+/// from there, that is a wall where there is nothing in the way.
+pub(super) fn passes_by(
+    probe: &dyn Shape,
+    at: &r2::Pose,
+    piece: &dyn Shape,
+    pose: &r2::Pose,
+    direction: r2::Vector,
+) -> bool {
+    [(piece, pose), (probe, at)]
+        .into_iter()
+        .filter(|(shape, _)| shape.as_cuboid().is_some())
+        .flat_map(|(_, of)| {
+            [r2::Vector::X, r2::Vector::Y].map(|axis| of.rotation.transform_vector(axis))
+        })
+        .flat_map(|axis| [axis, -axis])
+        .any(|normal| {
+            direction.dot(normal) >= -f32::EPSILON
+                && separation(probe, at, piece, pose, normal).is_some_and(|apart| apart >= 0.0)
+        })
+}
+
 /// The box axis nearest `towards`, pointing the same way.
 fn face_normal(shape: &dyn Shape, pose: &r2::Pose, towards: r2::Vector) -> Option<r2::Vector> {
     shape.as_cuboid()?;
