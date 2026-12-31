@@ -26,8 +26,8 @@ use wgpu::util::DeviceExt;
 use crate::light2d::Lights2dGpu;
 use crate::{
     DepthTarget, Lighting2d, MeshBuffers, PassEncoder, PassTarget, RegistryIdentity,
-    SpriteBlendMode, SpriteEnvironment, SpriteShader, Texture2D, TextureId, TextureRegistry,
-    TexturedVertex, WorldTarget,
+    SpriteEnvironment, SpriteShader, Texture2D, TextureId, TextureRegistry, TexturedVertex,
+    WorldTarget,
 };
 
 const DEFAULT_CAPACITY: u32 = 64;
@@ -92,7 +92,6 @@ pub struct SpriteBatchRenderer {
     /// What a batch with no normal map binds in its place, made on the first
     /// draw because making a texture needs the queue.
     flat_normal: Option<Texture2D>,
-    blend_mode: SpriteBlendMode,
     stats: SpriteBatchStats,
     /// Whether the next draws go onto the target's encoded view.
     encoded: bool,
@@ -124,7 +123,6 @@ impl SpriteBatchRenderer {
                 device,
                 &self.layout,
                 target,
-                self.blend_mode,
                 &crate::sprite_shader::compose(crate::sprite_shader::BUILT_IN),
             );
             self.world_built_in = Some((target, pipelines));
@@ -133,14 +131,6 @@ impl SpriteBatchRenderer {
     }
 
     pub fn new(device: &wgpu::Device, target_format: wgpu::TextureFormat) -> Self {
-        Self::with_blend_mode(device, target_format, SpriteBlendMode::Alpha)
-    }
-
-    pub fn with_blend_mode(
-        device: &wgpu::Device,
-        target_format: wgpu::TextureFormat,
-        blend_mode: SpriteBlendMode,
-    ) -> Self {
         let bind_group_layout = create_bind_group_layout(device);
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("Sindri sprite batch pipeline layout"),
@@ -151,7 +141,6 @@ impl SpriteBatchRenderer {
             device,
             &layout,
             target_format.into(),
-            blend_mode,
             &crate::sprite_shader::compose(crate::sprite_shader::BUILT_IN),
         );
 
@@ -174,7 +163,6 @@ impl SpriteBatchRenderer {
             lighting: None,
             lights: Lights2dGpu::new(device),
             flat_normal: None,
-            blend_mode,
             stats: SpriteBatchStats::default(),
         }
     }
@@ -380,13 +368,7 @@ impl SpriteBatchRenderer {
         {
             return;
         }
-        let pipelines = PipelineSet::new(
-            device,
-            &self.layout,
-            target,
-            self.blend_mode,
-            shader.composed(),
-        );
+        let pipelines = PipelineSet::new(device, &self.layout, target, shader.composed());
         by_name.insert(shader.name().to_owned(), (shader.revision(), pipelines));
     }
 
@@ -471,10 +453,6 @@ impl SpriteBatchRenderer {
     /// batch. [`Self::draw`] hands back one batch's share of it.
     pub const fn stats(&self) -> SpriteBatchStats {
         self.stats
-    }
-
-    pub const fn blend_mode(&self) -> SpriteBlendMode {
-        self.blend_mode
     }
 }
 

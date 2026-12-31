@@ -453,6 +453,21 @@ fn sprite_references(world: &World) -> BTreeSet<SpriteRef> {
                 .and_then(serde_json::Value::as_array)
                 .map(|names| names.iter().filter_map(serde_json::Value::as_str).collect())
                 .unwrap_or_default();
+            // An emitter names its particles' pictures the same way, beside a
+            // texture that is only their sheet.
+            if type_name.split('#').next() == Some(crate::effects::ParticlesComponent::TYPE_NAME)
+                && let Some(frames) = payload.get("frames").and_then(serde_json::Value::as_array)
+                && !frames.is_empty()
+            {
+                let sheet = texture.split('#').next().unwrap_or_default();
+                referenced.extend(
+                    frames
+                        .iter()
+                        .filter_map(serde_json::Value::as_str)
+                        .filter_map(|frame| SpriteRef::parse(&format!("{sheet}#{frame}")).ok()),
+                );
+                continue;
+            }
             if palette.is_empty() {
                 if let Ok(reference) = SpriteRef::parse(texture) {
                     referenced.insert(reference);

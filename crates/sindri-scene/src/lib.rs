@@ -99,8 +99,8 @@ pub use components::{
     unwalkable_runs,
 };
 pub use effects::{
-    EffectBurstComponent, Effects2d, EmissionShape, Fleck, ParticleSpace, ParticlesComponent,
-    ParticlesError,
+    EffectBurstComponent, Effects2d, EmissionShape, Fleck, FleckLie, FleckLight, FrameOrder,
+    Landing, ParticleBlend, ParticleSpace, ParticlesComponent, ParticlesError, Surface,
 };
 pub use extent::WorldExtent;
 pub use extract::{

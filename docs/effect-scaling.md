@@ -81,6 +81,11 @@ can hold, no components, no place in the hierarchy, nothing to collide with.
 That is the trade, and it is only worth making because the measurement says the
 alternative costs a third of a frame.
 
+An emitter can since ask for more: swirling air, or ground to land on. Eight
+thousand flecks that do cost about 1 ms a step where plain ones cost under
+0.1 ms, measured the same way, so only the flecks that ask pay for it
+(`docs/particles.md`).
+
 ## What this did not decide
 
 **The payload re-parse is worth fixing on its own.** 2.68 ms to re-read 8,000

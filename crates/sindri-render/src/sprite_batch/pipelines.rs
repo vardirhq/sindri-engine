@@ -29,7 +29,6 @@ impl PipelineSet {
         device: &wgpu::Device,
         layout: &wgpu::PipelineLayout,
         target: WorldTarget,
-        blend_mode: SpriteBlendMode,
         composed: &str,
     ) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -74,7 +73,8 @@ impl PipelineSet {
                         blend: Some(if depth.writes() {
                             wgpu::BlendState::REPLACE
                         } else {
-                            blend_mode.blend_state()
+                            // The shader has multiplied by its alpha.
+                            SpriteBlendMode::PremultipliedAlpha.blend_state()
                         }),
                         write_mask: wgpu::ColorWrites::ALL,
                     })],

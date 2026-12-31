@@ -7,7 +7,8 @@
 //! values in a pool costs 0.018 ms.
 //!
 //! So a fleck is not an entity. It has no identity a script can hold, no
-//! components, no place in the hierarchy, and nothing can collide with it. That
+//! components, no place in the hierarchy, and nothing can collide with it, though
+//! it can land on what stands still. That
 //! is the whole trade: everything an entity is *for* is given up, and what comes
 //! back is two orders of magnitude.
 //!
@@ -17,10 +18,15 @@
 
 mod burst;
 mod emitter;
+mod motion;
 mod particles;
 mod pool;
 
 pub use burst::EffectBurstComponent;
 pub use emitter::EmitterId;
-pub use particles::{EmissionShape, ParticleSpace, ParticlesComponent, ParticlesError};
-pub use pool::{Effects2d, Fleck};
+pub use motion::Surface;
+pub use particles::{
+    EmissionShape, FrameOrder, Landing, ParticleBlend, ParticleSpace, ParticlesComponent,
+    ParticlesError,
+};
+pub use pool::{Effects2d, Fleck, FleckLie, FleckLight};

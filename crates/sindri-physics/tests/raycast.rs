@@ -1,8 +1,8 @@
 //! Public query geometry, filters, determinism and lifecycle.
 use sindri_core::EntityId;
 use sindri_physics::{
-    Collider2d, ColliderShape2d, CollisionLayers, PhysicsError, PhysicsPose2d, PhysicsWorld2d,
-    RaycastFilter2d, RigidBody2d, RigidBodyKind,
+    Collider2d, ColliderShape2d, CollisionLayers, OneWay2d, PhysicsError, PhysicsPose2d,
+    PhysicsWorld2d, RaycastFilter2d, RigidBody2d, RigidBodyKind,
 };
 use std::time::Duration;
 
@@ -223,4 +223,45 @@ fn invalid_values_fail_while_extreme_finite_directions_normalize() {
             1.5,
         );
     }
+}
+
+/// What is only drawn lands on ground that stays, and on a one-way platform
+/// from the side that holds.
+#[test]
+fn ground_is_what_never_moves_and_holds_from_that_side() {
+    let mut world = PhysicsWorld2d::new([0.0, 0.0]).unwrap();
+    let slab = || [Collider2d::rectangle([2.0, 0.1])];
+    world
+        .insert_body(
+            id(1),
+            RigidBody2d {
+                kind: RigidBodyKind::KinematicPosition,
+                pose: at(0.0, 3.0),
+                ..RigidBody2d::default()
+            },
+            &slab(),
+        )
+        .unwrap();
+    world
+        .insert_static_collider(id(2), at(0.0, 1.0), &slab())
+        .unwrap();
+    world.set_one_way(id(2), Some(OneWay2d::default())).unwrap();
+    world
+        .insert_static_collider(id(3), at(0.0, -1.0), &slab())
+        .unwrap();
+    let hit = |from: [f32; 2], way: [f32; 2]| {
+        world
+            .raycast_ground(from, way, 10.0, u32::MAX)
+            .unwrap()
+            .map(|hit| hit.entity)
+    };
+    assert_eq!(hit([0.0, 5.0], [0.0, -1.0]), Some(id(2)));
+    assert_eq!(hit([0.0, 0.0], [0.0, 1.0]), None);
+    assert_eq!(hit([0.0, 0.0], [0.0, -1.0]), Some(id(3)));
+    assert_eq!(
+        world
+            .raycast_ground([0.0, 5.0], [0.0, -1.0], 10.0, 0)
+            .unwrap(),
+        None
+    );
 }

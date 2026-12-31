@@ -69,7 +69,7 @@ call rather than a second rendering path.
 
 Engine ✅ · Editor 🟡 · Decay ✅ · Proof ✅ — parity row *Particle system (emitters, curves, shapes)*
 
-**Tested by:** [`crates/sindri-scene/src/effects/emitter_tests.rs`](../../crates/sindri-scene/src/effects/emitter_tests.rs), [`crates/sindri-scene/src/effects/particles.rs`](../../crates/sindri-scene/src/effects/particles.rs), [`tools/sindri-particle-lab/src/preview.rs`](../../tools/sindri-particle-lab/src/preview.rs), [`editor/src/native/particle_lab.rs`](../../editor/src/native/particle_lab.rs), [`crates/sindri-decay/tests/a_script_drives_particles.rs`](../../crates/sindri-decay/tests/a_script_drives_particles.rs)
+**Tested by:** [`crates/sindri-scene/src/effects/emitter_tests.rs`](../../crates/sindri-scene/src/effects/emitter_tests.rs), [`crates/sindri-scene/src/effects/motion_tests.rs`](../../crates/sindri-scene/src/effects/motion_tests.rs), [`crates/sindri-scene/src/effects/particles.rs`](../../crates/sindri-scene/src/effects/particles.rs), [`crates/sindri-scene/tests/extraction/flecks.rs`](../../crates/sindri-scene/tests/extraction/flecks.rs), [`crates/sindri-gpu/tests/sprites_added_as_light.rs`](../../crates/sindri-gpu/tests/sprites_added_as_light.rs), [`crates/sindri-runtime/tests/snow_settles_on_the_ground.rs`](../../crates/sindri-runtime/tests/snow_settles_on_the_ground.rs), [`tools/sindri-particle-lab/src/preview.rs`](../../tools/sindri-particle-lab/src/preview.rs), [`editor/src/native/particle_lab.rs`](../../editor/src/native/particle_lab.rs), [`crates/sindri-decay/tests/a_script_drives_particles.rs`](../../crates/sindri-decay/tests/a_script_drives_particles.rs)
 
 **Exercised in:** [`sindri-games/tinderfoot`](https://github.com/sindri-games/tinderfoot), [`sindri-games/low-tide`](https://github.com/sindri-games/low-tide)
 
@@ -92,6 +92,14 @@ stops and emits a handful at once (`Effects.play`, `Effects.stop`,
 `Effects.emit`); the editor runs the selected emitter in the Scene view while
 nothing plays. Dusk Road's coins sparkle and its hero trails dust; Low
 Tide's treads kick up dust and its engine smokes while it drives.
+
+An emitter's particles can also go through the named sprites of a sheet as they
+live or each keep one, drift with a wind and swirls that carry neighbours alike,
+differ in size, be drawn as a streak along the way they go, be added to what is
+behind them as light, and settle, bounce or vanish on solid 2D ground that
+never moves. An emitter that asks for none of it draws the same random numbers
+it did before. Asked for by Tinderfoot, whose snow, embers and mountain are to
+use them.
 
 </details>
 

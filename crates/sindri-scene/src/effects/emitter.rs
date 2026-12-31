@@ -14,8 +14,9 @@ use sindri_core::{
     ComponentRegistryError, ComponentSchemaRegistry, EntityId, SceneComponent, World,
 };
 
-use super::pool::{Effects2d, Fleck};
-use super::{EmissionShape, ParticleSpace, ParticlesComponent};
+use super::motion::Manner;
+use super::pool::{Effects2d, Fleck, FleckLight};
+use super::{EmissionShape, FrameOrder, ParticleBlend, ParticleSpace, ParticlesComponent};
 
 /// Which emitter threw a particle: its entity, and which of that entity's
 /// particle parts. An entity's unnamed `sindri.particles` and a named
@@ -167,15 +168,22 @@ impl Effects2d {
         at: [f32; 2],
         count: u32,
     ) -> usize {
+        if count == 0 {
+            return 0;
+        }
         let texture = self.texture_index(&particles.texture);
         let ramp = self.ramp_index(&particles.colors);
+        let manner = self.manner_index(particles);
         let mut made = 0;
         for _ in 0..count {
             let live = self.emitters.entry(entity).or_default().live;
             if live >= particles.max || !self.make_room() {
                 break;
             }
-            let fleck = self.particle(particles, at, texture, ramp, entity);
+            let fleck = Fleck {
+                manner,
+                ..self.particle(particles, at, texture, ramp, entity)
+            };
             self.push(fleck);
             self.emitters.entry(entity).or_default().live += 1;
             made += 1;
@@ -204,6 +212,18 @@ impl Effects2d {
         } else {
             0.0
         };
+        // Drawn only by an emitter that asks, so one that does not throws
+        // exactly what it did before there was anything to ask for.
+        let scale = if particles.size_spread > 0.0 {
+            self.varied(particles.size_spread)
+        } else {
+            1.0
+        };
+        let frame = if particles.frame_order == FrameOrder::Random && particles.frames.len() > 1 {
+            self.rng.next_u32() as usize % particles.frames.len()
+        } else {
+            0
+        };
         Fleck {
             position: [
                 at[0] + particles.offset[0] + offset[0],
@@ -212,7 +232,7 @@ impl Effects2d {
             velocity: [angle.cos() * speed, angle.sin() * speed],
             remaining: lifetime,
             lifetime,
-            size: particles.size,
+            size: particles.size * scale,
             tint: [1.0; 4],
             fade: false,
             drag: particles.drag,
@@ -220,11 +240,19 @@ impl Effects2d {
             texture,
             rotation,
             spin: particles.spin.to_radians(),
-            size_end: particles.size_end,
+            size_end: particles.size_end * scale,
             gravity: particles.gravity,
             ramp: Some(ramp),
             emitter: Some(entity),
-            glow: particles.glow,
+            light: match particles.blend {
+                ParticleBlend::Add => FleckLight::Added,
+                ParticleBlend::Over if particles.glow => FleckLight::Glowing,
+                ParticleBlend::Over => FleckLight::Lit,
+            },
+            manner: None,
+            frame,
+            moving: [0.0, 0.0],
+            resting: false,
         }
     }
 
@@ -274,6 +302,22 @@ impl Effects2d {
         }
         self.ramps.push(colors.to_vec());
         self.ramps.len() - 1
+    }
+
+    /// What an emitter's particles have in common beyond being thrown, if
+    /// anything.
+    fn manner_index(&mut self, particles: &ParticlesComponent) -> Option<usize> {
+        let pictures = particles
+            .pictures()
+            .iter()
+            .map(|picture| self.texture_index(picture))
+            .collect();
+        let manner = Manner::of(particles, pictures)?;
+        if let Some(found) = self.manners.iter().position(|known| *known == manner) {
+            return Some(found);
+        }
+        self.manners.push(manner);
+        Some(self.manners.len() - 1)
     }
 
     /// How many of an emitter's particles are alive.

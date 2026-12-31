@@ -183,6 +183,28 @@ impl ScenePhysics2d {
         &self.events
     }
 
+    /// What a fleck going from one place to another lands on, for
+    /// [`crate::Effects2d::advance_over`]: solid ground that never moves, on one
+    /// of `mask`'s layers.
+    #[must_use]
+    pub fn ground_between(
+        &self,
+        from: [f32; 2],
+        to: [f32; 2],
+        mask: u32,
+    ) -> Option<crate::Surface> {
+        let along = [to[0] - from[0], to[1] - from[1]];
+        // A place that is no number has no ground in it.
+        self.world
+            .raycast_ground(from, along, along[0].hypot(along[1]), mask)
+            .ok()
+            .flatten()
+            .map(|hit| crate::Surface {
+                point: hit.point,
+                normal: hit.normal,
+            })
+    }
+
     /// The world to drive and the events to read, together.
     ///
     /// Both at once because a script pass needs both and they are disjoint
