@@ -51,6 +51,10 @@ impl AudioBackend for SilentAudioBackend {
         Ok(voice)
     }
 
+    fn prepare(&mut self, clip: &str) {
+        self.events.push(AudioEvent::Prepared(clip.to_owned()));
+    }
+
     fn stop(&mut self, voice: AudioVoiceId) {
         self.playing.remove(&voice);
         self.events.push(AudioEvent::Stopped(voice));

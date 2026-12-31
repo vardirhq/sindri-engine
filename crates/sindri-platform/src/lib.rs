@@ -11,8 +11,6 @@ mod host;
 mod input;
 mod saves;
 
-#[cfg(target_arch = "wasm32")]
-pub use audio::BrowserAudioBackend;
 #[cfg(all(not(target_arch = "wasm32"), feature = "audio"))]
 pub use audio::NativeAudioBackend;
 pub use audio::{
@@ -20,6 +18,8 @@ pub use audio::{
     MASTER_BUS, MUSIC_BUS, MaybeAudio, PlaybackMode, PlaybackSettings, PlayingVoice,
     SilentAudioBackend,
 };
+#[cfg(target_arch = "wasm32")]
+pub use audio::{BrowserAudioBackend, ClipSource};
 #[cfg(not(target_arch = "wasm32"))]
 pub use clock::SystemClock;
 pub use clock::{Clock, FrameTimer, ManualClock};

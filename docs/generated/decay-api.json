@@ -868,6 +868,18 @@
           "returns": "unit"
         },
         {
+          "description": "Says a sound will be played soon, so that it starts at once then. A browser fetches music only when it is played; a boss's song is prepared as its room is entered.",
+          "kind": "function",
+          "name": "prepare",
+          "parameter_names": [
+            "clip"
+          ],
+          "parameters": [
+            "String"
+          ],
+          "returns": "unit"
+        },
+        {
           "description": "Continues every paused sound.",
           "kind": "function",
           "name": "resume_all",

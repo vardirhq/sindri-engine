@@ -168,6 +168,7 @@ Playing sound effects and music. Every sound goes through a bus — `"effects"`,
 - `pause_all()` → `unit` — Pauses every sound that is playing.
 - `play(clip: String, volume: number)` → `unit` — Plays a sound once, at a volume from 0 (silent) to 1 (full), through the `"effects"` bus.
 - `play_on(bus: String, clip: String, volume: number)` → `unit` — Plays a sound once through a bus you name.
+- `prepare(clip: String)` → `unit` — Says a sound will be played soon, so that it starts at once then. A browser fetches music only when it is played; a boss's song is prepared as its room is entered.
 - `resume_all()` → `unit` — Continues every paused sound.
 - `set_volume(bus: String, volume: number)` → `unit` — Sets a bus's volume from 0 to 1, at once for every sound playing through it. `"master"` turns everything up or down.
 - `stop_all()` → `unit` — Stops every sound that is playing.

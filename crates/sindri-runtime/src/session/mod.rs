@@ -112,6 +112,7 @@ pub struct Session {
     /// file; the browser host uses the page's own storage.
     save_backend: Box<dyn sindri_platform::SaveBackend>,
     pending_audio: Vec<AudioCommand>,
+    held_loops: audio::HeldLoops,
     pending_pointer_lock: Option<bool>,
     /// Bus volumes, and which bus each playing voice went through.
     mixer: sindri_platform::AudioMixer,
@@ -163,6 +164,7 @@ impl Session {
             since_written: 0.0,
             save_backend: Box::new(sindri_platform::MemorySaves::new()),
             pending_audio: Vec::new(),
+            held_loops: audio::HeldLoops::default(),
             pending_pointer_lock: None,
             mixer: sindri_platform::AudioMixer::new(),
             autoplay_started: false,

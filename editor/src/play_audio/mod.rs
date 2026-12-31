@@ -144,6 +144,12 @@ impl PlayAudio {
                 AudioCommand::Loop { clip, volume, bus } => {
                     self.play(&clip, PlaybackSettings::looping(volume), &bus)
                 }
+                AudioCommand::Prepare { clip } => {
+                    if let Some(backend) = self.backend.as_deref_mut() {
+                        backend.prepare(&clip);
+                    }
+                    Ok(())
+                }
                 AudioCommand::SetVolume { bus, volume } => {
                     self.game.insert(bus.clone(), volume.clamp(0.0, 1.0));
                     self.named.insert(bus);

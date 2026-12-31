@@ -171,7 +171,8 @@ Engine ✅ · Editor ✅ · Decay ✅ · Proof ✅ — parity row *WAV / Ogg / M
 Audio is a platform service rather than simulation state. Encoded WAV, Ogg, and
 MP3 assets are identified and validated by the asset layer, then registered
 with an `AudioBackend`. Native hosts use Rodio/CPAL; browser hosts decode each
-clip once into a Web Audio buffer and play it through one `AudioContext`,
+clip into a Web Audio buffer, a long compressed one when it is first played or
+named by `Audio.prepare`, and play it through one `AudioContext`,
 unlocked by the first key, click or touch — resumed inside the gesture's own
 handler, which iOS Safari requires, and on a finger lifting as well as landing,
 so a phone player holding a game's stick still hears it. Headless tests
@@ -182,8 +183,8 @@ global pause, resume, and stop.
 Scenes can author `sindri.audio.source` with a logical clip ID, autoplay,
 looping, and a normalized volume. The generic component inspector can add and
 edit it, and the project browser recognises WAV/Ogg/MP3 files as audio assets.
-Decay exposes typed `Audio.play`, `loop`, `stop_all`, `pause_all`, and
-`resume_all` calls while only emitting intent, so the language itself retains
+Decay exposes typed `Audio.play`, `loop`, `prepare`, `stop_all`, `pause_all`,
+and `resume_all` calls while only emitting intent, so the language itself retains
 its no-I/O boundary. Gather exercises the path end to end with background,
 pickup, and victory sounds. The looping background music has been observed
 playing in a real browser through `scripts/browser/smoke.mjs`, which fails if a

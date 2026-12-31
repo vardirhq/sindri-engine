@@ -575,6 +575,7 @@ mod tests {
                     Audio.play_on("voice", "audio/line.wav", 1.0);
                     Audio.loop_on("ambience", "audio/wind.ogg", 0.5);
                     Audio.set_volume("master", Audio.volume("music") * 0.5);
+                    Audio.prepare("audio/boss.ogg");
                     Audio.pause_all();
                     Audio.resume_all();
                     Audio.stop_all();
