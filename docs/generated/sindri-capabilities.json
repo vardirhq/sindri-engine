@@ -1094,6 +1094,8 @@
       "addable": true,
       "apply": {},
       "default_payload": {
+        "blend": "over",
+        "bounce": 0.4000000059604645,
         "colors": [
           [
             1.0,
@@ -1110,11 +1112,15 @@
         ],
         "direction": 90.0,
         "drag": 0.0,
+        "frame_order": "life",
+        "frames": [],
         "glow": false,
         "gravity": [
           0.0,
           0.0
         ],
+        "land_on": 4294967295,
+        "landing": "through",
         "layer": 0,
         "lifetime": 1.0,
         "lifetime_spread": 0.20000000298023224,
@@ -1134,15 +1140,26 @@
         ],
         "size": 0.10000000149011612,
         "size_end": 0.10000000149011612,
+        "size_spread": 0.0,
         "space": "world",
         "speed": 2.0,
         "speed_spread": 0.30000001192092896,
         "spin": 0.0,
         "spread": 30.0,
-        "texture": "procedural:checkerboard"
+        "texture": "procedural:checkerboard",
+        "trail": 0.0,
+        "turbulence": 0.0,
+        "turbulence_scale": 2.0,
+        "turbulence_speed": 0.20000000298023224,
+        "wind": [
+          0.0,
+          0.0
+        ]
       },
       "display_name": "Particles",
       "fields": {
+        "blend": "over",
+        "bounce": 0.4000000059604645,
         "colors": [
           [
             1.0,
@@ -1159,11 +1176,15 @@
         ],
         "direction": 90.0,
         "drag": 0.0,
+        "frame_order": "life",
+        "frames": [],
         "glow": false,
         "gravity": [
           0.0,
           0.0
         ],
+        "land_on": 4294967295,
+        "landing": "through",
         "layer": 0,
         "lifetime": 1.0,
         "lifetime_spread": 0.20000000298023224,
@@ -1183,18 +1204,58 @@
         ],
         "size": 0.10000000149011612,
         "size_end": 0.10000000149011612,
+        "size_spread": 0.0,
         "space": "world",
         "speed": 2.0,
         "speed_spread": 0.30000001192092896,
         "spin": 0.0,
         "spread": 30.0,
-        "texture": "procedural:checkerboard"
+        "texture": "procedural:checkerboard",
+        "trail": 0.0,
+        "turbulence": 0.0,
+        "turbulence_scale": 2.0,
+        "turbulence_speed": 0.20000000298023224,
+        "wind": [
+          0.0,
+          0.0
+        ]
       },
       "meanings": {
+        "blend": {
+          "kind": "choice",
+          "options": [
+            "over",
+            "add"
+          ]
+        },
+        "bounce": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
+        },
         "drag": {
           "kind": "range",
           "max": null,
           "min": 0.0
+        },
+        "frame_order": {
+          "kind": "choice",
+          "options": [
+            "life",
+            "random"
+          ]
+        },
+        "land_on": {
+          "kind": "mask"
+        },
+        "landing": {
+          "kind": "choice",
+          "options": [
+            "through",
+            "settle",
+            "bounce",
+            "vanish"
+          ]
         },
         "lifetime": {
           "kind": "range",
@@ -1225,6 +1286,11 @@
           "max": null,
           "min": 0.0
         },
+        "size_spread": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
+        },
         "space": {
           "kind": "choice",
           "options": [
@@ -1240,6 +1306,26 @@
         "texture": {
           "asset": "texture",
           "kind": "asset"
+        },
+        "trail": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
+        },
+        "turbulence": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
+        },
+        "turbulence_scale": {
+          "kind": "range",
+          "max": null,
+          "min": 0.01
+        },
+        "turbulence_speed": {
+          "kind": "range",
+          "max": null,
+          "min": 0.0
         }
       },
       "schema_version": 1,

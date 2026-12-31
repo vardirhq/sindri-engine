@@ -11,6 +11,7 @@ mod built_meshes;
 mod cameras;
 mod canvas;
 mod culling;
+mod flecks;
 mod lights_2d;
 mod material;
 mod material_profiles;

@@ -6,6 +6,7 @@ use std::time::Duration;
 use sindri_core::Rng;
 
 use super::EffectBurstComponent;
+use super::motion::{Air, Manner, Surface};
 
 /// One fleck: everything it needs and nothing it does not.
 ///
@@ -38,9 +39,38 @@ pub struct Fleck {
     pub ramp: Option<usize>,
     /// The emitter that threw it, if one did rather than a burst.
     pub emitter: Option<super::EmitterId>,
-    /// Whether it gives its own light: drawn at its own colour however dark
-    /// the scene, as a firefly or an ember is.
-    pub glow: bool,
+    pub light: FleckLight,
+    /// What it shares with the rest of its emitter's: its pictures, the air it
+    /// drifts in, what it lands on. Nothing at all for most.
+    pub manner: Option<usize>,
+    /// Which of its pictures it keeps, for one that shows a random one.
+    pub frame: usize,
+    /// How fast it is really going, the air it drifts in included.
+    pub moving: [f32; 2],
+    /// Whether it has landed and lies still for the rest of its life.
+    pub resting: bool,
+}
+
+/// Whose light a fleck is seen by.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FleckLight {
+    /// The scene's, like everything else in it.
+    #[default]
+    Lit,
+    /// Its own: drawn at its own colour however dark the scene, as a firefly
+    /// or an ember is.
+    Glowing,
+    /// It is light itself, added to what is behind it.
+    Added,
+}
+
+/// Where a fleck's picture goes: its middle, its length and height, and how far
+/// it is turned, in radians.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FleckLie {
+    pub center: [f32; 2],
+    pub size: [f32; 2],
+    pub rotation: f32,
 }
 
 impl Fleck {
@@ -57,6 +87,12 @@ impl Fleck {
     #[must_use]
     pub fn drawn_size(self) -> f32 {
         (self.size_end - self.size).mul_add(self.through(), self.size)
+    }
+
+    /// How long it has lived, in seconds.
+    #[must_use]
+    pub fn age(self) -> f32 {
+        (self.lifetime - self.remaining).max(0.0)
     }
 
     /// The color this draws right now, fade included.
@@ -99,6 +135,10 @@ pub struct Effects2d {
     textures: Vec<String>,
     /// The emitters' color ramps, found the way textures are.
     pub(super) ramps: Vec<Vec<[f32; 4]>>,
+    /// What the flecks of one emitter share, found the way textures are.
+    pub(super) manners: Vec<Manner>,
+    /// The moving air every drifting fleck is in.
+    air: Air,
     /// What each emitter carries between steps.
     pub(super) emitters: BTreeMap<super::EmitterId, super::emitter::EmitterState>,
     /// The names of named emitter parts, so an [`super::EmitterId`] carries a
@@ -135,6 +175,8 @@ impl Effects2d {
             rng: Rng::with_stream(0, Self::EFFECT_STREAM),
             textures: Vec::new(),
             ramps: Vec::new(),
+            manners: Vec::new(),
+            air: Air::default(),
             emitters: BTreeMap::new(),
             part_names: Vec::new(),
             overflowed: 0,
@@ -186,6 +228,58 @@ impl Effects2d {
         self.textures.get(index).map(String::as_str)
     }
 
+    /// The texture a fleck shows right now: its emitter's one picture, or the
+    /// one of several its age or its luck has it at. An index for
+    /// [`Self::texture`].
+    #[must_use]
+    pub fn texture_of(&self, fleck: &Fleck) -> usize {
+        fleck
+            .manner
+            .and_then(|manner| self.manners.get(manner))
+            .and_then(|manner| manner.picture(fleck))
+            .unwrap_or(fleck.texture)
+    }
+
+    /// How a fleck lies right now: as wide as it is tall and turned as it is
+    /// turned, or with a trail, along the way it is going with its front where
+    /// the fleck is and the rest drawn out behind.
+    #[must_use]
+    pub fn lie_of(&self, fleck: &Fleck) -> FleckLie {
+        let size = fleck.drawn_size();
+        let trail = self.trail_of(fleck);
+        if trail <= 0.0 {
+            return FleckLie {
+                center: fleck.position,
+                size: [size, size],
+                rotation: fleck.rotation,
+            };
+        }
+        let rotation = fleck.moving[1].atan2(fleck.moving[0]);
+        let back = trail / -2.0;
+        FleckLie {
+            center: [
+                rotation.cos().mul_add(back, fleck.position[0]),
+                rotation.sin().mul_add(back, fleck.position[1]),
+            ],
+            size: [size + trail, size],
+            rotation,
+        }
+    }
+
+    /// How far behind a fleck its trail reaches right now, in world units.
+    pub(super) fn trail_of(&self, fleck: &Fleck) -> f32 {
+        fleck
+            .manner
+            .and_then(|manner| self.manners.get(manner))
+            .map_or(0.0, |manner| manner.trail(fleck))
+    }
+
+    /// Every texture the pool's flecks name, for [`Self::texture`]'s indices.
+    #[must_use]
+    pub fn textures(&self) -> &[String] {
+        &self.textures
+    }
+
     /// Throws one burst at a place.
     ///
     /// Returns how many flecks were made, which is fewer than asked for when the
@@ -222,18 +316,17 @@ impl Effects2d {
                 gravity: [0.0, 0.0],
                 ramp: None,
                 emitter: None,
-                glow: false,
+                light: FleckLight::Lit,
+                manner: None,
+                frame: 0,
+                moving: [0.0, 0.0],
+                resting: false,
             });
             made += 1;
         }
         made
     }
 
-    /// Moves every fleck on, and retires the ones that ran out.
-    ///
-    /// One pass, in place, with a swap-remove for the dead: the order flecks are
-    /// drawn in does not matter because they are all on one layer and all in one
-    /// batch, which is what lets the cheapest removal be the right one.
     /// Moves every live fleck, and where every emitter last stood, by `by`:
     /// what a floating origin does when it moves the world, so smoke drifting
     /// over a fire moves with the fire.
@@ -247,30 +340,39 @@ impl Effects2d {
         }
     }
 
+    /// [`Self::advance_over`] with nothing to land on.
     pub fn advance(&mut self, delta: Duration) {
+        self.advance_over(delta, |_, _, _| None);
+    }
+
+    /// Moves every fleck on, and retires the ones that ran out.
+    ///
+    /// `ground` answers what solid thing lies between two places, among the
+    /// collision layers of a mask. Only a fleck whose emitter says it lands is
+    /// ever asked about, so the rest cost what they always did.
+    ///
+    /// One pass, in place, with a swap-remove for the dead: the order flecks are
+    /// drawn in does not matter because they are all on one layer and all in one
+    /// batch, which is what lets the cheapest removal be the right one.
+    pub fn advance_over(
+        &mut self,
+        delta: Duration,
+        ground: impl Fn([f32; 2], [f32; 2], u32) -> Option<Surface>,
+    ) {
         let seconds = delta.as_secs_f32();
         if seconds <= 0.0 {
             return;
         }
+        self.air.advance(delta);
         let mut index = 0;
         while index < self.flecks.len() {
             let fleck = &mut self.flecks[index];
-            fleck.remaining -= seconds;
-            if fleck.remaining <= 0.0 {
+            let manner = fleck.manner.and_then(|manner| self.manners.get(manner));
+            if !fleck.goes_on(manner, &self.air, seconds, &ground) {
                 let retired = self.flecks.swap_remove(index);
                 self.retired(retired);
                 continue;
             }
-            fleck.velocity[0] += fleck.gravity[0] * seconds;
-            fleck.velocity[1] += fleck.gravity[1] * seconds;
-            fleck.rotation += fleck.spin * seconds;
-            fleck.position[0] += fleck.velocity[0] * seconds;
-            fleck.position[1] += fleck.velocity[1] * seconds;
-            // Exponential rather than linear, so drag is a rate a designer can
-            // reason about and a fleck never reverses.
-            let kept = (1.0 - fleck.drag * seconds).clamp(0.0, 1.0);
-            fleck.velocity[0] *= kept;
-            fleck.velocity[1] *= kept;
             index += 1;
         }
     }
@@ -280,6 +382,7 @@ impl Effects2d {
         self.flecks.clear();
         self.emitters.clear();
         self.overflowed = 0;
+        self.air = Air::default();
         self.rng = Rng::with_stream(0, Self::EFFECT_STREAM);
     }
 
@@ -329,175 +432,5 @@ impl Effects2d {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{EffectBurstComponent, Effects2d};
-    use std::time::Duration;
-
-    fn burst(count: u32) -> EffectBurstComponent {
-        EffectBurstComponent {
-            texture: "sindri:white".to_owned(),
-            count,
-            speed: 4.0,
-            spread: 0.5,
-            lifetime: 0.5,
-            size: 0.1,
-            tint: [1.0, 1.0, 1.0, 1.0],
-            fade: true,
-            drag: 0.0,
-            layer: 0,
-        }
-    }
-
-    #[test]
-    fn a_burst_makes_the_flecks_it_asked_for() {
-        let mut effects = Effects2d::default();
-        assert_eq!(effects.burst(&burst(12), [0.0, 0.0]), 12);
-        assert_eq!(effects.live(), 12);
-    }
-
-    #[test]
-    fn flecks_leave_in_different_directions() {
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(32), [0.0, 0.0]);
-        let first = effects.flecks()[0].velocity;
-        assert!(
-            effects
-                .flecks()
-                .iter()
-                .any(|fleck| (fleck.velocity[0] - first[0]).abs() > 0.1),
-            "a burst that went one way"
-        );
-    }
-
-    #[test]
-    fn a_fleck_runs_out_and_is_retired() {
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(4), [0.0, 0.0]);
-        effects.advance(Duration::from_millis(250));
-        assert_eq!(effects.live(), 4, "retired early");
-        effects.advance(Duration::from_millis(300));
-        assert_eq!(effects.live(), 0, "outlived its lifetime");
-    }
-
-    #[test]
-    fn a_fleck_moves_the_way_it_was_thrown() {
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(1), [0.0, 0.0]);
-        let thrown = effects.flecks()[0].velocity;
-        effects.advance(Duration::from_millis(100));
-        let moved = effects.flecks()[0].position;
-        assert!(moved[0].signum() == thrown[0].signum() || moved[0].abs() < 1.0e-6);
-        assert!(moved[0].abs() + moved[1].abs() > 0.0, "it did not move");
-    }
-
-    /// A fleck that vanishes at full brightness pops.
-    #[test]
-    fn a_fading_fleck_dims_as_it_dies() {
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(1), [0.0, 0.0]);
-        let full = effects.flecks()[0].drawn_tint()[3];
-        effects.advance(Duration::from_millis(400));
-        let nearly_gone = effects.flecks()[0].drawn_tint()[3];
-        assert!(
-            nearly_gone < full,
-            "{nearly_gone} is not dimmer than {full}"
-        );
-        assert!(nearly_gone >= 0.0);
-    }
-
-    #[test]
-    fn a_fleck_that_does_not_fade_keeps_its_color() {
-        let mut effects = Effects2d::default();
-        let mut definition = burst(1);
-        definition.fade = false;
-        effects.burst(&definition, [0.0, 0.0]);
-        effects.advance(Duration::from_millis(400));
-        assert!((effects.flecks()[0].drawn_tint()[3] - 1.0).abs() < 1.0e-6);
-    }
-
-    /// Drag is what makes a spray settle instead of flying off the screen.
-    #[test]
-    fn drag_slows_a_fleck_without_reversing_it() {
-        let mut effects = Effects2d::default();
-        let mut definition = burst(1);
-        definition.drag = 4.0;
-        definition.lifetime = 10.0;
-        effects.burst(&definition, [0.0, 0.0]);
-        let thrown = effects.flecks()[0].velocity;
-        effects.advance(Duration::from_millis(100));
-        let slowed = effects.flecks()[0].velocity;
-        let speed = |v: [f32; 2]| v[0].hypot(v[1]);
-        assert!(speed(slowed) < speed(thrown), "drag did nothing");
-        assert!(
-            slowed[0] * thrown[0] >= 0.0 && slowed[1] * thrown[1] >= 0.0,
-            "drag reversed a fleck"
-        );
-    }
-
-    /// A pool that grew without limit would be the memory problem this exists
-    /// to avoid.
-    #[test]
-    fn a_full_pool_stays_full_rather_than_growing() {
-        let mut effects = Effects2d::with_capacity(16);
-        for _ in 0..10 {
-            effects.burst(&burst(8), [0.0, 0.0]);
-        }
-        assert_eq!(effects.live(), 16);
-        assert!(effects.overflowed() > 0, "overflow went unreported");
-    }
-
-    /// A game whose explosions quietly stop appearing should be able to find
-    /// out why.
-    #[test]
-    fn overflow_is_counted_rather_than_hidden() {
-        let mut effects = Effects2d::with_capacity(4);
-        effects.burst(&burst(4), [0.0, 0.0]);
-        assert_eq!(effects.overflowed(), 0);
-        effects.burst(&burst(3), [0.0, 0.0]);
-        assert_eq!(effects.overflowed(), 3);
-    }
-
-    /// Turning an explosion up must not change which enemies spawn.
-    #[test]
-    fn flecks_do_not_touch_the_runs_own_stream() {
-        let run = Rng::from_seed(7);
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(64), [0.0, 0.0]);
-        // The pool holds its own generator; the run's is untouched because it
-        // was never handed over. This asserts the shape rather than the value:
-        // there is no path from here to that stream.
-        assert_eq!(run, Rng::from_seed(7));
-    }
-
-    use sindri_core::Rng;
-
-    #[test]
-    fn one_texture_is_one_index() {
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(2), [0.0, 0.0]);
-        effects.burst(&burst(2), [1.0, 1.0]);
-        assert_eq!(effects.texture(0), Some("sindri:white"));
-        assert_eq!(effects.texture(1), None, "one texture became two");
-    }
-
-    #[test]
-    fn stopping_forgets_everything() {
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(8), [0.0, 0.0]);
-        effects.clear();
-        assert_eq!(effects.live(), 0);
-        assert_eq!(effects.overflowed(), 0);
-    }
-
-    /// A paused scene must not age its flecks.
-    #[test]
-    fn no_time_passing_moves_nothing() {
-        let mut effects = Effects2d::default();
-        effects.burst(&burst(4), [0.0, 0.0]);
-        let before = effects.flecks()[0].position;
-        effects.advance(Duration::ZERO);
-        let now = effects.flecks()[0].position;
-        assert!((now[0] - before[0]).abs() < 1.0e-9 && (now[1] - before[1]).abs() < 1.0e-9);
-        assert_eq!(effects.live(), 4);
-    }
-}
+#[path = "pool_tests.rs"]
+mod tests;

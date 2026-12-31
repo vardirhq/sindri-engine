@@ -39,8 +39,8 @@ struct SindriVertexInput {
     // Brightness at each corner, from the quad's own [0,0] round to [0,1].
     @location(10) corner_shade: vec4<f32>,
     @location(11) shader_params: vec4<f32>,
-    // x is 1 when 2D lights light this sprite, y when it is lit from where it
-    // stands, z how much it sways in the wind, w how far it is pushed aside.
+    // x is 1 when 2D lights light this sprite, -1 when it is added to what is
+    // behind it, y when it is lit from where it stands, z how much it sways in the wind, w how far it is pushed aside.
     @location(12) flags: vec4<f32>,
 }
 

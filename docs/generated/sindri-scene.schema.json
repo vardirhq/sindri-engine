@@ -2907,6 +2907,21 @@
     "sindri.particles": {
       "additionalProperties": false,
       "properties": {
+        "blend": {
+          "default": "over",
+          "description": "One of the listed spellings.",
+          "enum": [
+            "over",
+            "add"
+          ],
+          "type": "string"
+        },
+        "bounce": {
+          "default": 0.4000000059604645,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
         "colors": {
           "default": [
             [
@@ -2947,6 +2962,19 @@
           "minimum": 0.0,
           "type": "number"
         },
+        "frame_order": {
+          "default": "life",
+          "description": "One of the listed spellings.",
+          "enum": [
+            "life",
+            "random"
+          ],
+          "type": "string"
+        },
+        "frames": {
+          "default": [],
+          "type": "array"
+        },
         "glow": {
           "default": false,
           "type": "boolean"
@@ -2961,6 +2989,22 @@
             "type": "number"
           },
           "type": "array"
+        },
+        "land_on": {
+          "default": 4294967295,
+          "description": "A collision mask: one bit a layer.",
+          "type": "integer"
+        },
+        "landing": {
+          "default": "through",
+          "description": "One of the listed spellings.",
+          "enum": [
+            "through",
+            "settle",
+            "bounce",
+            "vanish"
+          ],
+          "type": "string"
         },
         "layer": {
           "default": 0,
@@ -3043,6 +3087,12 @@
           "minimum": 0.0,
           "type": "number"
         },
+        "size_spread": {
+          "default": 0.0,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
         "space": {
           "default": "world",
           "description": "One of the listed spellings.",
@@ -3074,6 +3124,41 @@
           "default": "procedural:checkerboard",
           "description": "Names a texture asset, by its path in the project.",
           "type": "string"
+        },
+        "trail": {
+          "default": 0.0,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "turbulence": {
+          "default": 0.0,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "turbulence_scale": {
+          "default": 2.0,
+          "description": "A bounded number.",
+          "minimum": 0.01,
+          "type": "number"
+        },
+        "turbulence_speed": {
+          "default": 0.20000000298023224,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "wind": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "items": {
+            "default": 0.0,
+            "type": "number"
+          },
+          "type": "array"
         }
       },
       "title": "Particles",

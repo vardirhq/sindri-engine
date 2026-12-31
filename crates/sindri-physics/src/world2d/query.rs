@@ -42,7 +42,57 @@ impl PhysicsWorld2d {
         direction: [f32; 2],
         max_distance: f32,
         filter: RaycastFilter2d,
+        include: impl FnMut(EntityId) -> bool,
+    ) -> Result<Option<RayHit2d>, PhysicsError> {
+        self.raycast_pieces(origin, direction, max_distance, filter, include, |_, _| {
+            true
+        })
+    }
+
+    /// Casts for something that stays put to come to rest on: solid pieces of
+    /// static bodies, and a one-way platform only from the side it holds.
+    ///
+    /// For what is only drawn, such as snow settling. It has no body, so it
+    /// cannot be carried and does not land on anything that moves.
+    ///
+    /// # Errors
+    /// Has the same validation contract as [`Self::raycast`].
+    pub fn raycast_ground(
+        &self,
+        origin: [f32; 2],
+        direction: [f32; 2],
+        max_distance: f32,
+        mask: u32,
+    ) -> Result<Option<RayHit2d>, PhysicsError> {
+        let filter = RaycastFilter2d {
+            mask,
+            ..RaycastFilter2d::default()
+        };
+        self.raycast_pieces(
+            origin,
+            direction,
+            max_distance,
+            filter,
+            |entity| self.bodies[&entity].kind == crate::RigidBodyKind::Static,
+            |handle, along| {
+                self.one_way.policies.get(&handle).is_none_or(|policy| {
+                    let collider = &self.backend.colliders[handle];
+                    let holds = collider.position().rotation
+                        * r2::Vector::new(policy.normal[0], policy.normal[1]);
+                    holds.dot(along) < 0.0
+                })
+            },
+        )
+    }
+
+    fn raycast_pieces(
+        &self,
+        origin: [f32; 2],
+        direction: [f32; 2],
+        max_distance: f32,
+        filter: RaycastFilter2d,
         mut include: impl FnMut(EntityId) -> bool,
+        piece: impl Fn(r2::ColliderHandle, r2::Vector) -> bool,
     ) -> Result<Option<RayHit2d>, PhysicsError> {
         let ray = checked_ray(origin, direction, max_distance)?;
         let mut closest: Option<RayHit2d> = None;
@@ -63,6 +113,7 @@ impl PhysicsWorld2d {
             if !collider.is_enabled()
                 || (!filter.include_sensors && collider.is_sensor())
                 || collider.collision_groups().memberships.bits() & filter.mask == 0
+                || !piece(candidate.handle, ray.dir)
             {
                 continue;
             }

@@ -43,6 +43,57 @@ impl ParticleSpace {
     pub const NAMES: [&'static str; 2] = ["world", "local"];
 }
 
+/// How particles go together with what is behind them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ParticleBlend {
+    /// Drawn over it: snow, smoke, dust.
+    #[default]
+    Over,
+    /// Added to it, as light is: fire, sparks, magic. Where many overlap it is
+    /// brighter. They give their own light, whatever `glow` says.
+    Add,
+}
+
+impl ParticleBlend {
+    pub const NAMES: [&'static str; 2] = ["over", "add"];
+}
+
+/// Which of an emitter's `frames` a particle shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FrameOrder {
+    /// All of them, once, over its life: a puff that swirls and falls apart.
+    #[default]
+    Life,
+    /// One of them, picked as it is thrown and kept: flakes that differ.
+    Random,
+}
+
+impl FrameOrder {
+    pub const NAMES: [&'static str; 2] = ["life", "random"];
+}
+
+/// What a particle does when it meets something solid.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Landing {
+    /// Nothing: it goes through, and costs nothing to ask.
+    #[default]
+    Through,
+    /// It stays where it met it for the rest of its life: snow, ash.
+    Settle,
+    /// It is thrown back with `bounce` of its speed until it lies still:
+    /// chips of ice, sparks.
+    Bounce,
+    /// It is gone: rain.
+    Vanish,
+}
+
+impl Landing {
+    pub const NAMES: [&'static str; 4] = ["through", "settle", "bounce", "vanish"];
+}
+
 /// A continuous particle emitter.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -51,6 +102,11 @@ pub struct ParticlesComponent {
     pub playing: bool,
     /// The image every particle draws: one batch for the whole emitter.
     pub texture: String,
+    /// Named sprites of `texture`'s sheet, for particles of more than one
+    /// picture. Empty, each draws the whole image.
+    pub frames: Vec<String>,
+    /// Whether a particle goes through the frames as it lives or keeps one.
+    pub frame_order: FrameOrder,
     /// Particles a second while playing.
     pub rate: f32,
     /// The most of this emitter's particles alive at once.
@@ -79,6 +135,8 @@ pub struct ParticlesComponent {
     /// Its size when thrown and when it dies, in world units.
     pub size: f32,
     pub size_end: f32,
+    /// Both sizes varied by this much of themselves, from particle to particle.
+    pub size_spread: f32,
     /// Colors evenly spaced over a particle's life, blended between: two is a
     /// fade, three a flare that cools.
     pub colors: Vec<[f32; 4]>,
@@ -92,10 +150,31 @@ pub struct ParticlesComponent {
     /// however dark the scene, as fireflies and embers are. Off, they are lit
     /// like everything else.
     pub glow: bool,
+    /// Whether they cover what is behind them or are added to it.
+    pub blend: ParticleBlend,
     /// Particles for every world unit the emitter moves, on top of `rate`:
     /// footprints, a wake, the dust a wheel kicks up. Standing still throws
     /// none of these.
     pub per_distance: f32,
+    /// How fast the air carries them, in world units a second, on top of the
+    /// way they were thrown. Drag does not wear it off.
+    pub wind: [f32; 2],
+    /// How fast the air swirls, in world units a second: smoke that curls,
+    /// snow that wavers. Particles near each other are carried alike.
+    pub turbulence: f32,
+    /// How wide one swirl is, in world units.
+    pub turbulence_scale: f32,
+    /// How many times a second the swirls become others.
+    pub turbulence_speed: f32,
+    /// What they do on meeting a solid collider that never moves.
+    pub landing: Landing,
+    /// The share of its speed one keeps when it bounces.
+    pub bounce: f32,
+    /// The collision layers they land on, as a mask.
+    pub land_on: u32,
+    /// Seconds of its own path a particle is drawn along: a streak behind a
+    /// spark, longer the faster it goes.
+    pub trail: f32,
 }
 
 impl Default for ParticlesComponent {
@@ -103,6 +182,8 @@ impl Default for ParticlesComponent {
         Self {
             playing: true,
             texture: String::new(),
+            frames: Vec::new(),
+            frame_order: FrameOrder::Life,
             rate: 10.0,
             max: 200,
             lifetime: 1.0,
@@ -118,13 +199,23 @@ impl Default for ParticlesComponent {
             drag: 0.0,
             size: 0.1,
             size_end: 0.1,
+            size_spread: 0.0,
             colors: vec![[1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 0.0]],
             random_rotation: false,
             spin: 0.0,
             space: ParticleSpace::World,
             layer: 0,
             glow: false,
+            blend: ParticleBlend::Over,
             per_distance: 0.0,
+            wind: [0.0, 0.0],
+            turbulence: 0.0,
+            turbulence_scale: 2.0,
+            turbulence_speed: 0.2,
+            landing: Landing::Through,
+            bounce: 0.4,
+            land_on: u32::MAX,
+            trail: 0.0,
         }
     }
 }
@@ -154,6 +245,11 @@ impl ParticlesComponent {
             ("drag", self.drag),
             ("size", self.size),
             ("size_end", self.size_end),
+            ("size_spread", self.size_spread),
+            ("turbulence", self.turbulence),
+            ("turbulence_speed", self.turbulence_speed),
+            ("bounce", self.bounce),
+            ("trail", self.trail),
             ("shape_size", self.shape_size[0]),
             ("shape_size", self.shape_size[1]),
         ];
@@ -165,18 +261,32 @@ impl ParticlesComponent {
         if !self.lifetime.is_finite() || self.lifetime <= 0.0 {
             return fail("lifetime", "must be a finite number above 0");
         }
+        if !self.turbulence_scale.is_finite() || self.turbulence_scale <= 0.0 {
+            return fail("turbulence_scale", "must be a finite number above 0");
+        }
         let finite = [self.direction, self.spread, self.spin];
-        let vectors = self.gravity.iter().chain(&self.offset);
+        let vectors = self.gravity.iter().chain(&self.offset).chain(&self.wind);
         if !finite.iter().chain(vectors).all(|value| value.is_finite()) {
             return fail(
                 "direction",
-                "spread, spin, gravity and offset must be finite",
+                "spread, spin, gravity, offset and wind must be finite",
             );
+        }
+        if self.frames.iter().any(|frame| frame.trim().is_empty()) {
+            return fail("frames", "must each name a sprite of the texture's sheet");
         }
         if self.colors.iter().flatten().any(|value| !value.is_finite()) {
             return fail("colors", "must be finite numbers");
         }
         Ok(())
+    }
+
+    /// The sprites its `frames` name, each as a reference of its own.
+    #[must_use]
+    pub fn pictures(&self) -> Vec<String> {
+        let sheet = self.texture.split('#').next().unwrap_or_default();
+        let named = |frame: &String| format!("{sheet}#{frame}");
+        self.frames.iter().map(named).collect()
     }
 
     /// The color `through` of the way through a particle's life, 0 to 1.

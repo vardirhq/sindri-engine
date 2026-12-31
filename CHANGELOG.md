@@ -1,5 +1,7 @@
 # Changelog
 
+- Particles do much more. An emitter can take its particles through the pictures of a sheet as they live (`frames`), so a puff swirls and falls apart; carry them on a wind and on swirling air (`wind`, `turbulence`), so smoke curls and snow wavers; let them settle, bounce or vanish on the ground (`landing`); vary their size (`size_spread`); draw a streak behind the fast ones (`trail`); and add them to the picture as light (`blend: "add"`), for fire and sparks. Particle Lab has all of it, and presets for snow and embers. An emitter that asks for none of it looks as it did. [Particles](docs/particles.md)
+
 - A 2D character walks over the seam between two boxes laid flush. When it had landed a little closer than its skin, the corner of the next box was taken for a slope too steep to climb, and it stood there as at a wall that was not there.
 
 - A game hosted by its own repository can have a page of its own at `/play/<route>/` on the website, in place of the common one: `page` in its `play` block in `site/directory.json`. Tinderfoot is the first with one.

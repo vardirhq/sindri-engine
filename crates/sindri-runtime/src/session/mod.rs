@@ -367,7 +367,9 @@ impl Session {
         // Before the scripts, so a fleck thrown this frame is drawn where it
         // was thrown rather than one frame along.
         let step = std::time::Duration::from_secs_f32(delta_seconds);
-        self.effects.advance(step);
+        self.effects.advance_over(step, |from, to, mask| {
+            self.physics.ground_between(from, to, mask)
+        });
         problems.extend(self.effects.emit(world, &self.components, step)?);
         laps.lap(StepPhase::Effects);
         // Worked out here rather than by the scripts, because this is the

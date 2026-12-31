@@ -80,7 +80,11 @@ fn sindri_masked(world: vec3<f32>) -> f32 {
 fn sindri_fragment(input: SindriVertexOutput) -> @location(0) vec4<f32> {
     let color = sprite_shader(sindri_shader_input(input));
     let alpha = color.a * sindri_masked(input.world_position);
-    return vec4<f32>(sindri_encode(sindri_lit(input, color.rgb) * input.shade), alpha);
+    let rgb = sindri_encode(sindri_lit(input, color.rgb) * input.shade);
+    // Blended as premultiplied, so one pipeline does both: what covers takes
+    // away as much of what is behind it as it puts there, and what is added,
+    // flagged below zero, takes nothing.
+    return vec4<f32>(rgb * alpha, select(alpha, 0.0, input.flags.x < -0.5));
 }
 
 // Opaque geometry, which writes depth.

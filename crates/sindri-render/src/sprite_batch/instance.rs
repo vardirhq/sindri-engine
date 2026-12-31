@@ -154,6 +154,20 @@ impl SpriteInstance {
         self
     }
 
+    /// Adds this sprite to what is behind it instead of covering it: light
+    /// rather than paint, so two of them overlapping are brighter than either.
+    /// Unlit, because light is not lit.
+    #[must_use]
+    pub const fn added(mut self) -> Self {
+        self.flags[0] = -1.0;
+        self
+    }
+
+    /// Whether this sprite is added to what is behind it.
+    pub fn is_added(self) -> bool {
+        self.flags[0] < -0.5
+    }
+
     /// Lights this sprite as ground: flat, it is lit by distance as it would
     /// be with no normal map, and its normal map only adds relief over that,
     /// brighter where it leans towards a light and darker where it leans away.

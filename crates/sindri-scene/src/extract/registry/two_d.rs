@@ -7,7 +7,9 @@ use crate::components::{
     Sight2dComponent, SpriteComponent, UiShapeBlend, UiShapeComponent, UiShapeKind,
 };
 
-use crate::effects::{EmissionShape, ParticleSpace, ParticlesComponent};
+use crate::effects::{
+    EmissionShape, FrameOrder, Landing, ParticleBlend, ParticleSpace, ParticlesComponent,
+};
 use crate::textures::PROCEDURAL_TEXTURES;
 
 use super::super::SceneExtractError;
@@ -165,6 +167,16 @@ pub(super) fn register_particles(
         ("drag", at_least(0.0)),
         ("size", at_least(0.0)),
         ("size_end", at_least(0.0)),
+        ("size_spread", at_least(0.0)),
+        ("frame_order", FieldMeaning::choice(FrameOrder::NAMES)),
+        ("turbulence", at_least(0.0)),
+        ("turbulence_scale", at_least(0.01)),
+        ("turbulence_speed", at_least(0.0)),
+        ("blend", FieldMeaning::choice(ParticleBlend::NAMES)),
+        ("landing", FieldMeaning::choice(Landing::NAMES)),
+        ("bounce", at_least(0.0)),
+        ("land_on", FieldMeaning::Mask),
+        ("trail", at_least(0.0)),
         ("shape", FieldMeaning::choice(EmissionShape::NAMES)),
         ("space", FieldMeaning::choice(ParticleSpace::NAMES)),
     ])?;
