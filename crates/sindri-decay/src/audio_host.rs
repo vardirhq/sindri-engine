@@ -45,6 +45,10 @@ pub enum AudioCommand {
         volume: f32,
         bus: String,
     },
+    /// A clip that will be played soon, for a host that gets it when it is.
+    Prepare {
+        clip: String,
+    },
     /// A bus's volume, for the host's mixer to apply to what it is playing.
     SetVolume {
         bus: String,
@@ -365,6 +369,9 @@ fn audio_call(
                 AudioCommand::Loop { clip, volume, bus }
             }
         }
+        "prepare" => AudioCommand::Prepare {
+            clip: text_arg(path, args, 0, "an audio asset id")?,
+        },
         "set_volume" => {
             let bus = text_arg(path, args, 0, "a bus name")?;
             let volume = normalized_volume(path, args.get(1))?;

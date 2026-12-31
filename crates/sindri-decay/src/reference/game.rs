@@ -274,6 +274,11 @@ pub(super) const TYPES: &[TypeEntry] = &[
                 &["bus", "clip", "volume"],
                 "Plays a sound once through a bus you name.",
             ),
+            call(
+                "prepare",
+                &["clip"],
+                "Says a sound will be played soon, so that it starts at once then. A browser fetches music only when it is played; a boss's song is prepared as its room is entered.",
+            ),
             call("resume_all", &[], "Continues every paused sound."),
             call(
                 "set_volume",

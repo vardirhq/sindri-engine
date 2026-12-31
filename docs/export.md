@@ -71,6 +71,10 @@ Nothing has to be written for it. A song asked for while it is on its way starts
 the moment it is there, unless it was stopped first. A sound that has to be
 heard at once belongs in a WAV, which never waits, or in a short clip.
 
+Where a song has to start on cue, say that it is coming: `Audio.prepare(clip)`,
+as a boss's room is entered, fetches and decodes it before the fight asks for it.
+It does nothing where every sound is there already.
+
 A browser also plays nothing before the first tap or key. A loop asked for
 before that, such as a title screen's song, is held and starts with it. A single
 sound asked for too early is dropped, as it would come long after what made it.

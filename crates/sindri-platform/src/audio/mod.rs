@@ -128,6 +128,9 @@ pub enum AudioError {
 pub trait AudioBackend {
     fn register(&mut self, clip: AudioClip) -> Result<(), AudioError>;
     fn play(&mut self, clip: &str, settings: PlaybackSettings) -> Result<AudioVoiceId, AudioError>;
+    /// Says a clip will be played soon. Only a backend that waits with getting
+    /// it, as a browser does with music, has anything to do.
+    fn prepare(&mut self, _clip: &str) {}
     fn stop(&mut self, voice: AudioVoiceId);
     /// Changes how loud a voice already playing is, from 0 to 1.
     fn set_volume(&mut self, voice: AudioVoiceId, volume: f32);
@@ -148,6 +151,7 @@ pub trait AudioBackend {
 #[derive(Clone, Debug, PartialEq)]
 pub enum AudioEvent {
     Registered(String),
+    Prepared(String),
     Played {
         voice: AudioVoiceId,
         clip: String,

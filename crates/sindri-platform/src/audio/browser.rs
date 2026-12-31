@@ -60,6 +60,17 @@ struct BrowserClip {
     source: Option<ClipSource>,
 }
 
+impl BrowserClip {
+    /// Gets a clip that comes when it is played, unless it is here or coming.
+    fn send_for(&self, context: &AudioContext, id: &str) {
+        if let Some(source) = &self.source
+            && matches!(*self.samples.borrow(), Samples::Absent)
+        {
+            send_for(context, id, source, &self.samples);
+        }
+    }
+}
+
 /// Puts a clip's samples where voices find them, and starts the ones waiting.
 fn arrived(samples: &RefCell<Samples>, buffer: Option<AudioBuffer>) {
     let Samples::Arriving(waiting) = samples.replace(Samples::Absent) else {
@@ -322,11 +333,7 @@ impl AudioBackend for BrowserAudioBackend {
             .ok_or_else(|| AudioError::MissingClip(clip.to_owned()))?;
         // Sent for even while the context is locked: the tap that unlocks it
         // then finds the song already here.
-        if let Some(source) = &known.source
-            && matches!(*known.samples.borrow(), Samples::Absent)
-        {
-            send_for(context, clip, source, &known.samples);
-        }
+        known.send_for(context, clip);
         // A sound asked for while the context is still suspended would start
         // late, in a burst with every other one, the moment a tap resumed it.
         if !self.unlocked || context.state() != AudioContextState::Running {
@@ -384,6 +391,14 @@ impl AudioBackend for BrowserAudioBackend {
         );
         self.let_go();
         Ok(voice)
+    }
+
+    fn prepare(&mut self, clip: &str) {
+        if let (Some(context), Some(known)) = (&self.context, self.clips.get(clip)) {
+            known.send_for(context, clip);
+            // As good as one that has just stopped: it stays until others have.
+            self.keep_ready(clip.to_owned());
+        }
     }
 
     fn stop(&mut self, voice: AudioVoiceId) {

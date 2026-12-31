@@ -44,6 +44,10 @@ impl<A: AudioBackend> AudioBackend for MaybeAudio<A> {
         self.backend().play(clip, settings)
     }
 
+    fn prepare(&mut self, clip: &str) {
+        self.backend().prepare(clip);
+    }
+
     fn stop(&mut self, voice: AudioVoiceId) {
         self.backend().stop(voice);
     }

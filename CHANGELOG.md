@@ -1,6 +1,6 @@
 # Changelog
 
-- A browser game fetches its music when it is played, instead of all of it before it starts. An Ogg or MP3 clip of 64 KB or more is left until then, starts when it has arrived, and gives its memory back after it has stopped. Tinderfoot has 35 such clips, which came to some 680 MB decoded; at its title it now holds 84. Effects are still there from the start. [How](docs/export.md#music-arrives-when-it-is-played)
+- A browser game fetches its music when it is played, instead of all of it before it starts. An Ogg or MP3 clip of 64 KB or more is left until then, starts when it has arrived, and gives its memory back after it has stopped. Tinderfoot has 35 such clips, which came to some 680 MB decoded; at its title it now holds 84. Effects are still there from the start, and `Audio.prepare(clip)` gets a song that has to start on cue ahead of its time. [How](docs/export.md#music-arrives-when-it-is-played)
 
 - A song asked for before a browser lets a page make sound plays from the first tap or key. It used to be dropped, so a title screen that started its music as it opened was silent for as long as it was shown.
 

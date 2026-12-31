@@ -26,7 +26,8 @@ fn named_things<'a>(
         ("World.with_tag" | "World.within_radius", 0) | ("World.has_tag", 1) => {
             (&project.tags, VALUE, "Tag")
         }
-        ("Audio.play" | "Audio.loop", 0) | ("Audio.play_on" | "Audio.loop_on", 1) => {
+        ("Audio.play" | "Audio.loop" | "Audio.prepare", 0)
+        | ("Audio.play_on" | "Audio.loop_on", 1) => {
             (&project.audio_assets, FILE, "Project audio asset")
         }
         ("Scene.go" | "Scene.restart" | "Scene.unload", 0) => (&project.scenes, FILE, "Scene"),

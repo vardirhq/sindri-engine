@@ -2086,6 +2086,7 @@ on to an idle loop this way.
 | `Audio.loop(clip, volume)` | nothing |
 | `Audio.play_on(bus, clip, volume)` | nothing |
 | `Audio.loop_on(bus, clip, volume)` | nothing |
+| `Audio.prepare(clip)` | nothing |
 | `Audio.set_volume(bus, volume)` | nothing |
 | `Audio.volume(bus)` | `number` |
 | `Audio.stop_all()` | nothing |

@@ -72,6 +72,10 @@ impl Session {
                     self.mixer
                         .play(audio, &clip, PlaybackSettings::looping(volume), &bus)
                 }
+                AudioCommand::Prepare { clip } => {
+                    audio.prepare(&clip);
+                    continue;
+                }
                 AudioCommand::SetVolume { bus, volume } => {
                     self.mixer.set_bus_volume(audio, &bus, volume);
                     continue;
@@ -147,6 +151,9 @@ mod tests {
                 return Err(AudioError::Locked);
             }
             self.sound.play(clip, settings)
+        }
+        fn prepare(&mut self, clip: &str) {
+            self.sound.prepare(clip);
         }
         fn stop(&mut self, voice: AudioVoiceId) {
             self.sound.stop(voice);
@@ -239,6 +246,18 @@ mod tests {
         browser.tapped = true;
         step(&mut session, &mut browser, vec![]);
         assert_eq!(heard(&browser), ["road.ogg"]);
+    }
+
+    #[test]
+    fn a_song_said_to_be_coming_is_prepared_before_the_tap_too() {
+        let (mut session, mut browser) = (session(), browser());
+        let clip = "road.ogg".to_owned();
+        let coming = vec![AudioCommand::Prepare { clip: clip.clone() }];
+        step(&mut session, &mut browser, coming);
+        assert_eq!(
+            browser.sound.events().last(),
+            Some(&AudioEvent::Prepared(clip))
+        );
     }
 
     #[test]
