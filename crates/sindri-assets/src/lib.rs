@@ -23,7 +23,7 @@ mod filesystem;
 #[cfg(not(target_arch = "wasm32"))]
 mod watch;
 
-pub use audio::{AudioAsset, AudioAssetDecoder, AudioFormat};
+pub use audio::{AudioAsset, AudioAssetDecoder, AudioFormat, audio_can_wait};
 pub use builtin::{
     BUILTIN_BLOCKS, BuiltinError, BuiltinTexture, builtin_textures, builtin_tile_sets,
 };

@@ -581,8 +581,11 @@ try {
 // deliberately does not. Match the logical ID at the end of either shape.
 const fetched = (asset) =>
   [...fetchedAssets].some((path) => path === asset || path.endsWith(`/${asset}`));
+// Music is left until it is played, so which sound arrives first is up to the
+// game: any one of them proves the kind is delivered.
+const heardOf = [...fetchedAssets].some((path) => /\.(ogg|mp3|wav)$/i.test(path));
 const missingAssets = EXPECT_ASSETS
-  ? requiredAssetKinds.filter(([, asset]) => !fetched(asset))
+  ? requiredAssetKinds.filter(([kind, asset]) => !(fetched(asset) || (kind === 'audio' && heardOf)))
   : [];
 
 // Deliberately loose. A game may legitimately be dark, and this is not a

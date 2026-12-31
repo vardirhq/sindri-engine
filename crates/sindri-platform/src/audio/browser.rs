@@ -8,14 +8,22 @@
 //! per sound could never satisfy that: each new element needs a gesture of its
 //! own, and a game's sounds start in its frame loop, which is how a phone
 //! played the platformer in silence.
+//!
+//! A decoded minute of music is over twenty megabytes, so a clip can also be
+//! registered as a way to get it ([`BrowserAudioBackend::register_late`]). It
+//! is fetched and decoded when it is first played, starts as soon as it is
+//! there, and is let go of again when others have stopped after it.
 
 use std::{
     cell::{Cell, RefCell},
     collections::BTreeMap,
+    future::Future,
+    pin::Pin,
     rc::Rc,
 };
 
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
+use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{
     AudioBuffer, AudioBufferSourceNode, AudioContext, AudioContextState, AudioScheduledSourceNode,
     GainNode,
@@ -23,8 +31,83 @@ use web_sys::{
 
 use super::{AudioBackend, AudioClip, AudioError, AudioVoiceId, PlaybackMode, PlaybackSettings};
 
-/// A clip's decoded samples; `None` until the browser finishes decoding it.
-type Decoded = Rc<RefCell<Option<AudioBuffer>>>;
+/// Gets a clip's encoded bytes, each time it is asked.
+pub type ClipSource = Rc<dyn Fn() -> Pin<Box<dyn Future<Output = Result<Vec<u8>, String>>>>>;
+
+/// How far a clip's samples have come.
+enum Samples {
+    /// Not here, and nobody has asked.
+    Absent,
+    /// On their way, with the voices that start when they arrive.
+    Arriving(Vec<Waiting>),
+    Ready(AudioBuffer),
+}
+
+/// How many stopped clips stay decoded: a song, and the air of the place it
+/// was heard in.
+const KEPT_READY: usize = 2;
+
+/// A voice that was asked for before its clip was here.
+struct Waiting {
+    source: AudioBufferSourceNode,
+    /// The voice's own, so one stopped in the meantime never starts.
+    ended: Rc<Cell<bool>>,
+}
+
+struct BrowserClip {
+    samples: Rc<RefCell<Samples>>,
+    /// Where to get it again, for a clip that comes when it is played.
+    source: Option<ClipSource>,
+}
+
+/// Puts a clip's samples where voices find them, and starts the ones waiting.
+fn arrived(samples: &RefCell<Samples>, buffer: Option<AudioBuffer>) {
+    let Samples::Arriving(waiting) = samples.replace(Samples::Absent) else {
+        return;
+    };
+    let nobody_waited = waiting.is_empty();
+    let mut wanted = nobody_waited;
+    for voice in waiting.into_iter().filter(|voice| !voice.ended.get()) {
+        let started = buffer.as_ref().is_some_and(|buffer| {
+            voice.source.set_buffer(Some(buffer));
+            voice
+                .source
+                .unchecked_ref::<AudioScheduledSourceNode>()
+                .start()
+                .is_ok()
+        });
+        voice.ended.set(!started);
+        wanted |= started;
+    }
+    if let Some(buffer) = buffer
+        && wanted
+    {
+        samples.replace(Samples::Ready(buffer));
+    }
+}
+
+/// Gets a clip and decodes it, and hands it to [`arrived`] whichever way it went.
+fn send_for(context: &AudioContext, id: &str, source: &ClipSource, samples: &Rc<RefCell<Samples>>) {
+    samples.replace(Samples::Arriving(Vec::new()));
+    let bytes = source();
+    let (context, id, samples) = (context.clone(), id.to_owned(), Rc::clone(samples));
+    spawn_local(async move {
+        let decoded = async {
+            let bytes = js_sys::Uint8Array::from(bytes.await?.as_slice()).buffer();
+            let decoding = context
+                .decode_audio_data(&bytes)
+                .map_err(|error| format!("{error:?}"))?;
+            JsFuture::from(decoding)
+                .await
+                .and_then(JsCast::dyn_into::<AudioBuffer>)
+                .map_err(|error| format!("{error:?}"))
+        };
+        let buffer = decoded.await.inspect_err(|error| {
+            log::error!("audio clip '{id}' did not arrive: {error}");
+        });
+        arrived(&samples, buffer.ok());
+    });
+}
 
 /// The DOM events a browser counts as a person meaning to interact: the ones
 /// that may start audio.
@@ -32,6 +115,7 @@ const GESTURES: [&str; 5] = ["pointerdown", "pointerup", "touchend", "keydown", 
 
 /// One playing source and the gain it plays through.
 struct BrowserVoice {
+    clip: String,
     source: AudioBufferSourceNode,
     gain: GainNode,
     ended: Rc<Cell<bool>>,
@@ -55,7 +139,10 @@ impl BrowserVoice {
 
 pub struct BrowserAudioBackend {
     context: Option<AudioContext>,
-    clips: BTreeMap<String, Decoded>,
+    clips: BTreeMap<String, BrowserClip>,
+    /// The late clips that stopped last, the latest at the end: kept ready, as a
+    /// song is often asked for again right after the one that broke it off.
+    just_stopped: Vec<String>,
     voices: BTreeMap<AudioVoiceId, BrowserVoice>,
     next_voice: u64,
     unlocked: bool,
@@ -97,6 +184,7 @@ impl BrowserAudioBackend {
         Self {
             context,
             clips: BTreeMap::new(),
+            just_stopped: Vec::new(),
             voices: BTreeMap::new(),
             next_voice: 0,
             unlocked: false,
@@ -107,7 +195,62 @@ impl BrowserAudioBackend {
     /// Forgets voices that have finished, so a footstep every few frames does
     /// not accumulate a source per sound for as long as the game runs.
     fn reap(&mut self) {
-        self.voices.retain(|_, voice| !voice.ended.get());
+        let ended: Vec<AudioVoiceId> = self
+            .voices
+            .iter()
+            .filter(|(_, voice)| voice.ended.get())
+            .map(|(id, _)| *id)
+            .collect();
+        for id in ended {
+            if let Some(voice) = self.voices.remove(&id) {
+                self.keep_ready(voice.clip);
+            }
+        }
+    }
+
+    /// Registers a clip that is fetched when it is first played, and again if it
+    /// is played after it was let go of. For music: long, and heard one at a time.
+    pub fn register_late(&mut self, id: impl Into<String>, source: ClipSource) {
+        self.clips.insert(
+            id.into(),
+            BrowserClip {
+                samples: Rc::new(RefCell::new(Samples::Absent)),
+                source: Some(source),
+            },
+        );
+    }
+
+    fn is_played(&self, clip: &str) -> bool {
+        self.voices.values().any(|voice| voice.clip == clip)
+    }
+
+    /// A voice of `clip` is gone. If that was the last one, the clip is kept a
+    /// while longer.
+    fn keep_ready(&mut self, clip: String) {
+        let late = self
+            .clips
+            .get(&clip)
+            .is_some_and(|clip| clip.source.is_some());
+        if late && !self.is_played(&clip) {
+            self.just_stopped.retain(|kept| *kept != clip);
+            self.just_stopped.push(clip);
+        }
+    }
+
+    /// Lets go of the clips that stopped longest ago. Called once something else
+    /// plays, and not as they stop: when a fight is over its song stops first,
+    /// and then the one that was playing before it is asked for again.
+    fn let_go(&mut self) {
+        let mut stopped = std::mem::take(&mut self.just_stopped);
+        stopped.retain(|clip| !self.is_played(clip));
+        for clip in stopped.drain(..stopped.len().saturating_sub(KEPT_READY)) {
+            if let Some(clip) = self.clips.get(&clip)
+                && matches!(*clip.samples.borrow(), Samples::Ready(_))
+            {
+                clip.samples.replace(Samples::Absent);
+            }
+        }
+        self.just_stopped = stopped;
     }
 }
 
@@ -136,17 +279,19 @@ impl Drop for BrowserAudioBackend {
 
 impl AudioBackend for BrowserAudioBackend {
     fn register(&mut self, clip: AudioClip) -> Result<(), AudioError> {
-        let decoded: Decoded = Rc::new(RefCell::new(None));
+        let samples = Rc::new(RefCell::new(Samples::Arriving(Vec::new())));
         // Without Web Audio the clip is kept as never-decoded, so the game
         // loads and plays on in silence rather than refusing to start.
         if let Some(context) = &self.context {
             let bytes = js_sys::Uint8Array::from(clip.bytes.as_slice()).buffer();
-            let slot = Rc::clone(&decoded);
+            let slot = Rc::clone(&samples);
             let on_decoded = Closure::once(move |buffer: JsValue| {
-                *slot.borrow_mut() = buffer.dyn_into::<AudioBuffer>().ok();
+                arrived(&slot, buffer.dyn_into::<AudioBuffer>().ok());
             });
             let id = clip.id.clone();
+            let slot = Rc::clone(&samples);
             let on_failed = Closure::once(move |error: JsValue| {
+                arrived(&slot, None);
                 log::error!("audio clip '{id}' could not be decoded: {error:?}");
             });
             // The promise's own handlers, so a refused clip is reported once
@@ -158,31 +303,47 @@ impl AudioBackend for BrowserAudioBackend {
             on_decoded.forget();
             on_failed.forget();
         }
-        self.clips.insert(clip.id, decoded);
+        self.clips.insert(
+            clip.id,
+            BrowserClip {
+                samples,
+                source: None,
+            },
+        );
         Ok(())
     }
 
     fn play(&mut self, clip: &str, settings: PlaybackSettings) -> Result<AudioVoiceId, AudioError> {
         self.reap();
         let context = self.context.as_ref().ok_or(AudioError::Locked)?;
+        let known = self
+            .clips
+            .get(clip)
+            .ok_or_else(|| AudioError::MissingClip(clip.to_owned()))?;
+        // Sent for even while the context is locked: the tap that unlocks it
+        // then finds the song already here.
+        if let Some(source) = &known.source
+            && matches!(*known.samples.borrow(), Samples::Absent)
+        {
+            send_for(context, clip, source, &known.samples);
+        }
         // A sound asked for while the context is still suspended would start
         // late, in a burst with every other one, the moment a tap resumed it.
         if !self.unlocked || context.state() != AudioContextState::Running {
             return Err(AudioError::Locked);
         }
-        let decoded = self
-            .clips
-            .get(clip)
-            .ok_or_else(|| AudioError::MissingClip(clip.to_owned()))?;
-        // Still decoding, or refused by the browser: as good as missing, and
-        // survivable in the same way.
-        let Some(buffer) = decoded.borrow().clone() else {
+        let mut samples = known.samples.borrow_mut();
+        // A short sound still decoding is as good as missing: it would be heard
+        // late. A loop, and a clip that comes when it is played, wait for it.
+        if known.source.is_none()
+            && settings.mode == PlaybackMode::Once
+            && !matches!(*samples, Samples::Ready(_))
+        {
             return Err(AudioError::MissingClip(clip.to_owned()));
-        };
+        }
         let failed = |error: JsValue| AudioError::Browser(format!("could not play: {error:?}"));
         let source = context.create_buffer_source().map_err(failed)?;
         let gain = context.create_gain().map_err(failed)?;
-        source.set_buffer(Some(&buffer));
         source.set_loop(settings.mode == PlaybackMode::Loop);
         gain.gain().set_value(settings.volume.clamp(0.0, 1.0));
         source.connect_with_audio_node(&gain).map_err(failed)?;
@@ -194,27 +355,41 @@ impl AudioBackend for BrowserAudioBackend {
         source
             .unchecked_ref::<AudioScheduledSourceNode>()
             .set_onended(Some(on_ended.as_ref().unchecked_ref()));
-        source
-            .unchecked_ref::<AudioScheduledSourceNode>()
-            .start()
-            .map_err(failed)?;
+        match &mut *samples {
+            Samples::Ready(buffer) => {
+                source.set_buffer(Some(buffer));
+                source
+                    .unchecked_ref::<AudioScheduledSourceNode>()
+                    .start()
+                    .map_err(failed)?;
+            }
+            Samples::Arriving(waiting) => waiting.push(Waiting {
+                source: source.clone(),
+                ended: Rc::clone(&ended),
+            }),
+            Samples::Absent => return Err(AudioError::MissingClip(clip.to_owned())),
+        }
+        drop(samples);
         let voice = AudioVoiceId(self.next_voice);
         self.next_voice = self.next_voice.wrapping_add(1);
         self.voices.insert(
             voice,
             BrowserVoice {
+                clip: clip.to_owned(),
                 source,
                 gain,
                 ended,
                 _on_ended: on_ended,
             },
         );
+        self.let_go();
         Ok(voice)
     }
 
     fn stop(&mut self, voice: AudioVoiceId) {
         if let Some(voice) = self.voices.remove(&voice) {
             voice.halt();
+            self.keep_ready(voice.clip);
         }
     }
 
@@ -248,6 +423,7 @@ impl AudioBackend for BrowserAudioBackend {
     fn stop_all(&mut self) {
         for (_, voice) in std::mem::take(&mut self.voices) {
             voice.halt();
+            self.keep_ready(voice.clip);
         }
     }
 

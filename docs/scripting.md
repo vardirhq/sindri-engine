@@ -2097,7 +2097,9 @@ from 0 through 1. `play` is one-shot and `loop` repeats until stopped. Decay
 only emits typed playback intent; it never owns or talks to an audio device.
 The host drains those requests through the platform audio boundary, which keeps
 headless tests silent and lets browser playback obey its user-interaction unlock
-without teaching the language about either platform.
+without teaching the language about either platform. A loop asked for before that
+unlock is held and starts with it, and a long compressed clip is
+[fetched when it is first played](export.md#music-arrives-when-it-is-played).
 
 Every sound plays through a bus: `play` through `"effects"`, `loop` through
 `"music"`, and `play_on`/`loop_on` through any bus named. A bus exists once it

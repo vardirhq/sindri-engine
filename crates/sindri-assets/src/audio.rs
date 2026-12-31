@@ -45,6 +45,27 @@ impl AudioFormat {
     }
 }
 
+/// How big a compressed clip is before a browser waits with it.
+///
+/// It is some seconds of sound: under it are the short effects that have to be
+/// heard the moment they are played, and over it the music and the ambience.
+const WAITS_FROM_BYTES: u64 = 64 * 1024;
+
+/// Whether a browser leaves a clip until it is first played, instead of
+/// fetching it before the game starts.
+///
+/// A project's music is most of its download, and each minute of it is over
+/// twenty megabytes once it is decoded, of which a player hears one song at a
+/// time. A WAV never waits: it is what a project keeps its effects in, and one
+/// that came late would be heard late.
+#[must_use]
+pub fn audio_can_wait(id: &AssetId, bytes: u64) -> bool {
+    let compressed = id.as_str().rsplit_once('.').is_some_and(|(_, extension)| {
+        extension.eq_ignore_ascii_case("ogg") || extension.eq_ignore_ascii_case("mp3")
+    });
+    compressed && bytes >= WAITS_FROM_BYTES
+}
+
 /// Identifies a supported audio container and rejects arbitrary bytes early.
 ///
 /// Codec decoding belongs to the platform backend: Rodio/Symphonia natively
@@ -142,7 +163,7 @@ fn unsupported(id: AssetId) -> AssetDecodeError {
 
 #[cfg(test)]
 mod tests {
-    use super::{AudioAssetDecoder, AudioFormat};
+    use super::{AudioAssetDecoder, AudioFormat, audio_can_wait};
     use crate::{AssetBytes, AssetDecoder};
     use sindri_core::{AssetId, AssetLoadErrorKind};
 
@@ -198,6 +219,15 @@ mod tests {
         AudioAssetDecoder
             .decode(bytes("audio/fine.wav", &wav(44_100)))
             .expect("44.1 kHz is ordinary");
+    }
+
+    #[test]
+    fn music_waits_until_it_is_played_and_effects_do_not() {
+        let waits = |id: &str, bytes| audio_can_wait(&id.parse().expect("asset id"), bytes);
+        assert!(waits("audio/song.ogg", 300_000));
+        assert!(waits("audio/song.MP3", 2_000_000));
+        assert!(!waits("audio/step.ogg", 9_000));
+        assert!(!waits("audio/bell.wav", 512_000));
     }
 
     #[test]

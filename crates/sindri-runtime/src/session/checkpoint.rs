@@ -78,6 +78,7 @@ impl Session {
             // A checkpoint writes no saves; `restore` hands back the host's.
             save_backend: Box::new(sindri_platform::MemorySaves::new()),
             pending_audio: self.pending_audio.clone(),
+            held_loops: self.held_loops.clone(),
             // Window commands are consumed externally and must not replay.
             pending_pointer_lock: None,
             mixer: self.mixer.clone(),

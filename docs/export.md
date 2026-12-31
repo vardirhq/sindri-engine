@@ -57,6 +57,24 @@ inside a program, and no walk of a scene can see it. Scanning script text for
 anything that looks like a path would ship whatever a comment mentioned and miss
 whatever was built from a variable, so a project says instead.
 
+## Music arrives when it is played
+
+A browser fetches every effect before the game starts, but not the music: an
+Ogg or MP3 clip of 64 KB or more is left out of the loading screen's wait, and
+is fetched and decoded the first time the game plays it. A minute of decoded
+music is over twenty megabytes, so a game with thirty songs could otherwise use
+up a phone before its title. The two that stopped last stay ready, and the
+memory of those before them is given back; played again, one of them comes from
+the browser's cache.
+
+Nothing has to be written for it. A song asked for while it is on its way starts
+the moment it is there, unless it was stopped first. A sound that has to be
+heard at once belongs in a WAV, which never waits, or in a short clip.
+
+A browser also plays nothing before the first tap or key. A loop asked for
+before that, such as a title screen's song, is held and starts with it. A single
+sound asked for too early is dropped, as it would come long after what made it.
+
 ## Cache invalidation
 
 **`assets/sindri.manifest` must never be cached. Everything under

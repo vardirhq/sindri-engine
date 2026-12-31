@@ -336,7 +336,7 @@ impl DesktopApp for Player {
 
     fn update(&mut self, delta: Duration) -> Result<Flow, Self::Error> {
         if self.engine.is_none() {
-            self.source.poll()?;
+            self.source.poll(&mut self.audio)?;
             return Ok(Flow::Continue);
         }
 
@@ -536,12 +536,12 @@ impl Source {
     /// the project was read before the window opened.
     #[cfg_attr(
         not(target_arch = "wasm32"),
-        allow(clippy::unused_self, clippy::unnecessary_wraps)
+        allow(clippy::unused_self, clippy::unnecessary_wraps, unused_variables)
     )]
-    fn poll(&mut self) -> Result<(), PlayerError> {
+    fn poll(&mut self, audio: &mut Option<Audio>) -> Result<(), PlayerError> {
         #[cfg(target_arch = "wasm32")]
         if let Self::Fetching(loader) = self
-            && let Some(project) = loader.poll()?
+            && let Some(project) = loader.poll(audio.as_mut())?
         {
             *self = Self::Ready(Box::new(project));
         }

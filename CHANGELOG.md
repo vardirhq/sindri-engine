@@ -1,5 +1,9 @@
 # Changelog
 
+- A browser game fetches its music when it is played, instead of all of it before it starts. An Ogg or MP3 clip of 64 KB or more is left until then, starts when it has arrived, and gives its memory back after it has stopped. Tinderfoot has 35 such clips, which came to some 680 MB decoded; at its title it now holds 84. Effects are still there from the start. [How](docs/export.md#music-arrives-when-it-is-played)
+
+- A song asked for before a browser lets a page make sound plays from the first tap or key. It used to be dropped, so a title screen that started its music as it opened was silent for as long as it was shown.
+
 - Particles do much more. An emitter can take its particles through the pictures of a sheet as they live (`frames`), so a puff swirls and falls apart; carry them on a wind and on swirling air (`wind`, `turbulence`), so smoke curls and snow wavers; let them settle, bounce or vanish on the ground (`landing`); vary their size (`size_spread`); draw a streak behind the fast ones (`trail`); and add them to the picture as light (`blend: "add"`), for fire and sparks. Particle Lab has all of it, and presets for snow and embers. An emitter that asks for none of it looks as it did. [Particles](docs/particles.md)
 
 - A 2D character walks over the seam between two boxes laid flush. When it had landed a little closer than its skin, the corner of the next box was taken for a slope too steep to climb, and it stood there as at a wall that was not there.

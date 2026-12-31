@@ -6,16 +6,18 @@
 //! whole point: this proves the static-hosting path rather than proving
 //! that `include_bytes!` works in WebAssembly.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, rc::Rc};
 
 use sindri_assets::{
     AssetDecoder, AssetKind, AssetLoadOutcome, AssetLoadQueueConfig, AssetLoader, AssetManifest,
-    AudioAssetDecoder, FetchAssetSource, FontAssetDecoder, MANIFEST_FILE_NAME, ModelAssetDecoder,
-    PrefabAssetDecoder, ProfileAssetDecoder, SceneAssetDecoder, SpriteSheetAssetDecoder,
-    TextAssetDecoder, TextureAssetDecoder, TileSetAssetDecoder,
+    AssetSource, AudioAsset, AudioAssetDecoder, FetchAssetSource, FontAssetDecoder,
+    MANIFEST_FILE_NAME, ModelAssetDecoder, PrefabAssetDecoder, ProfileAssetDecoder,
+    SceneAssetDecoder, SpriteSheetAssetDecoder, TextAssetDecoder, TextureAssetDecoder,
+    TileSetAssetDecoder, audio_can_wait,
 };
 use sindri_core::AssetId;
 use sindri_decay::{PrefabSources, ProfileSources, ScriptSources};
+use sindri_platform::{BrowserAudioBackend, ClipSource};
 
 use crate::error::PlayerError;
 use sindri_runtime::ProjectAssets;
@@ -51,7 +53,12 @@ impl BrowserProjectLoader {
         }
     }
 
-    pub(crate) fn poll(&mut self) -> Result<Option<ProjectAssets>, PlayerError> {
+    /// Moves the fetch on, and gives the project once all of it that is needed
+    /// from the start is here. `audio` is told of the rest: the music.
+    pub(crate) fn poll(
+        &mut self,
+        audio: Option<&mut BrowserAudioBackend>,
+    ) -> Result<Option<ProjectAssets>, PlayerError> {
         let Some(phase) = self.phase.take() else {
             return Ok(None);
         };
@@ -69,6 +76,9 @@ impl BrowserProjectLoader {
             }
             LoadPhase::Assets(mut loaders) => {
                 if let Some(project) = loaders.poll()? {
+                    if let Some(audio) = audio {
+                        loaders.register_late(audio);
+                    }
                     Ok(Some(project))
                 } else {
                     self.phase = Some(LoadPhase::Assets(loaders));
@@ -94,6 +104,8 @@ pub(crate) struct ProjectLoaders {
     style_ids: Vec<String>,
     /// Sprite shaders arrive through the same text loader as stylesheets.
     shader_ids: Vec<String>,
+    /// Where the music is, for when it is played.
+    source: FetchAssetSource,
     /// Kept, because what was asked for is also what has to be collected.
     manifest: AssetManifest,
     /// The bytes of every asset that has arrived, by the manifest's count.
@@ -174,8 +186,9 @@ impl ProjectLoaders {
             ProfileAssetDecoder,
         )?
         .with_manifest(manifest.clone());
-        let mut styles = AssetLoader::new(source, config(AssetKind::Other), TextAssetDecoder)?
-            .with_manifest(manifest.clone());
+        let mut styles =
+            AssetLoader::new(source.clone(), config(AssetKind::Other), TextAssetDecoder)?
+                .with_manifest(manifest.clone());
 
         // From the manifest rather than from a list compiled into this binary.
         // Those lists were the thing that made a project's host something
@@ -188,7 +201,10 @@ impl ProjectLoaders {
         request_kind(&mut textures, &manifest, AssetKind::Texture)?;
         request_kind(&mut models, &manifest, AssetKind::Model)?;
         request_kind(&mut fonts, &manifest, AssetKind::Font)?;
-        request_kind(&mut audio, &manifest, AssetKind::Audio)?;
+        // All but the music, which comes when it is played.
+        for id in audio_at_once(&manifest) {
+            audio.request(id.clone())?;
+        }
         request_kind(&mut sheets, &manifest, AssetKind::Sheet)?;
         request_kind(&mut tile_sets, &manifest, AssetKind::TileSet)?;
         request_kind(&mut prefabs, &manifest, AssetKind::Prefab)?;
@@ -207,7 +223,11 @@ impl ProjectLoaders {
             styles.request(AssetId::new(id.as_str())?)?;
         }
 
-        let total_bytes = manifest.assets().map(|(_, entry)| entry.bytes).sum();
+        let total_bytes = manifest
+            .assets()
+            .filter(|(id, _)| !waits(&manifest, id))
+            .map(|(_, entry)| entry.bytes)
+            .sum();
         Ok(Self {
             scene,
             scripts,
@@ -222,10 +242,42 @@ impl ProjectLoaders {
             audio,
             sheets,
             tile_sets,
+            source,
             manifest,
             loaded_bytes: 0,
             total_bytes,
         })
+    }
+
+    fn audio_at_once(&self) -> Result<Vec<(AssetId, AudioAsset)>, PlayerError> {
+        let ids: Vec<String> = audio_at_once(&self.manifest)
+            .map(ToString::to_string)
+            .collect();
+        loaded_many(&self.audio, &ids)
+    }
+
+    /// Tells `audio` of the clips that were left, and how to get each.
+    fn register_late(&self, audio: &mut BrowserAudioBackend) {
+        for id in self.manifest.ids_of(AssetKind::Audio) {
+            if !waits(&self.manifest, id) {
+                continue;
+            }
+            let (source, clip) = (self.source.clone(), id.clone());
+            let fetch: ClipSource = Rc::new(move || {
+                let (source, clip) = (source.clone(), clip.clone());
+                Box::pin(async move {
+                    let bytes = source
+                        .load(&clip)
+                        .await
+                        .map_err(|error| error.to_string())?;
+                    AudioAssetDecoder
+                        .decode(bytes)
+                        .map(AudioAsset::into_bytes)
+                        .map_err(|error| error.to_string())
+                })
+            });
+            audio.register_late(id.as_str(), fetch);
+        }
     }
 
     pub(crate) fn poll(&mut self) -> Result<Option<ProjectAssets>, PlayerError> {
@@ -292,7 +344,7 @@ impl ProjectLoaders {
         let models = loaded_many(&self.models, &ids(AssetKind::Model))?;
         let textures = loaded_many(&self.textures, &ids(AssetKind::Texture))?;
         let fonts = loaded_many(&self.fonts, &ids(AssetKind::Font))?;
-        let audio = loaded_many(&self.audio, &ids(AssetKind::Audio))?;
+        let audio = self.audio_at_once()?;
         let sheets = loaded_many(&self.sheets, &ids(AssetKind::Sheet))?
             .into_iter()
             .map(|(id, sheet)| (id.as_str().to_owned(), sheet))
@@ -330,6 +382,20 @@ impl ProjectLoaders {
             asset_count,
         }))
     }
+}
+
+/// Whether an asset is a clip that is left until it is played.
+fn waits(manifest: &AssetManifest, id: &AssetId) -> bool {
+    manifest
+        .get(id)
+        .is_some_and(|entry| entry.kind == AssetKind::Audio && audio_can_wait(id, entry.bytes))
+}
+
+/// The clips that have to be here before the game starts.
+fn audio_at_once(manifest: &AssetManifest) -> impl Iterator<Item = &AssetId> {
+    manifest
+        .ids_of(AssetKind::Audio)
+        .filter(|id| !waits(manifest, id))
 }
 
 /// Asks for every asset the manifest records of one kind.
