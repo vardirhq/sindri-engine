@@ -153,7 +153,7 @@ impl World {
             return false;
         }
         slot.generation = slot.generation.wrapping_add(1);
-        self.free.push(entity.index());
+        self.free.insert(entity.index());
         self.len -= 1;
         self.roster = super::tick();
         true
