@@ -19,7 +19,7 @@ mod tests;
 pub use prefab::{PrefabIdentity, SpawnedPrefab};
 pub use scene::{AddedScene, LoadedScene};
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::Value;
@@ -96,7 +96,11 @@ fn tick() -> u64 {
 #[derive(Clone, Debug, Default)]
 pub struct World {
     slots: Vec<EntitySlot>,
-    free: Vec<u32>,
+    /// Slots with nobody in them. The lowest is always the next to be used, so
+    /// entities spawned one after the other are in that order among themselves
+    /// whatever was here before: a scene runs the same whichever scene it was
+    /// entered from.
+    free: BTreeSet<u32>,
     len: usize,
     /// When the world last gained or lost an entity: see [`World::roster`].
     roster: u64,
@@ -133,7 +137,7 @@ impl World {
         self.len += 1;
         let revision = tick();
         self.roster = revision;
-        if let Some(index) = self.free.pop() {
+        if let Some(index) = self.free.pop_first() {
             let slot = &mut self.slots[index as usize];
             slot.data = Some(data);
             slot.revision = revision;
@@ -217,7 +221,7 @@ impl World {
     /// asks here and then creates it with [`Self::spawn_at`].
     #[must_use]
     pub fn next_handle(&self) -> EntityId {
-        match self.free.last() {
+        match self.free.first() {
             Some(index) => EntityId::new(*index, self.slots[*index as usize].generation),
             None => EntityId::new(u32::try_from(self.slots.len()).unwrap_or(u32::MAX), 0),
         }
@@ -261,7 +265,7 @@ impl World {
         self.slots[index].generation = entity.generation();
         self.slots[index].revision = revision;
         self.slots[index].data = Some(data);
-        self.free.retain(|free| *free != entity.index());
+        self.free.remove(&entity.index());
         self.len += 1;
         Ok(())
     }

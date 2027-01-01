@@ -64,3 +64,23 @@ fn checking_a_reparent_agrees_with_making_one() {
         }
     }
 }
+
+/// What is spawned first is stepped first, and that may not hang on what the
+/// last scene held, or a scene plays differently by where it was entered from.
+#[test]
+fn entities_are_in_the_order_they_were_spawned_whatever_was_there_before() {
+    for before in [0, 1, 3, 5, 9] {
+        let mut world = World::default();
+        let old: Vec<_> = (0..before)
+            .map(|_| world.spawn(EntityData::default()))
+            .collect();
+        for entity in old {
+            world.despawn_recursive(entity).unwrap();
+        }
+        let next = world.next_handle();
+        let new: Vec<_> = (0..5).map(|_| world.spawn(EntityData::default())).collect();
+        assert_eq!(new[0], next);
+        let listed: Vec<_> = world.entities().map(|(entity, _)| entity).collect();
+        assert_eq!(listed, new, "after {before}");
+    }
+}
