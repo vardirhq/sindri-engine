@@ -62,6 +62,8 @@ pub struct Project {
 /// number it starts as.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct SharedField {
+    /// Where it lives on the board: see [`board_key`].
+    pub key: String,
     pub ty: Type,
     pub mutable: bool,
     /// Held as a number, as the board holds everything; `true` is `1.0`, and
@@ -114,7 +116,7 @@ impl SharedField {
 /// Where a state field lives on the board: `Game.score` under `score`, so a
 /// script still calling `Game.get("score", 0.0)` reads the same number while a
 /// project moves over, and any other state's under its full name.
-pub(crate) fn board_key(state: &str, field: &str) -> String {
+fn board_key(state: &str, field: &str) -> String {
     if state == GAME {
         field.to_owned()
     } else {
@@ -432,7 +434,7 @@ fn read_state(
         if states
             .entry(state.name.clone())
             .or_default()
-            .insert(field.name.clone(), shared_field(field))
+            .insert(field.name.clone(), shared_field(&state.name, field))
             .is_some()
         {
             ambiguous.insert((state.name.clone(), field.name.clone()));
@@ -470,7 +472,8 @@ fn keep_states(
 /// A state field as the host keeps it. The analyzer refuses anything but a
 /// number or a flag starting from a literal, so what it cannot read here is a
 /// declaration that will not compile anyway.
-fn shared_field(field: &decay_syntax::FieldDecl) -> SharedField {
+fn shared_field(state: &str, field: &decay_syntax::FieldDecl) -> SharedField {
+    let key = board_key(state, &field.name);
     let mut ty = field
         .ty
         .as_ref()
@@ -492,6 +495,7 @@ fn shared_field(field: &decay_syntax::FieldDecl) -> SharedField {
                     ty = Type::Named(enumeration.clone());
                 }
                 return SharedField {
+                    key,
                     ty,
                     mutable: field.mutable,
                     initial: 0.0,
@@ -503,6 +507,7 @@ fn shared_field(field: &decay_syntax::FieldDecl) -> SharedField {
         _ => 0.0,
     };
     SharedField {
+        key,
         ty,
         mutable: field.mutable,
         initial,

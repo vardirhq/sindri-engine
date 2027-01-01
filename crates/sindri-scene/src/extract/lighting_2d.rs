@@ -178,10 +178,13 @@ impl SceneExtractor {
 
     /// Every active, enabled light in the world, shadows not yet cast.
     fn lights_2d(&self, world: &World, seconds: f32) -> Result<Vec<Light2d>, SceneExtractError> {
-        let (lights, refused) = gather_lights(&self.components, world, Some(seconds))?;
+        let (mut lights, refused) = gather_lights(&self.components, world, Some(seconds))?;
         for (entity, error) in refused {
             self.refuse(entity, Light2dComponent::TYPE_NAME, error)?;
         }
+        // One that is out lights nothing, and would still be worked out at every
+        // pixel in its reach, in a place one that is lit could have had.
+        lights.retain(|light| light.color.iter().any(|channel| *channel > 0.0));
         Ok(lights)
     }
 

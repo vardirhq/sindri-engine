@@ -26,6 +26,8 @@ pub struct Blackboard {
     lines: Vec<WorldLine>,
     /// The named parts scripts have reached, which a part reference names.
     pub(crate) parts: crate::host::PartRefs,
+    /// Who is called what, so that `World.find` need not ask everybody.
+    pub(crate) names: crate::host::Names,
 }
 
 impl Blackboard {
@@ -42,6 +44,15 @@ impl Blackboard {
 
     pub fn set(&mut self, name: impl Into<String>, value: f64) {
         self.notes.insert(name.into(), value);
+    }
+
+    /// [`Self::set`] for a name that is most likely there already.
+    pub(crate) fn write(&mut self, name: &str, value: f64) {
+        if let Some(note) = self.notes.get_mut(name) {
+            *note = value;
+        } else {
+            self.notes.insert(name.to_owned(), value);
+        }
     }
 
     /// Adds a numeric signal addressed to one live entity.
@@ -85,9 +96,11 @@ impl Blackboard {
         }
     }
 
-    /// Wipes the last step's lines, as the next begins.
-    pub(crate) fn wipe_lines(&mut self) {
+    /// Wipes the last step's lines, as the next begins, and forgets who is
+    /// called what: the host may have given something another name since.
+    pub(crate) fn begin_step(&mut self) {
         self.lines.clear();
+        self.names.forget();
     }
 
     pub fn clear(&mut self) {

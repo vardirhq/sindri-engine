@@ -11,28 +11,20 @@ use decay_ir::Path;
 use decay_runtime::{RuntimeError, Value};
 
 use super::WorldHost;
-use crate::scripts::{SharedField, board_key};
+use crate::scripts::SharedField;
 
 impl WorldHost<'_> {
-    fn shared_field(&self, path: &Path) -> Option<(String, SharedField)> {
+    fn shared_field(&self, path: &Path) -> Option<&SharedField> {
         let [state, field] = path.0.as_slice() else {
             return None;
         };
-        let declared = self
-            .peers
-            .as_ref()?
-            .project
-            .states
-            .get(state)?
-            .get(field)?
-            .clone();
-        Some((board_key(state, field), declared))
+        self.peers.as_ref()?.project.states.get(state)?.get(field)
     }
 
     /// `Game.score`: what the board holds, or the declared starting value.
     pub(super) fn shared_load(&self, path: &Path) -> Option<Value> {
-        let (key, declared) = self.shared_field(path)?;
-        Some(declared.value(self.blackboard.get(&key, declared.initial)))
+        let declared = self.shared_field(path)?;
+        Some(declared.value(self.blackboard.get(&declared.key, declared.initial)))
     }
 
     /// `Game.score = 3.0`. The analyzer refuses a write to a `let`; this
@@ -42,7 +34,17 @@ impl WorldHost<'_> {
         path: &Path,
         value: &Value,
     ) -> Result<bool, RuntimeError> {
-        let Some((key, declared)) = self.shared_field(path) else {
+        let Some(project) = self.peers.as_ref().map(|peers| peers.project) else {
+            return Ok(false);
+        };
+        let [state, field] = path.0.as_slice() else {
+            return Ok(false);
+        };
+        let Some(declared) = project
+            .states
+            .get(state)
+            .and_then(|fields| fields.get(field))
+        else {
             return Ok(false);
         };
         if !declared.mutable {
@@ -57,7 +59,7 @@ impl WorldHost<'_> {
                 path.dotted()
             )));
         };
-        self.blackboard.set(key, number);
+        self.blackboard.write(&declared.key, number);
         Ok(true)
     }
 }

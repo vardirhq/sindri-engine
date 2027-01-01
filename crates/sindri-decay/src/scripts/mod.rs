@@ -14,7 +14,7 @@ mod project;
 
 pub(crate) use authored::{blank, field_type, is_compound};
 pub use project::Project;
-pub(crate) use project::{ON, SharedField, board_key};
+pub(crate) use project::{ON, SharedField};
 pub(crate) use run::{to_value, variant_name};
 mod run;
 mod sharing;
@@ -256,7 +256,7 @@ impl Scripts {
             actions,
             measuring,
         } = self;
-        blackboard.wipe_lines();
+        blackboard.begin_step();
         let mut at = TickWorld {
             started: running.keys().map(|slot| slot.entity).collect(),
             programs,
