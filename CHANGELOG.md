@@ -1,5 +1,9 @@
 # Changelog
 
+- A 2D light with no intensity is left out of the frame. It lit nothing, but was worked out at every pixel within its reach, and could take one of the frame's sixteen places from a light that was lit. In a hall full of lamps that are still out, Tinderfoot draws measurably faster.
+
+- `World.find` keeps the names in order instead of asking every entity its own, and a `state` field is read and written without spelling out its name on the board each time. A step of Tinderfoot's larger areas takes some 7% less time.
+
 - A browser game fetches its music when it is played, instead of all of it before it starts. An Ogg or MP3 clip of 64 KB or more is left until then, starts when it has arrived, and gives its memory back after it has stopped. Tinderfoot has 35 such clips, which came to some 680 MB decoded; at its title it now holds 84. Effects are still there from the start, and `Audio.prepare(clip)` gets a song that has to start on cue ahead of its time. [How](docs/export.md#music-arrives-when-it-is-played)
 
 - A song asked for before a browser lets a page make sound plays from the first tap or key. It used to be dropped, so a title screen that started its music as it opened was silent for as long as it was shown.

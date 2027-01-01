@@ -439,17 +439,7 @@ impl WorldHost<'_> {
     /// out of play is a different question, and this is a lookup of one thing
     /// somebody already knows the name of.
     pub(super) fn find_named(&self, name: &str) -> Option<EntityId> {
-        let mut fallback = None;
-        for (entity, data) in self.world.entities() {
-            if data.name.as_deref() != Some(name) {
-                continue;
-            }
-            if self.world.is_active(entity) {
-                return Some(entity);
-            }
-            fallback = fallback.or(Some(entity));
-        }
-        fallback
+        self.blackboard.names.find(self.world, name)
     }
 
     pub(super) fn entity_argument(

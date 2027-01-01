@@ -98,6 +98,8 @@ pub struct World {
     slots: Vec<EntitySlot>,
     free: Vec<u32>,
     len: usize,
+    /// When the world last gained or lost an entity: see [`World::roster`].
+    roster: u64,
     metadata: SceneMetadata,
 }
 
@@ -130,6 +132,7 @@ impl World {
     pub fn spawn(&mut self, data: EntityData) -> EntityId {
         self.len += 1;
         let revision = tick();
+        self.roster = revision;
         if let Some(index) = self.free.pop() {
             let slot = &mut self.slots[index as usize];
             slot.data = Some(data);
@@ -166,6 +169,14 @@ impl World {
 
     pub fn contains(&self, entity: EntityId) -> bool {
         self.slot(entity).is_some_and(|slot| slot.data.is_some())
+    }
+
+    /// Which entities there are, as a number that is another one once any has
+    /// come or gone. Opaque and unique in the process, as [`Self::revision`]
+    /// is, so a list made from one world is never taken for another's.
+    #[must_use]
+    pub const fn roster(&self) -> u64 {
+        self.roster
     }
 
     pub const fn len(&self) -> usize {
@@ -246,6 +257,7 @@ impl World {
             return Err(WorldError::SlotOccupied(entity));
         }
         let revision = tick();
+        self.roster = revision;
         self.slots[index].generation = entity.generation();
         self.slots[index].revision = revision;
         self.slots[index].data = Some(data);

@@ -27,6 +27,7 @@ mod light;
 mod lighting;
 mod map;
 mod mesh;
+mod names;
 mod particles;
 mod parts;
 mod peers;
@@ -73,6 +74,7 @@ mod tween;
 mod ui;
 mod widgets;
 
+pub(crate) use names::Names;
 pub use parts::PartRefs;
 pub use services::WorldServices;
 

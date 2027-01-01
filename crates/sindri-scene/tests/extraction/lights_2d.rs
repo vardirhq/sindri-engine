@@ -1,6 +1,6 @@
 //! The 2D lights a frame carries, the shadows they cast, and what they light.
 
-use sindri_render::{FrameCommand, Lighting2d, PreparedFrame, TextureId};
+use sindri_render::{FrameCommand, Lighting2d, MAX_LIGHTS_2D, PreparedFrame, TextureId};
 use sindri_scene::{
     CameraView, LightingQuality, SceneExtractError, SceneExtractor, SceneRuntime, TextureBindings,
 };
@@ -205,6 +205,21 @@ fn a_switched_off_light_lights_nothing() {
     let lit = lighting(&(environment(true) + &light("lamp", 0.0, r#", "enabled": false"#)))
         .expect("lighting is on");
     assert!(lit.lights.is_empty());
+}
+
+/// A lamp nobody has lit yet, which its script will. A frame has few places, and
+/// those nearest the camera get them.
+#[test]
+fn a_light_that_is_out_takes_no_place_from_one_that_is_lit() {
+    let mut entities = environment(true);
+    for index in 0..MAX_LIGHTS_2D {
+        entities += &light(&format!("out-{index}"), 0.0, "")
+            .replace("\"intensity\": 2.0", "\"intensity\": 0.0");
+    }
+    entities += &light("lamp", 3.0, "");
+    let lights = lighting(&entities).unwrap().lights;
+    assert_eq!(lights.len(), 1);
+    assert!((lights[0].position[0] - 3.0).abs() < 1.0e-6);
 }
 
 #[test]
