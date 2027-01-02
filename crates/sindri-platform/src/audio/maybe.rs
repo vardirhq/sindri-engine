@@ -48,6 +48,10 @@ impl<A: AudioBackend> AudioBackend for MaybeAudio<A> {
         self.backend().prepare(clip);
     }
 
+    fn start_together(&mut self) {
+        self.backend().start_together();
+    }
+
     fn stop(&mut self, voice: AudioVoiceId) {
         self.backend().stop(voice);
     }

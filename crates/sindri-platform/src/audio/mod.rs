@@ -76,6 +76,10 @@ pub enum PlaybackMode {
 pub struct PlaybackSettings {
     pub mode: PlaybackMode,
     pub volume: f32,
+    /// How many seconds in it starts, for a voice that keeps time with others:
+    /// those given one in the same step start at the same sample, and one whose
+    /// clip arrives late comes in where it would have been by then.
+    pub from: Option<f32>,
 }
 
 impl Default for PlaybackSettings {
@@ -83,6 +87,7 @@ impl Default for PlaybackSettings {
         Self {
             mode: PlaybackMode::Once,
             volume: 1.0,
+            from: None,
         }
     }
 }
@@ -93,6 +98,7 @@ impl PlaybackSettings {
         Self {
             mode: PlaybackMode::Once,
             volume,
+            from: None,
         }
     }
 
@@ -101,6 +107,18 @@ impl PlaybackSettings {
         Self {
             mode: PlaybackMode::Loop,
             volume,
+            from: None,
+        }
+    }
+
+    /// A loop that starts `seconds` in and keeps time with others started so.
+    /// It goes round to the clip's beginning, not to where it came in.
+    #[must_use]
+    pub const fn looping_from(volume: f32, seconds: f32) -> Self {
+        Self {
+            mode: PlaybackMode::Loop,
+            volume,
+            from: Some(seconds),
         }
     }
 }
@@ -131,6 +149,10 @@ pub trait AudioBackend {
     /// Says a clip will be played soon. Only a backend that waits with getting
     /// it, as a browser does with music, has anything to do.
     fn prepare(&mut self, _clip: &str) {}
+    /// Lets every voice played with [`PlaybackSettings::from`] since the last
+    /// call be heard, all at once. A host calls it when it has played what one
+    /// step asked for.
+    fn start_together(&mut self) {}
     fn stop(&mut self, voice: AudioVoiceId);
     /// Changes how loud a voice already playing is, from 0 to 1.
     fn set_volume(&mut self, voice: AudioVoiceId, volume: f32);

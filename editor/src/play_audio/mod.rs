@@ -141,8 +141,17 @@ impl PlayAudio {
                 AudioCommand::Play { clip, volume, bus } => {
                     self.play(&clip, PlaybackSettings::once(volume), &bus)
                 }
-                AudioCommand::Loop { clip, volume, bus } => {
-                    self.play(&clip, PlaybackSettings::looping(volume), &bus)
+                AudioCommand::Loop {
+                    clip,
+                    volume,
+                    bus,
+                    from,
+                } => {
+                    let settings = PlaybackSettings {
+                        from,
+                        ..PlaybackSettings::looping(volume)
+                    };
+                    self.play(&clip, settings, &bus)
                 }
                 AudioCommand::Prepare { clip } => {
                     if let Some(backend) = self.backend.as_deref_mut() {
@@ -180,6 +189,9 @@ impl PlayAudio {
             if let Err(problem) = played {
                 problems.push(problem);
             }
+        }
+        if let Some(backend) = self.backend.as_deref_mut() {
+            backend.start_together();
         }
         problems
     }

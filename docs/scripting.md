@@ -2086,6 +2086,7 @@ on to an idle loop this way.
 | `Audio.loop(clip, volume)` | nothing |
 | `Audio.play_on(bus, clip, volume)` | nothing |
 | `Audio.loop_on(bus, clip, volume)` | nothing |
+| `Audio.loop_from(bus, clip, volume, seconds)` | nothing |
 | `Audio.prepare(clip)` | nothing |
 | `Audio.set_volume(bus, volume)` | nothing |
 | `Audio.volume(bus)` | `number` |
@@ -2113,6 +2114,35 @@ and a scene change: they are the player's settings, which a game saves with
 names its bus with `bus`, or leaves it empty to follow `loop`/`play`. Orbital
 Last Stand's pause screen moves the master, music and effects buses with three
 sliders and remembers them.
+
+Music can follow what happens. Make one song as several clips of the same
+length, one for each group of instruments; start them all in one step with
+`loop_from`, each on a bus of its own, and then only move the buses:
+
+```decay
+script Fight {
+    fn start() {
+        for part in ["drums", "strings", "voice"] {
+            Audio.set_volume(part, 0.0);
+            Audio.prepare("audio/fight-" + part + ".ogg");
+        }
+    }
+
+    fn begins() {
+        for part in ["drums", "strings", "voice"] {
+            Audio.loop_from(part, "audio/fight-" + part + ".ogg", 0.6, 0.0);
+        }
+        Audio.set_volume("drums", 1.0);
+    }
+}
+```
+
+The last number is how many seconds in to start: a part of the song that suits
+what is about to happen, or 0 for its beginning. Each goes round to the beginning
+of its clip after that. What is asked for with `loop_from` in one step starts at
+the same sample and stays together, through a pause as well, and a clip that a
+browser was late to fetch comes in where it would have been by then. Start it
+again from somewhere else to jump; nothing else can move a sound that is playing.
 
 ### Every way in, under `Input`
 

@@ -164,6 +164,7 @@ Playing an object's animations, such as walk or jump, set up for it in the scene
 Playing sound effects and music. Every sound goes through a bus — `"effects"`, `"music"`, or any other name — and every bus through `"master"`, so a settings screen can turn each down.
 
 - `loop(clip: String, volume: number)` → `unit` — Plays a sound over and over until stopped, such as music, at a volume from 0 (silent) to 1 (full), through the `"music"` bus.
+- `loop_from(bus: String, clip: String, volume: number, seconds: number)` → `unit` — Plays a sound over and over through a bus you name, from some seconds into it, and in time: those asked for together start together and stay so. A song in several parts, each on a bus of its own, can follow what happens by the volume of each bus.
 - `loop_on(bus: String, clip: String, volume: number)` → `unit` — Plays a sound over and over through a bus you name.
 - `pause_all()` → `unit` — Pauses every sound that is playing.
 - `play(clip: String, volume: number)` → `unit` — Plays a sound once, at a volume from 0 (silent) to 1 (full), through the `"effects"` bus.

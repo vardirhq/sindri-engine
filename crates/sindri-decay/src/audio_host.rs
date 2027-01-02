@@ -44,6 +44,8 @@ pub enum AudioCommand {
         clip: String,
         volume: f32,
         bus: String,
+        /// How many seconds in, for one that keeps time with others.
+        from: Option<f32>,
     },
     /// A clip that will be played soon, for a host that gets it when it is.
     Prepare {
@@ -347,6 +349,20 @@ fn text_arg(path: &Path, args: &[Value], at: usize, what: &str) -> Result<String
     }
 }
 
+/// How far into a clip to start, which goes round: past its end is its beginning.
+fn seconds_in(path: &Path, value: &Value) -> Result<f32, RuntimeError> {
+    match value {
+        #[allow(clippy::cast_possible_truncation)]
+        Value::Number(seconds) if seconds.is_finite() && (0.0..=86_400.0).contains(seconds) => {
+            Ok(*seconds as f32)
+        }
+        _ => Err(RuntimeError::Host(format!(
+            "{} starts some number of seconds into its clip, from 0",
+            path.dotted()
+        ))),
+    }
+}
+
 fn audio_call(
     queue: &mut AudioQueue,
     name: &str,
@@ -354,8 +370,8 @@ fn audio_call(
     args: &[Value],
 ) -> Result<Value, RuntimeError> {
     let command = match name {
-        "play" | "loop" | "play_on" | "loop_on" => {
-            // `play_on` and `loop_on` name the bus first, as `set_volume` does.
+        "play" | "loop" | "play_on" | "loop_on" | "loop_from" => {
+            // All but `play` and `loop` name the bus first, as `set_volume` does.
             let (bus, at) = match name {
                 "play" => (EFFECTS.to_owned(), 0),
                 "loop" => (MUSIC.to_owned(), 0),
@@ -366,7 +382,16 @@ fn audio_call(
             if name.starts_with("play") {
                 AudioCommand::Play { clip, volume, bus }
             } else {
-                AudioCommand::Loop { clip, volume, bus }
+                let from = match args.get(at + 2) {
+                    Some(seconds) if name == "loop_from" => Some(seconds_in(path, seconds)?),
+                    _ => None,
+                };
+                AudioCommand::Loop {
+                    clip,
+                    volume,
+                    bus,
+                    from,
+                }
             }
         }
         "prepare" => AudioCommand::Prepare {
@@ -423,6 +448,39 @@ mod tests {
             prefabs,
             started,
             spawned,
+        }
+    }
+
+    fn asked(name: &str, args: &[Value]) -> Result<Vec<AudioCommand>, RuntimeError> {
+        let mut queue = AudioQueue::default();
+        let path = Path(vec!["Audio".to_owned(), name.to_owned()]);
+        super::audio_call(&mut queue, name, &path, args)?;
+        Ok(queue.take())
+    }
+
+    #[test]
+    fn a_loop_can_start_partway_in_and_says_when_it_cannot() {
+        let part = |seconds: f64| {
+            [
+                Value::String("drums".to_owned()),
+                Value::String("audio/drums.ogg".to_owned()),
+                Value::Number(0.5),
+                Value::Number(seconds),
+            ]
+        };
+        let command = |from| AudioCommand::Loop {
+            clip: "audio/drums.ogg".to_owned(),
+            volume: 0.5,
+            bus: "drums".to_owned(),
+            from,
+        };
+        assert_eq!(
+            asked("loop_from", &part(29.5)).unwrap(),
+            [command(Some(29.5))]
+        );
+        assert_eq!(asked("loop_on", &part(29.5)[..3]).unwrap(), [command(None)]);
+        for wrong in [-1.0, f64::NAN, f64::INFINITY] {
+            assert!(asked("loop_from", &part(wrong)).is_err());
         }
     }
 

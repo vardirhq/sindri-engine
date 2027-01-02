@@ -284,7 +284,7 @@ Once semantic queries exist, completion should use them.
 ### Project-aware argument completion
 
 - [x] Keep `World.find("...")` entity-name completion.
-- [x] Keep `Audio.play/loop("...")` asset completion, `play_on`/`loop_on`/`prepare` too.
+- [x] Keep `Audio.play/loop("...")` asset completion, `play_on`/`loop_on`/`loop_from`/`prepare` too.
 - [x] Complete tags (`World.with_tag`, `within_radius`, `has_tag`) and input
       actions (`Action.*`) from what the scenes declare.
 - [ ] Audit the generated host API for every argument that represents a finite
