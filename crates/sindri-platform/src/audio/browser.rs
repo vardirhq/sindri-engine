@@ -76,12 +76,9 @@ struct Clock {
 }
 
 impl Clock {
-    fn now(&self, context: &AudioContext) -> f64 {
-        let real = self
-            .paused_at
-            .get()
-            .unwrap_or_else(|| context.current_time());
-        real - self.paused_for.get()
+    /// How much has passed by then, at a time on the context's own clock.
+    fn at(&self, real: f64) -> f64 {
+        self.paused_at.get().unwrap_or(real) - self.paused_for.get()
     }
 
     fn pause(&self, context: &AudioContext) {
@@ -102,9 +99,11 @@ impl Clock {
 struct InTime {
     context: AudioContext,
     clock: Rc<Clock>,
-    /// How far in it was to start, in seconds, and when.
+    /// How far in it was to start, in seconds.
     from: f64,
-    asked: f64,
+    /// When, on the context's clock, and on the one that stands still.
+    when: f64,
+    began: f64,
 }
 
 /// Starts a voice whose samples are here.
@@ -117,9 +116,15 @@ fn start(
     let Some(time) = time else {
         return source.unchecked_ref::<AudioScheduledSourceNode>().start();
     };
-    let far = time.from + time.clock.now(&time.context) - time.asked;
+    let now = time.context.current_time();
+    let (when, far) = if time.when > now {
+        (time.when, time.from)
+    } else {
+        let when = now + AHEAD;
+        (when, time.from + time.clock.at(when) - time.began)
+    };
     source.start_with_when_and_grain_offset(
-        time.context.current_time() + AHEAD,
+        when,
         far.rem_euclid(buffer.duration().max(f64::MIN_POSITIVE)),
     )
 }
@@ -231,6 +236,9 @@ pub struct BrowserAudioBackend {
     just_stopped: Vec<String>,
     voices: BTreeMap<AudioVoiceId, BrowserVoice>,
     clock: Rc<Clock>,
+    /// When the voices that start together in this step do. One time for all of
+    /// them: the context's goes on while they are asked for.
+    together: Option<f64>,
     next_voice: u64,
     unlocked: bool,
     /// Resumes the context from inside a gesture; removed when dropped.
@@ -274,6 +282,7 @@ impl BrowserAudioBackend {
             just_stopped: Vec::new(),
             voices: BTreeMap::new(),
             clock: Rc::default(),
+            together: None,
             next_voice: 0,
             unlocked: false,
             unlock,
@@ -450,11 +459,16 @@ impl AudioBackend for BrowserAudioBackend {
         source
             .unchecked_ref::<AudioScheduledSourceNode>()
             .set_onended(Some(on_ended.as_ref().unchecked_ref()));
-        let time = settings.from.map(|from| InTime {
-            context: context.clone(),
-            clock: Rc::clone(&self.clock),
-            from: f64::from(from),
-            asked: self.clock.now(context),
+        let together = &mut self.together;
+        let time = settings.from.map(|from| {
+            let when = *together.get_or_insert_with(|| context.current_time() + AHEAD);
+            InTime {
+                context: context.clone(),
+                clock: Rc::clone(&self.clock),
+                from: f64::from(from),
+                when,
+                began: self.clock.at(when),
+            }
         });
         match &mut *samples {
             Samples::Ready(buffer) => {
@@ -490,6 +504,10 @@ impl AudioBackend for BrowserAudioBackend {
             // As good as one that has just stopped: it stays until others have.
             self.keep_ready(clip.to_owned());
         }
+    }
+
+    fn start_together(&mut self) {
+        self.together = None;
     }
 
     fn stop(&mut self, voice: AudioVoiceId) {
