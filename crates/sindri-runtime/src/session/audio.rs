@@ -68,9 +68,17 @@ impl Session {
                     self.mixer
                         .play(audio, &clip, PlaybackSettings::once(volume), &bus)
                 }
-                AudioCommand::Loop { clip, volume, bus } => {
-                    self.mixer
-                        .play(audio, &clip, PlaybackSettings::looping(volume), &bus)
+                AudioCommand::Loop {
+                    clip,
+                    volume,
+                    bus,
+                    from,
+                } => {
+                    let settings = PlaybackSettings {
+                        from,
+                        ..PlaybackSettings::looping(volume)
+                    };
+                    self.mixer.play(audio, &clip, settings, &bus)
                 }
                 AudioCommand::Prepare { clip } => {
                     audio.prepare(&clip);
@@ -110,6 +118,7 @@ impl Session {
                 Err(error) => return Err(error.into()),
             }
         }
+        audio.start_together();
         Ok(())
     }
 
@@ -136,6 +145,8 @@ mod tests {
     struct Browser {
         tapped: bool,
         sound: SilentAudioBackend,
+        /// How many voices there were each time some were to start together.
+        together: Vec<usize>,
     }
 
     impl AudioBackend for Browser {
@@ -154,6 +165,10 @@ mod tests {
         }
         fn prepare(&mut self, clip: &str) {
             self.sound.prepare(clip);
+        }
+        fn start_together(&mut self) {
+            let played = heard(self).len();
+            self.together.push(played);
         }
         fn stop(&mut self, voice: AudioVoiceId) {
             self.sound.stop(voice);
@@ -185,6 +200,7 @@ mod tests {
         Browser {
             tapped: false,
             sound,
+            together: Vec::new(),
         }
     }
 
@@ -197,6 +213,7 @@ mod tests {
             clip: clip.into(),
             volume: 0.5,
             bus: "music".into(),
+            from: None,
         }
     }
 
@@ -258,6 +275,27 @@ mod tests {
             browser.sound.events().last(),
             Some(&AudioEvent::Prepared(clip))
         );
+    }
+
+    #[test]
+    fn the_parts_of_a_song_start_together_after_the_tap_and_as_far_in() {
+        let (mut session, mut browser) = (session(), browser());
+        let part = |clip: &str| AudioCommand::Loop {
+            clip: clip.into(),
+            volume: 0.5,
+            bus: clip.into(),
+            from: Some(29.5),
+        };
+        let parts = vec![part("title.ogg"), part("road.ogg")];
+        step(&mut session, &mut browser, parts);
+        browser.tapped = true;
+        step(&mut session, &mut browser, vec![]);
+        assert_eq!(browser.together, [0, 2]);
+        for event in browser.sound.events() {
+            if let AudioEvent::Played { settings, .. } = event {
+                assert_eq!(*settings, PlaybackSettings::looping_from(0.5, 29.5));
+            }
+        }
     }
 
     #[test]

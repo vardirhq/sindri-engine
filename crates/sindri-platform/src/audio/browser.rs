@@ -13,6 +13,10 @@
 //! registered as a way to get it ([`BrowserAudioBackend::register_late`]). It
 //! is fetched and decoded when it is first played, starts as soon as it is
 //! there, and is let go of again when others have stopped after it.
+//!
+//! Voices that keep time with each other ([`PlaybackSettings::from`]) are
+//! started at a set time on the context's own clock, which is exact to the
+//! sample; one whose clip was late comes in as far on as it should be by then.
 
 use std::{
     cell::{Cell, RefCell},
@@ -43,15 +47,86 @@ enum Samples {
     Ready(AudioBuffer),
 }
 
-/// How many stopped clips stay decoded: a song, and the air of the place it
-/// was heard in.
+/// How many stopped clips stay decoded however long they are: a song, and the
+/// air of the place it was heard in.
 const KEPT_READY: usize = 2;
+/// How much may stay decoded beyond that, in bytes: two songs of three minutes.
+/// A song can be in several parts that play at once, each of them a clip.
+const KEPT_BYTES: u64 = 128 << 20;
+/// How far ahead voices that start together are set to start, in seconds: past
+/// whatever the context has already asked for.
+const AHEAD: f64 = 0.03;
 
 /// A voice that was asked for before its clip was here.
 struct Waiting {
     source: AudioBufferSourceNode,
     /// The voice's own, so one stopped in the meantime never starts.
     ended: Rc<Cell<bool>>,
+    /// For one that keeps time with others.
+    time: Option<InTime>,
+}
+
+/// The time that passes for what is playing: it stands still while that is paused.
+#[derive(Default)]
+struct Clock {
+    /// When everything was paused, if it is.
+    paused_at: Cell<Option<f64>>,
+    /// How long it has been paused in all, before that.
+    paused_for: Cell<f64>,
+}
+
+impl Clock {
+    /// How much has passed by then, at a time on the context's own clock.
+    fn at(&self, real: f64) -> f64 {
+        self.paused_at.get().unwrap_or(real) - self.paused_for.get()
+    }
+
+    fn pause(&self, context: &AudioContext) {
+        if self.paused_at.get().is_none() {
+            self.paused_at.set(Some(context.current_time()));
+        }
+    }
+
+    fn resume(&self, context: &AudioContext) {
+        if let Some(at) = self.paused_at.take() {
+            self.paused_for
+                .set(self.paused_for.get() + context.current_time() - at);
+        }
+    }
+}
+
+/// Where in its clip a voice that keeps time with others is.
+struct InTime {
+    context: AudioContext,
+    clock: Rc<Clock>,
+    /// How far in it was to start, in seconds.
+    from: f64,
+    /// When, on the context's clock, and on the one that stands still.
+    when: f64,
+    began: f64,
+}
+
+/// Starts a voice whose samples are here.
+fn start(
+    source: &AudioBufferSourceNode,
+    buffer: &AudioBuffer,
+    time: Option<&InTime>,
+) -> Result<(), JsValue> {
+    source.set_buffer(Some(buffer));
+    let Some(time) = time else {
+        return source.unchecked_ref::<AudioScheduledSourceNode>().start();
+    };
+    let now = time.context.current_time();
+    let (when, far) = if time.when > now {
+        (time.when, time.from)
+    } else {
+        let when = now + AHEAD;
+        (when, time.from + time.clock.at(when) - time.began)
+    };
+    source.start_with_when_and_grain_offset(
+        when,
+        far.rem_euclid(buffer.duration().max(f64::MIN_POSITIVE)),
+    )
 }
 
 struct BrowserClip {
@@ -69,6 +144,16 @@ impl BrowserClip {
             send_for(context, id, source, &self.samples);
         }
     }
+
+    /// What its samples take, once they are here.
+    fn decoded_bytes(&self) -> u64 {
+        match &*self.samples.borrow() {
+            Samples::Ready(buffer) => {
+                u64::from(buffer.length()) * u64::from(buffer.number_of_channels()) * 4
+            }
+            _ => 0,
+        }
+    }
 }
 
 /// Puts a clip's samples where voices find them, and starts the ones waiting.
@@ -79,14 +164,9 @@ fn arrived(samples: &RefCell<Samples>, buffer: Option<AudioBuffer>) {
     let nobody_waited = waiting.is_empty();
     let mut wanted = nobody_waited;
     for voice in waiting.into_iter().filter(|voice| !voice.ended.get()) {
-        let started = buffer.as_ref().is_some_and(|buffer| {
-            voice.source.set_buffer(Some(buffer));
-            voice
-                .source
-                .unchecked_ref::<AudioScheduledSourceNode>()
-                .start()
-                .is_ok()
-        });
+        let started = buffer
+            .as_ref()
+            .is_some_and(|buffer| start(&voice.source, buffer, voice.time.as_ref()).is_ok());
         voice.ended.set(!started);
         wanted |= started;
     }
@@ -155,6 +235,10 @@ pub struct BrowserAudioBackend {
     /// song is often asked for again right after the one that broke it off.
     just_stopped: Vec<String>,
     voices: BTreeMap<AudioVoiceId, BrowserVoice>,
+    clock: Rc<Clock>,
+    /// When the voices that start together in this step do. One time for all of
+    /// them: the context's goes on while they are asked for.
+    together: Option<f64>,
     next_voice: u64,
     unlocked: bool,
     /// Resumes the context from inside a gesture; removed when dropped.
@@ -197,6 +281,8 @@ impl BrowserAudioBackend {
             clips: BTreeMap::new(),
             just_stopped: Vec::new(),
             voices: BTreeMap::new(),
+            clock: Rc::default(),
+            together: None,
             next_voice: 0,
             unlocked: false,
             unlock,
@@ -254,7 +340,18 @@ impl BrowserAudioBackend {
     fn let_go(&mut self) {
         let mut stopped = std::mem::take(&mut self.just_stopped);
         stopped.retain(|clip| !self.is_played(clip));
-        for clip in stopped.drain(..stopped.len().saturating_sub(KEPT_READY)) {
+        let mut bytes = 0;
+        let mut kept = 0;
+        for clip in stopped.iter().rev() {
+            if let Some(clip) = self.clips.get(clip) {
+                bytes += clip.decoded_bytes();
+            }
+            if kept >= KEPT_READY && bytes > KEPT_BYTES {
+                break;
+            }
+            kept += 1;
+        }
+        for clip in stopped.drain(..stopped.len() - kept) {
             if let Some(clip) = self.clips.get(&clip)
                 && matches!(*clip.samples.borrow(), Samples::Ready(_))
             {
@@ -362,17 +459,25 @@ impl AudioBackend for BrowserAudioBackend {
         source
             .unchecked_ref::<AudioScheduledSourceNode>()
             .set_onended(Some(on_ended.as_ref().unchecked_ref()));
+        let together = &mut self.together;
+        let time = settings.from.map(|from| {
+            let when = *together.get_or_insert_with(|| context.current_time() + AHEAD);
+            InTime {
+                context: context.clone(),
+                clock: Rc::clone(&self.clock),
+                from: f64::from(from),
+                when,
+                began: self.clock.at(when),
+            }
+        });
         match &mut *samples {
             Samples::Ready(buffer) => {
-                source.set_buffer(Some(buffer));
-                source
-                    .unchecked_ref::<AudioScheduledSourceNode>()
-                    .start()
-                    .map_err(failed)?;
+                start(&source, buffer, time.as_ref()).map_err(failed)?;
             }
             Samples::Arriving(waiting) => waiting.push(Waiting {
                 source: source.clone(),
                 ended: Rc::clone(&ended),
+                time,
             }),
             Samples::Absent => return Err(AudioError::MissingClip(clip.to_owned())),
         }
@@ -401,6 +506,10 @@ impl AudioBackend for BrowserAudioBackend {
         }
     }
 
+    fn start_together(&mut self) {
+        self.together = None;
+    }
+
     fn stop(&mut self, voice: AudioVoiceId) {
         if let Some(voice) = self.voices.remove(&voice) {
             voice.halt();
@@ -424,12 +533,18 @@ impl AudioBackend for BrowserAudioBackend {
     // its place, and a sound started while others are paused still plays —
     // what pausing every element did before.
     fn pause_all(&mut self) {
+        if let Some(context) = &self.context {
+            self.clock.pause(context);
+        }
         for voice in self.voices.values() {
             voice.source.playback_rate().set_value(0.0);
         }
     }
 
     fn resume_all(&mut self) {
+        if let Some(context) = &self.context {
+            self.clock.resume(context);
+        }
         for voice in self.voices.values() {
             voice.source.playback_rate().set_value(1.0);
         }

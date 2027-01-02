@@ -259,6 +259,11 @@ pub(super) const TYPES: &[TypeEntry] = &[
                 "Plays a sound over and over until stopped, such as music, at a volume from 0 (silent) to 1 (full), through the `\"music\"` bus.",
             ),
             call(
+                "loop_from",
+                &["bus", "clip", "volume", "seconds"],
+                "Plays a sound over and over through a bus you name, from some seconds into it, and in time: those asked for together start together and stay so. A song in several parts, each on a bus of its own, can follow what happens by the volume of each bus.",
+            ),
+            call(
                 "loop_on",
                 &["bus", "clip", "volume"],
                 "Plays a sound over and over through a bus you name.",

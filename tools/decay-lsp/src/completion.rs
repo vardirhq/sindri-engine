@@ -27,7 +27,7 @@ fn named_things<'a>(
             (&project.tags, VALUE, "Tag")
         }
         ("Audio.play" | "Audio.loop" | "Audio.prepare", 0)
-        | ("Audio.play_on" | "Audio.loop_on", 1) => {
+        | ("Audio.play_on" | "Audio.loop_on" | "Audio.loop_from", 1) => {
             (&project.audio_assets, FILE, "Project audio asset")
         }
         ("Scene.go" | "Scene.restart" | "Scene.unload", 0) => (&project.scenes, FILE, "Scene"),

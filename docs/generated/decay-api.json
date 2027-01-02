@@ -814,6 +814,24 @@
           "returns": "unit"
         },
         {
+          "description": "Plays a sound over and over through a bus you name, from some seconds into it, and in time: those asked for together start together and stay so. A song in several parts, each on a bus of its own, can follow what happens by the volume of each bus.",
+          "kind": "function",
+          "name": "loop_from",
+          "parameter_names": [
+            "bus",
+            "clip",
+            "volume",
+            "seconds"
+          ],
+          "parameters": [
+            "String",
+            "String",
+            "number",
+            "number"
+          ],
+          "returns": "unit"
+        },
+        {
           "description": "Plays a sound over and over through a bus you name.",
           "kind": "function",
           "name": "loop_on",

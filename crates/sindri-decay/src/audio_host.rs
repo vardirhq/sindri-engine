@@ -44,6 +44,8 @@ pub enum AudioCommand {
         clip: String,
         volume: f32,
         bus: String,
+        /// How many seconds in, for one that keeps time with others.
+        from: Option<f32>,
     },
     /// A clip that will be played soon, for a host that gets it when it is.
     Prepare {
@@ -347,6 +349,20 @@ fn text_arg(path: &Path, args: &[Value], at: usize, what: &str) -> Result<String
     }
 }
 
+/// How far into a clip to start, which goes round: past its end is its beginning.
+fn seconds_in(path: &Path, value: &Value) -> Result<f32, RuntimeError> {
+    match value {
+        #[allow(clippy::cast_possible_truncation)]
+        Value::Number(seconds) if seconds.is_finite() && (0.0..=86_400.0).contains(seconds) => {
+            Ok(*seconds as f32)
+        }
+        _ => Err(RuntimeError::Host(format!(
+            "{} starts some number of seconds into its clip, from 0",
+            path.dotted()
+        ))),
+    }
+}
+
 fn audio_call(
     queue: &mut AudioQueue,
     name: &str,
@@ -354,8 +370,8 @@ fn audio_call(
     args: &[Value],
 ) -> Result<Value, RuntimeError> {
     let command = match name {
-        "play" | "loop" | "play_on" | "loop_on" => {
-            // `play_on` and `loop_on` name the bus first, as `set_volume` does.
+        "play" | "loop" | "play_on" | "loop_on" | "loop_from" => {
+            // All but `play` and `loop` name the bus first, as `set_volume` does.
             let (bus, at) = match name {
                 "play" => (EFFECTS.to_owned(), 0),
                 "loop" => (MUSIC.to_owned(), 0),
@@ -366,7 +382,16 @@ fn audio_call(
             if name.starts_with("play") {
                 AudioCommand::Play { clip, volume, bus }
             } else {
-                AudioCommand::Loop { clip, volume, bus }
+                let from = match args.get(at + 2) {
+                    Some(seconds) if name == "loop_from" => Some(seconds_in(path, seconds)?),
+                    _ => None,
+                };
+                AudioCommand::Loop {
+                    clip,
+                    volume,
+                    bus,
+                    from,
+                }
             }
         }
         "prepare" => AudioCommand::Prepare {
@@ -392,190 +417,4 @@ fn audio_call(
 }
 
 #[cfg(test)]
-mod tests {
-    use decay_ir::Path;
-    use decay_runtime::{Host, RuntimeError, Value};
-    use sindri_core::{EntityData, World};
-    use sindri_platform::InputState;
-
-    use super::{AudioCommand, AudioQueue, WorldHost};
-    use crate::{Blackboard, ScriptContext, host::Spawning};
-
-    /// A spawning context for a test that is not about spawning.
-    fn nothing_to_spawn() -> (
-        crate::PrefabSources,
-        std::collections::BTreeSet<sindri_core::EntityId>,
-        Vec<sindri_core::EntityId>,
-    ) {
-        (
-            crate::PrefabSources::new(),
-            std::collections::BTreeSet::new(),
-            Vec::new(),
-        )
-    }
-
-    fn spawning<'a>(
-        prefabs: &'a crate::PrefabSources,
-        started: &'a std::collections::BTreeSet<sindri_core::EntityId>,
-        spawned: &'a mut Vec<sindri_core::EntityId>,
-    ) -> Spawning<'a> {
-        Spawning {
-            prefabs,
-            started,
-            spawned,
-        }
-    }
-
-    #[test]
-    fn audio_call_emits_intent_without_a_device() {
-        let mut world = World::default();
-        let entity = world.spawn(EntityData::default());
-        let input = InputState::default();
-        let mut board = Blackboard::new();
-        let mut queue = AudioQueue::default();
-        let (prefabs, started, mut spawned) = nothing_to_spawn();
-        let mut host = WorldHost::new(
-            &mut world,
-            entity,
-            ScriptContext {
-                input: &input,
-                delta_seconds: 0.0,
-                elapsed_seconds: 0.0,
-            },
-            &mut board,
-            crate::HostServices {
-                profiles: crate::ProfileSources::none(),
-                spawning: spawning(&prefabs, &started, &mut spawned),
-                physics: None,
-                screen_ui: None,
-                aim: None,
-                gestures: None,
-                camera_pan: None,
-                pointer_ray: None,
-                random: None,
-                saves: None,
-                effects: None,
-                animations: None,
-                audio: &mut queue,
-                scenes: None,
-                tile_sets: None,
-            },
-        );
-        host.call(
-            None,
-            &Path(vec!["Audio".to_owned(), "play".to_owned()]),
-            &[
-                Value::String("audio/pickup.wav".to_owned()),
-                Value::Number(0.8),
-            ],
-        )
-        .expect("audio call");
-        host.call(
-            None,
-            &Path(vec!["Audio".to_owned(), "set_volume".to_owned()]),
-            &[Value::String("music".to_owned()), Value::Number(0.25)],
-        )
-        .expect("set a bus");
-        let heard = host
-            .call(
-                None,
-                &Path(vec!["Audio".to_owned(), "volume".to_owned()]),
-                &[Value::String("music".to_owned())],
-            )
-            .expect("read a bus");
-        assert_eq!(heard, Some(Value::Number(0.25)));
-        drop(host);
-        assert_eq!(
-            queue.take(),
-            [
-                AudioCommand::Play {
-                    clip: "audio/pickup.wav".to_owned(),
-                    volume: 0.8,
-                    bus: "effects".to_owned(),
-                },
-                AudioCommand::SetVolume {
-                    bus: "music".to_owned(),
-                    volume: 0.25,
-                },
-            ]
-        );
-    }
-
-    /// A runner nobody drains does not grow without end.
-    #[test]
-    fn an_undrained_queue_keeps_only_the_newest_requests() {
-        let mut queue = Vec::new();
-        for index in 0..(super::PENDING_LIMIT + 10) {
-            super::enqueue(
-                &mut queue,
-                AudioCommand::Play {
-                    clip: format!("audio/{index}.wav"),
-                    volume: 1.0,
-                    bus: "effects".to_owned(),
-                },
-            );
-        }
-        assert_eq!(queue.len(), super::PENDING_LIMIT);
-        assert_eq!(
-            queue.first(),
-            Some(&AudioCommand::Play {
-                clip: "audio/10.wav".to_owned(),
-                volume: 1.0,
-                bus: "effects".to_owned(),
-            }),
-            "the oldest requests are the ones dropped"
-        );
-    }
-
-    #[test]
-    fn audio_call_rejects_volume_outside_normalized_range() {
-        let mut world = World::default();
-        let entity = world.spawn(EntityData::default());
-        let input = InputState::default();
-        let mut board = Blackboard::new();
-        let mut queue = AudioQueue::default();
-        let (prefabs, started, mut spawned) = nothing_to_spawn();
-        let mut host = WorldHost::new(
-            &mut world,
-            entity,
-            ScriptContext {
-                input: &input,
-                delta_seconds: 0.0,
-                elapsed_seconds: 0.0,
-            },
-            &mut board,
-            crate::HostServices {
-                profiles: crate::ProfileSources::none(),
-                spawning: spawning(&prefabs, &started, &mut spawned),
-                physics: None,
-                screen_ui: None,
-                aim: None,
-                gestures: None,
-                camera_pan: None,
-                pointer_ray: None,
-                random: None,
-                saves: None,
-                effects: None,
-                animations: None,
-                audio: &mut queue,
-                scenes: None,
-                tile_sets: None,
-            },
-        );
-        let error = host
-            .call(
-                None,
-                &Path(vec!["Audio".to_owned(), "play".to_owned()]),
-                &[
-                    Value::String("audio/pickup.wav".to_owned()),
-                    Value::Number(1.5),
-                ],
-            )
-            .expect_err("volume outside 0..=1 must fail");
-        assert!(matches!(
-            error,
-            RuntimeError::Host(message) if message.contains("between 0 and 1")
-        ));
-        assert!(queue.commands().is_empty());
-    }
-}
+mod tests;

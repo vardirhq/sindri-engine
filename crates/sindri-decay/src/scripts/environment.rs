@@ -469,6 +469,13 @@ pub(super) fn add_audio_surface(environment: &mut Environment) {
             },
         )
         .with_function(
+            "loop_from",
+            FunctionType {
+                params: vec![Type::String, Type::String, Type::Number, Type::Number],
+                return_type: Type::Unit,
+            },
+        )
+        .with_function(
             "prepare",
             FunctionType {
                 params: vec![Type::String],

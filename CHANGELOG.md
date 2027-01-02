@@ -1,5 +1,7 @@
 # Changelog
 
+- Music can follow what happens. `Audio.loop_from(bus, clip, volume, seconds)` starts a loop partway in, and those asked for together start at the same sample and stay together, so one song made as a clip for each group of instruments can be turned up and down part by part. A browser keeps every part of such a song ready, and one that was late to arrive comes in where it would have been by then. [How](docs/scripting.md#audio)
+
 - A scene runs the same whichever scene it was entered from. Its entities are stepped in the order they stand in its file; that order used to hang on how many entities the scene before it had held, so what a script read from another could be one step older on one way in than on another. Tinderfoot found it: a recorded walk missed a jump once there was more in an area it had been through earlier.
 
 - A 2D light with no intensity is left out of the frame. It lit nothing, but was worked out at every pixel within its reach, and could take one of the frame's sixteen places from a light that was lit. In a hall full of lamps that are still out, Tinderfoot draws measurably faster.

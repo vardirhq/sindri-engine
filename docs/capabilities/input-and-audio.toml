@@ -153,7 +153,10 @@ global pause, resume, and stop.
 Scenes can author `sindri.audio.source` with a logical clip ID, autoplay,
 looping, and a normalized volume. The generic component inspector can add and
 edit it, and the project browser recognises WAV/Ogg/MP3 files as audio assets.
-Decay exposes typed `Audio.play`, `loop`, `prepare`, `stop_all`, `pause_all`,
+Loops asked for with `Audio.loop_from` in one step start some seconds in, at the
+same sample, and stay together, so a song in several parts can follow a game by
+the volume of each part's bus.
+Decay exposes typed `Audio.play`, `loop`, `loop_from`, `prepare`, `stop_all`, `pause_all`,
 and `resume_all` calls while only emitting intent, so the language itself retains
 its no-I/O boundary. Gather exercises the path end to end with background,
 pickup, and victory sounds. The looping background music has been observed
@@ -182,7 +185,7 @@ detail = """
 voice at its own volume times its bus's times the master's, and
 `set_bus_volume` re-applies the gain to every live voice the bus reaches, which
 each backend supports (`set_volume`, `is_active`). Decay's `Audio.play` routes
-to `effects`, `Audio.loop` to `music`, `play_on`/`loop_on` to any bus, and
+to `effects`, `Audio.loop` to `music`, `play_on`/`loop_on`/`loop_from` to any bus, and
 `Audio.set_volume` and `Audio.volume` move and read a bus; an authored source
 names its `bus` or follows its looping. The game session routes scripts'
 requests and autoplay through the mixer. Orbital's pause screen has Master,
